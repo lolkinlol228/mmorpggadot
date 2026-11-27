@@ -258,8 +258,14 @@ func death(pid: int) -> void:
 		p.gift_dungeon_revived = true
 		revive(pid)
 		return
-	var penalty := 0.15 if host.gifts.has(p, "death_penalty3") else 0.05
-	p.coins -= floori(p.coins * penalty)
+	# штраф смерти: часть монет и опыта текущего уровня (уровень не теряется), об этом сразу говорится
+	var penalty := 0.15 if host.gifts.has(p, "death_penalty3") else 0.10
+	var lost_coins := floori(p.coins * penalty)
+	var lost_xp := mini(int(p.get("xp", 0)), roundi(Rules.xp_to_next(int(p.get("level", 1))) * 0.10))
+	p.coins -= lost_coins
+	p.xp = int(p.get("xp", 0)) - lost_xp
+	p.death_note = "Потеряно: %s и %d опыта" % [Items.format_coins(lost_coins), lost_xp]
+	host._to(pid, "c_announce", ["Ты пал. " + p.death_note + ".", Color(1.0, 0.45, 0.4)])
 	host._send_self(pid)
 	for other in host.players:
 		var ally: Dictionary = host.players[other]

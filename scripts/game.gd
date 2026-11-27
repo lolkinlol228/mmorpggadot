@@ -211,6 +211,14 @@ func c_shot(from: Vector2, to: Vector2, kind: String, boom: float) -> void:
 	client_combat.c_shot(from, to, kind, boom)
 
 @rpc("authority", "call_remote", "reliable")
+func c_shot_fly(id: int, from: Vector2, dir: Vector2, speed: float, reach: float, kind: String) -> void:
+	client_combat.c_shot_fly(id, from, dir, speed, reach, kind)
+
+@rpc("authority", "call_remote", "reliable")
+func c_shot_end(id: int, at: Vector2, boom: float) -> void:
+	client_combat.c_shot_end(id, at, boom)
+
+@rpc("authority", "call_remote", "reliable")
 func c_levelup(pid: int, level: int) -> void:
 	client_combat.c_levelup(pid, level)
 

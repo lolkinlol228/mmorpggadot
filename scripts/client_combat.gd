@@ -4,6 +4,7 @@ extends RefCounted
 const EnemyView := preload("res://scripts/enemy_view.gd")
 
 var game
+var flying := {}          # id снаряда хоста -> projectile.gd
 var skill_fx := preload("res://scripts/skill_fx.gd").new()
 
 
@@ -61,6 +62,25 @@ func c_shot(from: Vector2, to: Vector2, kind: String, boom: float) -> void:
 	pr.boom = boom
 	pr.game = game
 	game.add_child(pr)
+
+
+## Летящий снаряд хоста: летит сам, пока хост не скажет, где он кончился (c_shot_end).
+func c_shot_fly(id: int, from: Vector2, dir: Vector2, speed: float, reach: float, kind: String) -> void:
+	var pr = preload("res://scripts/projectile.gd").new()
+	pr.from = from
+	pr.to = from + dir * reach
+	pr.kind = kind
+	pr.speed = speed
+	pr.game = game
+	flying[id] = pr
+	game.add_child(pr)
+	pr.tree_exited.connect(func(): flying.erase(id))
+
+
+func c_shot_end(id: int, at: Vector2, boom: float) -> void:
+	var pr = flying.get(id)
+	if pr != null and is_instance_valid(pr):
+		pr.finish(at, boom)
 
 
 func c_levelup(pid: int, level: int) -> void:

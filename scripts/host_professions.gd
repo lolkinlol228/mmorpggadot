@@ -152,11 +152,21 @@ func begin(pid: int, job: Dictionary, duration: float) -> void:
 	p.work = job
 
 
+## Что герой уже делает и сколько осталось — вместо непонятного «завершите работу».
+func busy(p: Dictionary) -> String:
+	if p.has("rescue"):
+		return "Ты поднимаешь союзника. Отойди, чтобы прервать."
+	var job: Dictionary = p.work
+	var left := maxf(0.0, (int(job.done) - host.gifts.now()) / 1000.0)
+	var what: String = "изготовление" if job.kind == "craft" else "добыча: " + str(NAMES.get(job.kind, job.kind)).to_lower()
+	return "Уже идёт %s — ещё %.1f с. Отойди на пару шагов, чтобы прервать." % [what, left]
+
+
 ## Проверяет инструмент и доступность источника перед сбором.
 func start_gather(pid: int, kind: String, id: String, tier: int, pos: Vector2) -> String:
 	var p: Dictionary = host.players[pid]
 	if p.has("work") or p.has("rescue"):
-		return "Сначала завершите текущую работу."
+		return busy(p)
 	if host.gifts.now() < int(ready_at.get(id, 0)):
 		return "Источник пока истощён."
 	var reinforced: bool = host.gifts.has(p, "tool_tier_up")
@@ -221,7 +231,7 @@ func add_materials(pid: int, additions: Dictionary) -> bool:
 func craft(pid: int, requested: String) -> String:
 	var p: Dictionary = host.players[pid]
 	if p.has("work") or p.has("rescue"):
-		return "Сначала завершите текущую работу."
+		return busy(p)
 	if requested == "tool":
 		if int(p.tools.tier) >= 2 or p.coins < 40 or int(p.materials.get("ore", 0)) < 4:
 			return "Для улучшения нужны инструмент первого тира, 40 медяков и 4 руды."

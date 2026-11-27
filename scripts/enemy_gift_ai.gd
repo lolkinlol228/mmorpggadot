@@ -70,6 +70,7 @@ func engage(eid: int, pid: int, stats: Dictionary, delta: float) -> void:
 		var power := maxf(0.0, 1.0 - float(weaken[0])) if now < int(weaken[1]) else 1.0
 		power *= 1.25 if e.gift_cursed else 1.0
 		power *= 1.35 if e.get("elite", false) else 1.0
-		if ranged:
-			host._all("c_shot", [e.pos, point, "arcane", 0.0])
-		host._hurt_player(pid, maxi(1, roundi(float(stats.dmg) * power)), eid, "ranged" if ranged else "melee")
+		if ranged:                                    # сгусток летит — от него можно уйти
+			host.shots.enemy_shot(eid, e.pos, point, maxi(1, roundi(float(stats.dmg) * power)))
+			return
+		host._hurt_player(pid, maxi(1, roundi(float(stats.dmg) * power)), eid, "melee")

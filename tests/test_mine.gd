@@ -16,6 +16,8 @@ class LocalGame:
 	func c_announce(message: String, _color: Color) -> void: messages.append(message)
 	func c_self(_data: Dictionary) -> void: pass
 	func c_shot(_from: Vector2, _to: Vector2, _kind: String, _aoe: float) -> void: pass
+	func c_shot_fly(_id: int, _from: Vector2, _dir: Vector2, _speed: float, _reach: float, _kind: String) -> void: pass
+	func c_shot_end(_id: int, _at: Vector2, _boom: float) -> void: pass
 	func c_hp(_pid: int, _hp: int, _max: int, _damage: int) -> void: pass
 	func c_enemy_spawn(_row: Array) -> void: pass
 	func c_equip(_pid: int, _equip: Dictionary) -> void: pass
@@ -232,12 +234,30 @@ func properties() -> bool:
 	for target in targets:
 		target.hp = 10000
 	host.skills.bolt(1, Vector2.RIGHT, 120, 1, 0, 0, "arrow")
+	check(targets[0].hp == 10000, "Снаряд не бьёт мгновенно — сначала летит")
+	fly()
 	check(targets[0].hp < 10000 and targets[1].hp < 10000 and targets[2].hp == 10000, "Снаряд пробивает одну цель")
 	e.phase = "ring"
 	w.forge = "silence"
 	host.skills.bolt(1, Vector2.RIGHT, 120, 1, 0, 0, "arrow")
+	fly()
 	check(e.phase == "", "Слабый снаряд прерывает звон")
+	var hero: Dictionary = host.players[1]
+	var hp_before: int = hero.hp
+	host.shots.enemy_shot(e.id, hero.pos + Vector2(100, 0), hero.pos, 5)
+	hero.pos += Vector2(0, 40)                            # отошёл, пока сгусток летел
+	fly()
+	check(hero.hp == hp_before, "От снаряда врага можно уйти")
+	hero.pos -= Vector2(0, 40)
 	return true
+
+
+## Прокручивает полёт всех снарядов до конца.
+func fly() -> void:
+	for i in 200:
+		if host.shots.shots.is_empty():
+			return
+		host.shots.tick(0.02)
 
 
 func rewards() -> bool:

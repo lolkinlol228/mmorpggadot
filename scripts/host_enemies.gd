@@ -75,9 +75,11 @@ func _leash(e: Dictionary, k: Dictionary, delta: float) -> bool:
 		e.returning = true
 		host._all("c_announce", ["%s возвращается в логово." % Items.ENEMIES[e.kind].name, Color(0.8, 0.75, 0.6)])
 	var before: Vector2 = e.pos
-	host._step(e, e.pos.direction_to(home) * float(k.speed) * 1.5 * delta, k)
-	if e.pos.distance_to(before) < 0.01:
-		e.pos = home                                        # застрял об угол — просто вернуть
+	var way: Vector2 = e.pos.direction_to(home)
+	for turn in [0.0, 0.8, -0.8, 1.6, -1.6]:                 # упёрся в дерево — обходит, а не телепортируется
+		host._step(e, way.rotated(turn) * float(k.speed) * 1.5 * delta, k)
+		if e.pos.distance_to(before) > 0.01:
+			break
 	if e.pos.distance_to(home) < 24.0:
 		e.returning = false
 		e.erase("rock")

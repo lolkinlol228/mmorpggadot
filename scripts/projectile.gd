@@ -1,6 +1,6 @@
 extends Node2D
-## Снаряд для картинки: летит от from к to и исчезает. Урон уже посчитан хостом,
-## это только видимый след (стрела, огненный шар, луч света, магическая искра).
+## Видимый снаряд: летит от from к to со скоростью speed. Летящие снаряды хоста (c_shot_fly)
+## обрываются в точке попадания через finish(); урон считает хост в момент касания.
 
 const SPEED := 520.0
 const LOOKS := {   # цвет ядра, цвет следа, толщина
@@ -16,6 +16,7 @@ var to := Vector2.ZERO
 var kind := "arcane"
 var boom := 0.0          # радиус вспышки в конце (огненный шар)
 var t := 0.0
+var speed := SPEED
 var dur := 0.2
 var game
 var landed := false
@@ -23,7 +24,16 @@ var landed := false
 
 func _ready() -> void:
 	z_index = 40
-	dur = maxf(0.08, from.distance_to(to) / SPEED)
+	dur = 0.6 if kind == "rock" else maxf(0.08, from.distance_to(to) / speed)   # камень падает вместе с уроном
+
+
+## Хост сообщил, где снаряд кончился: укоротить полёт до этой точки.
+func finish(at: Vector2, blast: float) -> void:
+	if landed:
+		return
+	to = at
+	boom = blast
+	dur = minf(dur, maxf(t, from.distance_to(at) / speed))
 
 
 func _process(delta: float) -> void:

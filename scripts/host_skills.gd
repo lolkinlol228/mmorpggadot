@@ -184,34 +184,9 @@ func strike(pid: int, center: Vector2, radius: float, mult: float, crit_bonus: f
 	return n
 
 
-## Снаряд по прямой: попадает в первого врага на пути. aoe > 0 — взрыв вокруг точки попадания.
+## Снаряд по прямой — настоящий летящий объект (host_shots.gd): урон, только если долетел до врага.
 func bolt(pid: int, dir: Vector2, reach: float, mult: float, aoe: float, crit_bonus: float, look: String, opts: Dictionary = {}) -> void:
-	var p: Dictionary = host.players[pid]
-	var from: Vector2 = p.pos
-	var hits: Array = []
-	for eid in host.enemies:
-		var e: Dictionary = host.enemies[eid]
-		var rel: Vector2 = e.pos - from
-		var t := rel.dot(dir)
-		if t >= 0 and t <= reach and absf(rel.cross(dir)) <= float(Items.ENEMIES[e.kind].radius) + 6.0:
-			if host.Sites.MINE.has_point(from) and host.Sites.mine_wall_between(from, e.pos):
-				continue
-			hits.append([t, eid, e.pos])
-	hits.sort()
-	var piercing: bool = p.equip.get("weapon", {}).get("forge") == "pierce"
-	var count := mini(hits.size(), 2 if piercing else 1)
-	var distance := float(hits[count - 1][0]) if count else reach
-	host._all("c_shot", [from, from + dir * distance, look, aoe * (host.gifts.factor(pid, "aoe") if opts.get("skill", false) else 1.0)])
-	opts = opts.duplicate()
-	opts.projectile = true
-	for i in count:
-		if aoe > 0 and i == count - 1:
-			strike(pid, hits[i][2], aoe, mult, crit_bonus, opts)
-		elif host.enemies.has(hits[i][1]):
-			hit_enemy(pid, hits[i][1], mult, crit_bonus, opts)
-			opts.pierced = hits[i][1]
-	if count > 0 and aoe <= 0 and Rules.res_kind(p) == "rage":
-		add_res(p, RAGE_PER_HIT)
+	host.shots.player_shot(pid, dir, reach, mult, aoe, crit_bonus, look, opts)
 
 
 

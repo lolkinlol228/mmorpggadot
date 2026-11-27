@@ -332,16 +332,26 @@ def layout(river_dist):
         r = rnd.random()
         kind = "mushrooms" if r < 0.45 else ("stump" if r < 0.8 else "log")
         prop(kind, x, y, None if kind == "mushrooms" else (-7, -4, 14, 4))
-    # field fence posts and crates
-    for x in range(FIELDS[0], FIELDS[2], 40):
-        prop("crate" if rnd.random() < 0.15 else "bush", x, FIELDS[1] - 6, (-6, -4, 12, 4))
-    # river as colliders except at the bridge
-    for i in range(0, H + 40, 14):
-        if BRIDGE_Y[0] - 10 < i < BRIDGE_Y[1] + 10:
+    # field fence: wooden rails along the top with a gate gap in the middle, bushes only at the corners
+    gate = (FIELDS[0] + FIELDS[2]) // 2
+    for x in range(FIELDS[0] + 19, FIELDS[2] - 18, 38):
+        if abs(x - gate) < 30:
             continue
+        prop("fence_long", x, FIELDS[1] - 6 + rnd.choice((0, 0, 1, 2)), (-19, -4, 38, 4))
+    for x in (FIELDS[0] - 8, FIELDS[2] + 8):
+        prop(rnd.choice(("bush", "bush_berry")), x, FIELDS[1] - 4, (-6, -4, 12, 4))
+    # river as colliders except at the bridge; near the planks - flat strips, so nothing pokes onto the bridge
+    for i in range(0, H + 40, 14):
         xs = np.where(river_dist[min(i, H - 1)] < RIVER_W / 2 - 4)[0]
-        if len(xs):
-            circles.append([int(xs.mean()), i, int(len(xs) / 2)])
+        if not len(xs):
+            continue
+        r = int(len(xs) / 2)
+        if i + r < BRIDGE_Y[0] - 2 or i - r > BRIDGE_Y[1] + 2:
+            circles.append([int(xs.mean()), i, r])
+            continue
+        for y0, y1 in ((i - 7, min(i + 7, BRIDGE_Y[0] - 2)), (max(i - 7, BRIDGE_Y[1] + 2), i + 7)):
+            if y1 > y0:
+                rects.append([int(xs.min()), y0, int(xs.max() - xs.min()), y1 - y0])
     zones = {
         "spawn": list(SPAWN), "town": list(TOWN),
         "slime": [MARSH[0], MARSH[1], MARSH[2] * 0.75, MARSH[3] * 0.75],

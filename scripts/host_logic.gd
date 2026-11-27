@@ -28,6 +28,7 @@ var enemy_gift_ai
 var host_enemies
 var host_players
 var skills                   # host_skills.gd
+var shots                    # host_shots.gd — летящие снаряды
 
 
 func _ready() -> void:
@@ -43,6 +44,8 @@ func _ready() -> void:
 	skills = preload("res://scripts/host_skills.gd").new()
 	skills.host = self
 	add_child(skills)
+	shots = preload("res://scripts/host_shots.gd").new()
+	shots.host = self
 	gifts = preload("res://scripts/host_gifts.gd").new()
 	gifts.host = self
 	add_child(gifts)
@@ -146,6 +149,7 @@ func _process(delta: float) -> void:
 	rewards.tick(Time.get_ticks_msec())
 	mine.tick()
 	_enemy_ai(delta)
+	shots.tick(delta)
 	gifts.update()
 	professions.update()
 	market.tick(delta)
