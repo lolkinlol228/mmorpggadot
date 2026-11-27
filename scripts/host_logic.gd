@@ -159,7 +159,7 @@ func _process(delta: float) -> void:
 		boss_timer = BOSS_RESPAWN
 		if not _boss_alive():
 			spawn_enemy("golem")
-			_all("c_announce", ["⚠ Каменный Голем пробудился! Из него падает лучший лут.", Color(1, 0.5, 0.3)])
+			_all("c_announce", ["⚠ Каменный Голем пробудился в Круге Голема (тропа на северо-восток Волчьего леса). Из него падает лучший лут.", Color(1, 0.5, 0.3)])
 	for kind in ZONE_CAP:
 		if _count(kind) < ZONE_CAP[kind] and randf() < delta * 0.25:
 			spawn_enemy(kind)
@@ -422,7 +422,9 @@ func adventure(op: String, arg: String) -> void:
 	var p = players.get(pid)
 	if not can_act(p) or int(p.trade) != 0:
 		return
-	if op in ["talk", "mine"]:
+	if op == "portal":
+		host_players.portal(pid, arg)
+	elif op in ["talk", "mine"]:
 		mine.action(pid, op, arg)
 	elif op in ["rescue", "recall", "time_stop", "copy", "cross", "tame"]:
 		talents.action(pid, op, arg)

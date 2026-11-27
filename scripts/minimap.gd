@@ -1,11 +1,12 @@
 extends Control
-## Мини-карта: уменьшенная земля, город, игроки (свой — золотой), враги (красные), босс.
-## В шахте карта показывает только шахту; снаружи шахта отмечена значком у ворот.
+## Мини-карта текущей локации: её земля, выходы (золотые стрелки), игроки (свой — золотой),
+## враги (красные), босс. Вход в шахту — бирюзовый ромб у ворот на Пристани.
 
 const Sites := preload("res://scripts/adventure_sites.gd")
-const GROUND := preload("res://assets/custom/world/ground.png")
 const Kit := preload("res://scripts/ui_kit.gd")
 const MINE_FLOOR := preload("res://assets/custom/world/mine_floor.png")
+const DIR := "res://assets/custom/world/regions/"
+var _tex := {}
 
 var game
 var acc := 0.0
@@ -25,44 +26,55 @@ func _process(delta: float) -> void:
 		queue_redraw()
 
 
-## Карта шахты, пока герой внутри.
-func in_mine() -> bool:
-	return game != null and Sites.MINE.has_point(game.my_pos)
+func region() -> String:
+	return World.region_at(game.my_pos) if game != null else "town"
 
 
 func _to_map(p: Vector2, inner: Rect2) -> Vector2:
-	if in_mine():
-		return inner.position + (p - Sites.MINE.position) / Sites.MINE.size * inner.size
-	return inner.position + p / World.size * inner.size
+	var r: Rect2 = World.region_rect(game.my_pos) if game != null else World.regions.town.rect
+	return inner.position + (p - r.position) / r.size * inner.size
 
 
-## Точка видна на текущей карте: в шахте — только то, что в шахте, снаружи — только поверхность.
+## Точка видна на карте, если она в той же локации, что и герой.
 func _shown(p: Vector2) -> bool:
-	return Sites.MINE.has_point(p) == in_mine()
+	return World.region_at(p) == region()
+
+
+func _ground(id: String) -> Texture2D:
+	if id == "mine":
+		return MINE_FLOOR
+	if not _tex.has(id):
+		_tex[id] = load(DIR + id + ".png") if id != "" else null
+	return _tex[id]
 
 
 func _draw() -> void:
 	var r := Rect2(Vector2.ZERO, size)
 	draw_style_box(_frame, r)
 	var inner := r.grow(-5)
-	if in_mine():
-		draw_texture_rect(MINE_FLOOR, inner, false, Color(1.2, 1.2, 1.3))
-		_draw_units(inner)
-		return
-	draw_texture_rect(GROUND, inner, false, Color(0.85, 0.85, 0.9))
-	var cave := Sites.CAVE
-	draw_rect(Rect2(_to_map(cave.position, inner), cave.size / World.size * inner.size), Color(0.72, 0.49, 0.82), false, 1.0)
-	var town := World.town
-	draw_rect(Rect2(_to_map(town.position, inner), town.size / World.size * inner.size), Color(0.95, 0.78, 0.42, 0.8), false, 1.0)
 	if game == null:
 		return
+	var id := region()
+	var rr: Rect2 = World.region_rect(game.my_pos)
+	var k := minf(inner.size.x / rr.size.x, inner.size.y / rr.size.y)      # без растяжения: пропорции локации
+	inner = Rect2(inner.get_center() - rr.size * k * 0.5, rr.size * k)
+	draw_rect(r.grow(-5), Color(0.05, 0.06, 0.06))
+	var tex := _ground(id)
+	if tex:
+		draw_texture_rect(tex, inner, false, Color(1.2, 1.2, 1.3) if id == "mine" else Color(0.9, 0.9, 0.95))
+	for e in World.exits:                                        # выходы: золотой треугольник к краю
+		if e.region != id:
+			continue
+		var c := _to_map(e.rect.get_center(), inner).clamp(inner.position + Vector2(3, 3), inner.end - Vector2(3, 3))
+		var d: Vector2 = {"top": Vector2.UP, "bottom": Vector2.DOWN, "left": Vector2.LEFT}.get(e.side, Vector2.RIGHT)
+		draw_colored_polygon(PackedVector2Array([c + d * 3, c - d * 2 + d.orthogonal() * 3, c - d * 2 - d.orthogonal() * 3]), Color(1, 0.85, 0.35))
 	var caches := Rules.Gifts.has_flag(game.me, "see_caches")
 	var ores := Rules.Gifts.has_flag(game.me, "see_ore")
 	if caches or ores:
 		for source in Sites.SOURCES:
-			if (source[0] == "chest" and caches) or (source[0] == "ore" and ores):
+			if ((source[0] == "chest" and caches) or (source[0] == "ore" and ores)) and _shown(source[2]):
 				draw_circle(_to_map(source[2], inner), 2.3, Color.GOLD if source[0] == "chest" else Color.SKY_BLUE)
-	if World.mine_open:                                          # вход в шахту — бирюзовый ромб у ворот
+	if World.mine_open and _shown(Sites.MINE_GATE):               # вход в шахту — бирюзовый ромб у ворот
 		var g := _to_map(Sites.MINE_GATE, inner)
 		draw_colored_polygon(PackedVector2Array([g + Vector2(0, -4), g + Vector2(4, 0), g + Vector2(0, 4), g + Vector2(-4, 0)]), Color.BLACK)
 		draw_colored_polygon(PackedVector2Array([g + Vector2(0, -3), g + Vector2(3, 0), g + Vector2(0, 3), g + Vector2(-3, 0)]), Color.AQUAMARINE)

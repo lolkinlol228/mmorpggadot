@@ -84,9 +84,7 @@ func _process(delta: float) -> void:
 		if Vector2(sp.x, sp.y).distance_to(game.my_pos) > 90.0:
 			game.ui.shop.close_all()
 			game.open_spot = -1
-	var bounds := Rect2(Vector2.ZERO, World.size)
-	if Sites.MINE.has_point(game.my_pos):
-		bounds = Sites.MINE
+	var bounds: Rect2 = World.region_rect(game.my_pos)            # камера не выходит за край локации
 	# область уже экрана — центрируем её, иначе камера прижимается к левому краю и герой уходит за правый
 	var view: Vector2 = game.get_viewport().get_visible_rect().size / game.camera.zoom
 	if bounds.size.x < view.x:

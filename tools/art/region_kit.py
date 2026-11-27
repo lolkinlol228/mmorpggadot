@@ -1,0 +1,112 @@
+"""Локация мира: холст земли + объекты, коллизии, выходы, подписи.
+
+Координаты внутри строителя локации — локальные (0..w, 0..h); в layout.json всё уходит
+в мировых координатах (локальные + origin). Деревья ставятся с отступом друг от друга и
+никогда не растут на дорогах, воде, камне и в оставленных полянах."""
+import math
+import random
+import numpy as np
+from paint import Canvas, erode
+
+PINES = ("pine", "pine", "pine_big", "pine_small")
+EXIT_DEPTH = 40           # глубина полосы перехода у края
+
+
+class Region:
+    def __init__(self, rid, name, sub, x, y, w, h, seed):
+        self.id, self.name, self.sub = rid, name, sub
+        self.ox, self.oy, self.w, self.h = x, y, w, h
+        self.c = Canvas(w, h, seed)
+        self.rnd = random.Random(seed + 5)
+        self.props, self.rects, self.circles = [], [], []
+        self.trees = []                     # локальные точки деревьев/кустов — для отступов
+        self.clear = []                     # (x, y, r) полян, где ничего не ставится
+        self.exits = []                     # (id, side, a, b, to_region, to_local, label)
+        self.labels = []                    # [text, x, y] мировые
+        self.extra = {}                     # зоны врагов и прочее для layout.zones
+
+    # ---------- координаты ----------
+    def g(self, x, y):
+        return int(x + self.ox), int(y + self.oy)
+
+    def rect_g(self):
+        return [self.ox, self.oy, self.w, self.h]
+
+    # ---------- объекты ----------
+    def prop(self, kind, x, y, col=None, local=True):
+        if local:
+            x, y = x + self.ox, y + self.oy
+        self.props.append({"k": kind, "x": int(x), "y": int(y)})
+        if col == "circle":
+            self.circles.append([int(x), int(y) - 3, 7])
+        elif col:
+            cx, cy, cw, ch = col
+            self.rects.append([int(x + cx), int(y + cy), cw, ch])
+        lx, ly = (x - self.ox, y - self.oy)
+        self.trees.append((lx, ly))
+
+    def label(self, text, x, y):
+        self.labels.append([text, *self.g(x, y)])
+
+    def keep_clear(self, x, y, r):
+        self.clear.append((x, y, r))
+
+    def free(self, x, y, spacing=18, margin=8):
+        if not (margin <= x < self.w - margin and 14 <= y < self.h - margin):
+            return False
+        if self.c.busy[int(y), int(x)]:
+            return False
+        if any(math.hypot(x - cx, y - cy) < r for cx, cy, r in self.clear):
+            return False
+        return not any(abs(x - tx) < spacing and abs(y - ty) < spacing * 0.75 for tx, ty in self.trees)
+
+    def scatter(self, n, density, kinds, spacing=18, col="circle"):
+        """n попыток; точка принимается с вероятностью density[y, x] (0..1)."""
+        for _ in range(n):
+            x, y = self.rnd.uniform(0, self.w), self.rnd.uniform(0, self.h)
+            if self.rnd.random() > density[int(y), int(x)] or not self.free(x, y, spacing):
+                continue
+            kind = self.rnd.choice(kinds)
+            c = col if kind.startswith("pine") or kind == "deadtree" else (-8, -5, 16, 5) if col else None
+            self.prop(kind, x, y, c)
+
+    def belt(self, depth=80, openings=(), kinds=PINES, step=17):
+        """Стена леса по краям: плотные ряды деревьев, разрывы — там, где выходы."""
+        for side in ("top", "bottom", "left", "right"):
+            length = self.w if side in ("top", "bottom") else self.h
+            for row in range(0, depth, 15):
+                for t in range(-10, length + 10, step):
+                    t2 = t + self.rnd.uniform(-5, 5) + (step / 2 if (row // 15) % 2 else 0)
+                    if any(s == side and a - 26 < t2 < b + 26 for s, a, b in openings):
+                        continue
+                    d = row + self.rnd.uniform(0, 10) + 12
+                    x, y = {"top": (t2, d), "bottom": (t2, self.h - d + 22), "left": (d - 6, t2),
+                            "right": (self.w - d + 6, t2)}[side]
+                    if not (2 <= x < self.w - 2 and 10 <= y < self.h + 18):
+                        continue
+                    y = min(y, self.h + 16)
+                    yy = min(int(y), self.h - 1)
+                    if self.c.busy[yy, int(x)] or any(abs(x - tx) < 11 and abs(y - ty) < 9 for tx, ty in self.trees):
+                        continue
+                    self.prop(self.rnd.choice(kinds), x, y, "circle")
+
+    def solid(self, mask, step=12, r=9):
+        """Непроходимая маска (вода, скала) → круги коллизий по сетке, у кромки остаётся мелководье."""
+        core = mask.copy()
+        for _ in range(r):
+            core = erode(core)
+        for gy in range(step // 2, self.h, step):
+            for gx in range(step // 2, self.w, step):
+                if core[gy, gx]:
+                    self.circles.append([gx + self.ox, gy + self.oy, r + 3])
+
+    def exit(self, eid, side, a, b, to_region, to_local, label):
+        self.exits.append((eid, side, a, b, to_region, to_local, label))
+
+    def exit_rect(self, side, a, b):
+        d = EXIT_DEPTH
+        return {"top": (a, 0, b - a, d), "bottom": (a, self.h - d, b - a, d),
+                "left": (0, a, d, b - a), "right": (self.w - d, a, d, b - a)}[side]
+
+    def water_mask(self):
+        return self.c.water

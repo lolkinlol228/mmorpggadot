@@ -83,11 +83,11 @@ func use_spot(pid: int, spot: Dictionary) -> String:
 			p.coins += reward
 			return "В тайнике: %s" % Items.format_coins(reward)
 		"cave":
-			host.talents.travel(pid, Sites.CAVE.position + Vector2(85, 20))
+			host.talents.travel(pid, Sites.CAVE_ENTER)
 			p.gift_dungeon_revived = false
 			return "Вы вошли в Пещеру эха."
 		"exit":
-			host.talents.travel(pid, Vector2(2010, 1400))
+			host.talents.travel(pid, Sites.CAVE_OUT)
 			return "Вы вышли из пещеры."
 		"camp":
 			p.visited.east = true

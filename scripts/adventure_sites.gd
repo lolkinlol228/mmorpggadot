@@ -1,32 +1,22 @@
 extends RefCounted
-## Точки добычи, два поселения и пещера на существующей карте.
+## Точки добычи, поселения, пещера и шахта. Точки на поверхности генерирует tools/art/regions.py
+## (scripts/world_points.gd); геометрию шахты читает tools/art/mine.py отсюда.
 
+const P := preload("res://scripts/world_points.gd")
 const MINE := Rect2(2600, 200, 900, 700)
 # Перемычки оставляют по одному проходу между четырьмя выработками.
 const MINE_WALLS := [Rect2(2850, 200, 18, 482), Rect2(2850, 758, 18, 142),
 	Rect2(3020, 200, 18, 338), Rect2(3020, 614, 18, 286),
 	Rect2(3270, 200, 18, 172), Rect2(3270, 448, 18, 452)]
-const MINE_GATE := Vector2(1648, 1100)
+const MINE_GATE := P.MINE_GATE
 const MINE_EXIT := Vector2(2650, 815)
-const CAVE := Rect2(2030, 1440, 330, 130)
-const CAMPS := {"ford": Vector2(1020, 1005), "east": Vector2(1585, 1080)}
+const CAVE := P.CAVE
+const CAVE_ENTER := P.CAVE_ENTER       # где герой оказывается в пещере
+const CAVE_OUT := P.CAVE_OUT           # где герой выходит в лес
+const CAMPS := P.CAMPS
 const CAMP_NAMES := {"ford": "Пепельный Брод", "east": "Пристань"}
-const SOURCES := [
-	["ore", "Рудная жила", Vector2(1310, 775)], ["ore", "Глубокая жила", Vector2(2240, 1480), 2],
-	["wood", "Древесина", Vector2(1830, 880)], ["wood", "Старая сосна", Vector2(2200, 800), 2],
-	["cloth", "Лён", Vector2(845, 654)], ["cloth", "Шёлк", Vector2(1900, 700), 2],
-	["fish", "Рыбалка", Vector2(1620, 1052)], ["fish", "Рыбалка", Vector2(900, 570), 2],
-	["herb", "Лечебные травы", Vector2(1980, 930)],
-	["chest", "Скрытый тайник", Vector2(2180, 1460)], ["chest", "Скрытый тайник", Vector2(1400, 660)],
-	["workshop", "Мастерская Горна", Vector2(931, 976)],
-	["cave", "Вход в пещеру", Vector2(2020, 1420)],
-	["exit", "Выход из пещеры", Vector2(2070, 1460)],
-	["camp", "Пристань", Vector2(1585, 1080)]
-]
-const HAZARDS := [
-	["cold", Vector2(1135, 405)], ["fire", Vector2(2270, 1510)], ["poison", Vector2(2120, 1500)],
-	["trap", Vector2(2330, 1500)]
-]
+const SOURCES := P.SOURCES
+const HAZARDS := P.HAZARDS
 
 
 ## Находит точку вне препятствий карты.
@@ -63,22 +53,31 @@ static func spots(world) -> Array:
 	return result
 
 
-## Участки дороги и волчьего леса.
+## На дороге (полилинии дорог из layout.json) и в Волчьем лесу.
+## Автозагрузка World (статические функции не видят её по имени, когда скрипт грузят тесты).
+static func _world() -> Node:
+	return (Engine.get_main_loop() as SceneTree).root.get_node("World")
+
+
 static func on_road(pos: Vector2) -> bool:
-	return Rect2(985, 680, 70, 490).has_point(pos) or Rect2(800, 1024, 1450, 52).has_point(pos)
+	for road in _world().zones.get("roads", []):
+		for i in road.size() - 1:
+			var a := Vector2(road[i][0], road[i][1])
+			var b := Vector2(road[i + 1][0], road[i + 1][1])
+			if pos.distance_to(Geometry2D.get_closest_point_to_segment(pos, a, b)) < 14.0:
+				return true
+	return false
 
 
 static func forest(pos: Vector2) -> bool:
-	return Rect2(1720, 680, 620, 700).has_point(pos) and not on_road(pos)
+	return _world().region_at(pos) == "forest" and not on_road(pos)
 
 
 static var _water_mask: Image
 
 
-## Вода — по маске реки из tools/art/world.py (доски моста в неё не входят).
+## Вода — по маске из tools/art/regions.py (доски моста в неё не входят).
 static func water(pos: Vector2) -> bool:
-	if not Rect2(1460, 0, 170, 1600).has_point(pos):                # вся река лежит в этой полосе
-		return false
 	if _water_mask == null:
 		_water_mask = (load("res://assets/custom/world/water_mask.png") as Texture2D).get_image()
 		if _water_mask.is_compressed():
@@ -91,4 +90,4 @@ static func water(pos: Vector2) -> bool:
 
 ## Стража защищает Брод и рыбацкую пристань.
 static func is_safe(world, pos: Vector2, margin: float = 0.0) -> bool:
-	return world.in_town(pos, margin) or pos.distance_to(CAMPS.east) <= 55.0
+	return world.in_town(pos, margin) or pos.distance_to(CAMPS.east) <= 110.0

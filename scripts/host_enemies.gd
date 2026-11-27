@@ -2,7 +2,6 @@ extends RefCounted
 ## Создание врагов, ИИ, смерть и выдача добычи на хосте.
 
 var host
-const LEASH := 300.0         # босс не отходит от логова дальше — иначе его уводят через полкарты
 const ROCK := {"cd": 3200, "min": 70.0, "max": 240.0, "delay": 600, "r": 34.0, "mult": 0.8}
 
 
@@ -24,7 +23,8 @@ func _boss_alive() -> bool:
 func spawn_enemy(kind: String) -> void:
 	var pos := World.random_spawn(kind)
 	if kind == "undead":
-		pos = host.Sites.open_point(World, host.Sites.CAVE.position + Vector2(randf_range(100, 305), randf_range(26, 103)))
+		var cave: Rect2 = host.Sites.CAVE
+		pos = host.Sites.open_point(World, cave.position + Vector2(randf_range(170, cave.size.x - 60), randf_range(80, cave.size.y - 80)))
 	spawn_at(kind, pos)
 
 
@@ -51,10 +51,10 @@ func _enemy_ai(delta: float) -> void:
 			continue                                        # оглушён (парирование): стоит и не бьёт
 		if e.kind == "golem":
 			rock_tick(e, k)
-			if _leash(e, k, delta):
-				continue
 		var target: int = host.enemy_gift_ai.target(e, k)
-		if target != -1:
+		if e.kind == "golem" and target == -1 and e.pos.distance_to(e.get("home", e.pos)) > 24.0:
+			_go_home(e, k, delta)                           # все ушли с арены — назад к центру круга
+		elif target != -1:
 			if e.kind == "golem":
 				throw_rock(e, host.players[target].pos, Time.get_ticks_msec())
 			host.enemy_gift_ai.engage(eid, target, k, delta)
@@ -66,26 +66,20 @@ func _enemy_ai(delta: float) -> void:
 			host._step(e, e.wander * k.speed * 0.35 * delta, k)
 
 
-## Увели слишком далеко — босс уходит домой и восстанавливает здоровье (бить в спину по дороге бесполезно).
-func _leash(e: Dictionary, k: Dictionary, delta: float) -> bool:
+## Босс живёт на своей арене и уйти с неё не может. Если на арене никого не осталось — идёт
+## к центру круга и там восстанавливает здоровье (сбежать, отлечиться и добить по кусочку нельзя).
+func _go_home(e: Dictionary, k: Dictionary, delta: float) -> void:
 	var home: Vector2 = e.get("home", e.pos)
-	if not e.get("returning", false) and e.pos.distance_to(home) <= LEASH:
-		return false
-	if not e.get("returning", false):
-		e.returning = true
-		host._all("c_announce", ["%s возвращается в логово." % Items.ENEMIES[e.kind].name, Color(0.8, 0.75, 0.6)])
 	var before: Vector2 = e.pos
 	var way: Vector2 = e.pos.direction_to(home)
 	for turn in [0.0, 0.8, -0.8, 1.6, -1.6]:                 # упёрся в дерево — обходит, а не телепортируется
 		host._step(e, way.rotated(turn) * float(k.speed) * 1.5 * delta, k)
 		if e.pos.distance_to(before) > 0.01:
 			break
-	if e.pos.distance_to(home) < 24.0:
-		e.returning = false
+	if e.pos.distance_to(home) <= 24.0 and int(e.hp) < int(e.max_hp):
 		e.erase("rock")
 		e.hp = e.max_hp
 		host._all("c_enemy_hit", [e.id, e.hp, 0, false])
-	return true
 
 
 ## Бросок камня в точку, где герой стоит сейчас: прилетает через 0,6 с — от него уходят движением.

@@ -16,6 +16,8 @@ var spots: Array = []
 var focused := -1
 var prompt: Label
 var t := 0.0
+var _portal_at := 0          # не чаще раза в 1,5 с — после прибытия герой стоит у края
+var _fade: ColorRect
 
 
 func _ready() -> void:
@@ -26,6 +28,41 @@ func _ready() -> void:
 	prompt.size = Vector2(140, 12)
 	prompt.visible = false
 	add_child(prompt)
+	for e in World.exits:                                    # подпись над каждым выходом: куда он ведёт
+		var l := Kit.label(_arrow(e.side) + " " + e.label, 9, Color(1, 0.9, 0.62))
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.size = Vector2(200, 12)
+		l.position = _exit_mark(e) + Vector2(-100, -34)
+		add_child(l)
+	var layer := CanvasLayer.new()
+	layer.layer = 90
+	add_child(layer)
+	_fade = ColorRect.new()
+	_fade.color = Color(0, 0, 0, 0)
+	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_fade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(_fade)
+
+
+static func _arrow(side: String) -> String:
+	return {"top": "↑", "bottom": "↓", "left": "←", "right": "→"}.get(side, "→")
+
+
+## Точка метки выхода: середина полосы, чуть внутрь локации.
+static func _exit_mark(e: Dictionary) -> Vector2:
+	var r: Rect2 = e.rect
+	match e.side:
+		"top": return Vector2(r.get_center().x, r.end.y + 6)
+		"bottom": return Vector2(r.get_center().x, r.position.y - 2)
+		"left": return Vector2(r.end.x + 10, r.get_center().y)
+	return Vector2(r.position.x - 10, r.get_center().y)
+
+
+## Переход между локациями: затемнение экрана (зовётся при дальнем телепорте).
+func fade_in() -> void:
+	_fade.color.a = 1.0
+	var tw := _fade.create_tween()
+	tw.tween_property(_fade, "color:a", 0.0, 0.45)
 
 
 func spot(i: int) -> Dictionary:
@@ -34,6 +71,10 @@ func spot(i: int) -> Dictionary:
 
 func _process(delta: float) -> void:
 	t += delta
+	var gate: Dictionary = World.exit_at(game.my_pos)        # дошёл до края по дороге — переход
+	if not gate.is_empty() and Time.get_ticks_msec() >= _portal_at and int(game.me.get("hp", 0)) > 0:
+		_portal_at = Time.get_ticks_msec() + 1500
+		game.adventure("portal", gate.id)
 	var best := -1
 	var best_d := RANGE
 	var mouse := get_global_mouse_position()
@@ -77,8 +118,14 @@ func _near_carcass() -> Vector2:
 func _draw() -> void:
 	var gate := Rect2(Sites.MINE_GATE - Vector2(22, 26), Vector2(44, 34))   # tools/art/mine.py: затоплен | открыт
 	draw_texture_rect_region(MINE_GATE, gate, Rect2(44 if World.mine_open else 0, 0, 44, 34))
-	draw_rect(Sites.CAVE, Color(0.13, 0.10, 0.20, 0.25))
-	draw_rect(Sites.CAVE, Color(0.46, 0.32, 0.58, 0.48), false, 2.0)
+	for e in World.exits:                                      # выход: светлая полоса и бегущие стрелки
+		var m := _exit_mark(e)
+		var dir: Vector2 = {"top": Vector2.UP, "bottom": Vector2.DOWN, "left": Vector2.LEFT}.get(e.side, Vector2.RIGHT)
+		var side := dir.orthogonal()
+		for k in 3:
+			var p: Vector2 = m + dir * (fmod(t * 14.0 + k * 9.0, 27.0) - 4.0)
+			var a := 0.75 - k * 0.2
+			draw_polyline(PackedVector2Array([p - dir * 5 + side * 6, p, p - dir * 5 - side * 6]), Color(1, 0.88, 0.5, a), 2.0)
 	for id in game.adventure_marks:
 		var p: Vector2 = game.adventure_marks[id]
 		var pet := str(id).begins_with("pet_")

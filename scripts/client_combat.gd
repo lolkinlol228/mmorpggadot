@@ -154,7 +154,9 @@ func c_hp(pid: int, hp: int, max_hp: int, dealt: int) -> void:
 
 
 func c_teleport(pos: Vector2, blink: bool) -> void:
-	if blink:
+	if World.region_at(pos) != World.region_at(game.my_pos):   # другая локация — затемнение, а не вспышка
+		game.interact.fade_in()
+	elif blink:
 		game.fx.burst(game.my_pos + Vector2(0, -12), Color(0.6, 0.75, 1.0), 14, false)
 		game.fx.burst(pos + Vector2(0, -12), Color(0.8, 0.9, 1.0), 14, false)
 	game.my_pos = pos

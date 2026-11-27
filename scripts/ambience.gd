@@ -111,7 +111,7 @@ func _fireflies() -> void:
 
 
 func _leaves() -> void:
-	var w: Array = World.zones.wolf
+	var w: Array = World.zones.get("leaves", World.zones.wolf)
 	var centre := Vector2((w[0] + w[2]) / 2.0, (w[1] + w[3]) / 2.0)
 	var ext := Vector2((w[2] - w[0]) / 2.0 + 40, (w[3] - w[1]) / 2.0 + 40)
 	for col in [Color(0.35, 0.5, 0.3), Color(0.55, 0.42, 0.25)]:
@@ -128,7 +128,10 @@ func _leaves() -> void:
 
 
 func _butterflies() -> void:
-	for spot in [Vector2(480, 1060), Vector2(1020, 1240), Vector2(700, 760)]:
+	var spots := [Vector2(1100, 1260), Vector2(600, 980)]              # у пруда и полей города + луга
+	for s in World.zones.get("butterflies", []):
+		spots.append(Vector2(s[0], s[1]))
+	for spot in spots:
 		for col in [Color(1, 1, 1), Color(1, 0.85, 0.35)]:
 			var p := _particles(spot, Vector2(150, 90), 6, 6.0, col)
 			p.gravity = Vector2.ZERO

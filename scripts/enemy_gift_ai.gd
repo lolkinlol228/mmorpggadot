@@ -15,8 +15,8 @@ func target(enemy: Dictionary, stats: Dictionary) -> int:
 		var p: Dictionary = host.players[pid]
 		if p.hp <= 0 or Sites.is_safe(World, p.pos):
 			continue
-		if Sites.MINE.has_point(p.pos) != Sites.MINE.has_point(enemy.pos):
-			continue
+		if World.region_at(p.pos) != World.region_at(enemy.pos):
+			continue                                    # враг видит только тех, кто в его локации
 		if Sites.MINE.has_point(enemy.pos) and Sites.mine_wall_between(enemy.pos, p.pos):
 			continue
 		if (enemy.kind == "undead") != Sites.CAVE.has_point(p.pos):

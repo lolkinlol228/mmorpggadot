@@ -179,7 +179,6 @@ def gear_on_body(g):
 def build_world(preview_path=None):
     from PIL import Image
     import props
-    import world
     pdir = OUT / "props"
     pdir.mkdir(parents=True, exist_ok=True)
     sprites = dict(props.PROPS)
@@ -193,24 +192,10 @@ def build_world(preview_path=None):
             props25d.shadow_of(img).save(pdir / f"{name}_shadow.png")
             meta[name] = True
     (pdir / "shadows.json").write_text(json.dumps(meta), encoding="utf-8")
-    ground, lay = world.build(OUT / "world")
-    full = ground.convert("RGBA")
-    for p in lay["props"]:
-        if p["k"] in meta:
-            sh = props25d.shadow_of(sprites[p["k"]])
-            full.alpha_composite(sh, (p["x"] - sprites[p["k"]].width // 2, p["y"] - sh.height))
-    for p in lay["props"]:
-        s = sprites[p["k"]]
-        full.alpha_composite(s, (p["x"] - s.width // 2, p["y"] - s.height))
-    full.crop((1000, 720, 1640, 1080)).save(OUT / "world" / "menu_bg.png")   # town gate, road, bridge
-    if preview_path:
-        full.resize((W_ // 2, H_ // 2), Image.NEAREST).save(preview_path.replace(".png", "_map.png"))
-        town = full.crop((700, 740, 1340, 1240))
-        town.resize((town.width * 2, town.height * 2), Image.NEAREST).save(preview_path.replace(".png", "_town.png"))
-    print("world props", len(lay["props"]), "rects", len(lay["rects"]), "circles", len(lay["circles"]))
+    import regions                                    # земля локаций, layout.json, точки мира
+    regions.main()
 
 
-W_, H_ = 2400, 1600
 
 
 def main():

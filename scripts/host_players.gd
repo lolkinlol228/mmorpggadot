@@ -71,6 +71,8 @@ func update_pos(pos: Vector2, facing: Vector2) -> void:
 	host.talents.movement(p, pos)
 	if p.pos.distance_squared_to(pos) > 0.01:
 		p.moved_at = Time.get_ticks_msec()
+	if World.region_at(pos) != World.region_at(p.pos):
+		return                                              # между локациями — только через выход
 	if host.Sites.MINE.has_point(p.pos):
 		if not host.Sites.MINE.has_point(pos) or World.blocked(pos, 5.0) or host.Sites.mine_wall_between(p.pos, pos):
 			return
@@ -108,6 +110,16 @@ func _players_tick(delta: float) -> void:
 			p.hp = mini(p.max_hp, p.hp + amount)
 			host._all("c_hp", [pid, p.hp, p.max_hp, 0])
 	host.skills.res_tick(delta)
+
+
+## Переход в другую локацию: герой стоит в полосе выхода (запас — на задержку сети).
+func portal(pid: int, id: String) -> void:
+	var p: Dictionary = host.players[pid]
+	for e in World.exits:
+		if e.id == id and e.rect.grow(48.0).has_point(p.pos):
+			p.erase("work")
+			host.talents.travel(pid, e.to)
+			return
 
 
 ## Принимает локальную позицию героя хоста перед обновлением мира.

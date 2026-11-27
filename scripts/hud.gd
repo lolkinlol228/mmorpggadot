@@ -337,22 +337,14 @@ func _process(delta: float) -> void:
 		_show_banner(z[0], z[1])
 
 
+## Название и подзаголовок локации — баннер при входе и подпись у мини-карты.
 func _zone_of(p: Vector2) -> Array:
-	if preload("res://scripts/adventure_sites.gd").MINE.has_point(p):
-		return ["Затопленная шахта", "в глубине слышен звон"]
-	var zs: Dictionary = World.zones
-	if World.in_town(p, 0.0):
-		return ["Пепельный Брод", "безопасный город"]
-	var s: Array = zs.slime
-	if pow((p.x - s[0]) / (s[2] * 1.4), 2) + pow((p.y - s[1]) / (s[3] * 1.4), 2) < 1.0:
-		return ["Слизневая топь", "слабые монстры · для новичков"]
-	var g: Array = zs.golem
-	if p.distance_to(Vector2(g[0], g[1])) < 200:
-		return ["Круг Голема", "опасно · здесь пробуждается босс"]
-	var w: Array = zs.wolf
-	if p.x > w[0] - 40 and p.y > w[1] - 40 and p.x < w[2] + 40 and p.y < w[3] + 40:
-		return ["Волчий лес", "волки · держись группой"]
-	return ["Дикие земли", ""]
+	var id := World.region_at(p)
+	if id == "":
+		return ["", ""]
+	if id == "forest" and p.distance_to(preload("res://scripts/adventure_sites.gd").CAMPS.east) < 110.0:
+		return ["Пристань", "лагерь у моста · здесь безопасно"]
+	return [World.regions[id].name, World.regions[id].sub]
 
 
 func _show_banner(title: String, sub: String) -> void:

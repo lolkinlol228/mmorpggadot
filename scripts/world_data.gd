@@ -1,6 +1,7 @@
 extends Node
-## Карта из tools/art/world.py: размеры, зоны, коллизии (прямоугольники и круги).
-## Коллизии разложены по сетке 128 px, чтобы проверка была быстрой.
+## Мир из отдельных локаций (tools/art/regions.py): у каждой своя земля, границы и выходы.
+## Пройти можно только внутри локации; между локациями переходят через выходы (exits).
+## Коллизии (прямоугольники и круги) разложены по сетке 128 px, чтобы проверка была быстрой.
 
 const LAYOUT := "res://assets/custom/world/layout.json"
 const MINE_LAYOUT := "res://assets/custom/world/mine.json"   # tools/art/mine.py: фонари и предметы шахты
@@ -15,6 +16,8 @@ var size := Vector2(2400, 1600)
 var spawn := Vector2(1020, 1005)
 var town := Rect2()
 var zones := {}
+var regions := {}    # id -> {"id", "name", "sub", "rect": Rect2}
+var exits: Array = []  # {"id", "region", "rect": Rect2, "to": Vector2, "label", "side"}
 var props: Array = []
 var night := 0.0     # 0 — день, 1 — ночь (ставит ambience.gd)
 var _grid := {}      # Vector2i -> Array of [type, data]
@@ -31,6 +34,12 @@ func _ready() -> void:
 	var t: Array = zones.town
 	town = Rect2(t[0], t[1], t[2] - t[0], t[3] - t[1])
 	props = data.props
+	for r in zones.get("regions", []):
+		regions[r.id] = {"id": r.id, "name": r.name, "sub": r.sub, "rect": Rect2(r.rect[0], r.rect[1], r.rect[2], r.rect[3])}
+	regions["mine"] = {"id": "mine", "name": "Затопленная шахта", "sub": "в глубине слышен звон", "rect": Sites.MINE}
+	for e in zones.get("exits", []):
+		exits.append({"id": e.id, "region": e.region, "rect": Rect2(e.rect[0], e.rect[1], e.rect[2], e.rect[3]),
+			"to": Vector2(e.to[0], e.to[1]), "label": e.label, "side": e.side})
 	var sites := preload("res://scripts/adventure_sites.gd")
 	zones.interact.append({"kind": "market", "x": 1100, "y": 1010, "h": 22, "label": "Рынок"})
 	zones.interact.append({"kind": "market", "x": sites.CAMPS.east.x + 30, "y": sites.CAMPS.east.y, "h": 22, "label": "Рынок"})
@@ -83,9 +92,31 @@ func blocked(p: Vector2, r: float) -> bool:
 		return _hits_grid(p, r)
 	if not mine_open and p.distance_to(Sites.MINE_GATE) < 13.0 + r:
 		return true
-	if p.x < 28 or p.y < 28 or p.x > size.x - 28 or p.y > size.y - 28:
-		return true
+	var region := region_at(p)
+	if region == "" or not regions[region].rect.grow(-maxf(8.0, r)).has_point(p):
+		return true                                     # за краем локации — пустота
 	return _hits_grid(p, r)
+
+
+## Локация, в которой точка ("" — вне всех).
+func region_at(p: Vector2) -> String:
+	for id in regions:
+		if regions[id].rect.has_point(p):
+			return id
+	return ""
+
+
+func region_rect(p: Vector2) -> Rect2:
+	var id := region_at(p)
+	return regions[id].rect if id != "" else Rect2(Vector2.ZERO, size)
+
+
+## Выход, в полосе которого стоит точка, или пустой словарь.
+func exit_at(p: Vector2) -> Dictionary:
+	for e in exits:
+		if e.rect.has_point(p):
+			return e
+	return {}
 
 
 func _hits_grid(p: Vector2, r: float) -> bool:
@@ -133,6 +164,6 @@ func random_spawn(kind: String) -> Vector2:
 			_:
 				var z: Array = zones.golem
 				p = Vector2(z[0], z[1]) + Vector2.from_angle(randf() * TAU) * randf() * 40.0
-		if not blocked(p, 12.0):
+		if not blocked(p, 12.0) and p.distance_to(Sites.CAMPS.east) > 170.0:   # не у костра Пристани
 			return p
 	return Vector2(zones.golem[0], zones.golem[1])
