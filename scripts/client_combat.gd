@@ -85,6 +85,8 @@ func c_enemy_hit(eid: int, hp: int, dmg: int, crit: bool) -> void:
 	var v = game.enemy_views.get(eid)
 	if v:
 		v.hp = hp
+		if dmg <= 0:
+			return
 		v.flash()
 		skill_fx.game = game
 		skill_fx.enemy_hit(v, crit)

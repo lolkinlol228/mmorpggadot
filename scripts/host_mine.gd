@@ -136,6 +136,8 @@ func call_reinforcements(pos: Vector2) -> void:
 
 func brain(e: Dictionary, target: int, stats: Dictionary, delta: float, now: int) -> void:
 	var phase: String = e.get("phase", "")
+	if e.kind == "warden":
+		host.host_enemies.rock_tick(e, stats)
 	if now < int(e.get("stun_until", 0)):
 		interrupt(e, -1, now)
 		e.phase = ""
@@ -183,6 +185,8 @@ func brain(e: Dictionary, target: int, stats: Dictionary, delta: float, now: int
 			host._all("c_shot", [e.pos, player.pos, "arcane", 0.0])
 			host._hurt_player(target, stats.dmg, e.id, "ranged")
 	elif dist > stats.radius + 16:
+		if e.kind == "warden":
+			host.host_enemies.throw_rock(e, player.pos, now)
 		host._step(e, dir * speed * delta, stats)
 	elif e.cd <= 0:
 		e.phase = "windup"

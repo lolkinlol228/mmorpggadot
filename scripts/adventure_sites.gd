@@ -72,8 +72,20 @@ static func forest(pos: Vector2) -> bool:
 	return Rect2(1720, 680, 620, 700).has_point(pos) and not on_road(pos)
 
 
+static var _water_mask: Image
+
+
+## Вода — по маске реки из tools/art/world.py (доски моста в неё не входят).
 static func water(pos: Vector2) -> bool:
-	return Rect2(1410, 660, 165, 690).has_point(pos) and not on_road(pos)
+	if not Rect2(1460, 0, 170, 1600).has_point(pos):                # вся река лежит в этой полосе
+		return false
+	if _water_mask == null:
+		_water_mask = (load("res://assets/custom/world/water_mask.png") as Texture2D).get_image()
+		if _water_mask.is_compressed():
+			_water_mask.decompress()
+	var x := clampi(int(pos.x), 0, _water_mask.get_width() - 1)
+	var y := clampi(int(pos.y), 0, _water_mask.get_height() - 1)
+	return _water_mask.get_pixel(x, y).r > 0.5
 
 
 

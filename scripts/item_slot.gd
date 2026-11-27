@@ -36,7 +36,8 @@ func _init() -> void:
 func set_item(it, mark := false) -> void:
 	item = it if (it is Dictionary and not it.is_empty()) else null
 	marked = mark
-	tooltip_text = "item" if item != null else ""
+	# текст зависит от самой вещи: Tips перестраивает подсказку, когда в ячейке оказался другой предмет
+	tooltip_text = "item:%d" % hash(item) if item != null else ""
 	queue_redraw()
 
 

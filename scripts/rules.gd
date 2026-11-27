@@ -33,15 +33,25 @@ const MIN_DMG_TAKEN := 0.15         # все множители защиты в�
 # следующий удар героя — ответный, сильнее. Удачное парирование снова готово почти сразу.
 const PARRY := {"window": 0.3, "cd": 3.0, "cost": 20.0, "stun": 1.0, "riposte": 1.5, "riposte_time": 2.0, "rage": 10.0}
 
-# Раса — внешность, небольшой бонус к характеристикам и пассивка. Умения даёт класс.
+# Раса — внешность, бонус к характеристикам, пассивка и склонность: suits — классы, которым раса
+# подходит (показываются при создании героя), weapon_dmg — прибавка урона своим оружием,
+# skill_power — прибавка к урону умений. Играть можно любым классом; склонность лишь помогает.
 const RACES := {
-	"human": {"name": "Человек", "stats": {"str": 1, "agi": 1, "vit": 1, "spi": 1}, "passive": "Опыт +10%", "xp_mult": 1.1},
-	"elf": {"name": "Эльф", "stats": {"agi": 2, "spi": 2}, "passive": "Шанс крита +5%", "crit": 0.05},
-	"dwarf": {"name": "Дварф", "stats": {"vit": 3, "str": 1, "def": 1}, "passive": "Броня +3", "armor": 3},
-	"orc": {"name": "Орк", "stats": {"str": 3, "vit": 1}, "passive": "Урон +10%", "dmg_mult": 1.1},
-	"undead": {"name": "Нежить", "stats": {"vit": 2, "spi": 2}, "passive": "Регенерация здоровья ×2", "regen_mult": 2.0},
-	"felin": {"name": "Кошколюд", "stats": {"agi": 3, "str": 1, "spd": 1}, "passive": "Скорость бега +10%", "speed_mult": 1.1},
-	"goblin": {"name": "Гоблин", "stats": {"agi": 2, "spi": 2, "luk": 2}, "passive": "Монет с врагов +30%", "coin_mult": 1.3},
+	"human": {"name": "Человек", "stats": {"str": 1, "agi": 1, "vit": 1, "spi": 1}, "passive": "Опыт +10%", "xp_mult": 1.1,
+		"suits": []},
+	"elf": {"name": "Эльф", "stats": {"agi": 2, "int": 2, "spi": 1},
+		"passive": "Крит +5% · урон умений +10% · лук, посох и жезл +10%", "crit": 0.05, "skill_power": 0.1,
+		"weapon_dmg": {"bow": 0.1, "staff": 0.1, "wand": 0.1}, "suits": ["mage", "ranger", "priest"]},
+	"dwarf": {"name": "Дварф", "stats": {"vit": 3, "str": 1, "def": 1}, "passive": "Броня +3 · молот и топор +10%", "armor": 3,
+		"weapon_dmg": {"hammer": 0.1, "axe": 0.1}, "suits": ["warrior", "paladin"]},
+	"orc": {"name": "Орк", "stats": {"str": 3, "vit": 1}, "passive": "Урон +10% · топор +10%", "dmg_mult": 1.1,
+		"weapon_dmg": {"axe": 0.1}, "suits": ["warrior", "rogue"]},
+	"undead": {"name": "Нежить", "stats": {"vit": 1, "spi": 2, "int": 1}, "passive": "Регенерация здоровья ×2 · урон умений +6%",
+		"regen_mult": 2.0, "skill_power": 0.06, "suits": ["mage", "priest"]},
+	"felin": {"name": "Кошколюд", "stats": {"agi": 3, "str": 1, "spd": 1}, "passive": "Скорость бега +10% · кинжал и лук +10%",
+		"speed_mult": 1.1, "weapon_dmg": {"dagger": 0.1, "bow": 0.1}, "suits": ["rogue", "ranger"]},
+	"goblin": {"name": "Гоблин", "stats": {"agi": 2, "spi": 2, "luk": 2}, "passive": "Монет с врагов +30% · кинжал +10%",
+		"coin_mult": 1.3, "weapon_dmg": {"dagger": 0.1}, "suits": ["rogue"]},
 }
 
 const RES_NAMES := {"mana": "Мана", "rage": "Ярость", "energy": "Энергия"}
@@ -162,6 +172,14 @@ func skill_reach(sk: Dictionary) -> float:
 	return 0.0
 
 
+## «Подходит: Маг, Следопыт» — для экрана создания и окна героя.
+func suits_text(race: String) -> String:
+	var names := PackedStringArray()
+	for c in RACES.get(race, RACES.human).get("suits", []):
+		names.append(CLASSES[c].name)
+	return "Подходит любому классу" if names.is_empty() else "Склонность: " + ", ".join(names)
+
+
 func race_of(p: Dictionary) -> Dictionary:
 	return RACES.get(str(p.get("look", {}).get("race", "human")), RACES.human)
 
@@ -267,7 +285,9 @@ func damage(p: Dictionary) -> float:
 ## Урон до применения даров.
 func base_damage(p: Dictionary) -> float:
 	var fists := 4.0 if not p.get("equip", {}).has("weapon") and Gifts.has_flag(p, "fists") else 0.0
-	return (4.0 + fists + _gear_sum(p, "dmg") + stat(p, "str") * STAT_PER.str_dmg) * float(race_of(p).get("dmg_mult", 1.0))
+	var weapon: Dictionary = p.get("equip", {}).get("weapon", {})
+	var affinity := float(race_of(p).get("weapon_dmg", {}).get(Items.art_base(str(weapon.get("base", ""))), 0.0)) if not weapon.is_empty() else 0.0
+	return (4.0 + fists + _gear_sum(p, "dmg") + stat(p, "str") * STAT_PER.str_dmg) * float(race_of(p).get("dmg_mult", 1.0)) * (1.0 + affinity)
 
 
 func crit_chance(p: Dictionary) -> float:
@@ -309,7 +329,7 @@ func extra(p: Dictionary, s: String) -> int:
 
 ## Прибавка к урону умений от Интеллекта.
 func skill_power(p: Dictionary) -> float:
-	return extra(p, "int") * STAT_PER.int_skill
+	return extra(p, "int") * STAT_PER.int_skill + float(race_of(p).get("skill_power", 0.0))
 
 
 ## Множитель крита до даров: ×2 и Удача.

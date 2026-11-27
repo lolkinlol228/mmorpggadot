@@ -2,6 +2,8 @@ extends RefCounted
 ## Создание врагов, ИИ, смерть и выдача добычи на хосте.
 
 var host
+const LEASH := 300.0         # босс не отходит от логова дальше — иначе его уводят через полкарты
+const ROCK := {"cd": 3200, "min": 70.0, "max": 240.0, "delay": 600, "r": 34.0, "mult": 0.8}
 
 
 func _count(kind: String) -> int:
@@ -30,7 +32,7 @@ func spawn_at(kind: String, pos: Vector2) -> int:
 	var k: Dictionary = Items.ENEMIES[kind]
 	var eid = host._nid()
 	host.enemies[eid] = {"id": eid, "kind": kind, "pos": pos, "hp": k.hp, "max_hp": k.hp, "cd": 0.0,
-		"wander": Vector2.ZERO, "wander_t": 0.0}
+		"wander": Vector2.ZERO, "wander_t": 0.0, "home": pos}
 	host._all("c_enemy_spawn", [[eid, kind, pos, k.hp, k.hp]])
 	return eid
 
@@ -47,8 +49,14 @@ func _enemy_ai(delta: float) -> void:
 			continue
 		if int(e.get("stun_until", 0)) > Time.get_ticks_msec():
 			continue                                        # оглушён (парирование): стоит и не бьёт
+		if e.kind == "golem":
+			rock_tick(e, k)
+			if _leash(e, k, delta):
+				continue
 		var target: int = host.enemy_gift_ai.target(e, k)
 		if target != -1:
+			if e.kind == "golem":
+				throw_rock(e, host.players[target].pos, Time.get_ticks_msec())
 			host.enemy_gift_ai.engage(eid, target, k, delta)
 		else:
 			e.wander_t -= delta
@@ -56,6 +64,50 @@ func _enemy_ai(delta: float) -> void:
 				e.wander_t = randf_range(1.5, 4.0)
 				e.wander = Vector2.from_angle(randf() * TAU) if randf() < 0.6 else Vector2.ZERO
 			host._step(e, e.wander * k.speed * 0.35 * delta, k)
+
+
+## Увели слишком далеко — босс уходит домой и восстанавливает здоровье (бить в спину по дороге бесполезно).
+func _leash(e: Dictionary, k: Dictionary, delta: float) -> bool:
+	var home: Vector2 = e.get("home", e.pos)
+	if not e.get("returning", false) and e.pos.distance_to(home) <= LEASH:
+		return false
+	if not e.get("returning", false):
+		e.returning = true
+		host._all("c_announce", ["%s возвращается в логово." % Items.ENEMIES[e.kind].name, Color(0.8, 0.75, 0.6)])
+	var before: Vector2 = e.pos
+	host._step(e, e.pos.direction_to(home) * float(k.speed) * 1.5 * delta, k)
+	if e.pos.distance_to(before) < 0.01:
+		e.pos = home                                        # застрял об угол — просто вернуть
+	if e.pos.distance_to(home) < 24.0:
+		e.returning = false
+		e.erase("rock")
+		e.hp = e.max_hp
+		host._all("c_enemy_hit", [e.id, e.hp, 0, false])
+	return true
+
+
+## Бросок камня в точку, где герой стоит сейчас: прилетает через 0,6 с — от него уходят движением.
+## Бьёт тех, кто держится на расстоянии, — босса больше нельзя безнаказанно расстреливать на бегу.
+func throw_rock(e: Dictionary, point: Vector2, now: int) -> void:
+	var d: float = e.pos.distance_to(point)
+	if e.has("rock") or d < ROCK.min or d > ROCK.max or now < int(e.get("rock_at", 0)):
+		return
+	e.rock_at = now + ROCK.cd
+	e.rock = {"pos": point, "at": now + ROCK.delay}
+	host._all("c_shot", [e.pos, point, "rock", 0.0])
+
+
+## Камень долетел: урон всем в круге падения.
+func rock_tick(e: Dictionary, k: Dictionary) -> void:
+	if not e.has("rock") or Time.get_ticks_msec() < int(e.rock.at):
+		return
+	var point: Vector2 = e.rock.pos
+	e.erase("rock")
+	host._all("c_world_pulse", [point, ROCK.r, Color(0.62, 0.5, 0.38)])
+	for pid in host.players.keys():
+		var p: Dictionary = host.players[pid]
+		if p.hp > 0 and p.pos.distance_to(point) <= ROCK.r:
+			host._hurt_player(pid, maxi(1, roundi(float(k.dmg) * ROCK.mult)), e.id, "ranged")
 
 
 func _step(e: Dictionary, d: Vector2, k: Dictionary) -> void:

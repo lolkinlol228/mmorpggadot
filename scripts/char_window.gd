@@ -228,7 +228,8 @@ func refresh(me: Dictionary) -> void:
 	var an := PackedStringArray()
 	for k in c.armor:
 		an.append(Items.KIND_NAMES[k])
-	head.tooltip_text = "%s\nОружие: %s\nБроня: %s\nРаса: %s" % [c.role, ", ".join(wn), ", ".join(an), r.passive]
+	head.tooltip_text = "%s\nОружие: %s\nБроня: %s\nРаса: %s\n%s" % [c.role, ", ".join(wn), ", ".join(an), r.passive,
+		Rules.suits_text(str(me.get("look", {}).get("race", "human")))]
 	warn.visible = Rules.heavy_caster(me)
 	warn.tooltip_text = "Латы мешают колдовать: умения дороже на 30%, мана восстанавливается вдвое медленнее"
 	_show_gifts(Gifts.ids(me))

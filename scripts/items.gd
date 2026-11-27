@@ -128,19 +128,19 @@ const SHINY_CHANCE := 0.001          # "сияющая" версия любог�
 const BOSS_UNIQUE_CHANCE := 0.0025   # уникальный предмет босса: ~1% за убийство голема
 
 const ENEMIES := {
-	"shell": {"name": "Панцирник", "hp": 85, "dmg": 15, "speed": 53.0, "radius": 16.0,
+	"shell": {"name": "Панцирник", "hp": 85, "dmg": 19, "speed": 62.0, "radius": 16.0,
 		"aggro": 142.0, "cooldown": 2.4, "color": Color.SLATE_GRAY},
-	"ringer": {"name": "Звонарь", "hp": 48, "dmg": 5, "speed": 61.0, "radius": 12.0,
+	"ringer": {"name": "Звонарь", "hp": 48, "dmg": 8, "speed": 61.0, "radius": 12.0,
 		"aggro": 146.0, "cooldown": 2.5, "color": Color.GOLDENROD},
-	"warden": {"name": "Колокольный Страж", "hp": 1600, "dmg": 23, "speed": 53.0, "radius": 30.0,
+	"warden": {"name": "Колокольный Страж", "hp": 1600, "dmg": 30, "speed": 66.0, "radius": 30.0,
 		"aggro": 190.0, "cooldown": 2.8, "color": Color.DARK_GOLDENROD},
-	"undead": {"name": "Пещерный мертвец", "hp": 58, "dmg": 10, "speed": 75.0, "radius": 15.0,
+	"undead": {"name": "Пещерный мертвец", "hp": 58, "dmg": 14, "speed": 95.0, "radius": 15.0,
 		"aggro": 180.0, "cooldown": 1.6, "color": Color(0.5, 0.75, 0.55)},
-	"slime": {"name": "Слизень", "hp": 24, "dmg": 4, "speed": 70.0, "radius": 14.0,
+	"slime": {"name": "Слизень", "hp": 24, "dmg": 6, "speed": 82.0, "radius": 14.0,
 		"aggro": 260.0, "cooldown": 1.0, "color": Color(0.3, 0.62, 0.55)},
-	"wolf": {"name": "Волк", "hp": 40, "dmg": 7, "speed": 115.0, "radius": 15.0,
+	"wolf": {"name": "Волк", "hp": 40, "dmg": 10, "speed": 132.0, "radius": 15.0,
 		"aggro": 320.0, "cooldown": 0.9, "color": Color(0.55, 0.55, 0.62)},
-	"golem": {"name": "Каменный Голем", "hp": 900, "dmg": 18, "speed": 55.0, "radius": 34.0,
+	"golem": {"name": "Каменный Голем", "hp": 900, "dmg": 26, "speed": 78.0, "radius": 34.0,
 		"aggro": 420.0, "cooldown": 1.4, "color": Color(0.55, 0.43, 0.32)},
 }
 

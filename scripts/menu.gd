@@ -342,7 +342,7 @@ func _apply_look() -> void:
 	var st := []
 	for s in r.stats:
 		st.append("%s +%d" % [Rules.STAT_NAMES[s], r.stats[s]])
-	race_info.text = "%s\n%s" % [", ".join(st), r.passive]
+	race_info.text = "%s\n%s\n%s" % [", ".join(st), r.passive, Rules.suits_text(look.race)]
 	doll.look = look
 	_refresh_fate()                           # кукла держит стартовое оружие класса
 	Save.store_look(look)

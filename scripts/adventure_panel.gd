@@ -87,19 +87,23 @@ func _workshop_page(p: Dictionary) -> void:
 	var weapon: Dictionary = p.equip.get("weapon", {})
 	if p.quests.step >= 2 and not weapon.is_empty():
 		var forge := preload("res://scripts/weapon_forge.gd")
-		_header("Перековка · " + Items.display_name(weapon))
-		rows.add_child(Kit.label("Одно свойство за один осколок ядра", 9, Kit.DIM))
+		var shards := Relics.count(p.inv, "golem_shard")
+		_header("Перековка оружия · " + Items.display_name(weapon))
+		_note("Горн вкуёт в надетое оружие одно особое свойство на выбор. Цена — 1 осколок ядра голема "
+			+ "(у тебя: %d, падают с Каменного Голема). Свойство остаётся на этом оружии; " % shards
+			+ "другое можно выковать позже за новый осколок — старое заменится.")
 		for key in forge.OPTIONS[Items.style_of(weapon)]:
 			var active: bool = key == weapon.get("forge")
-			add_action(("✓ " if active else "") + forge.NAMES[key], "forge", key, not active and Relics.count(p.inv, "golem_shard") > 0)
+			add_action(("✓ " if active else "") + forge.NAMES[key], "forge", key, not active and shards > 0, _icon("golem_shard"))
+			_note("   " + forge.DESC[key])
 	_header("Инструмент")
 	var wear := float(tools.get("wear", 0.0))
 	rows.add_child(Kit.label("Тир %d · износ %.1f / %d" % [int(tools.get("tier", 1)), wear, int(Professions.MAX_WEAR)], 9,
 		Color(1.0, 0.55, 0.45) if wear >= Professions.MAX_WEAR * 0.7 else Kit.TEXT))
-	add_action("Починить · 12 мед.", "repair", "", coins >= 12 and wear > 0.0)
+	add_action("Починить · 12 мед.", "repair", "", coins >= 12 and wear > 0.0, _icon("hammer"))
 	if int(tools.get("tier", 1)) < 2:
 		add_action("Улучшить до тира 2 · 40 мед., руда %d/4" % int(stock.get("ore", 0)), "make", "tool",
-			coins >= 40 and int(stock.get("ore", 0)) >= 4)
+			coins >= 40 and int(stock.get("ore", 0)) >= 4, Items.icon_at(MAT_ICONS.ore))
 	_header("Материалы")
 	var flow := HFlowContainer.new()
 	flow.custom_minimum_size = Vector2(268, 0)
@@ -119,18 +123,18 @@ func _workshop_page(p: Dictionary) -> void:
 		var recipe: Array = Professions.RECIPES[base]
 		var need := int(recipe[2])
 		var have := int(stock.get(recipe[1], 0))
-		add_action("%s · %s %d/%d" % [Items.BASES[base].name, Professions.NAMES[recipe[1]], have, need], "make", base, have >= need)
+		add_action("%s · %s %d/%d" % [Items.BASES[base].name, Professions.NAMES[recipe[1]], have, need], "make", base, have >= need, _icon(base))
 		if FINE.has(recipe[1]):
 			var top := int(stock.get(FINE[recipe[1]], 0))
 			var rich := int(stock.get("rich_" + str(recipe[1]), 0))
 			if top >= need or rich >= need:
 				var mat: String = FINE[recipe[1]] if top >= need else "rich_" + str(recipe[1])
-				add_action("   ↳ из: %s (%d)" % [Professions.NAMES[mat], maxi(top, rich)], "make", base + ":fine")
+				add_action("   ↳ из: %s (%d)" % [Professions.NAMES[mat], maxi(top, rich)], "make", base + ":fine", true, _icon(base))
 	_relic_section(p, "Компоненты (из трофеев)", Relics.COMPONENTS)
 	_relic_section(p, "Реликвии", Relics.RELICS)
 	if Relics.count(p.inv, "recipe_scrap") > 0:
 		_header("Рецепты")
-		add_action("Собрать рецепт реликвии (случайный)", "relic", "scrap", Relics.can_make(p, "scrap"))
+		add_action("Собрать рецепт реликвии (случайный)", "relic", "scrap", Relics.can_make(p, "scrap"), _icon("recipe_scrap"))
 		var need := Kit.label("   " + Relics.need_text(p, "scrap", Professions.NAMES), 9, Kit.DIM)
 		rows.add_child(need)
 	var known: Array = p.get("recipes", [])
@@ -149,17 +153,17 @@ func _workshop_page(p: Dictionary) -> void:
 	if not gear.is_empty():
 		_header("Разобрать на материалы")
 		for item in gear:
-			add_action(Items.display_name(item), "salvage", item.uid)
+			add_action(Items.display_name(item), "salvage", item.uid, true, Items.icon(item))
 	if int(stock.get("gem", 0)) > 0:
 		for item in gear:
 			if Items.slot_of(item) == "weapon" and not item.get("socketed", false):
-				add_action("Вставить самоцвет: " + Items.display_name(item), "make", "gem:" + str(item.uid))
+				add_action("Вставить самоцвет: " + Items.display_name(item), "make", "gem:" + str(item.uid), true, Items.icon_at(MAT_ICONS.gem))
 	if Gifts.has_flag(p, "transmute"):
 		_header("Преобразование (дар)")
 		for key in stock:
 			if Professions.NAMES.has("rich_" + str(key)):
 				add_action("5 × %s → %s" % [Professions.NAMES[key], Professions.NAMES["rich_" + str(key)]], "transmute", key,
-					int(stock[key]) >= 5)
+					int(stock[key]) >= 5, Items.icon_at(MAT_ICONS.get(key, Vector2i(1, 17))))
 
 
 ## Цепочка реликвий: по строке на рецепт — название, есть/нужно; кнопка активна, когда всего хватает.
@@ -178,7 +182,7 @@ func _relic_section(p: Dictionary, title: String, table: Dictionary) -> void:
 			shown = true
 		var b: Dictionary = Items.BASES[key]
 		var lock := "" if Relics.knows(p, key) else " [нет рецепта]"
-		add_action("%s%s%s" % ["★ " if b.get("relic", false) else "", b.name, lock], "relic", key, Relics.can_make(p, key))
+		add_action("%s%s%s" % ["★ " if b.get("relic", false) else "", b.name, lock], "relic", key, Relics.can_make(p, key), _icon(key))
 		var need := Kit.label("   " + Relics.need_text(p, key, Professions.NAMES), 9, Kit.DIM)
 		need.autowrap_mode = TextServer.AUTOWRAP_WORD
 		need.custom_minimum_size = Vector2(268, 0)
@@ -205,9 +209,25 @@ func _header(text: String) -> void:
 	rows.add_child(Kit.label(text, 9, Kit.GOLD))
 
 
+## Иконка предмета по его базе (оружие — из своего листа, остальное — из общего).
+func _icon(base: String) -> Texture2D:
+	return Items.icon({"base": base, "rarity": 0}) if Items.BASES.has(base) else null
+
+
+## Пояснение мелким текстом с переносом по ширине окна.
+func _note(text: String) -> void:
+	var l := Kit.label(text, 9, Kit.DIM)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD
+	l.custom_minimum_size = Vector2(268, 0)
+	rows.add_child(l)
+
+
 ## Выдаёт кнопку, отправляющую только идентификатор действия. Неактивна, если не хватает ресурсов.
-func add_action(label: String, operation: String, arg: String = "", enabled: bool = true) -> void:
+func add_action(label: String, operation: String, arg: String = "", enabled: bool = true, ic: Texture2D = null) -> void:
 	var b := Kit.button(label, func(): game.adventure(operation, arg))
 	b.disabled = not enabled
+	if ic != null:
+		b.icon = ic
+		b.add_theme_constant_override("icon_max_width", 16)
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	rows.add_child(b)

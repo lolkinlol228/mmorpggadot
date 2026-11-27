@@ -87,6 +87,14 @@ func _process(delta: float) -> void:
 	var bounds := Rect2(Vector2.ZERO, World.size)
 	if Sites.MINE.has_point(game.my_pos):
 		bounds = Sites.MINE
+	# область уже экрана — центрируем её, иначе камера прижимается к левому краю и герой уходит за правый
+	var view: Vector2 = game.get_viewport().get_visible_rect().size / game.camera.zoom
+	if bounds.size.x < view.x:
+		bounds.position.x = bounds.get_center().x - view.x * 0.5
+		bounds.size.x = view.x
+	if bounds.size.y < view.y:
+		bounds.position.y = bounds.get_center().y - view.y * 0.5
+		bounds.size.y = view.y
 	game.camera.limit_left = int(bounds.position.x)
 	game.camera.limit_top = int(bounds.position.y)
 	game.camera.limit_right = int(bounds.end.x)

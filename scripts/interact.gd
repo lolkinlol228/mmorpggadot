@@ -6,6 +6,8 @@ extends Node2D
 const Sites := preload("res://scripts/adventure_sites.gd")
 const Kit := preload("res://scripts/ui_kit.gd")
 const MINE_GATE := preload("res://assets/custom/world/mine_gate.png")
+const WOLF := preload("res://assets/custom/wolf.png")   # туша: первый кадр волка, лежит на боку
+const SKIN_RANGE := 60.0                                 # host_professions.field разделывает в 64 px
 const RANGE := 40.0
 const ICONS := {"market": Vector2i(13, 12),"bank": "coin", "shop": Vector2i(0, 10), "board": "!", "talk": Vector2i(1, 4)}
 
@@ -47,14 +49,29 @@ func _process(delta: float) -> void:
 			best_d = d
 			best = i
 	focused = best
+	var carcass := _near_carcass()
 	if focused >= 0:
 		var s: Dictionary = spots[focused]
 		prompt.text = "[E] " + s.label
 		prompt.position = Vector2(s.x - 70, s.y - float(s.h) - 26)
 		prompt.visible = true
+	elif carcass != Vector2.INF:                               # E без цели рядом — разделать тушу
+		prompt.text = "[E] Снять шкуру"
+		prompt.position = carcass + Vector2(-70, -30)
+		prompt.visible = true
 	else:
 		prompt.visible = false
 	queue_redraw()
+
+
+## Ближайшая туша волка в досягаемости или Vector2.INF.
+func _near_carcass() -> Vector2:
+	var best := Vector2.INF
+	for id in game.adventure_marks:
+		var p: Vector2 = game.adventure_marks[id]
+		if str(id).begins_with("hide_") and p.distance_to(game.my_pos) <= SKIN_RANGE and p.distance_to(game.my_pos) < best.distance_to(game.my_pos):
+			best = p
+	return best
 
 
 func _draw() -> void:
@@ -65,9 +82,16 @@ func _draw() -> void:
 	for id in game.adventure_marks:
 		var p: Vector2 = game.adventure_marks[id]
 		var pet := str(id).begins_with("pet_")
-		draw_circle(p, 7.0 if pet else 5.0, Color.AQUAMARINE if pet else Color.SADDLE_BROWN)
 		if pet:
+			draw_circle(p, 7.0, Color.AQUAMARINE)
 			draw_circle(p, 3.0, Color.BISQUE)
+			continue
+		# туша волка: тёмное пятно под ней и сам волк кверху лапами, приглушённый
+		draw_set_transform(p + Vector2(0, 2), 0, Vector2(1, 0.45))
+		draw_circle(Vector2.ZERO, 15.0, Color(0.32, 0.08, 0.08, 0.45))
+		draw_set_transform(p + Vector2(0, -6), 0, Vector2(1, -1))
+		draw_texture_rect_region(WOLF, Rect2(-20, -13, 40, 26), Rect2(0, 0, 40, 26), Color(0.62, 0.55, 0.55))
+		draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
 	if Rules.Gifts.has_flag(game.me, "see_traps"):
 		for hazard in Sites.HAZARDS:
 			if hazard[0] == "trap":
