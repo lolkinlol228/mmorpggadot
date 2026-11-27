@@ -103,6 +103,25 @@ class Region:
     def exit(self, eid, side, a, b, to_region, to_local, label):
         self.exits.append((eid, side, a, b, to_region, to_local, label))
 
+    def future(self, eid, side, a, b, label):
+        """Закрытый путь к будущей локации: дорога до края, завал поперёк и табличка.
+        Когда локация появится — заменить на exit(...) и убрать вызов future()."""
+        self.exits.append((eid, side, a, b, None, None, label))
+        mid, d = (a + b) / 2, 58
+        horiz = side in ("top", "bottom")
+        edge = {"top": d, "bottom": self.h - d + 10, "left": d, "right": self.w - d}[side]
+        self.keep_clear(*((mid, edge) if horiz else (edge, mid)), 70)
+        for k, off in (("fence_long", -24), ("fence_long", 14), ("crate", -46), ("barrel", 40), ("rock", 0)):
+            x, y = (mid + off, edge + (6 if k == "rock" else 0)) if horiz else (edge, mid + off)
+            if not horiz and k == "fence_long":
+                k = "fence"
+            self.prop(k, x, y, (-20, -5, 40, 6) if horiz else (-8, -14, 16, 28))
+        if horiz:
+            sx, sy = mid + 34, (edge + 30 if side == "top" else edge - 26)
+        else:
+            sx, sy = edge + (30 if side == "left" else -30), mid + 30
+        self.prop("signpost", sx, sy, (-3, -3, 6, 3))
+
     def exit_rect(self, side, a, b):
         d = EXIT_DEPTH
         return {"top": (a, 0, b - a, d), "bottom": (a, self.h - d, b - a, d),

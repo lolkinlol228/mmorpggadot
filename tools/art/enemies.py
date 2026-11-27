@@ -210,3 +210,40 @@ def warden(frame: int):
     c.px(15, 49 + b, 14, (0, 0, 1), DRIP)
     c.px(42, 48 + b, 14, (0, 0, 1), DRIP)
     return c.render()
+
+
+BONE = Mat((196, 190, 168), tex=tex_noise(0.35, 41))
+BONE_DARK = Mat((132, 126, 110), tex=tex_noise(0.35, 42))
+SHROUD = Mat((84, 78, 92), tex=tex_noise(0.6, 43))
+SHROUD_DARK = Mat((56, 50, 64), tex=tex_noise(0.6, 44))
+GRAVE_EYE = Mat((170, 255, 150), emissive=True)
+GRAVE_EYE_HI = Mat((236, 255, 220), emissive=True)
+
+
+def undead(frame: int):
+    """Пещерный мертвец: сгорбленный скелет в рваном саване, тянет костлявые руки вперёд (смотрит влево)."""
+    c = Canvas(26, 32)
+    sw = 1 if frame else -1                                  # руки качаются, тело чуть оседает
+    b = frame
+    c.capsule(12, 22, 10, 30, 1.3, BONE_DARK, z=-3)          # ноги-кости
+    c.capsule(16, 22, 17, 30, 1.3, BONE, z=-2)
+    c.sphere(15, 19 + b, 6.5, 8, SHROUD, z=0)                # саван
+    for x, y in ((10, 27), (13, 28), (17, 27), (20, 26)):    # рваный подол
+        c.cone(x, 23 + b, y + b, 1.6, SHROUD_DARK, z=1)
+    c.sphere(14, 13 + b, 4.6, 3.2, BONE, z=1)                # рёбра в прорехе савана
+    for y in (12, 14):
+        _line(c, 11, y + b, 17, y + b, 6, BONE_DARK, n=6)
+    c.capsule(12, 12 + b, 3 + sw, 15 + b, 1.1, BONE, z=5)    # руки вперёд
+    c.capsule(15, 13 + b, 5 - sw, 18 + b, 1.0, BONE_DARK, z=-1)
+    c.sphere(2 + sw, 15 + b, 1.6, 1.4, BONE, z=6)            # кисти
+    c.sphere(4 - sw, 18 + b, 1.4, 1.3, BONE_DARK, z=-1)
+    c.sphere(10, 7 + b, 4.2, 4.4, BONE, z=3)                 # череп
+    c.sphere(12, 5 + b, 4.6, 3.2, SHROUD_DARK, z=4, keep=lambda x, y: y <= 5 + b)   # клок капюшона
+    c.sphere(8, 10 + b, 2.6, 1.6, BONE_DARK, z=4)            # челюсть
+    eye = GRAVE_EYE_HI if frame else GRAVE_EYE
+    c.px(8, 7 + b, 9, (0, 0, 1), eye)
+    c.px(10, 7 + b, 9, (0, 0, 1), GRAVE_EYE)
+    c.px(7, 10 + b, 9, (0, 0, 1), MOUTH)
+    c.px(9, 10 + b, 9, (0, 0, 1), MOUTH)
+    c.occlude(0, 29, 25, 31, 0.5)
+    return c.render()

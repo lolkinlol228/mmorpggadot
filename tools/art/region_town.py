@@ -26,7 +26,7 @@ def build():
     c.grass([(50, 72, 50), (57, 81, 55), (63, 88, 59)])
     north = L([(1020, 850), (1020, 760), (1000, 690), (1000, 600)])
     east = L([(1240, 1010), (1380, 1012), (1480, 1004)])
-    west = L([(800, 1060), (660, 1062), (520, 1066)])
+    west = L([(800, 1060), (660, 1062), (480, 1066)])
     for pts in (north, east, west):
         c.road(pts)
     # поля и ферма на западе
@@ -59,7 +59,8 @@ def build():
     _outskirts(r, pond)
     r.keep_clear(520, 60, 60)
     r.keep_clear(930, 410, 60)
-    r.belt(depth=75, openings=[("top", 470, 570), ("right", 370, 450)])
+    r.future("town_w", "left", 430, 500, "Западный тракт · ур. 12+ · путь закрыт")
+    r.belt(depth=75, openings=[("top", 470, 570), ("right", 370, 450), ("left", 430, 500)])
     r.scatter(900, np.where(c.busy | c.water, 0.0, 0.05).astype(np.float32), ["pine", "pine_small", "bush", "bush_berry", "rock"])
     r.solid(pond)
     r.exit("town_n", "top", 470, 570, "meadow", (800, 1030), "Тихие луга · ур. 1–3")

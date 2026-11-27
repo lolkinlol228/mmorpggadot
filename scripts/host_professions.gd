@@ -206,6 +206,7 @@ func finish_gather(pid: int, job: Dictionary) -> String:
 		p.tools.wear = minf(MAX_WEAR, float(p.tools.wear) + host.gifts.factor(pid, "tool_wear"))
 	if job.kind == "ore":
 		gain_xp(pid, "mining", 10)
+		host.host_players.journey(pid, "ore")
 	var gained := PackedStringArray()
 	for key in additions:
 		gained.append("%s ×%d" % [NAMES[key], additions[key]])

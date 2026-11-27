@@ -28,7 +28,8 @@ def meadow():
                 [(800, 640), (620, 664), (450, 700)],                        # на ферму
                 [(800, 640), (720, 540), (640, 500)],                        # к краю топи
                 [(800, 640), (930, 520), (1120, 410), (1290, 300)],         # к руинам дозора
-                [(800, 640), (1000, 690), (1250, 720)]):                     # к скалам с рудой
+                [(800, 640), (1000, 690), (1250, 720)],                      # к скалам с рудой
+                [(1290, 300), (1250, 150), (1240, 0)]):                      # на Северный перевал (закрыт)
         c.road(pts, width=24)
     farm = c.field(170, 610, 420, 800)
     ruin = c.ellipse(1330, 250, 105, 90)
@@ -64,7 +65,8 @@ def meadow():
     for spot in ((800, 1030, 70), (800, 640, 60), (1330, 250, 120), (450, 720, 60), (1250, 720, 50)):
         r.keep_clear(*spot)
     dens = np.where(c.busy | c.water | marsh, 0.0, 0.05 + 0.5 * (c.noise(120, 13) > 0.68)).astype(np.float32)
-    r.belt(depth=80, openings=[("bottom", 740, 860)])
+    r.future("meadow_n", "top", 1200, 1280, "Северный перевал · ур. 8–12 · путь закрыт")
+    r.belt(depth=80, openings=[("bottom", 740, 860), ("top", 1200, 1280)])
     r.scatter(2600, dens, ["pine", "pine_small", "pine", "bush", "bush_berry", "rock"])
     r.scatter(400, np.where(marsh & ~c.busy & ~c.water, 0.15, 0.0).astype(np.float32), ["bush", "deadtree", "mushrooms"], col=None)
     r.solid(c.water)
@@ -92,7 +94,8 @@ def forest():
     for pts in ([(0, 660), (420, 660), (700, 630), (900, 560)],
                 [(900, 560), (1100, 420), (1350, 260), (1560, 120), (1600, 0)],
                 [(900, 560), (1050, 760), (1300, 950), (1500, 1120), (1550, 1150)],
-                [(430, 680), (470, 800), (520, 850)]):                     # к воротам шахты
+                [(430, 680), (470, 800), (520, 850)],                      # к воротам шахты
+                [(1270, 690), (1500, 640), (1800, 625)]):                  # в Гнилые топи (закрыто)
         c.road(pts, width=24)
     c.river([(240, -20), (275, 320), (235, 700), (285, 1050), (250, 1320)], 76, bridge=(636, 684))   # после дорог: доски моста поверх
     den = c.ellipse(1160, 680, 120, 80, wobble=0.4, seed=6)                  # логово стаи
@@ -123,7 +126,8 @@ def forest():
         r.keep_clear(*spot)
     grove = c.noise(110, 12) > 0.52                                          # рощи и прогалины, а не сплошная стена
     dens = np.where(c.busy | c.water, 0.0, np.where(deep & grove, 0.5, np.where(deep, 0.07, 0.05))).astype(np.float32)
-    r.belt(depth=95, openings=[("left", 620, 700), ("top", 1550, 1650)])
+    r.future("forest_e", "right", 585, 665, "Гнилые топи · ур. 6–9 · путь закрыт")
+    r.belt(depth=95, openings=[("left", 620, 700), ("top", 1550, 1650), ("right", 585, 665)])
     r.scatter(5200, dens, PINES, spacing=22)
     r.scatter(300, np.where(deep & ~grove & ~c.busy, 0.25, 0.0).astype(np.float32), ["deadtree"], spacing=60)
     r.scatter(600, np.where(deep & ~c.busy, 0.2, 0.0).astype(np.float32), ["mushrooms", "stump", "log"], col=None, spacing=14)

@@ -12,7 +12,10 @@ static func sanitize(raw: Variant) -> Dictionary:
 	var count := 0
 	if step < 5 and (raw.get("count") is int or raw.get("count") is float):
 		count = clampi(int(raw.count), 0, GOALS[step] - 1)
-	return {"step": step, "count": count, "golem": raw.get("golem") == true}
+	# «Путь героя» (journey.gd) хранится здесь же; ветераны, уже победившие Голема, его не проходят
+	var journey: int = clampi(int(raw.journey), 0, 8) if raw.get("journey") is float or raw.get("journey") is int else (8 if raw.get("golem") == true else 0)
+	var jcount: int = clampi(int(raw.jcount), 0, 99) if raw.get("jcount") is float or raw.get("jcount") is int else 0
+	return {"step": step, "count": count, "golem": raw.get("golem") == true, "journey": journey, "jcount": jcount}
 
 
 static func progress(q: Dictionary, event: String) -> bool:

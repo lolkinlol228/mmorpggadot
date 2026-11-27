@@ -1,0 +1,77 @@
+extends SceneTree
+## «Путь героя» и мир из локаций: шаги цепочки, сохранение, маршрут к цели через переходы,
+## закрытые пути к будущим локациям и раскладка локаций.
+
+const Journey := preload("res://scripts/journey.gd")
+const Quest := preload("res://scripts/mine_quest.gd")
+const Sites := preload("res://scripts/adventure_sites.gd")
+
+var failures := 0
+var checks := 0
+
+
+func check(ok: bool, label: String) -> void:
+	checks += 1
+	if not ok:
+		failures += 1
+		print("FAIL: ", label)
+
+
+func _initialize() -> void:
+	call_deferred("_run")                                  # автозагрузка World должна успеть прочитать карту
+
+
+func _run() -> void:
+	var world: Node = root.get_node("World")
+	var p := {"quests": Quest.sanitize({}), "level": 1, "visited": {}}
+	check(Journey.step(p.quests) == 0 and Journey.objective(p.quests).contains("Тихие луга"), "Новый герой начинает с выхода на луга")
+	check(Journey.progress(p, "slime").is_empty(), "Чужое событие не засчитывается")
+	check(Journey.progress(p, "enter_meadow")[0] > 0 and Journey.step(p.quests) == 1, "Вход на луга закрывает шаг")
+	for i in 4:
+		check(Journey.progress(p, "slime") == [0, 0], "Слизень %d/5 — только счётчик" % (i + 1))
+	check(Journey.objective(p.quests).contains("(4/5)"), "Счётчик виден в цели")
+	check(Journey.progress(p, "slime")[0] > 0 and Journey.step(p.quests) == 2, "Пятый слизень закрывает шаг")
+	Journey.progress(p, "ore")
+	check(Journey.progress(p, "level").is_empty(), "Уровень 1 не закрывает шаг «3-й уровень»")
+	p.level = 3
+	check(not Journey.progress(p, "check").is_empty() and Journey.step(p.quests) == 4, "Достигнут 3-й уровень")
+	p.visited.east = true
+	check(not Journey.progress(p, "wolf").is_empty() and Journey.step(p.quests) == 5, "Уже бывал на Пристани — шаг закрыт сразу")
+	var saved := Quest.sanitize(JSON.parse_string(JSON.stringify(p.quests)))
+	check(saved.journey == 5 and saved.jcount == 0, "Прогресс переживает сохранение")
+	check(Quest.sanitize({"golem": true}).journey == Journey.STEPS.size(), "Ветеран, победивший Голема, путь не проходит")
+	check(Journey.objective({"journey": Journey.STEPS.size()}) == "", "Пройденный путь не показывает цель")
+
+	# маршрут: из города к Голему — через восточный выход, из леса — через северный
+	var spawn: Vector2 = world.spawn
+	var golem := Journey.target(world, {"journey": 7})
+	check(world.region_at(golem) == "arena", "Цель «Голем» — на арене")
+	var first := Journey.waypoint(world, spawn, golem)
+	check(world.exit_at(first).get("id", "") == "town_e", "Из города к Голему — через восточные ворота")
+	var in_forest := Journey.waypoint(world, Sites.CAMPS.east, golem)
+	check(world.exit_at(in_forest).get("id", "") == "forest_n", "Из леса к Голему — через северную тропу")
+	check(Journey.waypoint(world, golem + Vector2(30, 0), golem) == golem, "На арене стрелка ведёт прямо к цели")
+	var ore := Journey.target(world, {"journey": 2})
+	check(world.region_at(ore) == "meadow" and world.exit_at(Journey.waypoint(world, spawn, ore)).get("id", "") == "town_n", "К руде — через северные ворота")
+
+	# каждый открытый выход ведёт в свободную точку другой локации, закрытые — никуда не ведут
+	var locked := 0
+	for e in world.exits:
+		if e.locked:
+			locked += 1
+			check(world.exit_at(e.rect.get_center()).is_empty(), "Закрытый путь %s не переносит" % e.id)
+			continue
+		var dest: String = world.region_at(e.to)
+		check(dest != "" and dest != e.region and not world.blocked(e.to, 6.0), "Выход %s ведёт в свободную точку" % e.id)
+		check(world.exit_at(e.to).is_empty(), "После перехода %s герой не стоит в выходе" % e.id)
+	check(locked == 3, "Три закрытых пути к будущим локациям")
+	for id in world.regions:
+		for other in world.regions:
+			if id < other:
+				check(not world.regions[id].rect.grow(50).intersects(world.regions[other].rect), "Локации %s и %s не пересекаются" % [id, other])
+	check(world.blocked(Vector2(1500, 1500), 6.0), "Между локациями — пустота")
+	check(world.region_at(Sites.CAVE_ENTER) == "cave" and world.region_at(Sites.CAVE_OUT) == "forest", "Вход и выход пещеры")
+	check(world.region_at(Sites.MINE_GATE) == "forest", "Ворота шахты — в лесу у Пристани")
+
+	print("OK: путь героя и локации — %d проверок" % checks if failures == 0 else "FAIL: %d из %d" % [failures, checks])
+	quit(int(failures > 0))

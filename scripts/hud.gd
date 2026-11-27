@@ -19,6 +19,7 @@ var hp_text: Label
 var coin_icons: Array = []
 var coin_labels: Array = []
 var zone_label: Label
+var quest_label: Label       # текущая цель «Пути героя» (или шахты) под мини-картой
 var chat_log: RichTextLabel
 var chat_input: LineEdit
 var zone_banner: Label
@@ -157,6 +158,11 @@ func _build_minimap() -> void:
 	zone_label = Kit.label("", 9, Kit.GOLD)
 	zone_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(zone_label)
+	quest_label = Kit.label("", 9, Color(1, 0.92, 0.6))
+	quest_label.autowrap_mode = TextServer.AUTOWRAP_WORD
+	quest_label.custom_minimum_size = Vector2(132, 0)
+	quest_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(quest_label)
 
 
 func _build_chat() -> void:
@@ -293,6 +299,11 @@ func refresh(me: Dictionary) -> void:
 		coin_labels[d].text = str(split[d]) + " "
 	face_tex.atlas = CharBaker.bake(me.equip, me.get("look", {}))
 	death.visible = int(me.hp) <= 0
+	var q: Dictionary = me.get("quests", {})
+	var goal := preload("res://scripts/journey.gd").objective(q)
+	if goal == "" and me.get("mine_open", false) and int(q.get("step", 0)) < 5:
+		goal = preload("res://scripts/mine_quest.gd").objective(q)
+	quest_label.text = ("◆ Цель: " + goal) if goal != "" else ""
 	var lvl := int(me.get("level", 1))
 	lvl_label.text = str(lvl) + ("+" if int(me.get("points", 0)) > 0 else "")
 	lvl_label.add_theme_color_override("font_color", Kit.GOLD if int(me.get("points", 0)) > 0 else Color.WHITE)

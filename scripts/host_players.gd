@@ -1,6 +1,7 @@
 extends RefCounted
 ## Жизненный цикл героя, позиции, восстановление здоровья и ресурсов.
 
+const Journey := preload("res://scripts/journey.gd")
 var host
 
 
@@ -112,13 +113,33 @@ func _players_tick(delta: float) -> void:
 	host.skills.res_tick(delta)
 
 
+## «Путь героя»: засчитать событие, выдать награду шага и сказать следующую цель.
+func journey(pid: int, event: String) -> void:
+	var p: Dictionary = host.players.get(pid, {})
+	if p.is_empty() or not p.has("quests"):
+		return
+	var reward: Array = Journey.progress(p, event)
+	if reward.is_empty():
+		return
+	if int(reward[0]) > 0 or int(reward[1]) > 0:                 # шаг закрыт ([0, 0] — только счётчик)
+		p.coins += int(reward[0])
+		host._to(pid, "c_announce", ["Цель выполнена! +%s, +%d опыта" % [Items.format_coins(int(reward[0])), int(reward[1])], Color(1, 0.85, 0.4)])
+		var next := Journey.objective(p.quests)
+		host._to(pid, "c_announce", ["Новая цель: " + next.get_slice(" · ", 1) if next != "" else "Путь героя пройден! Дальше — шахта: расспроси Рыбака на Пристани.", Color(1, 0.92, 0.6)])
+		if int(reward[1]) > 0:
+			host.skills.give_xp(pid, int(reward[1]))
+		journey(pid, "check")                               # следующий шаг мог быть уже выполнен (уровень, Пристань)
+	host._send_self(pid)
+
+
 ## Переход в другую локацию: герой стоит в полосе выхода (запас — на задержку сети).
 func portal(pid: int, id: String) -> void:
 	var p: Dictionary = host.players[pid]
 	for e in World.exits:
-		if e.id == id and e.rect.grow(48.0).has_point(p.pos):
+		if e.id == id and not e.locked and e.rect.grow(48.0).has_point(p.pos):
 			p.erase("work")
 			host.talents.travel(pid, e.to)
+			journey(pid, "enter_" + World.region_at(e.to))
 			return
 
 

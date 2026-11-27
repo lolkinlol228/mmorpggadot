@@ -1,0 +1,107 @@
+extends RefCounted
+## «Путь героя» — сквозная цепочка целей через все локации: куда идти и зачем.
+## Прогресс лежит в герое (quests.journey / quests.jcount), считает его только хост.
+## Цель на экране — строка под мини-картой и стрелка у героя (точка или выход в нужную локацию).
+
+const Sites := preload("res://scripts/adventure_sites.gd")
+
+## event — что засчитывается; goal — сколько раз; at — куда вести (регион или точка);
+## coins/xp — награда за шаг. Шаг "level" засчитывается, когда герой достиг goal-го уровня.
+const STEPS := [
+	{"text": "Выйди через северные ворота на Тихие луга", "event": "enter_meadow", "goal": 1, "at": "meadow", "coins": 10, "xp": 20},
+	{"text": "Победи слизней на Слизневой топи", "event": "slime", "goal": 5, "at": "slime", "coins": 20, "xp": 40},
+	{"text": "Добудь руду у скал на лугах (E у жилы)", "event": "ore", "goal": 1, "at": "ore", "coins": 20, "xp": 30},
+	{"text": "Окрепни: достигни 3-го уровня", "event": "level", "goal": 3, "at": "slime", "coins": 30, "xp": 0},
+	{"text": "Через восточные ворота — в Волчий лес. Найди Пристань за мостом", "event": "camp", "goal": 1, "at": "camp", "coins": 30, "xp": 50},
+	{"text": "Победи волков в Волчьем лесу", "event": "wolf", "goal": 5, "at": "den", "coins": 50, "xp": 90},
+	{"text": "Найди Круг Голема — тропа на северо-восток леса", "event": "enter_arena", "goal": 1, "at": "arena", "coins": 30, "xp": 60},
+	{"text": "Победи Каменного Голема (лучше с друзьями)", "event": "golem", "goal": 1, "at": "golem", "coins": 100, "xp": 200},
+]
+
+
+static func step(q: Dictionary) -> int:
+	return clampi(int(q.get("journey", 0)), 0, STEPS.size())
+
+
+static func done(q: Dictionary) -> bool:
+	return step(q) >= STEPS.size()
+
+
+## Строка цели для HUD.
+static func objective(q: Dictionary) -> String:
+	if done(q):
+		return ""
+	var s: Dictionary = STEPS[step(q)]
+	var count := " (%d/%d)" % [int(q.get("jcount", 0)), s.goal] if int(s.goal) > 1 and s.event != "level" else ""
+	return "%d/%d · %s%s" % [step(q) + 1, STEPS.size(), s.text, count]
+
+
+## Хост: засчитывает событие. Возвращает награду шага [монеты, опыт] или [] — если шаг не закрыт.
+static func progress(p: Dictionary, event: String) -> Array:
+	var q: Dictionary = p.quests
+	if done(q):
+		return []
+	var s: Dictionary = STEPS[step(q)]
+	if s.event == "level":
+		if int(p.get("level", 1)) < int(s.goal):
+			return []
+	elif s.event == "camp" and p.get("visited", {}).has("east"):
+		pass                                                   # уже бывал на Пристани — шаг закрыт сразу
+	elif s.event != event:
+		return []
+	else:
+		q.jcount = int(q.get("jcount", 0)) + 1
+		if int(q.jcount) < int(s.goal):
+			return [0, 0]
+	q.journey = step(q) + 1
+	q.jcount = 0
+	return [int(s.coins), int(s.xp)]
+
+
+## Точка, куда вести героя сейчас (Vector2.INF — некуда).
+static func target(world, q: Dictionary) -> Vector2:
+	if done(q):
+		return Vector2.INF
+	match str(STEPS[step(q)].at):
+		"meadow": return world.regions.meadow.rect.get_center()
+		"arena": return world.regions.arena.rect.get_center()
+		"slime": return Vector2(world.zones.slime[0], world.zones.slime[1])
+		"ore": return Sites.SOURCES[0][2]
+		"camp": return Sites.CAMPS.east
+		"den":
+			var w: Array = world.zones.wolf
+			return Vector2((w[0] + w[2]) / 2.0, (w[1] + w[3]) / 2.0)
+		"golem": return Vector2(world.zones.golem[0], world.zones.golem[1])
+	return Vector2.INF
+
+
+## Куда идти из точки from к цели: сама цель, если она в этой же локации, иначе — выход,
+## с которого начинается кратчайший путь по переходам между локациями.
+static func waypoint(world, from: Vector2, goal: Vector2) -> Vector2:
+	if goal == Vector2.INF:
+		return goal
+	var here: String = world.region_at(from)
+	var there: String = world.region_at(goal)
+	if here == there or here == "" or there == "":
+		return goal
+	var first := {}                                            # регион -> первый выход на пути к нему
+	var queue := [here]
+	while not queue.is_empty():
+		var r: String = queue.pop_front()
+		for e in world.exits:
+			if e.locked or e.region != r:
+				continue
+			var nxt: String = world.region_at(e.to)
+			if nxt == here or first.has(nxt):
+				continue
+			first[nxt] = first.get(r, e)
+			if nxt == there:
+				return first[nxt].rect.get_center()
+			queue.append(nxt)
+	match here:                                                # из пещеры и шахты выходят через точку, а не край
+		"cave":
+			for s in Sites.SOURCES:
+				if s[0] == "exit":
+					return s[2]
+		"mine": return Sites.MINE_EXIT
+	return Vector2.INF

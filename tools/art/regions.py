@@ -19,8 +19,20 @@ SIZE = (3600, 3700)
 MINE_GATE_NOTE = "ворота шахты в лагере Пристань"
 
 
+def check_layout(regions):
+    """Локации не накладываются друг на друга и на шахту (зазор 100 px) и лежат внутри SIZE.
+    Новую локацию ставь в свободное место (например, правее x=3600 или ниже y=3700) и увеличь SIZE."""
+    rects = [(r.id, r.ox, r.oy, r.w, r.h) for r in regions] + [("mine", 2600, 200, 900, 700)]
+    for i, (a, ax, ay, aw, ah) in enumerate(rects):
+        assert ax >= 0 and ay >= 0 and ax + aw <= SIZE[0] and ay + ah <= SIZE[1], f"{a} вне мира {SIZE}"
+        for b, bx, by, bw, bh in rects[i + 1:]:
+            apart = ax + aw + 100 <= bx or bx + bw + 100 <= ax or ay + ah + 100 <= by or by + bh + 100 <= ay
+            assert apart, f"{a} и {b} слишком близко"
+
+
 def build():
     regions = [region_town.build(), region_wild.meadow(), region_wild.forest(), region_wild.arena(), region_wild.cave()]
+    check_layout(regions)
     by_id = {r.id: r for r in regions}
     props, rects, circles, labels, exits = [], [], [], [], []
     for r in regions:
@@ -30,9 +42,13 @@ def build():
         labels += r.labels
         for eid, side, a, b, to, to_local, label in r.exits:
             x, y, w, h = r.exit_rect(side, a, b)
-            dest = by_id[to]
-            exits.append({"id": eid, "region": r.id, "rect": [x + r.ox, y + r.oy, w, h],
-                          "to": [to_local[0] + dest.ox, to_local[1] + dest.oy], "label": label, "side": side})
+            row = {"id": eid, "region": r.id, "rect": [x + r.ox, y + r.oy, w, h], "label": label, "side": side}
+            if to is None:
+                row.update({"to": None, "locked": True})              # путь к локации, которой ещё нет
+            else:
+                dest = by_id[to]
+                row["to"] = [to_local[0] + dest.ox, to_local[1] + dest.oy]
+            exits.append(row)
     m, f, cv = by_id["meadow"].points, by_id["forest"].points, by_id["cave"].points
     zones = {
         "spawn": by_id["town"].extra["spawn"], "town": by_id["town"].extra["town"],

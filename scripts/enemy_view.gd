@@ -8,10 +8,11 @@ const SPRITES := {
 	"shell": {"tex": preload("res://assets/custom/shell.png"), "w": 42, "h": 32, "frames": 2, "fps": 3.0},
 	"ringer": {"tex": preload("res://assets/custom/ringer.png"), "w": 34, "h": 38, "frames": 2, "fps": 2.0},
 	"warden": {"tex": preload("res://assets/custom/warden.png"), "w": 62, "h": 64, "frames": 2, "fps": 1.5},
+	"undead": {"tex": preload("res://assets/custom/undead.png"), "w": 32, "h": 38, "frames": 2, "fps": 2.5},
 }
 
 const MINE_KINDS := ["shell", "ringer", "warden"]
-const FACES_LEFT := ["wolf", "shell", "ringer", "warden"]   # в листах эти враги смотрят влево
+const FACES_LEFT := ["wolf", "shell", "ringer", "warden", "undead"]   # в листах эти враги смотрят влево
 var phase := ""
 var heading := Vector2.LEFT
 var elite := false
@@ -83,7 +84,7 @@ func _draw() -> void:
 	draw_set_transform(Vector2(0, foot), 0, Vector2(1, 0.35))
 	draw_circle(Vector2.ZERO, w * 0.42, Color(0, 0, 0, 0.3))
 	draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
-	var tint := Color(1, 0.45, 0.45) if hit_t > 0.0 else (Color.PLUM if elite else (Color.PALE_GREEN if kind == "undead" else Color.WHITE))
+	var tint := Color(1, 0.45, 0.45) if hit_t > 0.0 else (Color.PLUM if elite else Color.WHITE)
 	if kind in MINE_KINDS and hit_t <= 0.0 and phase == "open":
 		tint = Color(0.6, 1.0, 0.9)          # окно уязвимости после замаха
 	var right := heading.x > 0.0 if kind in ["shell", "warden"] else face > 0.0   # щит панцирника смотрит туда же, куда его броня

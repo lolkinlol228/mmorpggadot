@@ -4,6 +4,7 @@ extends Control
 
 const Sites := preload("res://scripts/adventure_sites.gd")
 const Kit := preload("res://scripts/ui_kit.gd")
+const Journey := preload("res://scripts/journey.gd")
 const MINE_FLOOR := preload("res://assets/custom/world/mine_floor.png")
 const DIR := "res://assets/custom/world/regions/"
 var _tex := {}
@@ -67,7 +68,7 @@ func _draw() -> void:
 			continue
 		var c := _to_map(e.rect.get_center(), inner).clamp(inner.position + Vector2(3, 3), inner.end - Vector2(3, 3))
 		var d: Vector2 = {"top": Vector2.UP, "bottom": Vector2.DOWN, "left": Vector2.LEFT}.get(e.side, Vector2.RIGHT)
-		draw_colored_polygon(PackedVector2Array([c + d * 3, c - d * 2 + d.orthogonal() * 3, c - d * 2 - d.orthogonal() * 3]), Color(1, 0.85, 0.35))
+		draw_colored_polygon(PackedVector2Array([c + d * 3, c - d * 2 + d.orthogonal() * 3, c - d * 2 - d.orthogonal() * 3]), Color(0.5, 0.5, 0.5) if e.locked else Color(1, 0.85, 0.35))
 	var caches := Rules.Gifts.has_flag(game.me, "see_caches")
 	var ores := Rules.Gifts.has_flag(game.me, "see_ore")
 	if caches or ores:
@@ -78,6 +79,10 @@ func _draw() -> void:
 		var g := _to_map(Sites.MINE_GATE, inner)
 		draw_colored_polygon(PackedVector2Array([g + Vector2(0, -4), g + Vector2(4, 0), g + Vector2(0, 4), g + Vector2(-4, 0)]), Color.BLACK)
 		draw_colored_polygon(PackedVector2Array([g + Vector2(0, -3), g + Vector2(3, 0), g + Vector2(0, 3), g + Vector2(-3, 0)]), Color.AQUAMARINE)
+	var wp: Vector2 = Journey.waypoint(World, game.my_pos, Journey.target(World, game.me.get("quests", {})))
+	if wp != Vector2.INF:                                        # цель «Пути героя»: пульсирующее кольцо
+		var m := _to_map(wp, inner).clamp(inner.position + Vector2(3, 3), inner.end - Vector2(3, 3))
+		draw_arc(m, 3.5 + sin(Time.get_ticks_msec() / 200.0), 0, TAU, 12, Color(1, 0.85, 0.35), 1.5)
 	_draw_units(inner)
 
 

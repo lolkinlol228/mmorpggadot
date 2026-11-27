@@ -242,6 +242,7 @@ func on_kill(killer: int, kind: String, pos: Vector2, ctx: Dictionary = {}) -> v
 		var p: Dictionary = host.players[pid]
 		if pid == killer or p.pos.distance_to(pos) <= Rules.SHARE_XP_RADIUS:
 			give_xp(pid, xp, float(Rules.race_of(p).get("xp_mult", 1.0)), ctx)
+			host.host_players.journey(pid, kind)            # слизни и волки засчитываются всей группе рядом
 
 
 func give_xp(pid: int, amount: int, race_mult: float = 1.0, ctx: Dictionary = {}) -> void:
@@ -260,6 +261,7 @@ func give_xp(pid: int, amount: int, race_mult: float = 1.0, ctx: Dictionary = {}
 		p.res_max = Rules.res_max(p, host.gifts.factor(pid, "mana"))
 		host._all("c_levelup", [pid, int(p.level)])
 		host._all("c_hp", [pid, p.hp, p.max_hp, 0])
+		host.host_players.journey(pid, "level")
 	host._send_self(pid)
 
 

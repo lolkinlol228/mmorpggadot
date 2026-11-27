@@ -17,7 +17,7 @@ var spawn := Vector2(1020, 1005)
 var town := Rect2()
 var zones := {}
 var regions := {}    # id -> {"id", "name", "sub", "rect": Rect2}
-var exits: Array = []  # {"id", "region", "rect": Rect2, "to": Vector2, "label", "side"}
+var exits: Array = []  # {"id", "region", "rect": Rect2, "to": Vector2, "label", "side", "locked"}
 var props: Array = []
 var night := 0.0     # 0 — день, 1 — ночь (ставит ambience.gd)
 var _grid := {}      # Vector2i -> Array of [type, data]
@@ -38,8 +38,9 @@ func _ready() -> void:
 		regions[r.id] = {"id": r.id, "name": r.name, "sub": r.sub, "rect": Rect2(r.rect[0], r.rect[1], r.rect[2], r.rect[3])}
 	regions["mine"] = {"id": "mine", "name": "Затопленная шахта", "sub": "в глубине слышен звон", "rect": Sites.MINE}
 	for e in zones.get("exits", []):
+		var locked: bool = e.get("locked", false)        # путь к будущей локации: завал и табличка
 		exits.append({"id": e.id, "region": e.region, "rect": Rect2(e.rect[0], e.rect[1], e.rect[2], e.rect[3]),
-			"to": Vector2(e.to[0], e.to[1]), "label": e.label, "side": e.side})
+			"to": Vector2.ZERO if locked else Vector2(e.to[0], e.to[1]), "label": e.label, "side": e.side, "locked": locked})
 	var sites := preload("res://scripts/adventure_sites.gd")
 	zones.interact.append({"kind": "market", "x": 1100, "y": 1010, "h": 22, "label": "Рынок"})
 	zones.interact.append({"kind": "market", "x": sites.CAMPS.east.x + 30, "y": sites.CAMPS.east.y, "h": 22, "label": "Рынок"})
@@ -114,7 +115,7 @@ func region_rect(p: Vector2) -> Rect2:
 ## Выход, в полосе которого стоит точка, или пустой словарь.
 func exit_at(p: Vector2) -> Dictionary:
 	for e in exits:
-		if e.rect.has_point(p):
+		if not e.locked and e.rect.has_point(p):
 			return e
 	return {}
 

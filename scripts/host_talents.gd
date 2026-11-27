@@ -102,6 +102,7 @@ func tick(pid: int, time: int) -> void:
 		if p.pos.distance_to(Sites.CAMPS[camp]) <= 65.0 and not p.visited.has(camp):
 			p.visited[camp] = true
 			host._send_self(pid)
+			host.host_players.journey(pid, "camp")
 	if host.gifts.has(p, "heal_aura"):
 		for ally in allies(pid):
 			host.skills.heal_fraction(ally, float(host.players[ally].max_hp) * 0.01, "aura")

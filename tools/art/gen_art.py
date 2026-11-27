@@ -50,6 +50,7 @@ def build_enemies():
         "shell.png": hstack([enemies.shell(f) for f in range(2)]),
         "ringer.png": hstack([enemies.ringer(f) for f in range(2)]),
         "warden.png": hstack([enemies.warden(f) for f in range(2)]),
+        "undead.png": hstack([enemies.undead(f) for f in range(2)]),
     }
     for name, img in sheets.items():
         img.save(OUT / name)

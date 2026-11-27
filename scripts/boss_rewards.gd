@@ -27,6 +27,7 @@ func distribute(e: Dictionary, party: Array) -> void:
 		var bases := ["bell_tongue", "recipe_scrap"]
 		if e.kind == "golem":
 			p.quests.golem = true
+			host.host_players.journey(pid, "golem")
 			bases = ["golem_shard"]
 		else:
 			preload("res://scripts/mine_quest.gd").progress(p.quests, "warden")

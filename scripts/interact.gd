@@ -4,6 +4,7 @@ extends Node2D
 ## Всё без значка — декорация.
 
 const Sites := preload("res://scripts/adventure_sites.gd")
+const Journey := preload("res://scripts/journey.gd")
 const Kit := preload("res://scripts/ui_kit.gd")
 const MINE_GATE := preload("res://assets/custom/world/mine_gate.png")
 const WOLF := preload("res://assets/custom/wolf.png")   # туша: первый кадр волка, лежит на боку
@@ -29,10 +30,11 @@ func _ready() -> void:
 	prompt.visible = false
 	add_child(prompt)
 	for e in World.exits:                                    # подпись над каждым выходом: куда он ведёт
-		var l := Kit.label(_arrow(e.side) + " " + e.label, 9, Color(1, 0.9, 0.62))
+		var l := Kit.label(_arrow(e.side) + " " + e.label, 9, Color(0.72, 0.7, 0.66) if e.locked else Color(1, 0.9, 0.62))
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		l.size = Vector2(200, 12)
-		l.position = _exit_mark(e) + Vector2(-100, -34)
+		var inward: float = {"left": 90.0, "right": -90.0}.get(e.side, 0.0)   # у боковых краёв подпись не уезжает за экран
+		l.position = _exit_mark(e) + Vector2(-100 + inward, -34)
 		add_child(l)
 	var layer := CanvasLayer.new()
 	layer.layer = 90
@@ -119,6 +121,8 @@ func _draw() -> void:
 	var gate := Rect2(Sites.MINE_GATE - Vector2(22, 26), Vector2(44, 34))   # tools/art/mine.py: затоплен | открыт
 	draw_texture_rect_region(MINE_GATE, gate, Rect2(44 if World.mine_open else 0, 0, 44, 34))
 	for e in World.exits:                                      # выход: светлая полоса и бегущие стрелки
+		if e.locked:
+			continue
 		var m := _exit_mark(e)
 		var dir: Vector2 = {"top": Vector2.UP, "bottom": Vector2.DOWN, "left": Vector2.LEFT}.get(e.side, Vector2.RIGHT)
 		var side := dir.orthogonal()
@@ -139,6 +143,7 @@ func _draw() -> void:
 		draw_set_transform(p + Vector2(0, -6), 0, Vector2(1, -1))
 		draw_texture_rect_region(WOLF, Rect2(-20, -13, 40, 26), Rect2(0, 0, 40, 26), Color(0.62, 0.55, 0.55))
 		draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
+	_draw_waypoint()
 	if Rules.Gifts.has_flag(game.me, "see_traps"):
 		for hazard in Sites.HAZARDS:
 			if hazard[0] == "trap":
@@ -171,6 +176,21 @@ func _draw() -> void:
 		else:
 			draw_rect(Rect2(top + Vector2(-1, -4), Vector2(2, 5)), Color(1, 0.85, 0.3, a))
 			draw_rect(Rect2(top + Vector2(-1, 2), Vector2(2, 2)), Color(1, 0.85, 0.3, a))
+
+
+## Золотая стрелка у героя — в сторону текущей цели или выхода, ведущего к ней.
+func _draw_waypoint() -> void:
+	var me: Vector2 = game.my_pos
+	var goal: Vector2 = Journey.target(World, game.me.get("quests", {}))
+	var wp: Vector2 = Journey.waypoint(World, me, goal)
+	if wp == Vector2.INF or wp.distance_to(me) < 90.0:
+		return
+	var dir: Vector2 = me.direction_to(wp)
+	var tip: Vector2 = me + Vector2(0, -12) + dir * (34.0 + sin(t * 4.0) * 3.0)
+	var side: Vector2 = dir.orthogonal()
+	var pts := PackedVector2Array([tip + dir * 7, tip - dir * 3 + side * 6, tip - dir * 3 - side * 6])
+	draw_colored_polygon(pts, Color(0, 0, 0, 0.55))
+	draw_colored_polygon(PackedVector2Array([pts[0] - dir, pts[1] * 0.8 + pts[0] * 0.2, pts[2] * 0.8 + pts[0] * 0.2]), Color(1, 0.85, 0.35, 0.95))
 
 
 ## Скрывает подсказку тайника до подхода вплотную.
