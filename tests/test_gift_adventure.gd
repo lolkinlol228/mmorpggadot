@@ -10,7 +10,7 @@ class LocalGame:
 	var hits := 0
 	var elite := false
 	var moves := 0
-	func c_work(_pid: int, _kind: String, _seconds: float, _at: Vector2) -> void: pass
+	func c_work(_pid: int, _kind: String, _seconds: float, _at: Vector2, _tier: int) -> void: pass
 	func c_announce(_message: String, _color: Color) -> void: pass
 	func c_self(_data: Dictionary) -> void: pass
 	func c_hp(_pid: int, _hp: int, _max_hp: int, _damage: int) -> void: pass
@@ -140,6 +140,33 @@ func party() -> void:
 	expect(local.moves == 1 and p.pos.distance_to(Sites.CAMPS.east) < 50.0, "Переход в посещённое поселение")
 
 
+## Пять инструментов: старые сохранения, ковка у Горна, редкие источники только с выкованным.
+func forged_tools() -> void:
+	var T = load("res://scripts/gather_tools.gd")
+	var old: Dictionary = T.sanitize({"tier": 2, "wear": 3.0})
+	expect(old.axe == 2 and old.knife == 2 and is_equal_approx(old.wear, 3.0), "Старый тир 2 переходит на все инструменты")
+	expect(T.sanitize({}).pick == 1, "Новый герой — простые инструменты")
+	var craft = host.professions
+	var workshop: Dictionary = craft.spots[11]
+	var p := player([], 1, Vector2(workshop.x, workshop.y))
+	host.players = {1: p}
+	expect(craft.start_gather(1, "wood", "old_pine", 2, p.pos).contains("Топор лесоруба"), "Старая сосна просит выкованный топор")
+	expect(not p.has("work"), "Простым топором редкое не рубится")
+	p.materials = {"ore": 4, "wood": 1}
+	p.coins = 100
+	expect(not T.can_forge(p, "axe"), "Не хватает древесины — ковать нельзя")
+	p.materials.wood = 2
+	craft.craft(1, "tool:axe")
+	expect(p.has("work"), "Ковка топора началась")
+	p.work.done = 0
+	craft.update()
+	expect(p.tools.axe == 2 and p.coins == 70 and int(p.materials.ore) == 0 and int(p.materials.wood) == 0, "Топор выкован, материалы и 30 мед. списаны")
+	craft.start_gather(1, "wood", "old_pine", 2, p.pos)
+	expect(p.has("work"), "Выкованным топором старая сосна рубится")
+	craft.stop_work(1)
+	expect(T.tier(p, "pick") == 1, "Кирка осталась простой — инструменты раздельные")
+
+
 func _run() -> void:
 	var script := load("res://scripts/host_logic.gd") as GDScript
 	if script == null or not script.can_instantiate():
@@ -155,6 +182,7 @@ func _run() -> void:
 	host.eco.host = host
 	host.add_child(host.eco)
 	professions()
+	forged_tools()
 	battle()
 	party()
 	host.free()

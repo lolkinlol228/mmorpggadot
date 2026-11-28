@@ -167,12 +167,18 @@ func _build_minimap() -> void:
 
 func _build_chat() -> void:
 	var p := PanelContainer.new()
-	p.add_theme_stylebox_override("panel", Kit.box("chat", 4))
+	var bg := StyleBoxFlat.new()                       # тёмная подложка: текст читается на любой земле
+	bg.bg_color = Color(0.04, 0.04, 0.06, 0.78)
+	bg.border_color = Color(0.45, 0.4, 0.3, 0.8)
+	bg.set_border_width_all(1)
+	bg.set_corner_radius_all(2)
+	bg.set_content_margin_all(4)
+	p.add_theme_stylebox_override("panel", bg)
 	p.anchor_top = 1.0
 	p.anchor_bottom = 1.0
 	p.offset_left = 6
-	p.offset_right = 246
-	p.offset_top = -104
+	p.offset_right = 296
+	p.offset_top = -132
 	p.offset_bottom = -6
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(p)
@@ -184,17 +190,16 @@ func _build_chat() -> void:
 	chat_log.scroll_following = true
 	chat_log.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	chat_log.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	chat_log.add_theme_font_size_override("normal_font_size", 9)
-	chat_log.add_theme_constant_override("line_separation", -2)
-	chat_log.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.8))
-	chat_log.add_theme_constant_override("shadow_offset_x", 1)
-	chat_log.add_theme_constant_override("shadow_offset_y", 1)
+	chat_log.add_theme_font_size_override("normal_font_size", 12)          # Silver чётче всего на 12
+	chat_log.add_theme_constant_override("line_separation", 0)
+	chat_log.add_theme_constant_override("outline_size", 3)
+	chat_log.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.95))
 	v.add_child(chat_log)
 	chat_input = LineEdit.new()
 	chat_input.placeholder_text = "Enter — написать в чат"
 	chat_input.max_length = 120
-	chat_input.add_theme_font_size_override("font_size", 9)
-	chat_input.custom_minimum_size = Vector2(0, 13)
+	chat_input.add_theme_font_size_override("font_size", 12)
+	chat_input.custom_minimum_size = Vector2(0, 16)
 	chat_input.text_submitted.connect(_on_chat_submit)
 	chat_input.focus_exited.connect(func(): chat_input.release_focus())
 	v.add_child(chat_input)
@@ -313,7 +318,8 @@ func refresh(me: Dictionary) -> void:
 
 
 func add_line(text: String, color: Color) -> void:
-	chat_log.append_text("[color=#%s]%s[/color]\n" % [color.to_html(false), text.replace("[", "(")])
+	var bright := color.lerp(Color.WHITE, 0.25) if color.get_luminance() < 0.7 else color   # тусклые цвета светлее
+	chat_log.append_text("[color=#%s]%s[/color]\n" % [bright.to_html(false), text.replace("[", "(")])
 
 
 func add_chat(from: String, text: String) -> void:

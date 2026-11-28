@@ -17,6 +17,7 @@ const Ambience := preload("res://scripts/ambience.gd")
 const Interact := preload("res://scripts/interact.gd")
 
 var game
+var _amb_acc := 0.0
 
 
 func start() -> void:
@@ -79,6 +80,14 @@ func start() -> void:
 
 func _process(delta: float) -> void:
 	game.client_input._move_local(delta)
+	_amb_acc += delta
+	if _amb_acc >= 0.5:                                       # фон: локация, близость воды, ночь
+		_amb_acc = 0.0
+		var wet := 0
+		for i in 8:
+			if Sites.water(game.my_pos + Vector2.from_angle(i * TAU / 8.0) * 110.0):
+				wet += 1
+		Sfx.set_ambience(World.region_at(game.my_pos), wet / 3.0, World.night)
 	if game.open_spot >= 0 and game.ui.shop.mode != "":           # отошёл — окно закрывается
 		var sp: Dictionary = game.interact.spot(game.open_spot)
 		if Vector2(sp.x, sp.y).distance_to(game.my_pos) > 90.0:

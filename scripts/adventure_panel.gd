@@ -1,6 +1,7 @@
 extends Node
 ## Мастерская и действия даров доступны из игры.
 
+const GatherTools := preload("res://scripts/gather_tools.gd")
 const Kit := preload("res://scripts/ui_kit.gd")
 const Sites := preload("res://scripts/adventure_sites.gd")
 const Gifts := preload("res://scripts/gifts.gd")
@@ -96,14 +97,24 @@ func _workshop_page(p: Dictionary) -> void:
 			var active: bool = key == weapon.get("forge")
 			add_action(("✓ " if active else "") + forge.NAMES[key], "forge", key, not active and shards > 0, _icon("golem_shard"))
 			_note("   " + forge.DESC[key])
-	_header("Инструмент")
+	_header("Инструменты")
 	var wear := float(tools.get("wear", 0.0))
-	rows.add_child(Kit.label("Тир %d · износ %.1f / %d" % [int(tools.get("tier", 1)), wear, int(Professions.MAX_WEAR)], 9,
+	rows.add_child(Kit.label("Износ %.1f / %d" % [wear, int(Professions.MAX_WEAR)], 9,
 		Color(1.0, 0.55, 0.45) if wear >= Professions.MAX_WEAR * 0.7 else Kit.TEXT))
-	add_action("Починить · 12 мед.", "repair", "", coins >= 12 and wear > 0.0, _icon("hammer"))
-	if int(tools.get("tier", 1)) < 2:
-		add_action("Улучшить до тира 2 · 40 мед., руда %d/4" % int(stock.get("ore", 0)), "make", "tool",
-			coins >= 40 and int(stock.get("ore", 0)) >= 4, Items.icon_at(MAT_ICONS.ore))
+	add_action("Починить все · 12 мед.", "repair", "", coins >= 12 and wear > 0.0, GatherTools.icon("hammer", 2))
+	_note("Простыми инструментами добывается обычное сырьё. Выкованный у Горна инструмент открывает редкое.")
+	for tool in GatherTools.TOOLS:
+		var t: Dictionary = GatherTools.TOOLS[tool]
+		var tier := GatherTools.tier(p, tool)
+		if tier >= 2:
+			add_action("✓ " + t.craft, "", "", false, GatherTools.icon(tool, 2))
+			continue
+		var need := PackedStringArray()
+		for m in t.cost:
+			need.append("%s %d/%d" % [Professions.NAMES[m].to_lower(), int(stock.get(m, 0)), int(t.cost[m])])
+		add_action("Выковать: %s · %d мед., %s" % [t.craft, int(t.coins), ", ".join(need)], "make", "tool:" + tool,
+			GatherTools.can_forge(p, tool), GatherTools.icon(tool, 2))
+		_note("   сейчас: %s · откроет: %s" % [t.basic, t.unlocks])
 	_header("Материалы")
 	var flow := HFlowContainer.new()
 	flow.custom_minimum_size = Vector2(268, 0)

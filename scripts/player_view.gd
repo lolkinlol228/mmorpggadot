@@ -42,6 +42,8 @@ var work_t := 0.0
 var work_total := 0.0
 var work_at := Vector2.ZERO
 var work_beat := -1
+var work_hit_t := 0.0          # вспышка удара инструментом
+var work_tier := 1             # тир инструмента в руке (спрайт простой / выкованный)
 var work_side := 1.0           # куда герой развёрнут во время работы: 1 — вправо, -1 — влево
 var work_from := Vector2.ZERO   # где герой стоял, когда начал: отошёл дальше 8 px — работа прервана
 const WorkAnim := preload("res://scripts/work_anim.gd")
@@ -54,6 +56,7 @@ const SKILL_COLORS := {"stoneskin": Color(0.75, 0.7, 0.6), "warcry": Color(1.0, 
 	"arrow_rain": Color(0.85, 0.75, 0.55), "assassinate": Color(0.6, 1.0, 0.4), "blade_fan": Color(0.8, 0.95, 0.8),
 	"strike": Color(0.9, 0.9, 1.0), "heal": Color(0.45, 1.0, 0.5), "buff": Color(1.0, 0.75, 0.4)}
 var sheet: Texture2D
+var _sheet_bare: Texture2D      # тот же герой без оружия — во время добычи в руке только инструмент
 var _last_pos := Vector2.ZERO
 var label: Label
 var overlay: Node2D          # имя и полоска здоровья — всегда поверх зданий и деревьев
@@ -78,6 +81,7 @@ func _ready() -> void:
 
 func set_equip(e: Dictionary) -> void:
 	equip = e
+	_sheet_bare = null
 	sheet = CharBaker.bake(equip, look)
 	_update_label()
 
@@ -87,8 +91,9 @@ static func style_for(equip_: Dictionary) -> String:
 
 
 ## Хост: герой начал (kind) или закончил ("") работу у точки at.
-func work(kind: String, seconds: float, at: Vector2) -> void:
+func work(kind: String, seconds: float, at: Vector2, tier: int = 1) -> void:
 	work_kind = kind
+	work_tier = tier
 	work_t = 0.0
 	work_total = seconds
 	work_at = at
@@ -175,6 +180,7 @@ func _process(delta: float) -> void:
 	if work_kind != "" and is_me and position.distance_to(work_from) > 8.0:
 		work_kind = ""                                    # ушёл — работа прервана (хост подтвердит)
 	WorkAnim.tick(self, delta)
+	work_hit_t = maxf(0.0, work_hit_t - delta)
 	swing_t = maxf(0.0, swing_t - delta)
 	use_t = maxf(0.0, use_t - delta)
 	parry_t = maxf(0.0, parry_t - delta)
@@ -263,7 +269,15 @@ func _draw() -> void:
 	var flip := dir == 2 and look.x < 0
 	if flip:
 		draw_set_transform(Vector2.ZERO, 0, Vector2(-1, 1))
-	draw_texture_rect_region(sheet, Rect2(-C / 2.0, -38, C, C), Rect2(col * C, dir * C, C, C))
+	var body := sheet
+	if work_kind != "" and swing_t <= 0.0:
+		if _sheet_bare == null:
+			var bare := equip.duplicate()
+			bare.erase("weapon")
+			bare.erase("offhand")
+			_sheet_bare = CharBaker.bake(bare, self.look)
+		body = _sheet_bare
+	draw_texture_rect_region(body, Rect2(-C / 2.0, -38, C, C), Rect2(col * C, dir * C, C, C))
 	draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
 	if swing_t > 0.0:
 		_draw_swing_fx()

@@ -79,7 +79,7 @@ func store_char(data: Dictionary) -> void:
 func sanitize_char(d) -> Dictionary:
 	var out := {"hid": "", "name": "Игрок", "coins": 0, "inv": [], "equip": {}, "look": {}, "bank": [], "bounties": {},
 		"level": 1, "xp": 0, "points": 0, "stats": {}, "cls": "warrior", "gifts": [], "gift_state": {"fate_blade": 0, "devourer": 0, "pet": false},
-		"materials": {}, "professions": {}, "visited": {"ford": true}, "tools": {"wear": 0.0, "tier": 1}, "cross_skill": "", "recipes": []}
+		"materials": {}, "professions": {}, "visited": {"ford": true}, "tools": preload("res://scripts/gather_tools.gd").sanitize({}), "cross_skill": "", "recipes": []}
 	if not (d is Dictionary):
 		return out
 	var hid = d.get("hid", "")
@@ -109,12 +109,7 @@ func sanitize_char(d) -> Dictionary:
 				var value = values.get(key)
 				if value is float or value is int:
 					out[field][key] = clampi(int(value), 0, 36) if field == "materials" else clampf(float(value), 0.0, 1000000.0)
-	var tools = d.get("tools", {})
-	if tools is Dictionary:
-		if tools.get("wear") is float or tools.get("wear") is int:
-			out.tools.wear = clampf(float(tools.wear), 0.0, 10.0)
-		if tools.get("tier") is float or tools.get("tier") is int:
-			out.tools.tier = clampi(int(tools.tier), 1, 2)
+	out.tools = preload("res://scripts/gather_tools.gd").sanitize(d.get("tools", {}))   # пять инструментов + износ
 	var visited = d.get("visited", {})
 	if visited is Dictionary and visited.get("east") is bool and visited.east:
 		out.visited.east = true

@@ -47,10 +47,10 @@ func c_adventure_control(stun: bool, seconds: float) -> void:
 
 
 ## Герой pid начал работу (анимация с инструментом и полоской) или закончил (kind = "").
-func c_work(pid: int, kind: String, seconds: float, at: Vector2) -> void:
+func c_work(pid: int, kind: String, seconds: float, at: Vector2, tier: int) -> void:
 	var v = game.player_views.get(pid)
 	if v:
-		v.work(kind, seconds, at)
+		v.work(kind, seconds, at, tier)
 
 
 func c_adventure_mark(id: String, pos: Vector2, show_mark: bool) -> void:

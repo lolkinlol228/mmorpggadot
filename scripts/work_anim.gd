@@ -1,86 +1,108 @@
 extends RefCounted
-## Анимация работы героя (добыча, разделка, рыбалка, ремесло): инструмент в руке, удары по источнику
-## с частицами и звуком, полоска прогресса над головой. Состояние — в player_view (work_*),
-## начало и конец присылает хост (c_work).
+## Анимация работы героя (добыча, разделка, рыбалка, ремесло): настоящий инструмент из листа
+## assets/custom/tools.png в руке, удар в три такта (замах — удар — отдача), в момент удара вспышка,
+## частицы и звук; полоска прогресса над головой. Состояние — в player_view (work_*), начало и конец
+## присылает хост (c_work, с тиром инструмента).
 
-## инструмент, интервал удара (с), цвет частиц, звук удара
+const GatherTools := preload("res://scripts/gather_tools.gd")
+const SHEET := preload("res://assets/custom/tools.png")
+## инструмент, длина такта (с), цвет частиц, звук удара, стиль движения
 const KINDS := {
-	"wood": ["axe", 0.55, Color(0.62, 0.45, 0.26), "hit"],
-	"ore": ["pick", 0.6, Color(0.75, 0.72, 0.68), "hit_stone"],
-	"hide": ["knife", 0.4, Color(0.55, 0.12, 0.12), "hit"],
-	"fish": ["rod", 1.4, Color(0.55, 0.75, 0.95), "drop"],
-	"cloth": ["sickle", 0.5, Color(0.72, 0.8, 0.45), "swing"],
-	"herb": ["sickle", 0.5, Color(0.45, 0.8, 0.4), "swing"],
-	"craft": ["hammer", 0.5, Color(1.0, 0.7, 0.3), "hit_stone"],
+	"wood": ["axe", 0.75, Color(0.66, 0.48, 0.28), "chop", "overhead"],
+	"ore": ["pick", 0.8, Color(0.78, 0.76, 0.72), "pick", "overhead"],
+	"hide": ["knife", 0.45, Color(0.6, 0.12, 0.12), "cut", "stab"],
+	"fish": ["rod", 1.6, Color(0.6, 0.8, 1.0), "splash", "rod"],
+	"cloth": ["sickle", 0.6, Color(0.74, 0.82, 0.45), "rustle", "sweep"],
+	"herb": ["sickle", 0.6, Color(0.45, 0.82, 0.4), "rustle", "sweep"],
+	"craft": ["hammer", 0.55, Color(1.0, 0.7, 0.3), "anvil", "overhead"],
 }
-const NAMES := {"wood": "рубка", "ore": "добыча руды", "hide": "разделка", "fish": "рыбалка",
-	"cloth": "сбор волокна", "herb": "сбор трав", "craft": "ковка"}
-const WOOD := Color(0.45, 0.31, 0.19)
-const METAL := Color(0.72, 0.74, 0.78)
+const STRIKE := 0.62            # доля такта, в которую инструмент касается цели
+## поворот инструмента (рад) в ключевых точках такта для каждого стиля: замах, удар, отдача
+const POSE := {"overhead": [-2.3, 0.55, 0.25], "stab": [-0.4, 0.9, 0.6], "sweep": [-0.9, 1.0, 0.8], "rod": [-0.6, -0.5, -0.6]}
 
 
-## Каждый кадр: следующий удар — частицы у источника и звук.
+static func _phase(v) -> float:
+	var k: Array = KINDS.get(v.work_kind, KINDS.wood)
+	return fmod(v.work_t, float(k[1])) / float(k[1])
+
+
+## Каждый кадр: в момент касания — частицы у источника, вспышка и звук.
 static func tick(v, delta: float) -> void:
 	if v.work_kind == "":
 		return
+	var k: Array = KINDS.get(v.work_kind, KINDS.wood)
+	var before := _phase(v)
+	var beat_before := int(v.work_t / float(k[1]))
 	v.work_t += delta
-	var k: Array = KINDS.get(v.work_kind, KINDS.wood)
-	var beat := int(v.work_t / float(k[1]))
-	if beat != v.work_beat:
-		v.work_beat = beat
-		var at: Vector2 = v.work_at if v.work_at != Vector2.ZERO else v.position + v.facing * 14.0
-		var hit := at + Vector2(randf_range(-4, 4), randf_range(-10, -2))
-		var game = v.get_tree().current_scene
-		if game != null and game.get("fx") != null:
-			game.fx.burst(hit, k[2], 6 if v.work_kind != "fish" else 4, false)
-		if game != null and (v.is_me or v._near_me()):
-			Sfx.play_at(k[3], v.position, game.my_pos, randf_range(0.9, 1.1))
+	var after := _phase(v)
+	var crossed: bool = (before < STRIKE and after >= STRIKE) or (int(v.work_t / float(k[1])) != beat_before and after >= STRIKE)
+	if v.work_kind == "fish":
+		crossed = randf() < delta * 0.6                       # поклёвка — в случайный момент
+	if not crossed:
+		return
+	v.work_hit_t = 0.18
+	var at: Vector2 = v.work_at if v.work_at != Vector2.ZERO else v.position + Vector2(v.work_side * 16.0, 0)
+	var game = v.get_tree().current_scene
+	if game != null and game.get("fx") != null:
+		game.fx.burst(at + Vector2(randf_range(-3, 3), -8), k[2], 9 if v.work_kind != "fish" else 5, false)
+	if game != null and (v.is_me or v._near_me()):
+		Sfx.play_at(k[3], v.position, game.my_pos)
 
 
-## Кадр листа: замах-удар в такт работе (рыбалка — стоит с удочкой).
+## Кадр листа героя в такт: замах — удар — отдача (рыбалка: стоит с удочкой).
 static func frame(v) -> int:
-	var k: Array = KINDS.get(v.work_kind, KINDS.wood)
 	if v.work_kind == "fish":
 		return 19
-	var phase := fmod(v.work_t, float(k[1])) / float(k[1])
-	return 13 + mini(2, int(phase * 3.0))
+	var ph := _phase(v)
+	return 13 if ph < STRIKE - 0.12 else (14 if ph < STRIKE + 0.1 else 15)
 
 
-## Инструмент поверх героя: поворот за фазой удара, рыбалка — леска с поплавком.
+## Поворот инструмента: медленный замах, резкий удар, небольшая отдача.
+static func _angle(style: String, ph: float) -> float:
+	var p: Array = POSE[style]
+	if ph < STRIKE - 0.12:
+		return lerpf(p[2], p[0], ease(ph / (STRIKE - 0.12), 0.6))
+	if ph < STRIKE:
+		return lerpf(p[0], p[1], ease((ph - STRIKE + 0.12) / 0.12, 2.2))
+	return lerpf(p[1], p[2], (ph - STRIKE) / (1.0 - STRIKE))
+
+
 static func draw(v) -> void:
 	if v.work_kind == "":
 		return
 	var k: Array = KINDS.get(v.work_kind, KINDS.wood)
+	var tool: String = k[0]
+	var style: String = k[4]
 	var side: float = v.work_side
-	var hand := Vector2(5.0 * side, -13.0)
-	if k[0] == "rod":
-		var tip := hand + Vector2(18.0 * side, -12.0)
-		v.draw_line(hand, tip, WOOD, 1.5)
-		var bob: Vector2 = (v.work_at - v.position) if v.work_at != Vector2.ZERO else Vector2(30.0 * side, 6.0)
-		bob += Vector2(0, sin(v.work_t * 3.0) * 1.5)
-		v.draw_line(tip, bob, Color(0.9, 0.9, 0.9, 0.6), 1.0)
+	var ph := _phase(v)
+	var a := _angle(style, ph)
+	if style == "rod":
+		a += sin(v.work_t * 2.0) * 0.06
+	var hand := Vector2(4.0 * side, -12.0)
+	var region := Rect2(GatherTools.COLUMN[tool] * GatherTools.CELL, (clampi(v.work_tier, 1, 2) - 1) * GatherTools.CELL,
+		GatherTools.CELL, GatherTools.CELL)
+	# спрайт лежит по диагонали (рукоять снизу-слева): поворачиваем вокруг хвата, для взгляда влево — зеркалим
+	v.draw_set_transform(hand, a * side, Vector2(side, 1))
+	v.draw_texture_rect_region(SHEET, Rect2(-GatherTools.GRIP, Vector2(GatherTools.CELL, GatherTools.CELL)), region)
+	v.draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
+	var at: Vector2 = (v.work_at - v.position) if v.work_at != Vector2.ZERO else Vector2(side * 16.0, -2.0)
+	if style == "rod":                                          # леска от кончика удилища к поплавку
+		var tip: Vector2 = hand + Vector2(15, -15).rotated(a) * Vector2(side, 1)
+		var bob: Vector2 = at + Vector2(0, sin(v.work_t * 3.0) * 1.2 + (2.0 if v.work_hit_t > 0.0 else 0.0))
+		v.draw_line(tip, bob, Color(0.92, 0.94, 0.96, 0.75), 1.0)
 		v.draw_circle(bob, 2.0, Color(0.95, 0.3, 0.25))
-		v.draw_arc(bob + Vector2(0, 2), 3.0 + fmod(v.work_t * 4.0, 4.0), 0, TAU, 12, Color(0.8, 0.9, 1.0, 0.5), 1.0)
-		return
-	var phase := fmod(v.work_t, float(k[1])) / float(k[1])
-	var swing := lerpf(-2.2, 0.5, smoothstep(0.0, 0.55, phase)) if phase < 0.55 else lerpf(0.5, -0.4, (phase - 0.55) / 0.45)
-	var a := (swing if side > 0 else PI - swing)
-	var dir := Vector2.from_angle(a)
-	var length: float = {"axe": 13.0, "pick": 13.0, "knife": 7.0, "sickle": 9.0, "hammer": 11.0}.get(k[0], 10.0)
-	var head: Vector2 = hand + dir * length
-	v.draw_line(hand, head, WOOD if k[0] != "knife" else METAL, 2.0)
-	var across := dir.orthogonal() * side
-	match k[0]:
-		"axe":
-			v.draw_colored_polygon(PackedVector2Array([head, head - dir * 4.0 + across * 4.0, head - dir * 5.0 - across * 1.0]), METAL)
-		"pick":
-			v.draw_line(head + across * 5.0, head - across * 5.0, METAL, 2.0)
-		"sickle":
-			v.draw_arc(head + across * 3.0, 4.0, a - 1.6, a + 1.4, 8, METAL, 1.5)
-		"hammer":
-			v.draw_rect(Rect2(head - Vector2(3, 3), Vector2(6, 6)), Color(0.4, 0.4, 0.45))
-		"knife":
-			v.draw_line(head, head + dir * 3.0, Color(0.9, 0.9, 0.95), 1.0)
+		v.draw_circle(bob + Vector2(0, -1), 1.0, Color.WHITE)
+		var ring := fmod(v.work_t, 1.6) / 1.6
+		v.draw_set_transform(bob + Vector2(0, 2), 0, Vector2(1, 0.45))
+		v.draw_arc(Vector2.ZERO, 3.0 + ring * 9.0, 0, TAU, 16, Color(0.8, 0.92, 1.0, 0.6 * (1.0 - ring)), 1.0)
+		v.draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
+	if v.work_hit_t > 0.0 and style != "rod":                    # вспышка в точке удара
+		var hit: Vector2 = at + Vector2(0, -8)
+		var f: float = v.work_hit_t / 0.18
+		v.draw_circle(hit, 2.0 + (1.0 - f) * 7.0, Color(1, 1, 0.9, 0.5 * f))
+		for i in 4:
+			var d := Vector2.from_angle(i * TAU / 4.0 + 0.4)
+			v.draw_line(hit + d * (3.0 + (1.0 - f) * 4.0), hit + d * (6.0 + (1.0 - f) * 7.0), Color(1, 0.95, 0.75, f), 1.0)
 
 
 ## Полоска прогресса над головой (рисуется на слое имени, поверх деревьев).

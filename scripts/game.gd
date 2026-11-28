@@ -344,8 +344,8 @@ func c_adventure_control(stun: bool, seconds: float) -> void:
 	client_adventure.c_adventure_control(stun, seconds)
 
 @rpc("authority", "call_remote", "reliable")
-func c_work(pid: int, kind: String, seconds: float, at: Vector2) -> void:
-	client_adventure.c_work(pid, kind, seconds, at)
+func c_work(pid: int, kind: String, seconds: float, at: Vector2, tier: int) -> void:
+	client_adventure.c_work(pid, kind, seconds, at, tier)
 
 @rpc("authority", "call_remote", "reliable")
 func c_adventure_mark(id: String, pos: Vector2, show_mark: bool) -> void:

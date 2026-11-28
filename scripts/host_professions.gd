@@ -3,6 +3,7 @@ extends RefCounted
 
 const Gifts := preload("res://scripts/gifts.gd")
 const Sites := preload("res://scripts/adventure_sites.gd")
+const GatherTools := preload("res://scripts/gather_tools.gd")
 const NAMES := {"ore": "Руда", "wood": "Древесина", "cloth": "Волокно", "hide": "Шкура", "fish": "Рыба", "herb": "Травы",
 	"rich_ore": "Богатая руда", "rich_wood": "Крепкая древесина", "rich_cloth": "Тонкий шёлк", "rich_hide": "Крепкая шкура",
 	"rich_fish": "Крупная рыба", "rich_herb": "Редкие травы", "gem": "Самоцвет", "ancient_wood": "Древняя древесина",
@@ -171,7 +172,8 @@ func begin(pid: int, job: Dictionary, duration: float) -> void:
 		for spot in spots:
 			if spot.action == "workshop":
 				at = Vector2(spot.x, spot.y)
-	host._all("c_work", [pid, kind, duration, at])
+	var tool_tier := 2 if kind == "craft" else GatherTools.tier(p, str(GatherTools.FOR_KIND.get(kind, "pick")))
+	host._all("c_work", [pid, kind, duration, at, tool_tier])
 
 
 ## Работа закончилась или прервана — анимация у всех гаснет.
@@ -179,7 +181,7 @@ func stop_work(pid: int) -> void:
 	var p: Dictionary = host.players.get(pid, {})
 	if p.has("work"):
 		p.erase("work")
-		host._all("c_work", [pid, "", 0.0, Vector2.ZERO])
+		host._all("c_work", [pid, "", 0.0, Vector2.ZERO, 1])
 
 
 ## Что герой уже делает и сколько осталось — вместо непонятного «завершите работу».
@@ -202,9 +204,10 @@ func start_gather(pid: int, kind: String, id: String, tier: int, pos: Vector2) -
 	var reinforced: bool = host.gifts.has(p, "tool_tier_up")
 	if float(p.tools.wear) >= MAX_WEAR and not reinforced:
 		return "Инструмент изношен. Почините его в мастерской."
-	var tool_tier := int(p.tools.tier) + int(reinforced)
+	var tool: String = GatherTools.FOR_KIND.get(kind, "pick")
+	var tool_tier := GatherTools.tier(p, tool) + int(reinforced)
 	if tool_tier < tier:
-		return "Нужен инструмент тира %d. Улучшение доступно в мастерской." % tier
+		return "Нужен %s — выкуй его у Горна в мастерской Пепельного Брода." % GatherTools.TOOLS[tool].craft
 	var speed: float = host.gifts.factor(pid, "gather_" + kind) * (1.0 + maxi(0, tool_tier - tier) * 0.15)
 	begin(pid, {"kind": kind, "id": id, "tier": tier, "source_pos": pos}, 2.2 / maxf(0.1, speed))
 	return "Начата добыча: %s." % NAMES[kind]
@@ -263,11 +266,12 @@ func craft(pid: int, requested: String) -> String:
 	var p: Dictionary = host.players[pid]
 	if p.has("work") or p.has("rescue"):
 		return busy(p)
-	if requested == "tool":
-		if int(p.tools.tier) >= 2 or p.coins < 40 or int(p.materials.get("ore", 0)) < 4:
-			return "Для улучшения нужны инструмент первого тира, 40 медяков и 4 руды."
-		begin(pid, {"kind": "craft", "key": "tool", "material": "ore"}, 3.0 / maxf(0.1, host.gifts.factor(pid, "craft_speed")))
-		return "Улучшение инструмента начато."
+	if requested.begins_with("tool:"):
+		var tool := requested.trim_prefix("tool:")
+		if not GatherTools.TOOLS.has(tool) or not GatherTools.can_forge(p, tool):
+			return "Для ковки не хватает материалов или монет."
+		begin(pid, {"kind": "craft", "key": requested, "material": ""}, 3.0 / maxf(0.1, host.gifts.factor(pid, "craft_speed")))
+		return "Горн раздувает горн: %s." % GatherTools.TOOLS[tool].craft
 	if requested.begins_with("gem:"):
 		return infuse(pid, requested.trim_prefix("gem:"))
 	var key := requested.trim_suffix(":fine")
@@ -292,14 +296,17 @@ func finish_craft(pid: int, key: String, material: String) -> String:
 	var p: Dictionary = host.players[pid]
 	var context := {"free": false}
 	host.gifts.fire(pid, "craft", context)
-	if key == "tool":
-		if p.coins < 40 or int(p.materials.get("ore", 0)) < 4:
-			return "Условия улучшения изменились."
+	if key.begins_with("tool:"):
+		var tool := key.trim_prefix("tool:")
+		if not GatherTools.can_forge(p, tool):
+			return "Материалы для ковки куда-то делись."
+		var t: Dictionary = GatherTools.TOOLS[tool]
 		if not context.free:
-			p.materials.ore -= 4
-		p.tools = {"wear": 0.0, "tier": 2}
-		p.coins -= 40
-		return "Инструмент улучшен."
+			for m in t.cost:
+				p.materials[m] = int(p.materials[m]) - int(t.cost[m])
+		p.coins -= int(t.coins)
+		p.tools[tool] = 2
+		return "Готово: %s! Теперь доступно: %s." % [t.craft, t.unlocks]
 	var recipe: Array = RECIPES[key]
 	var count := int(recipe[2])
 	if int(p.materials.get(material, 0)) < count:
