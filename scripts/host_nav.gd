@@ -9,6 +9,11 @@ const CLEARANCE := 9.0          # запас от препятствия для 
 const REPATH_MS := 500
 
 var grids := {}                 # region id -> AStarGrid2D
+var clock := -1                 # тесты двигают время сами; -1 — реальные часы
+
+
+func _now() -> int:
+	return clock if clock >= 0 else Time.get_ticks_msec()
 
 
 func grid(region: String) -> AStarGrid2D:
@@ -23,7 +28,8 @@ func grid(region: String) -> AStarGrid2D:
 	g.update()
 	for x in g.region.size.x:
 		for y in g.region.size.y:
-			if World.blocked(g.offset + Vector2(x, y) * CELL, CLEARANCE):
+			var c: Vector2 = g.offset + Vector2(x, y) * CELL
+			if World.blocked(c, CLEARANCE) or _edge_blocked(c):
 				g.set_point_solid(Vector2i(x, y))
 	grids[region] = g
 	return g
@@ -34,13 +40,37 @@ func dir(e: Dictionary, goal: Vector2, r: float) -> Vector2:
 	var from: Vector2 = e.pos
 	if from.distance_to(goal) < 2.0:
 		return Vector2.ZERO
-	var now := Time.get_ticks_msec()
+	var now := _now()
 	if now < int(e.get("nav_until", 0)) and Vector2(e.get("nav_goal", goal)).distance_to(goal) < 24.0:
 		return e.nav_dir                                   # решение держится 0,12 с — дешевле для хоста
+	_unstick(e, from)
 	e.nav_dir = _decide(e, from, goal, r, now)
 	e.nav_goal = goal
 	e.nav_until = now + 120
 	return e.nav_dir
+
+
+## Три решения подряд без движения — клетка впереди слишком тесная для этого тела: враг запоминает
+## её (до 12 клеток, только для себя — общая сетка не меняется) и ищет путь в обход.
+func _unstick(e: Dictionary, from: Vector2) -> void:
+	var moved: float = from.distance_to(e.get("nav_last", from + Vector2(9, 9)))
+	e.nav_last = from
+	var holding: bool = Vector2(e.get("nav_dir", Vector2.ONE)) == Vector2.ZERO   # стоит нарочно — не застрял
+	e.nav_stuck = int(e.get("nav_stuck", 0)) + 1 if moved < 0.3 and not holding else 0
+	if int(e.nav_stuck) < 3:
+		return
+	e.nav_stuck = 0
+	var region: String = World.region_at(from)
+	var pts: PackedVector2Array = e.get("nav", {}).get("path", PackedVector2Array())
+	if region != "" and not pts.is_empty():
+		var g := grid(region)
+		var c := _cell(g, pts[0])
+		var avoid: Array = e.get_or_add("nav_avoid", [])
+		if c != _cell(g, from) and not avoid.has(c):
+			avoid.append(c)
+			if avoid.size() > 12:
+				avoid.pop_front()
+	e.erase("nav")
 
 
 func _decide(e: Dictionary, from: Vector2, goal: Vector2, r: float, now: int) -> Vector2:
@@ -49,9 +79,11 @@ func _decide(e: Dictionary, from: Vector2, goal: Vector2, r: float, now: int) ->
 		return from.direction_to(goal)
 	var nav: Dictionary = e.get("nav", {})
 	if nav.is_empty() or now >= int(nav.at) or Vector2(nav.goal).distance_to(goal) > 32.0 or (nav.path as PackedVector2Array).is_empty():
-		nav = {"path": path(from, goal), "goal": goal, "at": now + REPATH_MS}
+		nav = {"path": path(from, goal, e.get("nav_avoid", [])), "goal": goal, "at": now + REPATH_MS}
 		e.nav = nav
 	var pts: PackedVector2Array = nav.path
+	if pts.size() == 1 and from.distance_to(pts[0]) < 8.0 and from.distance_to(goal) > 24.0:
+		return Vector2.ZERO                                # цель отрезана (река, чаща): ждёт у ближайшей точки
 	while pts.size() > 1 and (from.distance_to(pts[0]) < 10.0 or clear(from, pts[1], r)):
 		pts.remove_at(0)                                   # срезает углы, если следующая точка видна
 	nav.path = pts
@@ -61,7 +93,7 @@ func _decide(e: Dictionary, from: Vector2, goal: Vector2, r: float, now: int) ->
 
 
 ## Путь по сетке своей локации; пустой — если локаций разные или пути нет.
-func path(from: Vector2, goal: Vector2) -> PackedVector2Array:
+func path(from: Vector2, goal: Vector2, avoid: Array = []) -> PackedVector2Array:
 	var region: String = World.region_at(from)
 	if region == "" or region != World.region_at(goal):
 		return PackedVector2Array()
@@ -70,7 +102,46 @@ func path(from: Vector2, goal: Vector2) -> PackedVector2Array:
 	var b := _free_cell(g, _cell(g, goal))
 	if a == Vector2i(-1, -1) or b == Vector2i(-1, -1):
 		return PackedVector2Array()
-	return g.get_point_path(a, b, true)
+	var closed := []                                       # личные тесные места врага — только на время поиска
+	for c in avoid:
+		if c != a and c != b and not g.is_point_solid(c):
+			g.set_point_solid(c)
+			closed.append(c)
+	var out := g.get_point_path(a, b, true)
+	for c in closed:
+		g.set_point_solid(c, false)
+	if not closed.is_empty() and (out.is_empty() or _cell(g, out[out.size() - 1]) != b):
+		avoid.clear()                                      # личные пометки отрезали цель — забыть их
+		out = g.get_point_path(a, b, true)
+	if not out.is_empty() and _cell(g, out[out.size() - 1]) != b:
+		for ring in range(1, 3):                           # тело срезало угол и стоит в закутке сетки —
+			for dx in range(-ring, ring + 1):               # ищем путь от соседней клетки
+				for dy in range(-ring, ring + 1):
+					var n := a + Vector2i(dx, dy)
+					if g.is_in_boundsv(n) and not g.is_point_solid(n):
+						var alt := g.get_point_path(n, b, false)
+						if not alt.is_empty():
+							return alt
+	return out
+
+
+## Мелкое препятствие между центрами клеток (бревно, ящик): проверка по краям клетки.
+func _edge_blocked(c: Vector2) -> bool:
+	for d in [Vector2(6, 0), Vector2(-6, 0), Vector2(0, 6), Vector2(0, -6)]:
+		if World.blocked(c + d, CLEARANCE - 1.5):
+			return true
+	return false
+
+
+## Можно ли дойти до goal целиком (а не только приблизиться).
+func reachable(from: Vector2, goal: Vector2) -> bool:
+	var region: String = World.region_at(from)
+	if region == "" or region != World.region_at(goal):
+		return false
+	var g := grid(region)
+	var a := _free_cell(g, _cell(g, from))
+	var b := _cell(g, goal)
+	return a != Vector2i(-1, -1) and not g.is_point_solid(b) and not g.get_id_path(a, b).is_empty()
 
 
 ## Свободна ли прямая для тела радиуса r (проверка каждые 8 px).

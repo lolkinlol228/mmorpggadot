@@ -56,7 +56,7 @@ def build():
         "golem": by_id["arena"].extra["golem"], "leaves": by_id["forest"].extra["leaves"],
         "butterflies": by_id["meadow"].extra["butterflies"],
         "regions": [{"id": r.id, "name": r.name, "sub": r.sub, "rect": r.rect_g()} for r in regions],
-        "exits": exits, "roads": [[[x + r.ox, y + r.oy] for x, y in pts] for r in regions for pts in r.c.roads],
+        "exits": exits, "camps": [c for r in regions for c in r.camps], "roads": [[[x + r.ox, y + r.oy] for x, y in pts] for r in regions for pts in r.c.roads],
         "npcs": npcs(f), "interact": interact(f), "labels": labels,
         "chimneys": [[p["x"], p["y"], p["k"]] for p in props if p["k"] in ("house", "forge", "tavern")],
     }
@@ -121,7 +121,8 @@ def points_gd(p):
            ("chest", "Скрытый тайник", f["chest"], 1), ("chest", "Скрытый тайник", m["chest"], 1),
            ("workshop", "Мастерская Горна", (931, 976), 1),
            ("cave", "Вход в пещеру", f["cave"], 1), ("exit", "Выход из пещеры", cv["exit"], 1),
-           ("camp", "Пристань", f["camp"], 1)]
+           ("camp", "Пристань", f["camp"], 1),
+           ("spring", "Родник", m["spring"], 1), ("shrine", "Камень удачи", f["shrine"], 1)]
     rows = ",\n\t".join('["%s", "%s", %s%s]' % (k, n, V(xy), ", %d" % t if t > 1 else "") for k, n, xy, t in src)
     cr = p["cave_rect"]
     return f"""extends RefCounted

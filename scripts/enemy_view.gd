@@ -9,10 +9,12 @@ const SPRITES := {
 	"ringer": {"tex": preload("res://assets/custom/ringer.png"), "w": 34, "h": 38, "frames": 2, "fps": 2.0},
 	"warden": {"tex": preload("res://assets/custom/warden.png"), "w": 62, "h": 64, "frames": 2, "fps": 1.5},
 	"undead": {"tex": preload("res://assets/custom/undead.png"), "w": 32, "h": 38, "frames": 2, "fps": 2.5},
+	"boar": {"tex": preload("res://assets/custom/boar.png"), "w": 42, "h": 28, "frames": 4, "fps": 10.0},
+	"spider": {"tex": preload("res://assets/custom/spider.png"), "w": 40, "h": 28, "frames": 2, "fps": 8.0},
 }
 
 const MINE_KINDS := ["shell", "ringer", "warden"]
-const FACES_LEFT := ["wolf", "shell", "ringer", "warden", "undead"]   # в листах эти враги смотрят влево
+const FACES_LEFT := ["wolf", "shell", "ringer", "warden", "undead", "boar", "spider"]   # в листах эти враги смотрят влево
 var phase := ""
 var heading := Vector2.LEFT
 var elite := false
@@ -78,7 +80,7 @@ func _draw() -> void:
 	var s: Dictionary = SPRITES.get(kind, SPRITES.slime)
 	var w: int = s.w
 	var h: int = s.h
-	var fps: float = s.fps if (moving or kind != "wolf") else 0.0
+	var fps: float = s.fps if (moving or kind not in ["wolf", "boar", "spider"]) else 0.0
 	var frame := int(t * fps) % int(s.frames)
 	var foot := 12.0 if kind in ["golem", "warden"] else 6.0
 	draw_set_transform(Vector2(0, foot), 0, Vector2(1, 0.35))
@@ -88,8 +90,8 @@ func _draw() -> void:
 	if kind in MINE_KINDS and hit_t <= 0.0 and phase == "open":
 		tint = Color(0.6, 1.0, 0.9)          # окно уязвимости после замаха
 	var right := heading.x > 0.0 if kind in ["shell", "warden"] else face > 0.0   # щит панцирника смотрит туда же, куда его броня
-	if kind in FACES_LEFT and right:
-		draw_set_transform(Vector2.ZERO, 0, Vector2(-1, 1))
+	var big := 1.35 if elite else 1.0                         # вожак крупнее остальных
+	draw_set_transform(Vector2(0, foot) * (1.0 - big), 0, Vector2(-big if (kind in FACES_LEFT and right) else big, big))
 	draw_texture_rect_region(s.tex, Rect2(-w / 2.0, foot - h + 3, w, h), Rect2(frame * w, 0, w, h), tint)   # +3: запас холста
 	draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
 

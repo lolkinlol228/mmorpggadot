@@ -57,7 +57,7 @@ func engage(eid: int, pid: int, stats: Dictionary, delta: float) -> void:
 	if e.kind == "wolf" and not e.get("elite", false) and host.gifts.has(p, "fear_weak") and float(p.max_hp) > float(e.max_hp):
 		host._step(e, -velocity, stats)
 		return
-	var ranged: bool = e.kind == "undead" and distance > 35.0
+	var ranged: bool = e.kind in ["undead", "spider"] and distance > 35.0
 	var reach: float = 120.0 if ranged else float(stats.radius) + 16.0
 	if distance > reach:
 		host._step(e, velocity, stats)
@@ -71,6 +71,6 @@ func engage(eid: int, pid: int, stats: Dictionary, delta: float) -> void:
 		power *= 1.25 if e.gift_cursed else 1.0
 		power *= 1.35 if e.get("elite", false) else 1.0
 		if ranged:                                    # сгусток летит — от него можно уйти
-			host.shots.enemy_shot(eid, e.pos, point, maxi(1, roundi(float(stats.dmg) * power)))
+			host.shots.enemy_shot(eid, e.pos, point, maxi(1, roundi(float(stats.dmg) * power)), "web" if e.kind == "spider" else "arcane")
 			return
 		host._hurt_player(pid, maxi(1, roundi(float(stats.dmg) * power)), eid, "melee")

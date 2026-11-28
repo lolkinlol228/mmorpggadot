@@ -42,6 +42,7 @@ var work_t := 0.0
 var work_total := 0.0
 var work_at := Vector2.ZERO
 var work_beat := -1
+var work_from := Vector2.ZERO   # где герой стоял, когда начал: отошёл дальше 8 px — работа прервана
 const WorkAnim := preload("res://scripts/work_anim.gd")
 # цвета аур (по имени баффа) и вспышек умений (по id умения; иначе — по виду умения)
 const SKILL_COLORS := {"stoneskin": Color(0.75, 0.7, 0.6), "warcry": Color(1.0, 0.35, 0.25),
@@ -91,6 +92,7 @@ func work(kind: String, seconds: float, at: Vector2) -> void:
 	work_total = seconds
 	work_at = at
 	work_beat = -1
+	work_from = Vector2.INF                           # запомнится в следующем кадре, когда позиция обновится
 	if kind != "" and at != Vector2.ZERO:
 		facing = position.direction_to(at) if position.distance_to(at) > 2.0 else facing
 		move_dir = facing
@@ -167,7 +169,9 @@ func _process(delta: float) -> void:
 	if npc and role != "" and Engine.get_process_frames() % 15 == 0:
 		_update_label()
 	t += delta
-	if work_kind != "" and moving and is_me:
+	if work_kind != "" and work_from == Vector2.INF:
+		work_from = position
+	if work_kind != "" and is_me and position.distance_to(work_from) > 8.0:
 		work_kind = ""                                    # ушёл — работа прервана (хост подтвердит)
 	WorkAnim.tick(self, delta)
 	swing_t = maxf(0.0, swing_t - delta)
@@ -200,7 +204,7 @@ func _process(delta: float) -> void:
 
 
 func _frame_col() -> int:
-	if work_kind != "" and not moving and swing_t <= 0.0:
+	if work_kind != "" and swing_t <= 0.0:
 		return WorkAnim.frame(self)
 	if swing_t > 0.0:
 		return STYLES[style][0] + mini(2, int((1.0 - swing_t / swing_len) * 3.0))
@@ -259,7 +263,7 @@ func _draw() -> void:
 	draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
 	if swing_t > 0.0:
 		_draw_swing_fx()
-	elif work_kind != "" and not moving:
+	elif work_kind != "":
 		WorkAnim.draw(self)
 	if parry_t > 0.0:
 		var a := facing.angle()

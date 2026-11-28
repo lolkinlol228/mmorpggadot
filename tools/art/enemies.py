@@ -247,3 +247,60 @@ def undead(frame: int):
     c.px(9, 10 + b, 9, (0, 0, 1), MOUTH)
     c.occlude(0, 29, 25, 31, 0.5)
     return c.render()
+
+
+BRISTLE = Mat((104, 78, 58), tex=tex_noise(0.55, 51))
+BRISTLE_DARK = Mat((70, 52, 40), tex=tex_noise(0.5, 52))
+SNOUT = Mat((176, 128, 118))
+TUSK = Mat((236, 230, 206), emissive=True)
+CHITIN = Mat((58, 52, 66), spec=0.7, tex=tex_noise(0.3, 53))
+CHITIN_HI = Mat((96, 84, 110), spec=0.8)
+MARK = Mat((190, 60, 50), emissive=True)
+SPIDER_EYE = Mat((255, 120, 80), emissive=True)
+
+
+def boar(frame: int):
+    """Кабан: массивное щетинистое тело, гребень на загривке, клыки; смотрит влево, 4 кадра бега."""
+    c = Canvas(36, 22)
+    bob = 1 if frame % 2 else 0
+    phase = [(0, 1), (1, 0), (0, -1), (-1, 0)][frame]
+    for i, lx in enumerate([10, 14, 24, 28]):
+        dx = phase[0] if i in (0, 3) else -phase[0]
+        lift = phase[1] if i in (0, 3) else -phase[1]
+        far = i in (1, 2)
+        c.cylinder(lx + dx, 1.5, 13 + bob, 19 - max(0, lift), BRISTLE_DARK if far else BRISTLE, cap_ry=0.5, z=-4 if far else 2)
+    c.sphere(20, 11 + bob, 11, 6.2, BRISTLE)                 # тело
+    c.sphere(21, 14 + bob, 8, 2.6, BRISTLE_DARK, z=1)        # брюхо
+    for x in range(13, 27, 2):                               # гребень щетины на загривке
+        c.cone(x, 3 + bob + (x % 4 == 1), 7 + bob, 1.3, BRISTLE_DARK, z=2)
+    c.sphere(8, 11 + bob, 5.4, 4.6, BRISTLE, z=3)            # голова
+    c.sphere(3, 13 + bob, 2.6, 2.2, SNOUT, z=4)              # пятачок
+    c.px(1, 13 + bob, 30, (0, 0, 1), MOUTH)
+    c.px(6, 8 + bob, 30, (0, 0, 1), EYE)
+    c.cone(9, 5 + bob, 9 + bob, 1.5, BRISTLE_DARK, z=4)      # ухо
+    for tx in (4, 6):                                        # клыки
+        c.px(tx, 15 + bob, 31, (0, 0, 1), TUSK)
+        c.px(tx, 14 + bob, 31, (0, 0, 1), TUSK)
+    c.sphere(31.5, 9 + bob, 1.6, 1.4, BRISTLE_DARK, z=-1)    # хвостик
+    return c.render()
+
+
+def spider(frame: int):
+    """Лесной паук: блестящее брюшко с красной меткой, восемь суставчатых лап, горящие глазки."""
+    c = Canvas(34, 22)
+    step = 1 if frame else -1
+    for side in (-1, 1):                                     # лапы веером: колено высоко, ступня широко
+        for i, (kx, ky, fx, fy) in enumerate(((5, 2, 8, 19), (9, 4, 14, 20), (13, 7, 17, 18))):
+            wig = step if (i + (side > 0)) % 2 else -step
+            m = CHITIN_HI if side > 0 else CHITIN
+            z = 3 if side > 0 else -3
+            _line(c, 16 + side * 2, 11, 16 + side * kx, ky + wig, z, m, n=8)
+            _line(c, 16 + side * kx, ky + wig, 16 + side * fx, fy, z, m, n=10)
+    c.sphere(21, 11, 7, 5.6, CHITIN, z=0)                    # брюшко
+    c.sphere(22, 10, 2.4, 1.8, MARK, z=6)                    # метка
+    c.sphere(12, 12, 4.2, 3.4, CHITIN_HI, z=2)               # головогрудь
+    for ex in (10, 12):
+        c.px(ex, 11, 9, (0, 0, 1), SPIDER_EYE)
+    c.px(11, 13, 9, (0, 0, 1), SPIDER_EYE)
+    c.occlude(0, 19, 33, 21, 0.5)
+    return c.render()

@@ -24,6 +24,38 @@ class Region:
         self.exits = []                     # (id, side, a, b, to_region, to_local, label)
         self.labels = []                    # [text, x, y] мировые
         self.extra = {}                     # зоны врагов и прочее для layout.zones
+        self.camps = []                     # лагеря врагов: {kind, x, y, r, n, leader}
+
+    def camp(self, kind, x, y, r, n, leader=""):
+        """Место, где живёт стая: n врагов бродят в радиусе r; leader — имя вожака (усиленный враг)."""
+        gx, gy = self.g(x, y)
+        self.camps.append({"kind": kind, "x": gx, "y": gy, "r": r, "n": n, "leader": leader})
+
+    def webs(self, x, y, r, seed=1):
+        """Паутина на земле: лучи и кольца тонкими светлыми линиями."""
+        import math
+        rnd = __import__("random").Random(seed)
+        c = self.c
+        for k in range(9):
+            a = k * math.tau / 9 + rnd.uniform(-0.15, 0.15)
+            for t in range(int(r)):
+                px, py = int(x + math.cos(a) * t), int(y + math.sin(a) * t * 0.6)
+                if 0 <= px < c.w and 0 <= py < c.h:
+                    c.img[py, px] = (196, 196, 204)
+        for rr in range(14, int(r), 13):
+            for k in range(int(rr * 5)):
+                a = k / (rr * 5) * math.tau
+                px, py = int(x + math.cos(a) * rr), int(y + math.sin(a) * rr * 0.6 + math.sin(a * 9) * 1.5)
+                if 0 <= px < c.w and 0 <= py < c.h and (k // 3) % 3:
+                    c.img[py, px] = (170, 170, 180)
+
+    def bones(self, x, y, r, n=40, seed=2):
+        rnd = __import__("random").Random(seed)
+        for _ in range(n):
+            px, py = int(x + rnd.uniform(-r, r)), int(y + rnd.uniform(-r, r) * 0.6)
+            if 0 <= px < self.c.w - 4 and 0 <= py < self.c.h - 2:
+                self.c.img[py, px:px + 3] = (214, 206, 186)
+                self.c.img[py + 1, px] = (150, 142, 126)
 
     # ---------- координаты ----------
     def g(self, x, y):

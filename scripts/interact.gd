@@ -7,7 +7,8 @@ const Sites := preload("res://scripts/adventure_sites.gd")
 const Journey := preload("res://scripts/journey.gd")
 const Kit := preload("res://scripts/ui_kit.gd")
 const MINE_GATE := preload("res://assets/custom/world/mine_gate.png")
-const WOLF := preload("res://assets/custom/wolf.png")   # туша: первый кадр волка, лежит на боку
+const WOLF := preload("res://assets/custom/wolf.png")   # туша: первый кадр зверя, лежит на боку
+const BOAR := preload("res://assets/custom/boar.png")
 const SKIN_RANGE := 60.0                                 # host_professions.field разделывает в 64 px
 const RANGE := 40.0
 const ICONS := {"market": Vector2i(13, 12),"bank": "coin", "shop": Vector2i(0, 10), "board": "!", "talk": Vector2i(1, 4)}
@@ -141,7 +142,10 @@ func _draw() -> void:
 		draw_set_transform(p + Vector2(0, 2), 0, Vector2(1, 0.45))
 		draw_circle(Vector2.ZERO, 15.0, Color(0.32, 0.08, 0.08, 0.45))
 		draw_set_transform(p + Vector2(0, -6), 0, Vector2(1, -1))
-		draw_texture_rect_region(WOLF, Rect2(-20, -13, 40, 26), Rect2(0, 0, 40, 26), Color(0.62, 0.55, 0.55))
+		if str(id).contains("boar"):
+			draw_texture_rect_region(BOAR, Rect2(-21, -14, 42, 28), Rect2(0, 0, 42, 28), Color(0.62, 0.55, 0.55))
+		else:
+			draw_texture_rect_region(WOLF, Rect2(-20, -13, 40, 26), Rect2(0, 0, 40, 26), Color(0.62, 0.55, 0.55))
 		draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
 	_draw_waypoint()
 	if Rules.Gifts.has_flag(game.me, "see_traps"):

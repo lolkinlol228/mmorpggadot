@@ -92,6 +92,21 @@ func use_spot(pid: int, spot: Dictionary) -> String:
 		"camp":
 			p.visited.east = true
 			return "Поселение открыто: Пристань."
+		"spring":                                          # Родник на лугах: полное здоровье раз в минуту
+			if host.gifts.now() < int(p.get("spring_at", 0)):
+				return "Родник ещё не набрал силу (%d с)." % ceili((int(p.spring_at) - host.gifts.now()) / 1000.0)
+			p.spring_at = host.gifts.now() + 60000
+			p.hp = p.max_hp
+			host._all("c_hp", [pid, p.hp, p.max_hp, 0])
+			host._all("c_world_pulse", [p.pos, 40.0, Color(0.5, 0.85, 1.0)])
+			return "Холодная вода родника вернула силы."
+		"shrine":                                          # Камень удачи в лесу: +20% урона на минуту
+			if host.gifts.now() < int(p.get("shrine_at", 0)):
+				return "Камень молчит. Вернись позже (%d с)." % ceili((int(p.shrine_at) - host.gifts.now()) / 1000.0)
+			p.shrine_at = host.gifts.now() + 300000
+			host.gifts.buff(p, "dmg", 0.2, 60.0)
+			host._all("c_world_pulse", [p.pos, 46.0, Color(1.0, 0.85, 0.4)])
+			return "Камень удачи потеплел под ладонью: урон +20% на минуту."
 		"herb":
 			if not host.gifts.has(p, "herbs"):
 				return "Для сбора этих трав нужен дар травника."
@@ -112,7 +127,7 @@ func field(pid: int) -> String:
 
 ## Создаёт временную точку разделки и показывает её игрокам.
 func add_carcass(eid: int, e: Dictionary) -> void:
-	var id := "hide_%d" % eid
+	var id := "hide_%s_%d" % [e.kind, eid]                 # вид зверя в id — клиент рисует нужную тушу
 	carcasses[id] = {"pos": e.pos, "tier": 2 if e.get("elite", false) else 1, "until": host.gifts.now() + 35000}
 	host._all("c_adventure_mark", [id, e.pos, true])
 

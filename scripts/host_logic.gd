@@ -5,7 +5,6 @@ extends Node
 const Sites := preload("res://scripts/adventure_sites.gd")
 const RESPAWN_TIME := 8.0
 const BOSS_RESPAWN := 120.0
-const ZONE_CAP := {"slime": 8, "wolf": 7, "undead": 4}
 
 var game                     # game.gd
 var players := {}            # peer_id -> {name, pos, facing, hp, max_hp, inv, equip, gold, trade, invite, ...}
@@ -70,12 +69,7 @@ func start_world() -> void:
 	eco.host = self
 	add_child(eco)
 	serial = int(Save.load_world().get("serial", 0))
-	for i in 6:
-		spawn_enemy("slime")
-	for i in 5:
-		spawn_enemy("wolf")
-	for i in 3:
-		spawn_enemy("undead")
+	host_enemies.camps_start()
 
 
 # ---------- утилиты ----------
@@ -162,9 +156,7 @@ func _process(delta: float) -> void:
 		if not _boss_alive():
 			spawn_enemy("golem")
 			_all("c_announce", ["⚠ Каменный Голем пробудился в Круге Голема (тропа на северо-восток Волчьего леса). Из него падает лучший лут.", Color(1, 0.5, 0.3)])
-	for kind in ZONE_CAP:
-		if _count(kind) < ZONE_CAP[kind] and randf() < delta * 0.25:
-			spawn_enemy(kind)
+	host_enemies.camps_tick(delta)
 	net_acc += delta
 	if net_acc >= game.NET_TICK:
 		net_acc = 0.0

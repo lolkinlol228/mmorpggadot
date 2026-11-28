@@ -20,12 +20,78 @@ func _boss_alive() -> bool:
 	return false
 
 
+const CAMP_RESPAWN := 25.0      # секунд на возвращение одного врага в лагерь (вожак — вчетверо дольше)
+const UNSEEN := 340.0           # новые враги появляются только там, где их не видно игрокам
+var camp_wait := {}             # индекс лагеря -> секунд до следующего появления
+
+
 func spawn_enemy(kind: String) -> void:
-	var pos := World.random_spawn(kind)
-	if kind == "undead":
-		var cave: Rect2 = host.Sites.CAVE
-		pos = host.Sites.open_point(World, cave.position + Vector2(randf_range(170, cave.size.x - 60), randf_range(80, cave.size.y - 80)))
-	spawn_at(kind, pos)
+	if kind == "golem":
+		spawn_at(kind, World.random_spawn(kind))
+		return
+	var best := -1
+	var camps: Array = World.zones.get("camps", [])
+	for i in camps.size():                                  # лагерь этого вида, где сейчас меньше всего врагов
+		if camps[i].kind == kind and (best == -1 or _camp_alive(i) * int(camps[best].n) < _camp_alive(best) * int(camps[i].n)):
+			best = i
+	if best != -1:
+		spawn_in_camp(best, true)
+
+
+## Лагеря (World.zones.camps, tools/art/regions.py): стаи живут у своих мест и не разбредаются
+## по всей карте. В начале лагерь заполнен; погибшие возвращаются по одному, вне поля зрения.
+func camps_start() -> void:
+	var camps: Array = World.zones.get("camps", [])
+	for i in camps.size():
+		for n in int(camps[i].n):
+			spawn_in_camp(i, true)
+
+
+func camps_tick(delta: float) -> void:
+	var camps: Array = World.zones.get("camps", [])
+	for i in camps.size():
+		var c: Dictionary = camps[i]
+		var full: float = CAMP_RESPAWN * (4.0 if c.leader != "" and int(c.n) == 1 else 1.0)
+		if _camp_alive(i) >= int(c.n):
+			camp_wait[i] = full
+			continue
+		camp_wait[i] = float(camp_wait.get(i, full)) - delta
+		if float(camp_wait[i]) <= 0.0 and spawn_in_camp(i, false):
+			camp_wait[i] = full
+
+
+func _camp_alive(i: int) -> int:
+	var n := 0
+	for e in host.enemies.values():
+		if int(e.get("camp", -1)) == i:
+			n += 1
+	return n
+
+
+## Враг в лагере i. Первым в лагере с вожаком появляется вожак: втрое крепче, крупнее, с именем.
+func spawn_in_camp(i: int, initial: bool) -> bool:
+	var c: Dictionary = World.zones.camps[i]
+	var center := Vector2(c.x, c.y)
+	for attempt in 24:
+		var p: Vector2 = center + Vector2.from_angle(randf() * TAU) * sqrt(randf()) * float(c.r)
+		if World.blocked(p, 12.0) or host.Sites.is_safe(World, p, 24.0) or World.region_at(p) != World.region_at(center):
+			continue
+		if not initial and host.players.values().any(func(pl): return pl.pos.distance_to(p) < UNSEEN):
+			continue
+		var eid := spawn_at(str(c.kind), p)
+		var e: Dictionary = host.enemies[eid]
+		e.camp = i
+		e.roam = float(c.r) + 40.0
+		e.home = center
+		var has_leader: bool = host.enemies.values().any(func(o): return int(o.get("camp", -1)) == i and o.has("leader"))
+		if str(c.leader) != "" and not has_leader:
+			e.leader = str(c.leader)
+			e.elite = true
+			e.max_hp = int(e.max_hp) * 3
+			e.hp = e.max_hp
+			host._all("c_enemy_elite", [eid, e.hp, e.max_hp])
+		return true
+	return false
 
 
 func spawn_at(kind: String, pos: Vector2) -> int:
@@ -117,6 +183,11 @@ func rock_tick(e: Dictionary, k: Dictionary) -> void:
 func _step(e: Dictionary, d: Vector2, k: Dictionary) -> void:
 	var r: float = k.radius * 0.5
 	var np := World.move(e.pos, d, r)
+	if np.distance_squared_to(e.pos) < 0.0001 and d.length_squared() > 0.0001:   # упёрся — шаг вбок
+		for side in [d.orthogonal(), -d.orthogonal()]:
+			np = World.move(e.pos, side, r)
+			if np.distance_squared_to(e.pos) > 0.0001:
+				break
 	if not host.Sites.is_safe(World, np, 24.0) and (e.kind == "undead") == host.Sites.CAVE.has_point(np):
 		e.pos = np
 
@@ -133,6 +204,8 @@ func _kill(eid: int, killer: int) -> void:
 	despawn(eid)
 	host.mine.killed(e, killer)
 	var boss: bool = e.kind in ["golem", "warden"]
+	if e.has("leader"):
+		host._all("c_announce", ["%s повержен!" % e.leader, Color(1, 0.85, 0.4)])
 	var party: Array = host.rewards.participants(e, killer) if boss else []
 	if boss:
 		host.rewards.distribute(e, party)
@@ -156,7 +229,7 @@ func _kill(eid: int, killer: int) -> void:
 	host.drop(Items.make_coins(maxi(1, int(ctx.coins * minf(1.0 + Rules.Gifts.CAPS.coin, ctx.coin_mult)))), e.pos + Vector2(randf_range(-12, 12), randf_range(-8, 8)))
 	var drops := Items.BOSS_DROPS if boss else (1 if randf() < Items.MOB_DROP_CHANCE * loot_mult else 0)
 	drops += int(ctx.get("extra_drops", 0)) + int(e.get("elite", false) and not boss)
-	if e.kind == "wolf":
+	if e.kind in ["wolf", "boar"]:                         # туша для разделки (шкура)
 		host.professions.add_carcass(eid, e)
 	var owner: Dictionary = host.players.get(killer, {})
 	for i in drops:

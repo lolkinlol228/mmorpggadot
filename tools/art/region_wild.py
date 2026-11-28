@@ -32,6 +32,8 @@ def meadow():
                 [(1290, 300), (1250, 150), (1240, 0)]):                      # на Северный перевал (закрыт)
         c.road(pts, width=24)
     farm = c.field(170, 610, 420, 800)
+    spring = c.ellipse(560, 985, 26, 15)                                      # Родник: лечит
+    c.pond(spring)
     ruin = c.ellipse(1330, 250, 105, 90)
     c.img[ruin] = (66, 64, 70)
     c.stones(ruin & c.ellipse(1330, 250, 98, 84), 14, 10, (96, 94, 104), (52, 50, 58))
@@ -62,7 +64,17 @@ def meadow():
         r.props.append({"k": "lily", "x": x + r.ox, "y": y + r.oy})
     for (x, y) in ((450, 300), (560, 260), (630, 380), (400, 380)):
         r.props.append({"k": "lily", "x": x + r.ox, "y": y + r.oy})
-    for spot in ((800, 1030, 70), (800, 640, 60), (1330, 250, 120), (450, 720, 60), (1250, 720, 50)):
+    for i in range(7):                                                       # камни вокруг родника
+        a = i * np.pi * 2 / 7
+        r.prop("rock", 560 + np.cos(a) * 40, 990 + np.sin(a) * 24, (-8, -5, 16, 5))
+    r.camp("slime", 520, 330, 170, 6)
+    r.camp("slime", 1040, 760, 90, 3)
+    r.camp("slime", 380, 880, 80, 3)
+    r.camp("slime", 1330, 260, 60, 1, "Король слизней")
+    r.camp("boar", 1150, 540, 120, 3)
+    r.camp("boar", 960, 210, 110, 3)
+    r.camp("boar", 200, 300, 110, 2)
+    for spot in ((800, 1030, 70), (800, 640, 60), (1330, 250, 120), (450, 720, 60), (1250, 720, 50), (560, 985, 60)):
         r.keep_clear(*spot)
     dens = np.where(c.busy | c.water | marsh, 0.0, 0.05 + 0.5 * (c.noise(120, 13) > 0.68)).astype(np.float32)
     r.future("meadow_n", "top", 1200, 1280, "Северный перевал · ур. 8–12 · путь закрыт")
@@ -76,10 +88,11 @@ def meadow():
     r.label("Слизневая топь", 520, 130)
     r.label("Старая ферма", 300, 520)
     r.label("Дозорная башня", 1330, 140)
+    r.label("Родник", 560, 940)
     r.extra["slime"] = [520 + r.ox, 330 + r.oy, 260.0, 140.0]
     r.extra["butterflies"] = [[*r.g(780, 900)], [*r.g(300, 700)], [*r.g(1100, 600)]]
     r.points = {"ore": r.g(1338, 720), "cloth": r.g(440, 760), "fish": r.g(1030, 835), "herb": r.g(690, 470),
-                "chest": r.g(1330, 262)}
+                "chest": r.g(1330, 262), "spring": r.g(560, 1010)}
     return r
 
 
@@ -100,6 +113,14 @@ def forest():
     c.river([(240, -20), (275, 320), (235, 700), (285, 1050), (250, 1320)], 76, bridge=(636, 684))   # после дорог: доски моста поверх
     den = c.ellipse(1160, 680, 120, 80, wobble=0.4, seed=6)                  # логово стаи
     c.patch(den, [(58, 52, 40), (66, 58, 44)], 20, 7)
+    r.bones(1160, 680, 90)
+    nest = c.ellipse(1060, 1010, 110, 70, wobble=0.4, seed=13)                # паучье гнездо
+    c.patch(nest, [(44, 46, 46), (50, 52, 52)], 20, 14)
+    r.webs(1060, 1010, 100)
+    c.busy |= nest
+    shrine = c.ellipse(1460, 420, 38, 24)                                     # Камень удачи
+    c.img[shrine] = (66, 64, 70)
+    c.stones(shrine, 10, 7, (96, 94, 104), (52, 50, 58))
     crag = c.ellipse(1640, 1240, 160, 110, wobble=0.5, seed=8) | c.ellipse(1760, 980, 70, 160, wobble=0.5, seed=9)
     c.cliff(crag, 14)
     c.edge_shade(90)
@@ -122,7 +143,16 @@ def forest():
         r.prop("log" if x != 1150 else "stump", x, y, (-7, -4, 14, 4))
     for (x, y) in ((1500, 1080), (1600, 1110), (1470, 1170)):
         r.prop("rock", x, y, (-8, -5, 16, 5))
-    for spot in ((440, 760, 150), (70, 660, 80), (1600, 60, 70), (1160, 680, 110), (1550, 1150, 60), (520, 860, 50)):
+    r.prop("pillar", 1460, 425, (-7, -5, 14, 5))
+    for (x, y) in ((1000, 960), (1120, 1060), (980, 1050)):                    # мёртвые деревья над гнездом
+        r.prop("deadtree", x, y, "circle")
+    r.camp("wolf", 1160, 690, 120, 5, "Вожак стаи")
+    r.camp("wolf", 1330, 300, 120, 3)
+    r.camp("wolf", 780, 1040, 120, 3)
+    r.camp("wolf", 700, 330, 110, 2)
+    r.camp("spider", 1060, 1010, 110, 4, "Паучиха-ткачиха")
+    r.camp("spider", 1600, 820, 90, 2)
+    for spot in ((440, 760, 150), (70, 660, 80), (1600, 60, 70), (1160, 680, 110), (1550, 1150, 60), (520, 860, 50), (1460, 420, 60)):
         r.keep_clear(*spot)
     grove = c.noise(110, 12) > 0.52                                          # рощи и прогалины, а не сплошная стена
     dens = np.where(c.busy | c.water, 0.0, np.where(deep & grove, 0.5, np.where(deep, 0.07, 0.05))).astype(np.float32)
@@ -138,10 +168,12 @@ def forest():
     r.label("Волчий лес", 900, 470)
     r.label("Пристань", 450, 600)
     r.label("Логово стаи", 1160, 590)
+    r.label("Паучье гнездо", 1060, 920)
+    r.label("Камень удачи", 1460, 360)
     r.extra["wolf"] = [r.ox + 560, r.oy + 140, r.ox + 1720, r.oy + 1220]
     r.extra["leaves"] = [r.ox + 400, r.oy, r.ox + 1800, r.oy + 1300]
     r.points = {"camp": r.g(450, 760), "gate": r.g(520, 880), "fish": r.g(320, 760), "wood": r.g(700, 590),
-                "pine": r.g(1290, 320), "silk": r.g(1000, 980), "ore": r.g(1560, 1060), "herb": r.g(880, 760),
+                "pine": r.g(1290, 320), "silk": r.g(1120, 1000), "shrine": r.g(1460, 450), "ore": r.g(1560, 1060), "herb": r.g(880, 760),
                 "chest": r.g(1700, 860), "cave": r.g(1550, 1150), "cave_out": r.g(1520, 1100),
                 "cold": r.g(1450, 160), "fire": r.g(1400, 1180), "poison": r.g(1330, 1060), "trap": r.g(1620, 1050)}
     return r
@@ -188,5 +220,7 @@ def cave():
     for (x, y) in ((250, 200), (460, 170), (140, 230)):
         r.prop("mushrooms", x, y)
     r.solid(~hall, step=12, r=9)
+    r.camp("undead", 330, 165, 200, 5)
+    r.camp("undead", 500, 165, 60, 1, "Хозяин склепа")
     r.points = {"exit": r.g(60, 165), "enter": r.g(110, 165)}
     return r

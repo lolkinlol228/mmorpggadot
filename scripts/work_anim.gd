@@ -66,8 +66,8 @@ static func draw(v) -> void:
 	var swing := lerpf(-2.2, 0.5, smoothstep(0.0, 0.55, phase)) if phase < 0.55 else lerpf(0.5, -0.4, (phase - 0.55) / 0.45)
 	var a := (swing if side > 0 else PI - swing)
 	var dir := Vector2.from_angle(a)
-	var length := {"axe": 13.0, "pick": 13.0, "knife": 7.0, "sickle": 9.0, "hammer": 11.0}.get(k[0], 10.0)
-	var head := hand + dir * length
+	var length: float = {"axe": 13.0, "pick": 13.0, "knife": 7.0, "sickle": 9.0, "hammer": 11.0}.get(k[0], 10.0)
+	var head: Vector2 = hand + dir * length
 	v.draw_line(hand, head, WOOD if k[0] != "knife" else METAL, 2.0)
 	var across := dir.orthogonal() * side
 	match k[0]:
@@ -88,5 +88,5 @@ static func draw_bar(v, canvas: CanvasItem) -> void:
 	if v.work_kind == "" or v.work_total <= 0.0:
 		return
 	var ratio := clampf(v.work_t / v.work_total, 0.0, 1.0)
-	canvas.draw_rect(Rect2(-12, -42, 24, 4), Color(0, 0, 0, 0.75))
-	canvas.draw_rect(Rect2(-11, -41, 22 * ratio, 2), Color(1.0, 0.82, 0.35))
+	canvas.draw_rect(Rect2(-12, -54, 24, 4), Color(0, 0, 0, 0.75))
+	canvas.draw_rect(Rect2(-11, -53, 22 * ratio, 2), Color(1.0, 0.82, 0.35))
