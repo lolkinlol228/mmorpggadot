@@ -11,10 +11,14 @@ const SPRITES := {
 	"undead": {"tex": preload("res://assets/custom/undead.png"), "w": 32, "h": 38, "frames": 2, "fps": 2.5},
 	"boar": {"tex": preload("res://assets/custom/boar.png"), "w": 42, "h": 28, "frames": 4, "fps": 10.0},
 	"spider": {"tex": preload("res://assets/custom/spider.png"), "w": 40, "h": 28, "frames": 2, "fps": 8.0},
+	"wasp": {"tex": preload("res://assets/custom/wasp.png"), "w": 28, "h": 26, "frames": 2, "fps": 18.0},
+	"bear": {"tex": preload("res://assets/custom/bear.png"), "w": 52, "h": 40, "frames": 4, "fps": 7.0},
+	"bat": {"tex": preload("res://assets/custom/bat.png"), "w": 36, "h": 26, "frames": 2, "fps": 10.0},
 }
 
 const MINE_KINDS := ["shell", "ringer", "warden"]
-const FACES_LEFT := ["wolf", "shell", "ringer", "warden", "undead", "boar", "spider"]   # в листах эти враги смотрят влево
+const FACES_LEFT := ["wolf", "shell", "ringer", "warden", "undead", "boar", "spider", "wasp", "bear"]
+const FLYERS := ["wasp", "bat"]                                  # парят над землёй: тень меньше, спрайт покачивается   # в листах эти враги смотрят влево
 var phase := ""
 var heading := Vector2.LEFT
 var elite := false
@@ -80,12 +84,14 @@ func _draw() -> void:
 	var s: Dictionary = SPRITES.get(kind, SPRITES.slime)
 	var w: int = s.w
 	var h: int = s.h
-	var fps: float = s.fps if (moving or kind not in ["wolf", "boar", "spider"]) else 0.0
+	var fps: float = s.fps if (moving or kind not in ["wolf", "boar", "spider", "bear"]) else 0.0
 	var frame := int(t * fps) % int(s.frames)
 	var foot := 12.0 if kind in ["golem", "warden"] else 6.0
 	draw_set_transform(Vector2(0, foot), 0, Vector2(1, 0.35))
-	draw_circle(Vector2.ZERO, w * 0.42, Color(0, 0, 0, 0.3))
+	draw_circle(Vector2.ZERO, w * (0.25 if kind in FLYERS else 0.42), Color(0, 0, 0, 0.3))
 	draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
+	if kind in FLYERS:
+		foot -= 12.0 + sin(t * 6.0) * 2.0                       # в воздухе над своей тенью
 	var tint := Color(1, 0.45, 0.45) if hit_t > 0.0 else (Color.PLUM if elite else Color.WHITE)
 	if kind in MINE_KINDS and hit_t <= 0.0 and phase == "open":
 		tint = Color(0.6, 1.0, 0.9)          # окно уязвимости после замаха

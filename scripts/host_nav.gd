@@ -40,6 +40,8 @@ func dir(e: Dictionary, goal: Vector2, r: float) -> Vector2:
 	var from: Vector2 = e.pos
 	if from.distance_to(goal) < 2.0:
 		return Vector2.ZERO
+	if e.get("fly", false):
+		return from.direction_to(goal)                     # летуны (осы, мыши) летят над деревьями напрямую
 	var now := _now()
 	if now < int(e.get("nav_until", 0)) and Vector2(e.get("nav_goal", goal)).distance_to(goal) < 24.0:
 		return e.nav_dir                                   # решение держится 0,12 с — дешевле для хоста

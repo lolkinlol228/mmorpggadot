@@ -304,3 +304,77 @@ def spider(frame: int):
     c.px(11, 13, 9, (0, 0, 1), SPIDER_EYE)
     c.occlude(0, 19, 33, 21, 0.5)
     return c.render()
+
+
+WASP_Y = Mat((232, 186, 52), spec=0.6)
+WASP_K = Mat((40, 34, 30), spec=0.4)
+WING = Mat((210, 226, 240), emissive=True)
+STING = Mat((60, 50, 44))
+BEAR = Mat((96, 66, 44), tex=tex_noise(0.55, 61))
+BEAR_DARK = Mat((66, 44, 30), tex=tex_noise(0.5, 62))
+BEAR_MUZZLE = Mat((150, 116, 86))
+BAT = Mat((70, 58, 78), tex=tex_noise(0.4, 63))
+BAT_WING = Mat((92, 72, 100), tex=tex_noise(0.5, 64))
+BAT_EYE = Mat((255, 90, 90), emissive=True)
+
+
+def wasp(frame: int):
+    """Оса: полосатое брюшко с жалом, прозрачные крылья мелькают; висит в воздухе (тень ниже)."""
+    c = Canvas(22, 20)
+    b = frame
+    c.sphere(14, 9 + b, 5, 3.6, WASP_Y, z=0)                 # брюшко
+    for x in (12, 15):
+        _line(c, x, 6 + b, x, 12 + b, 5, WASP_K, n=6)
+    _line(c, 18, 9 + b, 21, 10 + b, 2, STING, n=3)           # жало
+    c.sphere(8, 9 + b, 2.6, 2.4, WASP_K, z=1)                # грудь
+    c.sphere(5, 9 + b, 2.2, 2.2, WASP_Y, z=2)                # голова
+    c.px(4, 8 + b, 6, (0, 0, 1), MOUTH)
+    wy = 2 if frame else 4                                   # взмах крыльев
+    c.sphere(9, wy + b, 3.4, 2, WING, z=4)
+    c.sphere(12, wy + 1 + b, 3, 1.8, WING, z=3)
+    _line(c, 6, 11 + b, 5, 15, -1, WASP_K, n=3)              # лапки
+    _line(c, 9, 12 + b, 9, 15, -1, WASP_K, n=3)
+    return c.render()
+
+
+def bear(frame: int):
+    """Медведь: тяжёлое бурое тело, горб на загривке, широкие лапы; смотрит влево, 4 кадра шага."""
+    c = Canvas(46, 34)
+    bob = 1 if frame % 2 else 0
+    phase = [(0, 1), (1, 0), (0, -1), (-1, 0)][frame]
+    for i, lx in enumerate([12, 17, 31, 36]):
+        dx = phase[0] if i in (0, 3) else -phase[0]
+        lift = phase[1] if i in (0, 3) else -phase[1]
+        far = i in (1, 2)
+        c.cylinder(lx + dx, 2.6, 18 + bob, 30 - max(0, lift), BEAR_DARK if far else BEAR, cap_ry=0.8, z=-4 if far else 2)
+    c.sphere(25, 17 + bob, 15, 9.5, BEAR)                    # тело
+    c.sphere(21, 10 + bob, 8, 5, BEAR, z=1)                  # горб
+    c.sphere(26, 22 + bob, 11, 3.5, BEAR_DARK, z=1)          # брюхо
+    c.sphere(10, 15 + bob, 7, 6.4, BEAR, z=3)                # голова
+    c.sphere(4, 18 + bob, 3.6, 2.8, BEAR_MUZZLE, z=4)        # морда
+    c.px(2, 17 + bob, 30, (0, 0, 1), MOUTH)
+    c.px(8, 13 + bob, 30, (0, 0, 1), EYE)
+    for ex in (9, 14):                                       # уши
+        c.sphere(ex, 8 + bob, 2.2, 2, BEAR_DARK, z=4)
+    return c.render()
+
+
+def bat(frame: int):
+    """Летучая мышь: тельце, перепончатые крылья вверх/вниз (заполнены веером линий), красные глазки."""
+    c = Canvas(30, 20)
+    up = frame == 0
+    for side in (-1, 1):
+        tip = (15 + side * 14, 2 if up else 16)
+        elbow = (15 + side * 8, 4 if up else 13)
+        for k in range(9):                                   # перепонка: веер от тела к кромке крыла
+            t = k / 8
+            ex = elbow[0] + (tip[0] - elbow[0]) * t
+            ey = elbow[1] + (tip[1] - elbow[1]) * t + (4 if up else -4) * t * (1 - t) * 2
+            _line(c, 15 + side * 2, 10, ex, ey, 1, BAT_WING, n=10)
+        _line(c, 15 + side * 2, 9, elbow[0], elbow[1], 2, BAT, n=6)   # косточка крыла
+        _line(c, elbow[0], elbow[1], tip[0], tip[1], 2, BAT, n=6)
+        c.px(15 + side * 2, 5, 4, (0, 0, 1), BAT)            # уши
+    c.sphere(15, 10, 3.4, 4, BAT, z=3)
+    c.px(14, 9, 6, (0, 0, 1), BAT_EYE)
+    c.px(16, 9, 6, (0, 0, 1), BAT_EYE)
+    return c.render()

@@ -98,7 +98,7 @@ func spawn_at(kind: String, pos: Vector2) -> int:
 	var k: Dictionary = Items.ENEMIES[kind]
 	var eid = host._nid()
 	host.enemies[eid] = {"id": eid, "kind": kind, "pos": pos, "hp": k.hp, "max_hp": k.hp, "cd": 0.0,
-		"wander": Vector2.ZERO, "wander_t": 0.0, "home": pos}
+		"wander": Vector2.ZERO, "wander_t": 0.0, "home": pos, "fly": k.get("fly", false)}
 	host._all("c_enemy_spawn", [[eid, kind, pos, k.hp, k.hp]])
 	return eid
 
@@ -182,6 +182,11 @@ func rock_tick(e: Dictionary, k: Dictionary) -> void:
 
 func _step(e: Dictionary, d: Vector2, k: Dictionary) -> void:
 	var r: float = k.radius * 0.5
+	if k.get("fly", false):                                 # летун: только край локации, деревья не мешают
+		var fly_to: Vector2 = e.pos + d
+		if World.region_rect(e.pos).grow(-14.0).has_point(fly_to) and not host.Sites.is_safe(World, fly_to, 24.0):
+			e.pos = fly_to
+		return
 	var np := World.move(e.pos, d, r)
 	if np.distance_squared_to(e.pos) < 0.0001 and d.length_squared() > 0.0001:   # упёрся — шаг вбок
 		for side in [d.orthogonal(), -d.orthogonal()]:
@@ -229,7 +234,7 @@ func _kill(eid: int, killer: int) -> void:
 	host.drop(Items.make_coins(maxi(1, int(ctx.coins * minf(1.0 + Rules.Gifts.CAPS.coin, ctx.coin_mult)))), e.pos + Vector2(randf_range(-12, 12), randf_range(-8, 8)))
 	var drops := Items.BOSS_DROPS if boss else (1 if randf() < Items.MOB_DROP_CHANCE * loot_mult else 0)
 	drops += int(ctx.get("extra_drops", 0)) + int(e.get("elite", false) and not boss)
-	if e.kind in ["wolf", "boar"]:                         # туша для разделки (шкура)
+	if e.kind in ["wolf", "boar", "bear"]:                 # туша для разделки (шкура; с медведя — лучшая)
 		host.professions.add_carcass(eid, e)
 	var owner: Dictionary = host.players.get(killer, {})
 	for i in drops:

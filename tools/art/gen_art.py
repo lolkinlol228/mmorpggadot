@@ -53,6 +53,9 @@ def build_enemies():
         "undead.png": hstack([enemies.undead(f) for f in range(2)]),
         "boar.png": hstack([enemies.boar(f) for f in range(4)]),
         "spider.png": hstack([enemies.spider(f) for f in range(2)]),
+        "wasp.png": hstack([enemies.wasp(f) for f in range(2)]),
+        "bear.png": hstack([enemies.bear(f) for f in range(4)]),
+        "bat.png": hstack([enemies.bat(f) for f in range(2)]),
     }
     for name, img in sheets.items():
         img.save(OUT / name)

@@ -95,7 +95,7 @@ const VALUE := {"bell_tongue": 65, "recipe_bell_hammer": 1500, "bell_hammer": 45
 	"helm": 10, "hood": 6, "armor": 18, "robe": 12,
 	"boots": 6, "potion": 8, "abyss_blade": 6000, "dawn_crown": 6000}
 const RARITY_VALUE := [1, 3, 10, 40, 220, 1500]
-const COIN_DROPS := {"shell": [12, 22], "ringer": [8, 15], "warden": [600, 950], "slime": [2, 7], "wolf": [8, 34], "boar": [5, 16], "spider": [7, 20], "golem": [450, 900], "undead": [12, 30]}
+const COIN_DROPS := {"shell": [12, 22], "ringer": [8, 15], "warden": [600, 950], "slime": [2, 7], "wolf": [8, 34], "boar": [5, 16], "spider": [7, 20], "wasp": [2, 6], "bear": [25, 60], "bat": [5, 12], "golem": [450, 900], "undead": [12, 30]}
 const ICON_SHEET := preload("res://assets/icons/shikashi_icons.png")
 # Своё оружие (tools/art/gen_art.py): строки — тип, столбцы — редкость 0..5.
 const WEAPON_SHEET := preload("res://assets/custom/weapons.png")
@@ -144,6 +144,12 @@ const ENEMIES := {
 		"aggro": 150.0, "cooldown": 1.3, "color": Color(0.45, 0.33, 0.24)},
 	"spider": {"name": "Лесной паук", "hp": 34, "dmg": 9, "speed": 118.0, "radius": 13.0,
 		"aggro": 230.0, "cooldown": 1.2, "color": Color(0.3, 0.27, 0.35)},
+	"wasp": {"name": "Луговая оса", "hp": 16, "dmg": 5, "speed": 140.0, "radius": 10.0, "fly": true,
+		"aggro": 190.0, "cooldown": 0.8, "color": Color(0.9, 0.72, 0.2)},
+	"bear": {"name": "Бурый медведь", "hp": 170, "dmg": 22, "speed": 92.0, "radius": 20.0,
+		"aggro": 170.0, "cooldown": 1.8, "color": Color(0.4, 0.28, 0.18)},
+	"bat": {"name": "Пещерная мышь", "hp": 22, "dmg": 7, "speed": 150.0, "radius": 10.0, "fly": true,
+		"aggro": 220.0, "cooldown": 0.9, "color": Color(0.35, 0.3, 0.4)},
 	"golem": {"name": "Каменный Голем", "hp": 900, "dmg": 26, "speed": 78.0, "radius": 34.0,
 		"aggro": 420.0, "cooldown": 1.4, "color": Color(0.55, 0.43, 0.32)},
 }

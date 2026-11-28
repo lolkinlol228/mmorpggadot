@@ -42,6 +42,7 @@ var work_t := 0.0
 var work_total := 0.0
 var work_at := Vector2.ZERO
 var work_beat := -1
+var work_side := 1.0           # куда герой развёрнут во время работы: 1 — вправо, -1 — влево
 var work_from := Vector2.ZERO   # где герой стоял, когда начал: отошёл дальше 8 px — работа прервана
 const WorkAnim := preload("res://scripts/work_anim.gd")
 # цвета аур (по имени баффа) и вспышек умений (по id умения; иначе — по виду умения)
@@ -93,9 +94,9 @@ func work(kind: String, seconds: float, at: Vector2) -> void:
 	work_at = at
 	work_beat = -1
 	work_from = Vector2.INF                           # запомнится в следующем кадре, когда позиция обновится
-	if kind != "" and at != Vector2.ZERO:
-		facing = position.direction_to(at) if position.distance_to(at) > 2.0 else facing
-		move_dir = facing
+	if kind != "":                                    # работает боком к источнику — инструмент и удар видны
+		var dx: float = at.x - position.x if at != Vector2.ZERO else facing.x
+		work_side = -1.0 if dx < -1.0 else (1.0 if dx > 1.0 else (1.0 if facing.x >= 0.0 else -1.0))
 
 
 func swing(dir: Vector2) -> void:
@@ -256,6 +257,9 @@ func _draw() -> void:
 	if swing_t > 0.0:                       # удар: 3 кадра в сторону атаки
 		look = swing_dir
 		dir = 2 if absf(look.x) > absf(look.y) else (1 if look.y < 0 else 0)
+	elif work_kind != "":                   # добыча и ремесло — всегда боком, лицом к источнику
+		look = Vector2(work_side, 0.0)
+		dir = 2
 	var flip := dir == 2 and look.x < 0
 	if flip:
 		draw_set_transform(Vector2.ZERO, 0, Vector2(-1, 1))

@@ -51,7 +51,7 @@ static func draw(v) -> void:
 	if v.work_kind == "":
 		return
 	var k: Array = KINDS.get(v.work_kind, KINDS.wood)
-	var side := 1.0 if v.facing.x >= 0.0 else -1.0
+	var side: float = v.work_side
 	var hand := Vector2(5.0 * side, -13.0)
 	if k[0] == "rod":
 		var tip := hand + Vector2(18.0 * side, -12.0)

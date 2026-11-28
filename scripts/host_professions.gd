@@ -128,7 +128,7 @@ func field(pid: int) -> String:
 ## Создаёт временную точку разделки и показывает её игрокам.
 func add_carcass(eid: int, e: Dictionary) -> void:
 	var id := "hide_%s_%d" % [e.kind, eid]                 # вид зверя в id — клиент рисует нужную тушу
-	carcasses[id] = {"pos": e.pos, "tier": 2 if e.get("elite", false) else 1, "until": host.gifts.now() + 35000}
+	carcasses[id] = {"pos": e.pos, "tier": 2 if e.get("elite", false) or e.kind == "bear" else 1, "until": host.gifts.now() + 35000}
 	host._all("c_adventure_mark", [id, e.pos, true])
 
 
