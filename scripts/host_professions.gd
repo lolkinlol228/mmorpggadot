@@ -129,10 +129,10 @@ func update() -> void:
 		if job.is_empty():
 			continue
 		if p.hp <= 0 or p.pos.distance_to(job.pos) > 45.0 or int(p.get("hurt_at", 0)) > int(job.started):
-			p.erase("work")
+			stop_work(pid)
 			host._to(pid, "c_announce", ["Работа прервана.", Color.ORANGE])
 		elif now >= int(job.done):
-			p.erase("work")
+			stop_work(pid)
 			var message := finish_craft(pid, job.key, job.material) if job.kind == "craft" else finish_gather(pid, job)
 			host._to(pid, "c_announce", [message, Color.WHEAT])
 			host._send_self(pid)
@@ -150,6 +150,21 @@ func begin(pid: int, job: Dictionary, duration: float) -> void:
 	job.done = int(job.started) + roundi(duration * 1000.0)
 	job.pos = p.pos
 	p.work = job
+	var kind: String = str(job.kind)
+	var at: Vector2 = job.get("source_pos", Vector2.ZERO)
+	if kind == "craft":
+		for spot in spots:
+			if spot.action == "workshop":
+				at = Vector2(spot.x, spot.y)
+	host._all("c_work", [pid, kind, duration, at])
+
+
+## Работа закончилась или прервана — анимация у всех гаснет.
+func stop_work(pid: int) -> void:
+	var p: Dictionary = host.players.get(pid, {})
+	if p.has("work"):
+		p.erase("work")
+		host._all("c_work", [pid, "", 0.0, Vector2.ZERO])
 
 
 ## Что герой уже делает и сколько осталось — вместо непонятного «завершите работу».

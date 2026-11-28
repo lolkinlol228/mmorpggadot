@@ -10,6 +10,7 @@ class LocalGame:
 	var hits := 0
 	var elite := false
 	var moves := 0
+	func c_work(_pid: int, _kind: String, _seconds: float, _at: Vector2) -> void: pass
 	func c_announce(_message: String, _color: Color) -> void: pass
 	func c_self(_data: Dictionary) -> void: pass
 	func c_hp(_pid: int, _hp: int, _max_hp: int, _damage: int) -> void: pass

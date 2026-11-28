@@ -137,7 +137,7 @@ func portal(pid: int, id: String) -> void:
 	var p: Dictionary = host.players[pid]
 	for e in World.exits:
 		if e.id == id and not e.locked and e.rect.grow(48.0).has_point(p.pos):
-			p.erase("work")
+			host.professions.stop_work(pid)
 			host.talents.travel(pid, e.to)
 			journey(pid, "enter_" + World.region_at(e.to))
 			return

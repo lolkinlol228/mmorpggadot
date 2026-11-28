@@ -29,6 +29,7 @@ var host_enemies
 var host_players
 var skills                   # host_skills.gd
 var shots                    # host_shots.gd — летящие снаряды
+var nav                      # host_nav.gd — пути врагов в обход препятствий
 
 
 func _ready() -> void:
@@ -46,6 +47,7 @@ func _ready() -> void:
 	add_child(skills)
 	shots = preload("res://scripts/host_shots.gd").new()
 	shots.host = self
+	nav = preload("res://scripts/host_nav.gd").new()
 	gifts = preload("res://scripts/host_gifts.gd").new()
 	gifts.host = self
 	add_child(gifts)

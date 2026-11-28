@@ -37,6 +37,12 @@ var skill_id := ""        # эффект умения: вспышка в мом�
 var skill_t := 0.0
 var skill_dir := Vector2.RIGHT
 var auras := {}             # усиления, видимые всем: id -> секунд осталось
+var work_kind := ""         # добыча/ремесло (work_anim.gd): вид, сколько идёт, сколько всего, где источник
+var work_t := 0.0
+var work_total := 0.0
+var work_at := Vector2.ZERO
+var work_beat := -1
+const WorkAnim := preload("res://scripts/work_anim.gd")
 # цвета аур (по имени баффа) и вспышек умений (по id умения; иначе — по виду умения)
 const SKILL_COLORS := {"stoneskin": Color(0.75, 0.7, 0.6), "warcry": Color(1.0, 0.35, 0.25),
 	"pounce": Color(1.0, 0.85, 0.3), "dirty_trick": Color(0.5, 0.95, 0.3), "barrier": Color(0.5, 0.75, 1.0),
@@ -76,6 +82,18 @@ func set_equip(e: Dictionary) -> void:
 
 static func style_for(equip_: Dictionary) -> String:
 	return Items.style_of(equip_.get("weapon"))
+
+
+## Хост: герой начал (kind) или закончил ("") работу у точки at.
+func work(kind: String, seconds: float, at: Vector2) -> void:
+	work_kind = kind
+	work_t = 0.0
+	work_total = seconds
+	work_at = at
+	work_beat = -1
+	if kind != "" and at != Vector2.ZERO:
+		facing = position.direction_to(at) if position.distance_to(at) > 2.0 else facing
+		move_dir = facing
 
 
 func swing(dir: Vector2) -> void:
@@ -149,6 +167,9 @@ func _process(delta: float) -> void:
 	if npc and role != "" and Engine.get_process_frames() % 15 == 0:
 		_update_label()
 	t += delta
+	if work_kind != "" and moving and is_me:
+		work_kind = ""                                    # ушёл — работа прервана (хост подтвердит)
+	WorkAnim.tick(self, delta)
 	swing_t = maxf(0.0, swing_t - delta)
 	use_t = maxf(0.0, use_t - delta)
 	parry_t = maxf(0.0, parry_t - delta)
@@ -179,6 +200,8 @@ func _process(delta: float) -> void:
 
 
 func _frame_col() -> int:
+	if work_kind != "" and not moving and swing_t <= 0.0:
+		return WorkAnim.frame(self)
 	if swing_t > 0.0:
 		return STYLES[style][0] + mini(2, int((1.0 - swing_t / swing_len) * 3.0))
 	if parry_t > 0.0:
@@ -236,6 +259,8 @@ func _draw() -> void:
 	draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
 	if swing_t > 0.0:
 		_draw_swing_fx()
+	elif work_kind != "" and not moving:
+		WorkAnim.draw(self)
 	if parry_t > 0.0:
 		var a := facing.angle()
 		var k := parry_t / Rules.PARRY.window
@@ -306,6 +331,7 @@ func _draw_skill_fx() -> void:
 func _draw_overlay() -> void:
 	if npc or hp <= 0:
 		return
+	WorkAnim.draw_bar(self, overlay)
 	var ratio := clampf(float(hp) / max_hp, 0.0, 1.0)
 	overlay.draw_rect(Rect2(-10, -34, 20, 2), Color(0, 0, 0, 0.7))
 	overlay.draw_rect(Rect2(-10, -34, 20 * ratio, 2), Color(0.4, 0.85, 0.4) if ratio > 0.35 else Color(0.9, 0.3, 0.25))

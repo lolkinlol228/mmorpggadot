@@ -59,23 +59,31 @@ func _enemy_ai(delta: float) -> void:
 				throw_rock(e, host.players[target].pos, Time.get_ticks_msec())
 			host.enemy_gift_ai.engage(eid, target, k, delta)
 		else:
-			e.wander_t -= delta
-			if e.wander_t <= 0.0:
-				e.wander_t = randf_range(1.5, 4.0)
-				e.wander = Vector2.from_angle(randf() * TAU) if randf() < 0.6 else Vector2.ZERO
-			host._step(e, e.wander * k.speed * 0.35 * delta, k)
+			_wander(e, k, delta)
+
+
+## Без цели враг бродит у своего лагеря; ушёл дальше радиуса лагеря — возвращается по пути.
+## Упёрся — сразу выбирает новое направление, а не трётся о дерево.
+func _wander(e: Dictionary, k: Dictionary, delta: float) -> void:
+	var home: Vector2 = e.get("home", e.pos)
+	if e.pos.distance_to(home) > float(e.get("roam", 150.0)):
+		host._step(e, host.nav.dir(e, home, float(k.radius) * 0.5) * float(k.speed) * 0.6 * delta, k)
+		return
+	e.wander_t -= delta
+	if e.wander_t <= 0.0:
+		e.wander_t = randf_range(1.5, 4.0)
+		e.wander = Vector2.from_angle(randf() * TAU) if randf() < 0.6 else Vector2.ZERO
+	var before: Vector2 = e.pos
+	host._step(e, e.wander * k.speed * 0.35 * delta, k)
+	if e.wander != Vector2.ZERO and e.pos.distance_to(before) < 0.01:
+		e.wander_t = 0.0
 
 
 ## Босс живёт на своей арене и уйти с неё не может. Если на арене никого не осталось — идёт
 ## к центру круга и там восстанавливает здоровье (сбежать, отлечиться и добить по кусочку нельзя).
 func _go_home(e: Dictionary, k: Dictionary, delta: float) -> void:
 	var home: Vector2 = e.get("home", e.pos)
-	var before: Vector2 = e.pos
-	var way: Vector2 = e.pos.direction_to(home)
-	for turn in [0.0, 0.8, -0.8, 1.6, -1.6]:                 # упёрся в дерево — обходит, а не телепортируется
-		host._step(e, way.rotated(turn) * float(k.speed) * 1.5 * delta, k)
-		if e.pos.distance_to(before) > 0.01:
-			break
+	host._step(e, host.nav.dir(e, home, float(k.radius) * 0.5) * float(k.speed) * 1.5 * delta, k)
 	if e.pos.distance_to(home) <= 24.0 and int(e.hp) < int(e.max_hp):
 		e.erase("rock")
 		e.hp = e.max_hp

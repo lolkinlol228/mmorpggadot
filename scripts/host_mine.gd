@@ -186,7 +186,7 @@ func brain(e: Dictionary, target: int, stats: Dictionary, delta: float, now: int
 	elif dist > stats.radius + 16:
 		if e.kind == "warden":
 			host.host_enemies.throw_rock(e, player.pos, now)
-		host._step(e, dir * speed * delta, stats)
+		host._step(e, host.nav.dir(e, player.pos, float(stats.radius) * 0.5) * speed * delta, stats)
 	elif e.cd <= 0:
 		e.phase = "windup"
 		e.until = now + 800

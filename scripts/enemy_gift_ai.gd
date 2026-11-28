@@ -53,7 +53,7 @@ func engage(eid: int, pid: int, stats: Dictionary, delta: float) -> void:
 	var point: Vector2 = p.get("decoy_pos", p.pos) if decoy else p.pos
 	var distance: float = e.pos.distance_to(point)
 	var slowdown := float(e.get("slow_factor", 0.5)) if int(e.get("slow_until", 0)) > now else 1.0
-	var velocity: Vector2 = (point - e.pos).normalized() * float(stats.speed) * slowdown * delta
+	var velocity: Vector2 = host.nav.dir(e, point, float(stats.radius) * 0.5) * float(stats.speed) * slowdown * delta   # в обход деревьев
 	if e.kind == "wolf" and not e.get("elite", false) and host.gifts.has(p, "fear_weak") and float(p.max_hp) > float(e.max_hp):
 		host._step(e, -velocity, stats)
 		return

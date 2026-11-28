@@ -46,6 +46,13 @@ func c_adventure_control(stun: bool, seconds: float) -> void:
 		game.client_input.slow_local_until = until
 
 
+## Герой pid начал работу (анимация с инструментом и полоской) или закончил (kind = "").
+func c_work(pid: int, kind: String, seconds: float, at: Vector2) -> void:
+	var v = game.player_views.get(pid)
+	if v:
+		v.work(kind, seconds, at)
+
+
 func c_adventure_mark(id: String, pos: Vector2, show_mark: bool) -> void:
 	if show_mark:
 		game.adventure_marks[id] = pos
