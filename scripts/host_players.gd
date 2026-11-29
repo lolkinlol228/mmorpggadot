@@ -42,6 +42,7 @@ func register(data: Dictionary) -> void:
 	host._to(id, "c_init", [ps, es, ls, host._private(id)])
 	for mark in host.professions.carcasses:
 		host._to(id, "c_adventure_mark", [mark, host.professions.carcasses[mark].pos, true])
+	host._to(id, "c_nodes", [host.professions.node_states()])    # выработанные жилы и срубленные деревья
 	for other in host.players:
 		if other != id:
 			host._to(other, "c_player_joined", [host._public(id)])

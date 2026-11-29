@@ -25,6 +25,33 @@ class Region:
         self.labels = []                    # [text, x, y] мировые
         self.extra = {}                     # зоны врагов и прочее для layout.zones
         self.camps = []                     # лагеря врагов: {kind, x, y, r, n, leader}
+        self.nodes = []                     # точки добычи: {id, sprite, res, tier, x, y} (мировые)
+
+    # ---------- точки добычи ----------
+    SOLID = {"vein_iron": 11, "vein_coal": 11, "vein_rich": 11, "birch": 5, "old_pine": 7}
+
+    def node(self, sprite, res, tier, x, y):
+        """Жила, рубимое дерево или росток. Вокруг остаётся место, чтобы подойти с любой стороны."""
+        gx, gy = self.g(x, y)
+        self.nodes.append({"id": "%s%d" % (self.id[:2], len(self.nodes)), "sprite": sprite, "res": res,
+                           "tier": tier, "x": gx, "y": gy})
+        if sprite in self.SOLID:
+            self.circles.append([gx, gy - 4, self.SOLID[sprite]])
+        self.trees.append((x, y))
+        self.keep_clear(x, y, 22)
+
+    def nodes_scatter(self, n, density, sprite, res, tier, spacing=40):
+        placed = 0
+        for _ in range(6000):
+            if placed >= n:
+                return
+            x, y = self.rnd.uniform(120, self.w - 120), self.rnd.uniform(120, self.h - 110)   # не в стене леса у края
+            if self.rnd.random() > density[int(y), int(x)] or not self.free(x, y, 18):
+                continue
+            if any(abs(nd["x"] - self.ox - x) < spacing and abs(nd["y"] - self.oy - y) < spacing for nd in self.nodes):
+                continue
+            self.node(sprite, res, tier, x, y)
+            placed += 1
 
     def camp(self, kind, x, y, r, n, leader=""):
         """Место, где живёт стая: n врагов бродят в радиусе r; leader — имя вожака (усиленный враг)."""

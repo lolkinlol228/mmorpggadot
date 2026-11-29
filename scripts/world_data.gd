@@ -18,6 +18,7 @@ var town := Rect2()
 var zones := {}
 var regions := {}    # id -> {"id", "name", "sub", "rect": Rect2}
 var exits: Array = []  # {"id", "region", "rect": Rect2, "to": Vector2, "label", "side", "locked"}
+var nodes := {}        # точки добычи: id -> {"id", "sprite", "res", "tier", "x", "y"} (tools/art/regions.py)
 var props: Array = []
 var night := 0.0     # 0 — день, 1 — ночь (ставит ambience.gd)
 var _grid := {}      # Vector2i -> Array of [type, data]
@@ -41,6 +42,8 @@ func _ready() -> void:
 		var locked: bool = e.get("locked", false)        # путь к будущей локации: завал и табличка
 		exits.append({"id": e.id, "region": e.region, "rect": Rect2(e.rect[0], e.rect[1], e.rect[2], e.rect[3]),
 			"to": Vector2.ZERO if locked else Vector2(e.to[0], e.to[1]), "label": e.label, "side": e.side, "locked": locked})
+	for n in zones.get("nodes", []):
+		nodes[n.id] = n
 	var sites := preload("res://scripts/adventure_sites.gd")
 	zones.interact.append({"kind": "market", "x": 1100, "y": 1010, "h": 22, "label": "Рынок"})
 	zones.interact.append({"kind": "market", "x": sites.CAMPS.east.x + 30, "y": sites.CAMPS.east.y, "h": 22, "label": "Рынок"})

@@ -11,6 +11,7 @@ class LocalGame:
 	var elite := false
 	var moves := 0
 	func c_work(_pid: int, _kind: String, _seconds: float, _at: Vector2, _tier: int) -> void: pass
+	func c_node(_id: String, _seconds: float) -> void: pass
 	func c_announce(_message: String, _color: Color) -> void: pass
 	func c_self(_data: Dictionary) -> void: pass
 	func c_hp(_pid: int, _hp: int, _max_hp: int, _damage: int) -> void: pass
@@ -45,7 +46,7 @@ func player(gifts: Array, pid: int, position: Vector2) -> Dictionary:
 ## Проверяет время работы, прерывание и начисление профильного опыта.
 func professions() -> void:
 	var craft = host.professions
-	var workshop: Dictionary = craft.spots[11]
+	var workshop: Dictionary = craft.spot_of("workshop")
 	var p := player(["miner", "born_miner", "careful", "nimble_fingers", "steady_craft"], 1, Vector2(workshop.x, workshop.y))
 	host.players = {1: p}
 	expect(craft.near_workshop(p), "Мастерская доступна")
@@ -56,18 +57,25 @@ func professions() -> void:
 	craft.update()
 	expect(materials.ore == 1 and is_equal_approx(p.tools.wear, 0.7), "Добыча руды и износ инструмента")
 	expect(is_equal_approx(p.professions.mining, 15.0), "Профильный опыт добычи")
-	materials.ore = 7
+	materials.ore = 4                                         # плавка: 2 руды + уголь → слиток
+	materials.coal = 1
+	expect(craft.craft(1, "smelt:5").contains("1"), "Плавка ограничена углём")
+	p.work.done = 0
+	craft.update()
+	expect(materials.ingot == 1 and materials.ore == 2 and materials.coal == 0, "Выплавлен слиток: списаны 2 руды и уголь")
+	expect(craft.craft(1, "smelt:1").contains("уголь"), "Без угля плавить нельзя")
+	materials.ingot = 5
 	craft.craft(1, "sword")
 	expect(p.work.done - p.work.started < 3000, "Дар ускорил крафт")
 	p.work.done = 0
 	craft.update()
-	expect(p.inv.size() == 1 and p.inv[0].base == "sword" and materials.ore == 4, "Меч создаётся со списанием трёх руд")
+	expect(p.inv.size() == 1 and p.inv[0].base == "sword" and materials.ingot == 3, "Меч куётся из двух слитков")
 	p.gifts = ["transmuter", "recycler"]
 	materials.ore = 9
 	craft.transmute(1, "ore")
 	expect(materials.ore == 4 and materials.rich_ore == 1, "Трансмутация списывает пять ресурсов")
 	craft.salvage(1, p.inv[0].uid)
-	expect(materials.ore >= 6 and p.inv.is_empty(), "Разбор с даром возвращает удвоенные ресурсы")
+	expect(materials.ingot >= 5 and p.inv.is_empty(), "Разбор с даром возвращает удвоенные слитки")
 	p.gifts = ["endless_tools"]
 	p.tools.wear = 10.0
 	craft.start_gather(1, "ore", "deep", 2, p.pos)
@@ -147,12 +155,12 @@ func forged_tools() -> void:
 	expect(old.axe == 2 and old.knife == 2 and is_equal_approx(old.wear, 3.0), "Старый тир 2 переходит на все инструменты")
 	expect(T.sanitize({}).pick == 1, "Новый герой — простые инструменты")
 	var craft = host.professions
-	var workshop: Dictionary = craft.spots[11]
+	var workshop: Dictionary = craft.spot_of("workshop")
 	var p := player([], 1, Vector2(workshop.x, workshop.y))
 	host.players = {1: p}
 	expect(craft.start_gather(1, "wood", "old_pine", 2, p.pos).contains("Топор лесоруба"), "Старая сосна просит выкованный топор")
 	expect(not p.has("work"), "Простым топором редкое не рубится")
-	p.materials = {"ore": 4, "wood": 1}
+	p.materials = {"ingot": 2, "wood": 1}
 	p.coins = 100
 	expect(not T.can_forge(p, "axe"), "Не хватает древесины — ковать нельзя")
 	p.materials.wood = 2
@@ -160,7 +168,7 @@ func forged_tools() -> void:
 	expect(p.has("work"), "Ковка топора началась")
 	p.work.done = 0
 	craft.update()
-	expect(p.tools.axe == 2 and p.coins == 70 and int(p.materials.ore) == 0 and int(p.materials.wood) == 0, "Топор выкован, материалы и 30 мед. списаны")
+	expect(p.tools.axe == 2 and p.coins == 70 and int(p.materials.ingot) == 0 and int(p.materials.wood) == 0, "Топор выкован из слитков, 30 мед. списаны")
 	craft.start_gather(1, "wood", "old_pine", 2, p.pos)
 	expect(p.has("work"), "Выкованным топором старая сосна рубится")
 	craft.stop_work(1)

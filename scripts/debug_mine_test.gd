@@ -83,7 +83,7 @@ func host_step() -> void:
 	if p.quests.step == 1 and once("smith"):
 		h.talents.travel(guest, npc("smith"))
 	if p.quests.step == 2 and once("workshop"):
-		var spot: Dictionary = h.professions.spots[11]
+		var spot: Dictionary = h.professions.spot_of("workshop")
 		h.talents.travel(guest, Vector2(spot.x, spot.y) + Vector2(0, 15))
 	if p.equip.weapon.get("forge", "") != "" and once("gate"):
 		if p.quests.golem or Relics.count(p.inv, "golem_shard") != 0:

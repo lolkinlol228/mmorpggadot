@@ -7,18 +7,18 @@ const SHEET := preload("res://assets/custom/tools.png")
 const CELL := 20
 const GRIP := Vector2(4, 16)          # точка хвата в клетке листа
 const COLUMN := {"axe": 0, "pick": 1, "knife": 2, "rod": 3, "sickle": 4, "hammer": 5}
-const FOR_KIND := {"wood": "axe", "ore": "pick", "hide": "knife", "fish": "rod", "cloth": "sickle", "herb": "sickle"}
+const FOR_KIND := {"wood": "axe", "ore": "pick", "coal": "pick", "hide": "knife", "fish": "rod", "cloth": "sickle", "herb": "sickle"}
 const TOOLS := {
 	"axe": {"basic": "Простой топор", "name": "Топор", "craft": "Топор лесоруба", "unlocks": "Старая сосна — крепкая древесина",
-		"cost": {"ore": 4, "wood": 2}, "coins": 30},
+		"cost": {"ingot": 2, "wood": 2}, "coins": 30},
 	"pick": {"basic": "Простая кирка", "name": "Кирка", "craft": "Кирка рудокопа", "unlocks": "Глубокая жила — богатая руда",
-		"cost": {"ore": 5, "wood": 2}, "coins": 30},
+		"cost": {"ingot": 3, "wood": 2}, "coins": 30},
 	"knife": {"basic": "Простой нож", "name": "Нож", "craft": "Нож свежевальщика", "unlocks": "шкуры медведя и вожаков — крепкая шкура",
-		"cost": {"ore": 3, "hide": 2}, "coins": 25},
+		"cost": {"ingot": 2, "hide": 2}, "coins": 25},
 	"rod": {"basic": "Простая удочка", "name": "Удочка", "craft": "Удочка рыбака", "unlocks": "рыбалка у Пристани — крупная рыба",
 		"cost": {"wood": 3, "cloth": 2}, "coins": 20},
 	"sickle": {"basic": "Простой серп", "name": "Серп", "craft": "Серп травника", "unlocks": "паучье гнездо — тонкий шёлк",
-		"cost": {"ore": 3, "wood": 2}, "coins": 20},
+		"cost": {"ingot": 2, "wood": 2}, "coins": 20},
 }
 
 

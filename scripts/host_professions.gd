@@ -4,12 +4,12 @@ extends RefCounted
 const Gifts := preload("res://scripts/gifts.gd")
 const Sites := preload("res://scripts/adventure_sites.gd")
 const GatherTools := preload("res://scripts/gather_tools.gd")
-const NAMES := {"ore": "Руда", "wood": "Древесина", "cloth": "Волокно", "hide": "Шкура", "fish": "Рыба", "herb": "Травы",
+const NAMES := {"ore": "Железная руда", "coal": "Уголь", "ingot": "Железный слиток", "wood": "Древесина", "cloth": "Волокно", "hide": "Шкура", "fish": "Рыба", "herb": "Травы",
 	"rich_ore": "Богатая руда", "rich_wood": "Крепкая древесина", "rich_cloth": "Тонкий шёлк", "rich_hide": "Крепкая шкура",
 	"rich_fish": "Крупная рыба", "rich_herb": "Редкие травы", "gem": "Самоцвет", "ancient_wood": "Древняя древесина",
 	"moon_silk": "Лунный шёлк", "prime_hide": "Отборная шкура", "star_iron": "Звёздное железо"}
 const RECIPES := {
-	"sword": ["smith", "ore", 3], "shield": ["smith", "ore", 3], "robe": ["tailor", "cloth", 3],
+	"sword": ["smith", "ingot", 2], "shield": ["smith", "ingot", 2], "robe": ["tailor", "cloth", 3],
 	"jerkin": ["tanner", "hide", 3], "staff": ["carpenter", "wood", 3], "meal": ["cook", "fish", 2],
 	"scroll": ["scribe", "herb", 2], "book": ["scribe", "cloth", 3]
 }
@@ -18,6 +18,8 @@ const PROFESSIONS := {"mining": "Горное дело", "smith": "Кузнеч�
 const MAX_WEAR := 10.0
 const BASE_CARRY := 30
 const RESPAWN_MS := 25000
+const SMELT := {"ore": 2, "coal": 1}      # плавильня Горна: 2 куска руды + уголь → 1 слиток
+const NODE_RESPAWN_MS := {"ore": 60000, "coal": 60000, "wood": 75000, "cloth": 40000, "herb": 45000}   # жилы, деревья, ростки
 
 var host
 var spots: Array = []
@@ -38,6 +40,10 @@ func handle(pid: int, op: String, arg: String) -> void:
 		var i := int(arg)
 		if i >= 0 and i < spots.size() and near(p, spots[i]):
 			message = use_spot(pid, spots[i])
+	elif op == "node" and World.nodes.has(arg):
+		var n: Dictionary = World.nodes[arg]
+		if p.pos.distance_to(Vector2(n.x, n.y)) <= 48.0:
+			message = start_gather(pid, str(n.res), "n:" + arg, int(n.tier), Vector2(n.x, n.y))
 	elif op == "field":
 		message = field(pid)
 	elif op in ["forge", "make", "repair", "salvage", "transmute", "relic"] and near_workshop(p):
@@ -62,6 +68,32 @@ func handle(pid: int, op: String, arg: String) -> void:
 ## Проверяет, что точка доступна игроку.
 func near(p: Dictionary, spot: Dictionary) -> bool:
 	return p.pos.distance_to(Vector2(spot.x, spot.y)) <= 64.0
+
+
+## Сколько слитков можно выплавить из того, что в сумке.
+func smelt_max(p: Dictionary) -> int:
+	var n := 99
+	for m in SMELT:
+		n = mini(n, int(p.get("materials", {}).get(m, 0)) / int(SMELT[m]))
+	return n
+
+
+## Выработанные точки добычи и сколько им осталось — для героя, который только вошёл в мир.
+func node_states() -> Dictionary:
+	var out := {}
+	var now: int = host.gifts.now()
+	for id in ready_at:
+		if str(id).begins_with("n:") and int(ready_at[id]) > now:
+			out[str(id).trim_prefix("n:")] = (int(ready_at[id]) - now) / 1000.0
+	return out
+
+
+## Особое место по действию (мастерская, рыбалка…) — для тестов и автотестов.
+func spot_of(action: String) -> Dictionary:
+	for s in spots:
+		if s.action == action:
+			return s
+	return {}
 
 
 ## Проверяет расстояние до мастерской.
@@ -200,7 +232,7 @@ func start_gather(pid: int, kind: String, id: String, tier: int, pos: Vector2) -
 	if p.has("work") or p.has("rescue"):
 		return busy(p)
 	if host.gifts.now() < int(ready_at.get(id, 0)):
-		return "Источник пока истощён."
+		return "Здесь уже всё собрано — вырастет через %d с." % ceili((int(ready_at[id]) - host.gifts.now()) / 1000.0)
 	var reinforced: bool = host.gifts.has(p, "tool_tier_up")
 	if float(p.tools.wear) >= MAX_WEAR and not reinforced:
 		return "Инструмент изношен. Почините его в мастерской."
@@ -234,7 +266,10 @@ func finish_gather(pid: int, job: Dictionary) -> String:
 		if job.kind == "hide":
 			remove_carcass(job.id)
 		else:
-			ready_at[job.id] = host.gifts.now() + RESPAWN_MS
+			var wait: int = int(NODE_RESPAWN_MS.get(job.kind, RESPAWN_MS)) if str(job.id).begins_with("n:") else RESPAWN_MS
+			ready_at[job.id] = host.gifts.now() + wait
+			if str(job.id).begins_with("n:"):                  # все видят: жила выработана, дерево срублено
+				host._all("c_node", [str(job.id).trim_prefix("n:"), wait / 1000.0])
 	if not host.gifts.has(p, "tool_tier_up"):
 		p.tools.wear = minf(MAX_WEAR, float(p.tools.wear) + host.gifts.factor(pid, "tool_wear"))
 	if job.kind == "ore":
@@ -272,6 +307,12 @@ func craft(pid: int, requested: String) -> String:
 			return "Для ковки не хватает материалов или монет."
 		begin(pid, {"kind": "craft", "key": requested, "material": ""}, 3.0 / maxf(0.1, host.gifts.factor(pid, "craft_speed")))
 		return "Горн раздувает горн: %s." % GatherTools.TOOLS[tool].craft
+	if requested.begins_with("smelt:"):
+		var want := clampi(int(requested.trim_prefix("smelt:")), 1, smelt_max(p))
+		if smelt_max(p) < 1:
+			return "Для слитка нужны 2 куска железной руды и 1 уголь."
+		begin(pid, {"kind": "craft", "key": "smelt", "material": str(want)}, (1.2 + 0.6 * want) / maxf(0.1, host.gifts.factor(pid, "craft_speed")))
+		return "Горн плавит руду: слитков — %d." % want
 	if requested.begins_with("gem:"):
 		return infuse(pid, requested.trim_prefix("gem:"))
 	var key := requested.trim_suffix(":fine")
@@ -282,9 +323,9 @@ func craft(pid: int, requested: String) -> String:
 	if requested.ends_with(":fine"):
 		if key in ["meal", "scroll", "book"]:
 			return "Этот рецепт использует обычные материалы."
-		material = str({"ore": "star_iron", "wood": "ancient_wood", "cloth": "moon_silk", "hide": "prime_hide"}[material])
+		material = str({"ingot": "star_iron", "wood": "ancient_wood", "cloth": "moon_silk", "hide": "prime_hide"}[material])
 		if int(p.materials.get(material, 0)) < int(recipe[2]):
-			material = "rich_" + str(recipe[1])
+			material = "rich_ore" if recipe[1] == "ingot" else "rich_" + str(recipe[1])
 	if int(p.materials.get(material, 0)) < int(recipe[2]):
 		return "Не хватает: %s ×%d." % [NAMES[material], recipe[2]]
 	begin(pid, {"kind": "craft", "key": key, "material": material}, 3.0 / maxf(0.1, host.gifts.factor(pid, "craft_speed")))
@@ -296,6 +337,15 @@ func finish_craft(pid: int, key: String, material: String) -> String:
 	var p: Dictionary = host.players[pid]
 	var context := {"free": false}
 	host.gifts.fire(pid, "craft", context)
+	if key == "smelt":
+		var count := mini(int(material), smelt_max(p))
+		if count < 1:
+			return "Руда или уголь куда-то делись."
+		for m in SMELT:
+			p.materials[m] = int(p.materials[m]) - int(SMELT[m]) * count
+		p.materials.ingot = int(p.materials.get("ingot", 0)) + count
+		gain_xp(pid, "smith", 6 * count)
+		return "Выплавлено: Железный слиток ×%d." % count
 	if key.begins_with("tool:"):
 		var tool := key.trim_prefix("tool:")
 		if not GatherTools.can_forge(p, tool):
@@ -340,7 +390,7 @@ func salvage(pid: int, uid: String) -> String:
 	var base: Dictionary = Items.BASES[item.base]
 	if base.slot not in Items.SLOTS:
 		return "Этот предмет нельзя разобрать."
-	var key := str({"cloth": "cloth", "leather": "hide"}.get(base.get("kind", ""), "ore"))
+	var key := str({"cloth": "cloth", "leather": "hide"}.get(base.get("kind", ""), "ingot"))
 	if item.base in ["staff", "bow", "wand"]:
 		key = "wood"
 	var amount := roundi((1 + int(item.rarity) / 2.0) * host.gifts.factor(pid, "salvage"))

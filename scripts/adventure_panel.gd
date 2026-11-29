@@ -74,10 +74,10 @@ func refresh() -> void:
 				add_action("Вспомнить: " + str(Rules.SKILLS[id].name) + active, "cross", id)
 
 
-const MAT_ICONS := {"ore": Vector2i(1, 17), "wood": Vector2i(0, 17), "cloth": Vector2i(5, 17), "hide": Vector2i(8, 17),
-	"fish": Vector2i(3, 16), "herb": Vector2i(13, 11), "gem": Vector2i(15, 12), "star_iron": Vector2i(3, 17),
+const MAT_ICONS := {"ore": Vector2i(1, 17), "coal": Vector2i(11, 15), "ingot": Vector2i(3, 17), "wood": Vector2i(0, 17), "cloth": Vector2i(5, 17), "hide": Vector2i(8, 17),
+	"fish": Vector2i(3, 16), "herb": Vector2i(13, 11), "gem": Vector2i(15, 12), "star_iron": Vector2i(2, 17),
 	"ancient_wood": Vector2i(0, 17), "moon_silk": Vector2i(6, 17), "prime_hide": Vector2i(8, 17)}
-const FINE := {"ore": "star_iron", "wood": "ancient_wood", "cloth": "moon_silk", "hide": "prime_hide"}
+const FINE := {"ingot": "star_iron", "ore": "star_iron", "wood": "ancient_wood", "cloth": "moon_silk", "hide": "prime_hide"}
 
 
 ## Мастерская: инструмент, материалы, рецепты (есть/нужно), разборка и самоцветы.
@@ -97,6 +97,13 @@ func _workshop_page(p: Dictionary) -> void:
 			var active: bool = key == weapon.get("forge")
 			add_action(("✓ " if active else "") + forge.NAMES[key], "forge", key, not active and shards > 0, _icon("golem_shard"))
 			_note("   " + forge.DESC[key])
+	_header("Плавильня")
+	var can := _smelt_max(stock)
+	_note("2 куска железной руды + 1 уголь → 1 железный слиток. Из слитков куются оружие и инструменты. "
+		+ "Руда у тебя: %d, уголь: %d." % [int(stock.get("ore", 0)), int(stock.get("coal", 0))])
+	add_action("Выплавить слиток", "make", "smelt:1", can >= 1, Items.icon_at(MAT_ICONS.ingot))
+	if can > 1:
+		add_action("Выплавить всё · слитков: %d" % can, "make", "smelt:%d" % can, true, Items.icon_at(MAT_ICONS.ingot))
 	_header("Инструменты")
 	var wear := float(tools.get("wear", 0.0))
 	rows.add_child(Kit.label("Износ %.1f / %d" % [wear, int(Professions.MAX_WEAR)], 9,
@@ -218,6 +225,10 @@ func _header(text: String) -> void:
 	if rows.get_child_count() > 0:
 		rows.add_child(Kit.divider())
 	rows.add_child(Kit.label(text, 9, Kit.GOLD))
+
+
+func _smelt_max(stock: Dictionary) -> int:
+	return mini(int(stock.get("ore", 0)) / 2, int(stock.get("coal", 0)))
 
 
 ## Иконка предмета по его базе (оружие — из своего листа, остальное — из общего).

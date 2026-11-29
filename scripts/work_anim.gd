@@ -10,6 +10,7 @@ const SHEET := preload("res://assets/custom/tools.png")
 const KINDS := {
 	"wood": ["axe", 0.75, Color(0.66, 0.48, 0.28), "chop", "overhead"],
 	"ore": ["pick", 0.8, Color(0.78, 0.76, 0.72), "pick", "overhead"],
+	"coal": ["pick", 0.8, Color(0.2, 0.2, 0.24), "pick", "overhead"],
 	"hide": ["knife", 0.45, Color(0.6, 0.12, 0.12), "cut", "stab"],
 	"fish": ["rod", 1.6, Color(0.6, 0.8, 1.0), "splash", "rod"],
 	"cloth": ["sickle", 0.6, Color(0.74, 0.82, 0.45), "rustle", "sweep"],

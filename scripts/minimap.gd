@@ -73,8 +73,12 @@ func _draw() -> void:
 	var ores := Rules.Gifts.has_flag(game.me, "see_ore")
 	if caches or ores:
 		for source in Sites.SOURCES:
-			if ((source[0] == "chest" and caches) or (source[0] == "ore" and ores)) and _shown(source[2]):
-				draw_circle(_to_map(source[2], inner), 2.3, Color.GOLD if source[0] == "chest" else Color.SKY_BLUE)
+			if source[0] == "chest" and caches and _shown(source[2]):
+				draw_circle(_to_map(source[2], inner), 2.3, Color.GOLD)
+		if ores:
+			for n in World.nodes.values():
+				if n.res == "ore" and _shown(Vector2(n.x, n.y)):
+					draw_circle(_to_map(Vector2(n.x, n.y), inner), 1.6, Color.SKY_BLUE)
 	if World.mine_open and _shown(Sites.MINE_GATE):               # вход в шахту — бирюзовый ромб у ворот
 		var g := _to_map(Sites.MINE_GATE, inner)
 		draw_colored_polygon(PackedVector2Array([g + Vector2(0, -4), g + Vector2(4, 0), g + Vector2(0, 4), g + Vector2(-4, 0)]), Color.BLACK)

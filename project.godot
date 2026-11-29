@@ -17,6 +17,7 @@ Net="*res://scripts/net.gd"
 Sfx="*res://scripts/sfx.gd"
 World="*res://scripts/world_data.gd"
 Tips="*res://scripts/tips.gd"
+Settings="*res://scripts/settings.gd"
 
 [display]
 

@@ -107,6 +107,8 @@ func _ready() -> void:
 	row.add_child(pb)
 	port_edit = _field(pb, "Порт", str(Net.DEFAULT_PORT))
 	box.add_child(Kit.button("Подключиться к миру", _on_join))
+	var settings: Control = preload("res://scripts/settings_panel.gd").build(self)
+	box.add_child(Kit.button("Настройки", func(): settings.visible = not settings.visible))
 
 	status = Kit.label(Net.last_error, 9, Kit.RED)
 	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

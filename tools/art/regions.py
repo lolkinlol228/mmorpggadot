@@ -56,7 +56,8 @@ def build():
         "golem": by_id["arena"].extra["golem"], "leaves": by_id["forest"].extra["leaves"],
         "butterflies": by_id["meadow"].extra["butterflies"],
         "regions": [{"id": r.id, "name": r.name, "sub": r.sub, "rect": r.rect_g()} for r in regions],
-        "exits": exits, "camps": [c for r in regions for c in r.camps], "roads": [[[x + r.ox, y + r.oy] for x, y in pts] for r in regions for pts in r.c.roads],
+        "exits": exits, "camps": [c for r in regions for c in r.camps],
+        "nodes": [n for r in regions for n in r.nodes], "roads": [[[x + r.ox, y + r.oy] for x, y in pts] for r in regions for pts in r.c.roads],
         "npcs": npcs(f), "interact": interact(f), "labels": labels,
         "chimneys": [[p["x"], p["y"], p["k"]] for p in props if p["k"] in ("house", "forge", "tavern")],
     }
@@ -113,11 +114,7 @@ def interact(f):
 def points_gd(p):
     m, f, cv = p["m"], p["f"], p["cave"]
     V = lambda xy: "Vector2(%d, %d)" % tuple(xy)
-    src = [("ore", "Рудная жила", m["ore"], 1), ("ore", "Глубокая жила", f["ore"], 2),
-           ("wood", "Древесина", f["wood"], 1), ("wood", "Старая сосна", f["pine"], 2),
-           ("cloth", "Лён", m["cloth"], 1), ("cloth", "Шёлк", f["silk"], 2),
-           ("fish", "Рыбалка", m["fish"], 1), ("fish", "Рыбалка", f["fish"], 2),
-           ("herb", "Лечебные травы", m["herb"], 1),
+    src = [("fish", "Рыбалка", m["fish"], 1), ("fish", "Рыбалка", f["fish"], 2),
            ("chest", "Скрытый тайник", f["chest"], 1), ("chest", "Скрытый тайник", m["chest"], 1),
            ("workshop", "Мастерская Горна", (931, 976), 1),
            ("cave", "Вход в пещеру", f["cave"], 1), ("exit", "Выход из пещеры", cv["exit"], 1),

@@ -14,6 +14,7 @@ class LocalGame:
 	func c_enemy_died(eid: int) -> void: removed.append(eid)
 	var messages: Array = []
 	func c_work(_pid: int, _kind: String, _seconds: float, _at: Vector2, _tier: int) -> void: pass
+	func c_node(_id: String, _seconds: float) -> void: pass
 	func c_announce(message: String, _color: Color) -> void: messages.append(message)
 	func c_self(_data: Dictionary) -> void: pass
 	func c_shot(_from: Vector2, _to: Vector2, _kind: String, _aoe: float) -> void: pass
@@ -151,7 +152,7 @@ func quest() -> bool:
 func forge() -> bool:
 	var p: Dictionary = host.players[1]
 	var items := root.get_node("Items")
-	var spot: Dictionary = host.professions.spots[11]
+	var spot: Dictionary = host.professions.spot_of("workshop")
 	p.pos = Vector2(spot.x, spot.y)
 	p.equip.weapon = items.make("sword", 0, "", false)
 	p.inv[0].count = 2

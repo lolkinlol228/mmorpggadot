@@ -359,6 +359,10 @@ func _build_menu() -> void:
 	menu_panel.visible = false
 	root.add_child(menu_panel)
 	body.add_child(Kit.button("Продолжить", toggle_menu))
+	var settings: Control = preload("res://scripts/settings_panel.gd").build(root)
+	body.add_child(Kit.button("Настройки", func():
+		menu_panel.visible = false
+		settings.visible = true))
 	body.add_child(Kit.button("Выйти в главное меню", func(): game.leave_game()))
 
 

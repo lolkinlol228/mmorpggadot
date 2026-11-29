@@ -66,7 +66,14 @@ static func target(world, q: Dictionary) -> Vector2:
 		"meadow": return world.regions.meadow.rect.get_center()
 		"arena": return world.regions.arena.rect.get_center()
 		"slime": return Vector2(world.zones.slime[0], world.zones.slime[1])
-		"ore": return Sites.SOURCES[0][2]
+		"ore":                                                 # ближайшая к входу на луга железная жила
+			var best := Vector2.INF
+			var gate: Vector2 = world.regions.meadow.rect.get_center() + Vector2(0, world.regions.meadow.rect.size.y * 0.5)
+			for n in world.nodes.values():
+				var at := Vector2(n.x, n.y)
+				if n.sprite == "vein_iron" and world.region_at(at) == "meadow" and at.distance_to(gate) < best.distance_to(gate):
+					best = at
+			return best
 		"camp": return Sites.CAMPS.east
 		"den":
 			var w: Array = world.zones.wolf

@@ -19,6 +19,9 @@ func use_spot() -> void:
 	if sp.kind == "mine":
 		game.adventure("mine", sp.action)
 		return
+	if sp.kind == "node":
+		game.adventure("node", sp.id)
+		return
 	if sp.has("actor"):
 		game.adventure("talk", sp.actor)
 	if sp.kind == "adventure":
@@ -51,6 +54,17 @@ func c_work(pid: int, kind: String, seconds: float, at: Vector2, tier: int) -> v
 	var v = game.player_views.get(pid)
 	if v:
 		v.work(kind, seconds, at, tier)
+
+
+## Точка добычи выработана (seconds > 0) или выросла снова; c_nodes — всё состояние сразу при входе.
+func c_node(id: String, seconds: float) -> void:
+	if game.nodes_layer:
+		game.nodes_layer.set_state(id, seconds)
+
+
+func c_nodes(states: Dictionary) -> void:
+	for id in states:
+		c_node(id, float(states[id]))
 
 
 func c_adventure_mark(id: String, pos: Vector2, show_mark: bool) -> void:

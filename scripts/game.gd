@@ -10,6 +10,7 @@ var client_adventure
 var client_session
 var client_world
 var client_market
+var nodes_layer             # nodes_layer.gd — жилы, деревья, ростки и их выработка
 var interact
 var open_spot := -1
 
@@ -346,6 +347,14 @@ func c_adventure_control(stun: bool, seconds: float) -> void:
 @rpc("authority", "call_remote", "reliable")
 func c_work(pid: int, kind: String, seconds: float, at: Vector2, tier: int) -> void:
 	client_adventure.c_work(pid, kind, seconds, at, tier)
+
+@rpc("authority", "call_remote", "reliable")
+func c_node(id: String, seconds: float) -> void:
+	client_adventure.c_node(id, seconds)
+
+@rpc("authority", "call_remote", "reliable")
+func c_nodes(states: Dictionary) -> void:
+	client_adventure.c_nodes(states)
 
 @rpc("authority", "call_remote", "reliable")
 func c_adventure_mark(id: String, pos: Vector2, show_mark: bool) -> void:

@@ -80,10 +80,21 @@ def meadow():
     r.camp("slime", 760, 820, 70, 2)                                         # пара слизней у дороги — встреча сразу
     for spot in ((800, 1030, 70), (800, 640, 60), (1330, 250, 120), (450, 720, 60), (1250, 720, 50), (560, 985, 60)):
         r.keep_clear(*spot)
+    open_ = ~(c.busy | c.water)
+    near_crag = np.hypot(c.XX - 1440, c.YY - 720) < 260
+    for x in range(198, 410, 34):                                            # посевы льна рядами на ферме
+        for y in (648, 706, 764):
+            r.node("flax", "cloth", 1, x, y)
+    r.nodes_scatter(10, np.where(open_, np.where(near_crag, 0.7, 0.06), 0.0).astype(np.float32), "vein_iron", "ore", 1)
+    r.nodes_scatter(5, np.where(open_ & ((c.YY < 320) | near_crag), 0.3, 0.0).astype(np.float32), "vein_coal", "coal", 1)
+    r.nodes_scatter(14, np.where(open_ & ~marsh, 0.12, 0.0).astype(np.float32), "flax", "cloth", 1, spacing=60)
+    rim = c.ellipse(520, 330, 380, 230) & ~marsh
+    r.nodes_scatter(10, np.where(open_ & rim, 0.6, 0.02).astype(np.float32), "herb", "herb", 1)
+    r.nodes_scatter(12, np.where(open_ & ~marsh, 0.1, 0.0).astype(np.float32), "birch", "wood", 1, spacing=70)
     dens = np.where(c.busy | c.water | marsh, 0.0, 0.05 + 0.5 * (c.noise(120, 13) > 0.68)).astype(np.float32)
     r.future("meadow_n", "top", 1200, 1280, "Северный перевал · ур. 8–12 · путь закрыт")
     r.belt(depth=80, openings=[("bottom", 740, 860), ("top", 1200, 1280)])
-    r.scatter(2600, dens, ["pine", "pine_small", "pine", "bush", "bush_berry", "rock"])
+    r.scatter(2600, dens, ["pine", "pine_small", "pine", "bush", "bush_berry"])
     r.scatter(400, np.where(marsh & ~c.busy & ~c.water, 0.15, 0.0).astype(np.float32), ["bush", "deadtree", "mushrooms"], col=None)
     r.solid(c.water)
     r.solid(crag | ridge, step=14, r=10)
@@ -163,6 +174,17 @@ def forest():
         r.prop("bush_berry", x, y, (-8, -5, 16, 5))
     for spot in ((440, 760, 150), (70, 660, 80), (1600, 60, 70), (1160, 680, 110), (1550, 1150, 60), (520, 860, 50), (1460, 420, 60)):
         r.keep_clear(*spot)
+    import math
+    for k in range(6):                                                        # коконы шёлка по краю гнезда
+        a = k * math.tau / 6 + 0.3
+        r.node("cocoon", "cloth", 2, 1060 + math.cos(a) * 80, 1010 + math.sin(a) * 50)
+    open_ = ~(c.busy | c.water)
+    r.nodes_scatter(8, np.where(open_ & (c.XX < 1000), 0.12, 0.0).astype(np.float32), "vein_iron", "ore", 1)
+    r.nodes_scatter(8, np.where(open_ & ((c.YY < 400) | (c.XX > 1350)), 0.15, 0.0).astype(np.float32), "vein_coal", "coal", 1)
+    r.nodes_scatter(7, np.where(open_ & (c.XX > 1300), 0.25, 0.0).astype(np.float32), "vein_rich", "ore", 2)
+    r.nodes_scatter(7, np.where(open_ & (c.XX > 330) & (c.XX < 760), 0.3, 0.0).astype(np.float32), "birch", "wood", 1, spacing=60)
+    r.nodes_scatter(8, np.where(open_ & deep, 0.15, 0.0).astype(np.float32), "old_pine", "wood", 2, spacing=90)
+    r.nodes_scatter(8, np.where(open_ & deep, 0.1, 0.0).astype(np.float32), "herb", "herb", 1, spacing=80)
     grove = c.noise(110, 12) > 0.52                                          # рощи и прогалины, а не сплошная стена
     dens = np.where(c.busy | c.water, 0.0, np.where(deep & grove, 0.5, np.where(deep, 0.07, 0.05))).astype(np.float32)
     r.future("forest_e", "right", 585, 665, "Гнилые топи · ур. 6–9 · путь закрыт")
@@ -230,6 +252,9 @@ def cave():
     for (x, y) in ((250, 200), (460, 170), (140, 230)):
         r.prop("mushrooms", x, y)
     r.solid(~hall, step=12, r=9)
+    for x, y, s, res, t in ((200, 120, "vein_rich", "ore", 2), (380, 230, "vein_rich", "ore", 2), (520, 200, "vein_rich", "ore", 2),
+                            (450, 110, "vein_coal", "coal", 1), (260, 230, "vein_coal", "coal", 1)):
+        r.node(s, res, t, x, y)
     r.camp("undead", 330, 165, 200, 5)
     r.camp("bat", 420, 100, 70, 4)                                           # стаи летучих мышей под сводом
     r.camp("bat", 200, 240, 60, 3)

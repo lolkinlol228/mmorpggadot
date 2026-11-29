@@ -5,6 +5,9 @@ extends Node2D
 
 const Sites := preload("res://scripts/adventure_sites.gd")
 const Journey := preload("res://scripts/journey.gd")
+const GatherTools := preload("res://scripts/gather_tools.gd")
+const NODE_NAMES := {"vein_iron": "Железная жила", "vein_coal": "Угольная жила", "vein_rich": "Глубокая жила",
+	"birch": "Берёза", "old_pine": "Старая сосна", "flax": "Лён", "herb": "Лечебные травы", "cocoon": "Кокон шёлка"}
 const Kit := preload("res://scripts/ui_kit.gd")
 const MINE_GATE := preload("res://assets/custom/world/mine_gate.png")
 const EnemyView := preload("res://scripts/enemy_view.gd")
@@ -24,6 +27,10 @@ var _fade: ColorRect
 func _ready() -> void:
 	z_index = 40
 	spots = World.zones.get("interact", []).duplicate() + Sites.spots(World)
+	for id in World.nodes:                                       # жилы, деревья, ростки — без значка, только кольцо и подсказка
+		var n: Dictionary = World.nodes[id]
+		spots.append({"kind": "node", "id": id, "label": NODE_NAMES.get(n.sprite, "Добыча"), "x": n.x, "y": n.y,
+			"h": 10, "res": n.res, "tier": int(n.tier)})
 	prompt = Kit.label("", 9, Color(1, 0.92, 0.6))
 	prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	prompt.size = Vector2(140, 12)
@@ -96,6 +103,10 @@ func _process(delta: float) -> void:
 	if focused >= 0:
 		var s: Dictionary = spots[focused]
 		prompt.text = "[E] " + s.label
+		if s.kind == "node":                                      # редкое без выкованного инструмента — сразу видно, что нужно
+			var tool: String = GatherTools.FOR_KIND.get(s.res, "pick")
+			if GatherTools.tier(game.me, tool) < int(s.tier):
+				prompt.text += " · нужен " + str(GatherTools.TOOLS[tool].craft)
 		prompt.position = Vector2(s.x - 70, s.y - float(s.h) - 26)
 		if Vector2(s.x, s.y).distance_to(game.my_pos) < 40.0:
 			prompt.position = game.my_pos + Vector2(-70, 8)          # стоишь у самой точки — подсказка под ногами, не на имени
@@ -166,12 +177,14 @@ func _draw() -> void:
 			draw_set_transform(base + Vector2(0, 1), 0, Vector2(1, 0.4))
 			draw_arc(Vector2.ZERO, 13.0 + sin(t * 5.0), 0, TAU, 24, Color(1, 0.9, 0.5, 0.8), 1.5)
 			draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
+		if s.kind == "node":
+			continue                                              # точки добычи видно по спрайту, значок над ними не нужен
 		if s.kind == "market":
 			draw_rect(Rect2(base + Vector2(-7, -21), Vector2(14, 14)), Color(0.26, 0.18, 0.12))
 			draw_rect(Rect2(base + Vector2(-7, -21), Vector2(14, 14)), Color(0.80, 0.65, 0.37), false)
 			draw_line(base + Vector2(0, -7), base + Vector2(0, 1), Color(0.36, 0.24, 0.15), 3)
 		var a := 1.0 if on else 0.8
-		if s.get("action", "") == "ore" and Rules.Gifts.has_flag(game.me, "see_ore"):
+		if (s.get("action", "") == "ore" or s.get("res", "") == "ore") and Rules.Gifts.has_flag(game.me, "see_ore"):
 			draw_circle(base, 16.0, Color(0.38, 0.78, 1.0, 0.30))
 		draw_circle(top, 6.5, Color(0.08, 0.07, 0.11, 0.75 * a))
 		draw_arc(top, 6.5, 0, TAU, 16, Color(1, 0.85, 0.45, a), 1.0)
@@ -200,6 +213,8 @@ func _draw_waypoint() -> void:
 	draw_colored_polygon(PackedVector2Array([pts[0] - dir, pts[1] * 0.8 + pts[0] * 0.2, pts[2] * 0.8 + pts[0] * 0.2]), Color(1, 0.85, 0.35, 0.95))
 
 
-## Скрывает подсказку тайника до подхода вплотную.
+## Скрывает подсказку тайника до подхода вплотную; выработанная точка добычи недоступна, пока не вырастет.
 func spot_visible(s: Dictionary) -> bool:
+	if s.kind == "node":
+		return game.nodes_layer == null or game.nodes_layer.is_ready(s.id)
 	return s.get("action", "") != "chest" or game.my_pos.distance_to(Vector2(s.x, s.y)) <= 36.0

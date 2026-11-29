@@ -57,11 +57,18 @@ def build():
     _walls(r)
     _buildings(r)
     _outskirts(r, pond)
+    for x in range(64, 280, 36):                                             # посевы льна на обоих полях
+        for y in (318, 372, 420, 528, 584, 632):
+            r.node("flax", "cloth", 1, x, y)
+    for x, y in ((420, 120), (860, 160), (880, 700)):
+        r.node("birch", "wood", 1, x, y)
+    for x, y in ((360, 700), (760, 640), (300, 180)):
+        r.node("herb", "herb", 1, x, y)
     r.keep_clear(520, 60, 60)
     r.keep_clear(930, 410, 60)
     r.future("town_w", "left", 430, 500, "Западный тракт · ур. 12+ · путь закрыт")
     r.belt(depth=75, openings=[("top", 470, 570), ("right", 370, 450), ("left", 430, 500)])
-    r.scatter(900, np.where(c.busy | c.water, 0.0, 0.05).astype(np.float32), ["pine", "pine_small", "bush", "bush_berry", "rock"])
+    r.scatter(900, np.where(c.busy | c.water, 0.0, 0.05).astype(np.float32), ["pine", "pine_small", "bush", "bush_berry"])
     r.solid(pond)
     r.exit("town_n", "top", 470, 570, "meadow", (800, 1030), "Тихие луга · ур. 1–3")
     r.exit("town_e", "right", 370, 450, "forest", (70, 660), "Волчий лес · ур. 3–6")

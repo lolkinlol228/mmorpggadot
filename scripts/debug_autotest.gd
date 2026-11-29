@@ -67,7 +67,7 @@ func _process(delta: float) -> void:
 		_adventure_steps()
 	if market_test:
 		market_runner.step(t)
-	if t > (44.0 if adventure_test else (36.0 if market_test else 22.0)) and _once("quit"):
+	if t > ((52.0 if game.is_host else 46.0) if adventure_test else (36.0 if market_test else 22.0)) and _once("quit"):   # хост ждёт гостя
 		print("[autotest] %s: кошелёк %s, в хранилище %d" % [Net.player_name, Items.format_coins(int(game.me.coins)), game.me.get("bank", []).size()])
 		print("[autotest] %s: предметов %d, в сумке: %s" % [Net.player_name, game.me.inv.size(),
 			", ".join(game.me.inv.map(func(it): return Items.display_name(it)))])
@@ -324,9 +324,9 @@ func _hero_steps() -> void:
 ## Дополнительная проверка клиента: добыча через RPC и изготовление у верстака.
 func _adventure_steps() -> void:
 	var sites := preload("res://scripts/adventure_sites.gd")
-	var spots := sites.spots(World)
-	var ore := Vector2(spots[0].x, spots[0].y)
-	var workshop := Vector2(spots[11].x, spots[11].y)
+	var vein: Dictionary = World.nodes.values().filter(func(n): return n.sprite == "vein_iron")[0]
+	var ore := Vector2(vein.x, vein.y) + Vector2(0, 16)                   # встать у жилы
+	var workshop := Vector2(sites.SOURCES.filter(func(s): return s[0] == "workshop")[0][2])
 	if game.is_host:
 		var guest := _guest_id()
 		if guest == -1:
@@ -337,21 +337,23 @@ func _adventure_steps() -> void:
 				if enemy.pos.distance_to(ore) <= 350.0:
 					enemy.stun_until = Time.get_ticks_msec() + 20000
 			game.host.talents.travel(guest, ore)
-		if int(p.materials.get("ore", 0)) == 1 and _once("craft_setup"):
-			p.materials.ore += 2
+		if int(p.materials.get("ore", 0)) >= 1 and _once("craft_setup"):
+			p.materials.ore = 0
+			p.materials.ingot = 2                                          # слитки на меч (плавка проверяется в тестах)
 			p.get_or_add("temp_gifts", {})["steady_craft"] = Time.get_ticks_msec() + 30000
 			game.host.talents.travel(guest, workshop)
 			game.host._send_self(guest)
 		return
 	if t > 19.0 and game.my_pos.distance_to(ore) < 40.0 and _once("ore_request"):
-		game.adventure("spot", "0")
-	if int(game.me.get("materials", {}).get("ore", 0)) >= 1 and _once("ore_result"):
+		game.adventure("node", str(vein.id))
+	var got: Dictionary = game.me.get("materials", {})
+	if (int(got.get("ore", 0)) >= 1 or int(got.get("ingot", 0)) >= 2) and _once("ore_result"):   # руда сразу меняется на слитки
 		print("[autotest] гость добыл руду через RPC")
 	if done.has("ore_result") and game.my_pos.distance_to(workshop) < 40.0 and _once("craft_request"):
 		game.ui.adventure_panel.show_page(true)
 		game.adventure("make", "sword")
 	if done.has("craft_request") and game.me.inv.any(func(it): return it.base == "sword") and _once("craft_result"):
-		if int(game.me.get("materials", {}).get("ore", 0)) != 0:
+		if int(game.me.get("materials", {}).get("ingot", 0)) != 0:
 			push_error("[autotest] не списаны материалы")
 		else:
 			print("[autotest] гость изготовил меч через RPC")
