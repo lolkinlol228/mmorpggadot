@@ -406,6 +406,9 @@ func _apply_cmdline_args() -> void:
 	for a in OS.get_cmdline_user_args():
 		var kv: PackedStringArray = a.trim_prefix("--").split("=", true, 1)
 		args[kv[0]] = kv[1] if kv.size() > 1 else "true"
+	if args.has("background"):                       # тестовый запуск: окно за краем экрана и не забирает фокус
+		DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_NO_FOCUS, true)
+		DisplayServer.window_set_position(Vector2i(-20000, -20000))
 	if args.has("winsize"):
 		var s: PackedStringArray = args.winsize.split("x")
 		DisplayServer.window_set_size(Vector2i(int(s[0]), int(s[1])))

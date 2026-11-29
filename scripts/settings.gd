@@ -53,7 +53,8 @@ func apply() -> void:
 		DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN][clampi(int(data.mode), 0, 2)]
 	if DisplayServer.window_get_mode() != mode:
 		DisplayServer.window_set_mode(mode)
-	if mode == DisplayServer.WINDOW_MODE_WINDOWED and not Array(OS.get_cmdline_user_args()).any(func(a): return str(a).begins_with("--winsize")):
+	var test_run := Array(OS.get_cmdline_user_args()).any(func(a): return str(a).begins_with("--winsize") or str(a) == "--background")
+	if mode == DisplayServer.WINDOW_MODE_WINDOWED and not test_run:
 		var size: Vector2i = RESOLUTIONS[clampi(int(data.resolution), 0, RESOLUTIONS.size() - 1)]
 		if DisplayServer.window_get_size() != size:
 			DisplayServer.window_set_size(size)
