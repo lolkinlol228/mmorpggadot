@@ -21,6 +21,22 @@ const STRIKE := 0.62            # доля такта, в которую инс�
 const POSE := {"overhead": [-2.3, 0.55, 0.25], "stab": [-0.4, 0.9, 0.6], "sweep": [-0.9, 1.0, 0.8], "rod": [-0.6, -0.5, -0.6]}
 
 
+## Рыбалка: точка в воде рядом с местом ловли (само место — на берегу). Поплавок падает туда,
+## на 10 px дальше кромки, чтобы не лежать на песке. Воды рядом нет — остаётся само место.
+static func water_near(spot: Vector2) -> Vector2:
+	var Sites = load("res://scripts/adventure_sites.gd")
+	for r in range(8, 72, 6):
+		var best := Vector2.INF
+		for i in 24:
+			var p: Vector2 = spot + Vector2.from_angle(i * TAU / 24.0) * r
+			if Sites.water(p) and (best == Vector2.INF or p.distance_to(spot) < best.distance_to(spot)):
+				best = p
+		if best != Vector2.INF:
+			var deeper: Vector2 = best + spot.direction_to(best) * 10.0
+			return deeper if Sites.water(deeper) else best
+	return spot
+
+
 static func _phase(v) -> float:
 	var k: Array = KINDS.get(v.work_kind, KINDS.wood)
 	return fmod(v.work_t, float(k[1])) / float(k[1])

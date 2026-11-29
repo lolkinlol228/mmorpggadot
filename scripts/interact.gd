@@ -97,7 +97,10 @@ func _process(delta: float) -> void:
 		var s: Dictionary = spots[focused]
 		prompt.text = "[E] " + s.label
 		prompt.position = Vector2(s.x - 70, s.y - float(s.h) - 26)
-		prompt.visible = true
+		if Vector2(s.x, s.y).distance_to(game.my_pos) < 40.0:
+			prompt.position = game.my_pos + Vector2(-70, 8)          # стоишь у самой точки — подсказка под ногами, не на имени
+		var me = game.player_views.get(game.my_id)
+		prompt.visible = me == null or me.work_kind == ""            # во время работы подсказка не нужна
 	elif carcass != Vector2.INF:                               # E без цели рядом — разделать тушу
 		prompt.text = "[E] Снять шкуру"
 		prompt.position = carcass + Vector2(-70, -30)
@@ -155,6 +158,8 @@ func _draw() -> void:
 		if not spot_visible(s):
 			continue
 		var base := Vector2(s.x, s.y)
+		if base.distance_to(game.my_pos) < 24.0:
+			continue                                              # стоишь на точке — значок не закрывает героя
 		var top := base - Vector2(0, float(s.h) + 8 + sin(t * 3.0 + i) * 2.0)
 		var on := i == focused
 		if on:                                                    # кольцо на земле под целью

@@ -96,11 +96,11 @@ func work(kind: String, seconds: float, at: Vector2, tier: int = 1) -> void:
 	work_tier = tier
 	work_t = 0.0
 	work_total = seconds
-	work_at = at
+	work_at = WorkAnim.water_near(at) if kind == "fish" and at != Vector2.ZERO else at   # поплавок — в воду
 	work_beat = -1
 	work_from = Vector2.INF                           # запомнится в следующем кадре, когда позиция обновится
 	if kind != "":                                    # работает боком к источнику — инструмент и удар видны
-		var dx: float = at.x - position.x if at != Vector2.ZERO else facing.x
+		var dx: float = work_at.x - position.x if work_at != Vector2.ZERO else facing.x
 		work_side = -1.0 if dx < -1.0 else (1.0 if dx > 1.0 else (1.0 if facing.x >= 0.0 else -1.0))
 
 
