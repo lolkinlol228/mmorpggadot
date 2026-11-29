@@ -26,9 +26,10 @@ class Region:
         self.extra = {}                     # зоны врагов и прочее для layout.zones
         self.camps = []                     # лагеря врагов: {kind, x, y, r, n, leader}
         self.nodes = []                     # точки добычи: {id, sprite, res, tier, x, y} (мировые)
+        self.vein_spots = []                # где может вырасти жила (хост выбирает случайно)
 
     # ---------- точки добычи ----------
-    SOLID = {"vein_iron": 11, "vein_coal": 11, "vein_rich": 11, "birch": 5, "old_pine": 7}
+    SOLID = {"birch": 5, "old_pine": 7}             # жилы переносятся при отрастании — без коллизии
 
     def node(self, sprite, res, tier, x, y):
         """Жила, рубимое дерево или росток. Вокруг остаётся место, чтобы подойти с любой стороны."""
@@ -39,6 +40,20 @@ class Region:
             self.circles.append([gx, gy - 4, self.SOLID[sprite]])
         self.trees.append((x, y))
         self.keep_clear(x, y, 22)
+
+    def vein_spots_scatter(self, n, density, spacing=60):
+        """Места, где хост может вырастить жилу: при каждом запуске и после выработки — случайное."""
+        for _ in range(8000):
+            if len(self.vein_spots) >= n:
+                return
+            x, y = self.rnd.uniform(120, self.w - 120), self.rnd.uniform(120, self.h - 110)
+            if self.rnd.random() > density[int(y), int(x)] or not self.free(x, y, 18):
+                continue
+            gx, gy = self.g(x, y)
+            if any(abs(sx - gx) < spacing and abs(sy - gy) < spacing for sx, sy in self.vein_spots):
+                continue
+            self.vein_spots.append([gx, gy])
+            self.keep_clear(x, y, 20)
 
     def nodes_scatter(self, n, density, sprite, res, tier, spacing=40):
         placed = 0

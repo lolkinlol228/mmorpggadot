@@ -57,7 +57,8 @@ def build():
         "butterflies": by_id["meadow"].extra["butterflies"],
         "regions": [{"id": r.id, "name": r.name, "sub": r.sub, "rect": r.rect_g()} for r in regions],
         "exits": exits, "camps": [c for r in regions for c in r.camps],
-        "nodes": [n for r in regions for n in r.nodes], "roads": [[[x + r.ox, y + r.oy] for x, y in pts] for r in regions for pts in r.c.roads],
+        "nodes": [n for r in regions for n in r.nodes],
+        "vein_spots": {r.id: r.vein_spots for r in regions if r.vein_spots}, "roads": [[[x + r.ox, y + r.oy] for x, y in pts] for r in regions for pts in r.c.roads],
         "npcs": npcs(f), "interact": interact(f), "labels": labels,
         "chimneys": [[p["x"], p["y"], p["k"]] for p in props if p["k"] in ("house", "forge", "tavern")],
     }

@@ -57,14 +57,14 @@ func c_work(pid: int, kind: String, seconds: float, at: Vector2, tier: int) -> v
 
 
 ## Точка добычи выработана (seconds > 0) или выросла снова; c_nodes — всё состояние сразу при входе.
-func c_node(id: String, seconds: float) -> void:
+func c_node(id: String, seconds: float, pos: Vector2) -> void:
 	if game.nodes_layer:
-		game.nodes_layer.set_state(id, seconds)
+		game.nodes_layer.set_state(id, seconds, pos)
 
 
 func c_nodes(states: Dictionary) -> void:
 	for id in states:
-		c_node(id, float(states[id]))
+		c_node(id, float(states[id][0]), states[id][1])
 
 
 func c_adventure_mark(id: String, pos: Vector2, show_mark: bool) -> void:

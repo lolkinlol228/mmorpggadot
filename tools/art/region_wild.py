@@ -88,6 +88,7 @@ def meadow():
     r.nodes_scatter(10, np.where(open_, np.where(near_crag, 0.7, 0.06), 0.0).astype(np.float32), "vein_iron", "ore", 1)
     r.nodes_scatter(5, np.where(open_ & ((c.YY < 320) | near_crag), 0.3, 0.0).astype(np.float32), "vein_coal", "coal", 1)
     r.nodes_scatter(14, np.where(open_ & ~marsh, 0.12, 0.0).astype(np.float32), "flax", "cloth", 1, spacing=60)
+    r.vein_spots_scatter(45, np.where(open_ & ~marsh, np.where(near_crag, 0.8, 0.25), 0.0).astype(np.float32))
     rim = c.ellipse(520, 330, 380, 230) & ~marsh
     r.nodes_scatter(10, np.where(open_ & rim, 0.6, 0.02).astype(np.float32), "herb", "herb", 1)
     r.nodes_scatter(12, np.where(open_ & ~marsh, 0.1, 0.0).astype(np.float32), "birch", "wood", 1, spacing=70)
@@ -182,6 +183,7 @@ def forest():
     r.nodes_scatter(8, np.where(open_ & (c.XX < 1000), 0.12, 0.0).astype(np.float32), "vein_iron", "ore", 1)
     r.nodes_scatter(8, np.where(open_ & ((c.YY < 400) | (c.XX > 1350)), 0.15, 0.0).astype(np.float32), "vein_coal", "coal", 1)
     r.nodes_scatter(7, np.where(open_ & (c.XX > 1300), 0.25, 0.0).astype(np.float32), "vein_rich", "ore", 2)
+    r.vein_spots_scatter(50, np.where(open_ & (c.XX > 330), 0.3, 0.0).astype(np.float32))
     r.nodes_scatter(7, np.where(open_ & (c.XX > 330) & (c.XX < 760), 0.3, 0.0).astype(np.float32), "birch", "wood", 1, spacing=60)
     r.nodes_scatter(8, np.where(open_ & deep, 0.15, 0.0).astype(np.float32), "old_pine", "wood", 2, spacing=90)
     r.nodes_scatter(8, np.where(open_ & deep, 0.1, 0.0).astype(np.float32), "herb", "herb", 1, spacing=80)
@@ -255,6 +257,8 @@ def cave():
     for x, y, s, res, t in ((200, 120, "vein_rich", "ore", 2), (380, 230, "vein_rich", "ore", 2), (520, 200, "vein_rich", "ore", 2),
                             (450, 110, "vein_coal", "coal", 1), (260, 230, "vein_coal", "coal", 1)):
         r.node(s, res, t, x, y)
+    r.vein_spots = [[*r.g(x, y)] for x, y in ((160, 160), (200, 120), (260, 230), (330, 90), (380, 230), (450, 110),
+                                             (470, 250), (520, 200), (540, 130), (300, 160), (420, 170))]
     r.camp("undead", 330, 165, 200, 5)
     r.camp("bat", 420, 100, 70, 4)                                           # стаи летучих мышей под сводом
     r.camp("bat", 200, 240, 60, 3)

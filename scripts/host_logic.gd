@@ -29,6 +29,7 @@ var host_players
 var skills                   # host_skills.gd
 var shots                    # host_shots.gd — летящие снаряды
 var nav                      # host_nav.gd — пути врагов в обход препятствий
+var veins                    # host_veins.gd — жилы на случайных местах
 
 
 func _ready() -> void:
@@ -47,6 +48,8 @@ func _ready() -> void:
 	shots = preload("res://scripts/host_shots.gd").new()
 	shots.host = self
 	nav = preload("res://scripts/host_nav.gd").new()
+	veins = preload("res://scripts/host_veins.gd").new()
+	veins.host = self
 	gifts = preload("res://scripts/host_gifts.gd").new()
 	gifts.host = self
 	add_child(gifts)
@@ -70,6 +73,8 @@ func start_world() -> void:
 	add_child(eco)
 	serial = int(Save.load_world().get("serial", 0))
 	host_enemies.camps_start()
+	veins.shuffle_all()                                       # руда каждый раз в новых местах
+	_all("c_nodes", [professions.node_states()])
 
 
 # ---------- утилиты ----------

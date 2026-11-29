@@ -14,7 +14,8 @@ class LocalGame:
 	func c_enemy_died(eid: int) -> void: removed.append(eid)
 	var messages: Array = []
 	func c_work(_pid: int, _kind: String, _seconds: float, _at: Vector2, _tier: int) -> void: pass
-	func c_node(_id: String, _seconds: float) -> void: pass
+	func c_node(_id: String, _seconds: float, _pos: Vector2) -> void: pass
+	func c_nodes(_states: Dictionary) -> void: pass
 	func c_announce(message: String, _color: Color) -> void: messages.append(message)
 	func c_self(_data: Dictionary) -> void: pass
 	func c_shot(_from: Vector2, _to: Vector2, _kind: String, _aoe: float) -> void: pass

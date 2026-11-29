@@ -349,8 +349,8 @@ func c_work(pid: int, kind: String, seconds: float, at: Vector2, tier: int) -> v
 	client_adventure.c_work(pid, kind, seconds, at, tier)
 
 @rpc("authority", "call_remote", "reliable")
-func c_node(id: String, seconds: float) -> void:
-	client_adventure.c_node(id, seconds)
+func c_node(id: String, seconds: float, pos: Vector2) -> void:
+	client_adventure.c_node(id, seconds, pos)
 
 @rpc("authority", "call_remote", "reliable")
 func c_nodes(states: Dictionary) -> void:

@@ -10,6 +10,7 @@ var game
 var sprites := {}        # id -> Sprite2D
 var shadows := {}        # id -> Sprite2D
 var ready_at := {}       # id -> мс, когда точка снова доступна (только у выработанных)
+var pending := {}        # id -> новое место жилы: переедет, когда отрастёт
 
 
 func populate(sorted_parent: Node2D, shadow_parent: Node2D) -> void:
@@ -46,12 +47,15 @@ func is_ready(id: String) -> bool:
 	return Time.get_ticks_msec() >= int(ready_at.get(id, 0))
 
 
-## Хост: точка выработана, восстановится через seconds (0 — уже восстановилась).
-func set_state(id: String, seconds: float) -> void:
+## Хост: точка выработана, восстановится через seconds (0 — уже восстановилась); pos — где вырастет жила.
+func set_state(id: String, seconds: float, pos := Vector2.ZERO) -> void:
 	if not sprites.has(id):
 		return
+	if pos != Vector2.ZERO:
+		pending[id] = pos
 	if seconds <= 0.0:
 		ready_at.erase(id)
+		_move(id)
 		_show(id, false)
 		return
 	ready_at[id] = Time.get_ticks_msec() + roundi(seconds * 1000.0)
@@ -65,4 +69,18 @@ func _process(_delta: float) -> void:
 	for id in ready_at.keys():
 		if now >= int(ready_at[id]):
 			ready_at.erase(id)
+			_move(id)                                      # жила вырастает уже на новом месте
 			_show(id, false)                               # выросло снова
+
+
+func _move(id: String) -> void:
+	if not pending.has(id):
+		return
+	var p: Vector2 = pending[id]
+	pending.erase(id)
+	sprites[id].position = p
+	shadows[id].position = p
+	World.nodes[id].x = p.x
+	World.nodes[id].y = p.y
+	if game and game.interact:
+		game.interact.move_node(id, p)

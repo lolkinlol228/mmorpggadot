@@ -213,6 +213,15 @@ func _draw_waypoint() -> void:
 	draw_colored_polygon(PackedVector2Array([pts[0] - dir, pts[1] * 0.8 + pts[0] * 0.2, pts[2] * 0.8 + pts[0] * 0.2]), Color(1, 0.85, 0.35, 0.95))
 
 
+## Жила переехала: точка взаимодействия — следом.
+func move_node(id: String, p: Vector2) -> void:
+	for s in spots:
+		if s.kind == "node" and s.id == id:
+			s.x = p.x
+			s.y = p.y
+			return
+
+
 ## Скрывает подсказку тайника до подхода вплотную; выработанная точка добычи недоступна, пока не вырастет.
 func spot_visible(s: Dictionary) -> bool:
 	if s.kind == "node":

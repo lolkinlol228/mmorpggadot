@@ -84,7 +84,11 @@ func node_states() -> Dictionary:
 	var now: int = host.gifts.now()
 	for id in ready_at:
 		if str(id).begins_with("n:") and int(ready_at[id]) > now:
-			out[str(id).trim_prefix("n:")] = (int(ready_at[id]) - now) / 1000.0
+			out[str(id).trim_prefix("n:")] = [(int(ready_at[id]) - now) / 1000.0, Vector2.ZERO]
+	for id in World.nodes:                                 # жилы — с текущим (случайным) местом
+		if host.veins.is_vein(id):
+			var left: float = out.get(id, [0.0])[0]
+			out[id] = [left, Vector2(World.nodes[id].x, World.nodes[id].y)]
 	return out
 
 
@@ -269,7 +273,9 @@ func finish_gather(pid: int, job: Dictionary) -> String:
 			var wait: int = int(NODE_RESPAWN_MS.get(job.kind, RESPAWN_MS)) if str(job.id).begins_with("n:") else RESPAWN_MS
 			ready_at[job.id] = host.gifts.now() + wait
 			if str(job.id).begins_with("n:"):                  # все видят: жила выработана, дерево срублено
-				host._all("c_node", [str(job.id).trim_prefix("n:"), wait / 1000.0])
+				var nid := str(job.id).trim_prefix("n:")
+				var moved: Vector2 = host.veins.relocate(nid) if host.veins.is_vein(nid) else Vector2.ZERO   # жила вырастет в другом месте
+				host._all("c_node", [nid, wait / 1000.0, moved])
 	if not host.gifts.has(p, "tool_tier_up"):
 		p.tools.wear = minf(MAX_WEAR, float(p.tools.wear) + host.gifts.factor(pid, "tool_wear"))
 	if job.kind == "ore":

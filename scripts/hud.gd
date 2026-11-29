@@ -177,8 +177,8 @@ func _build_chat() -> void:
 	p.anchor_top = 1.0
 	p.anchor_bottom = 1.0
 	p.offset_left = 6
-	p.offset_right = 296
-	p.offset_top = -132
+	p.offset_right = 228                               # до панели умений (она начинается около x=236)
+	p.offset_top = -112
 	p.offset_bottom = -6
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(p)
@@ -190,7 +190,8 @@ func _build_chat() -> void:
 	chat_log.scroll_following = true
 	chat_log.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	chat_log.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	chat_log.add_theme_font_size_override("normal_font_size", 12)          # Silver чётче всего на 12
+	chat_log.add_theme_font_size_override("normal_font_size", 11)          # Silver: 11 читается и влезает
+	chat_log.get_v_scroll_bar().modulate.a = 0.0                          # полоса прокрутки не занимает место
 	chat_log.add_theme_constant_override("line_separation", 0)
 	chat_log.add_theme_constant_override("outline_size", 3)
 	chat_log.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.95))
@@ -198,8 +199,8 @@ func _build_chat() -> void:
 	chat_input = LineEdit.new()
 	chat_input.placeholder_text = "Enter — написать в чат"
 	chat_input.max_length = 120
-	chat_input.add_theme_font_size_override("font_size", 12)
-	chat_input.custom_minimum_size = Vector2(0, 16)
+	chat_input.add_theme_font_size_override("font_size", 11)
+	chat_input.custom_minimum_size = Vector2(0, 15)
 	chat_input.text_submitted.connect(_on_chat_submit)
 	chat_input.focus_exited.connect(func(): chat_input.release_focus())
 	v.add_child(chat_input)

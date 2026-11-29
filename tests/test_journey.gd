@@ -73,5 +73,23 @@ func _run() -> void:
 	check(world.region_at(Sites.CAVE_ENTER) == "cave" and world.region_at(Sites.CAVE_OUT) == "forest", "Вход и выход пещеры")
 	check(world.region_at(Sites.MINE_GATE) == "forest", "Ворота шахты — в лесу у Пристани")
 
+	# жилы: случайные места своей локации, после выработки — новое место, не вплотную к другим
+	var Veins = load("res://scripts/host_veins.gd")
+	var veins = Veins.new()
+	veins.host = {"players": {}}
+	var vid: String = world.nodes.keys().filter(func(k): return Veins.is_vein(k))[0]
+	var region: String = world.region_at(Vector2(world.nodes[vid].x, world.nodes[vid].y))
+	var before := Vector2(world.nodes[vid].x, world.nodes[vid].y)
+	var moved: Vector2 = veins.relocate(vid, false)
+	check(moved != before and world.region_at(moved) == region, "Жила переехала в своей же локации")
+	var spots: Array = world.zones.vein_spots[region]
+	check(spots.any(func(s): return Vector2(s[0], s[1]) == moved), "Новое место — из заготовленных мест под жилы")
+	veins.shuffle_all()
+	var clash := false
+	for a in world.nodes:
+		for b in world.nodes:
+			if a < b and Veins.is_vein(a) and Veins.is_vein(b):
+				clash = clash or Vector2(world.nodes[a].x, world.nodes[a].y).distance_to(Vector2(world.nodes[b].x, world.nodes[b].y)) < 50.0
+	check(not clash, "После перемешивания жилы не стоят вплотную друг к другу")
 	print("OK: путь героя и локации — %d проверок" % checks if failures == 0 else "FAIL: %d из %d" % [failures, checks])
 	quit(int(failures > 0))
