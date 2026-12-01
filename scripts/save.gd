@@ -108,7 +108,7 @@ func sanitize_char(d) -> Dictionary:
 			for key in allowed:
 				var value = values.get(key)
 				if value is float or value is int:
-					out[field][key] = clampi(int(value), 0, 36) if field == "materials" else clampf(float(value), 0.0, 1000000.0)
+					out[field][key] = clampi(int(value), 0, 999) if field == "materials" else clampf(float(value), 0.0, 1000000.0)
 	out.tools = preload("res://scripts/gather_tools.gd").sanitize(d.get("tools", {}))   # пять инструментов + износ
 	var visited = d.get("visited", {})
 	if visited is Dictionary and visited.get("east") is bool and visited.east:

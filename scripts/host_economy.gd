@@ -20,6 +20,13 @@ func add_item(p: Dictionary, it: Dictionary) -> bool:
 	if it.base == "coins":
 		p.coins += int(it.get("count", 1))
 		return true
+	if Items.slot_of(it) == "material":                   # ресурсы — в мешок, если он не переполнен
+		var weight := 0
+		for amount in p.materials.values():
+			weight += int(amount)
+		if weight + int(it.count) <= host.professions.carry(p):
+			p.materials[it.base] = int(p.materials.get(it.base, 0)) + int(it.count)
+			return true
 	if Items.is_stack(it):
 		var cap: int = Items.BASES[it.base].stack
 		for other in p.inv:
@@ -29,6 +36,14 @@ func add_item(p: Dictionary, it: Dictionary) -> bool:
 				it.count = int(it.count) - move
 				if int(it.count) <= 0:
 					return true
+	if p.inv.size() >= Items.bag_capacity(p):
+		return false
+	p.inv.append(it)
+	return true
+
+
+## Положить предмет именно в сумку (минуя мешок ресурсов).
+func _to_bag(p: Dictionary, it: Dictionary) -> bool:
 	if p.inv.size() >= Items.bag_capacity(p):
 		return false
 	p.inv.append(it)
@@ -63,6 +78,21 @@ func handle(op: String, arg: String) -> void:
 			msg = _shop(p, op, arg)
 		"use":
 			msg = _use(p, arg)
+		"unpack":                                        # мешок ресурсов -> стопка в сумке (обмен, рынок, торговка)
+			var n := mini(int(p.materials.get(arg, 0)), 99)
+			if n > 0 and Items.BASES.has(arg):
+				var it := Items.make(arg, 0, p.name, false)
+				it.count = n
+				p.materials[arg] = int(p.materials[arg]) - n
+				if not _to_bag(p, it):
+					p.materials[arg] = int(p.materials[arg]) + n
+					msg = "Сумка полна."
+		"pack":                                          # стопка из сумки -> обратно в мешок
+			var i: int = host._find(p.inv, arg)
+			if i >= 0 and Items.slot_of(p.inv[i]) == "material":
+				var it: Dictionary = p.inv[i]
+				p.inv.remove_at(i)
+				p.materials[it.base] = int(p.materials.get(it.base, 0)) + int(it.count)
 		"claim":
 			if not _near(p, "board"):
 				return

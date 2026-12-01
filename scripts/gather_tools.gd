@@ -9,9 +9,9 @@ const GRIP := Vector2(4, 16)          # точка хвата в клетке л
 const COLUMN := {"axe": 0, "pick": 1, "knife": 2, "rod": 3, "sickle": 4, "hammer": 5}
 const FOR_KIND := {"wood": "axe", "ore": "pick", "coal": "pick", "hide": "knife", "fish": "rod", "cloth": "sickle", "herb": "sickle"}
 const TOOLS := {
-	"axe": {"basic": "Простой топор", "name": "Топор", "craft": "Топор лесоруба", "unlocks": "Старая сосна — крепкая древесина",
+	"axe": {"basic": "Простой топор", "name": "Топор", "craft": "Топор лесоруба", "unlocks": "Старая сосна — сосновая древесина",
 		"cost": {"ingot": 2, "wood": 2}, "coins": 30},
-	"pick": {"basic": "Простая кирка", "name": "Кирка", "craft": "Кирка рудокопа", "unlocks": "Глубокая жила — богатая руда",
+	"pick": {"basic": "Простая кирка", "name": "Кирка", "craft": "Кирка рудокопа", "unlocks": "Глубокая жила — серебряная руда",
 		"cost": {"ingot": 3, "wood": 2}, "coins": 30},
 	"knife": {"basic": "Простой нож", "name": "Нож", "craft": "Нож свежевальщика", "unlocks": "шкуры медведя и вожаков — крепкая шкура",
 		"cost": {"ingot": 2, "hide": 2}, "coins": 25},
@@ -34,13 +34,32 @@ static func worn_any(p: Dictionary) -> bool:
 	return false
 
 
+const MAX_TIER := 3
+# тир 3 — серебряный: серебряный слиток + сосна. Быстрее и с шансом двойной добычи.
+const SILVER := {"axe": "Серебряный топор", "pick": "Серебряная кирка", "knife": "Серебряный нож",
+	"rod": "Серебряная удочка", "sickle": "Серебряный серп"}
+const SILVER_COST := {"silver": 2, "rich_wood": 2}
+const SILVER_COINS := 80
+
+
 static func tier(p: Dictionary, tool: String) -> int:
-	return clampi(int(p.get("tools", {}).get(tool, 1)), 1, 2)
+	return clampi(int(p.get("tools", {}).get(tool, 1)), 1, MAX_TIER)
 
 
 ## Название инструмента героя с учётом тира.
 static func title(p: Dictionary, tool: String) -> String:
-	return str(TOOLS[tool].craft if tier(p, tool) >= 2 else TOOLS[tool].basic)
+	match tier(p, tool):
+		3: return str(SILVER[tool])
+		2: return str(TOOLS[tool].craft)
+	return str(TOOLS[tool].basic)
+
+
+## Что нужно, чтобы выковать следующий тир: {mats, coins, name}. Пусто — уже максимум.
+static func forge_cost(p: Dictionary, tool: String) -> Dictionary:
+	match tier(p, tool):
+		1: return {"mats": TOOLS[tool].cost, "coins": int(TOOLS[tool].coins), "name": str(TOOLS[tool].craft)}
+		2: return {"mats": SILVER_COST, "coins": SILVER_COINS, "name": str(SILVER[tool])}
+	return {}
 
 
 ## Иконка инструмента (тир 1 — простой, 2 — выкованный).
@@ -53,13 +72,11 @@ static func icon(tool: String, t: int) -> AtlasTexture:
 
 ## Хватит ли материалов и монет на ковку.
 static func can_forge(p: Dictionary, tool: String) -> bool:
-	if tier(p, tool) >= 2:
+	var c := forge_cost(p, tool)
+	if c.is_empty() or int(p.get("coins", 0)) < int(c.coins):
 		return false
-	var t: Dictionary = TOOLS[tool]
-	if int(p.get("coins", 0)) < int(t.coins):
-		return false
-	for m in t.cost:
-		if int(p.get("materials", {}).get(m, 0)) < int(t.cost[m]):
+	for m in c.mats:
+		if int(p.get("materials", {}).get(m, 0)) < int(c.mats[m]):
 			return false
 	return true
 
@@ -75,7 +92,7 @@ static func sanitize(raw: Variant) -> Dictionary:
 			legacy = clampi(int(raw.tier), 1, 2)
 	for tool in TOOLS:
 		var v = raw.get(tool) if raw is Dictionary else null
-		out[tool] = clampi(int(v), 1, 2) if (v is float or v is int) else legacy
+		out[tool] = clampi(int(v), 1, MAX_TIER) if (v is float or v is int) else legacy
 		var w = raw.get("wear_" + tool) if raw is Dictionary else null      # старый общий износ — на каждый инструмент
 		out["wear_" + tool] = clampf(float(w), 0.0, 10.0) if (w is float or w is int) else float(out.wear)
 	out.erase("wear")

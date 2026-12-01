@@ -42,7 +42,12 @@ func _ready() -> void:
 		var locked: bool = e.get("locked", false)        # путь к будущей локации: завал и табличка
 		exits.append({"id": e.id, "region": e.region, "rect": Rect2(e.rect[0], e.rect[1], e.rect[2], e.rect[3]),
 			"to": Vector2.ZERO if locked else Vector2(e.to[0], e.to[1]), "label": e.label, "side": e.side, "locked": locked})
+	var flax := 0
 	for n in zones.get("nodes", []):
+		if str(n.get("sprite", "")) == "flax":                 # льна было 71 куст — поле обесценивалось; оставляем каждый третий
+			flax += 1
+			if flax % 3 != 0:
+				continue
 		nodes[n.id] = n
 	var sites := preload("res://scripts/adventure_sites.gd")
 	zones.interact.append({"kind": "market", "x": 1100, "y": 1010, "h": 22, "label": "Рынок"})

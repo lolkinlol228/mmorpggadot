@@ -29,6 +29,10 @@ var menu_panel: PanelContainer
 var invite_from := -1
 var adventure_panel := preload("res://scripts/adventure_panel.gd").new()
 var inv_grid: GridContainer
+var res_grid: GridContainer      # мешок ресурсов: материалы ремёсел
+var res_label: Label
+var res_slots: Array = []
+var res_keys: Array = []
 var market
 var shop                         # окна хранилища/лавки/доски/разговора
 var trading := false
@@ -107,6 +111,39 @@ func refresh() -> void:
 		inv_slots[i].visible = i < capacity
 		var it = me.inv[i] if i < me.inv.size() else null
 		inv_slots[i].set_item(it, it is Dictionary and my_offer.has(it.uid))
+	_refresh_resources(me)
+
+
+## Мешок ресурсов: каждый материал — ячейка со значком, числом и подсказкой.
+func _refresh_resources(me: Dictionary) -> void:
+	var stock: Dictionary = me.get("materials", {})
+	res_keys = []
+	var total := 0
+	for k in stock:
+		if int(stock[k]) > 0 and Items.BASES.has(k):
+			res_keys.append(k)
+			total += int(stock[k])
+	while res_slots.size() < res_keys.size():
+		var s = ItemSlot.new()
+		s.clicked.connect(_on_res_pressed.bind(res_slots.size()))
+		res_grid.add_child(s)
+		res_slots.append(s)
+	for i in res_slots.size():
+		res_slots[i].visible = i < res_keys.size()
+		if i < res_keys.size():
+			res_slots[i].set_item({"uid": "res:" + str(res_keys[i]), "base": res_keys[i], "rarity": 0, "shiny": false,
+				"dmg": 0, "armor": 0, "finder": "", "found": "", "serial": 0, "count": int(stock[res_keys[i]])})
+	var cap: int = floori(150 * Rules.Gifts.factor(me, "carry"))
+	if res_keys.is_empty():
+		res_label.text = "Ресурсы · пусто (собирай у источников: E)"
+	else:
+		res_label.text = "Ресурсы · %d / %d" % [total, cap]
+
+
+func _on_res_pressed(i: int) -> void:
+	if i < res_keys.size():
+		game.eco("unpack", str(res_keys[i]))
+		Sfx.play("pickup")
 
 
 func add_feed(text: String, color: Color) -> void:
@@ -177,7 +214,16 @@ func _build_inventory() -> void:
 	body.add_child(grid)
 	inv_grid = grid
 	_fill_inv_slots(Items.MAX_INV)
-	var hint := Kit.label("клик: надеть · у хранилища сдать · у торговки продать", 9, Kit.DIM)
+	res_label = Kit.label("Ресурсы", 9, Kit.GOLD)
+	body.add_child(res_label)
+	res_grid = GridContainer.new()
+	res_grid.columns = 8
+	res_grid.add_theme_constant_override("h_separation", 0)
+	res_grid.add_theme_constant_override("v_separation", 0)
+	body.add_child(res_grid)
+	var hint := Kit.label("клик: надеть · ресурс — выложить стопку в сумку (обмен, рынок), в сумке — убрать обратно", 9, Kit.DIM)
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hint.custom_minimum_size = Vector2(210, 0)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	body.add_child(hint)
 
@@ -215,6 +261,9 @@ func _on_inv_pressed(i: int) -> void:
 		refresh()
 	elif shop.bag_click(me.inv[i]):
 		pass
+	elif Items.slot_of(me.inv[i]) == "material":
+		game.eco("pack", uid)                         # стопку ресурса — обратно в мешок
+		Sfx.play("pickup")
 	elif Items.slot_of(me.inv[i]) == "use":
 		game.eco("use", uid)
 		Sfx.play("pickup")

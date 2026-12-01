@@ -81,9 +81,9 @@ func handle(op: String, a: Dictionary) -> void:
 			msg = "Изучены все рецепты реликвий"
 		"tools_max":
 			for t in GatherTools.TOOLS:
-				p.tools[t] = 2
+				p.tools[t] = GatherTools.MAX_TIER
 				p.tools["wear_" + t] = 0.0
-			msg = "Все инструменты выкованы и починены"
+			msg = "Все инструменты серебряные и починены"
 		"clear_bag":
 			p.inv = []
 			msg = "Сумка очищена"

@@ -74,7 +74,7 @@ func refresh() -> void:
 				add_action("Вспомнить: " + str(Rules.SKILLS[id].name) + active, "cross", id)
 
 
-const MAT_ICONS := {"ore": Vector2i(1, 17), "coal": Vector2i(11, 15), "ingot": Vector2i(3, 17), "wood": Vector2i(0, 17), "cloth": Vector2i(5, 17), "hide": Vector2i(8, 17),
+const MAT_ICONS := {"ore": Vector2i(1, 17), "coal": Vector2i(11, 15), "ingot": Vector2i(3, 17), "silver": Vector2i(4, 17), "wood": Vector2i(0, 17), "cloth": Vector2i(5, 17), "hide": Vector2i(8, 17),
 	"fish": Vector2i(3, 16), "herb": Vector2i(13, 11), "gem": Vector2i(15, 12), "star_iron": Vector2i(2, 17),
 	"ancient_wood": Vector2i(0, 17), "moon_silk": Vector2i(6, 17), "prime_hide": Vector2i(8, 17)}
 const FINE := {"ingot": "star_iron", "ore": "star_iron", "wood": "ancient_wood", "cloth": "moon_silk", "hide": "prime_hide"}
@@ -103,6 +103,12 @@ func _workshop_page(p: Dictionary) -> void:
 	add_action("Выплавить слиток", "make", "smelt:1", can >= 1, Items.icon_at(MAT_ICONS.ingot))
 	if can > 1:
 		add_action("Выплавить всё · слитков: %d" % can, "make", "smelt:%d" % can, true, Items.icon_at(MAT_ICONS.ingot))
+	var cs := _smelt_silver_max(stock)
+	_note("2 куска серебряной руды + 1 уголь → 1 серебряный слиток. Серебряная руда — в глубоких жилах (нужна железная кирка). "
+		+ "У тебя: %d." % int(stock.get("rich_ore", 0)))
+	add_action("Выплавить серебро", "make", "smelt_silver:1", cs >= 1, Items.icon_at(MAT_ICONS.silver))
+	if cs > 1:
+		add_action("Всё серебро · слитков: %d" % cs, "make", "smelt_silver:%d" % cs, true, Items.icon_at(MAT_ICONS.silver))
 	_header("Инструменты")
 	for tool in GatherTools.TOOLS:                      # износ у каждого инструмента свой
 		var w := GatherTools.wear(p, tool)
@@ -110,19 +116,21 @@ func _workshop_page(p: Dictionary) -> void:
 			"  — сломан" if w >= Professions.MAX_WEAR else ""], 9,
 			Color(1.0, 0.55, 0.45) if w >= Professions.MAX_WEAR * 0.7 else Kit.TEXT))
 	add_action("Починить все · 12 мед.", "repair", "", coins >= 12 and GatherTools.worn_any(p), GatherTools.icon("hammer", 2))
-	_note("Простыми инструментами добывается обычное сырьё. Выкованный у Горна инструмент открывает редкое.")
+	_note("Простой → железный (железо + берёза) → серебряный (серебро + сосна). Железный открывает редкие источники, "
+		+ "серебряный добывает быстрее и чаще вдвойне.")
 	for tool in GatherTools.TOOLS:
 		var t: Dictionary = GatherTools.TOOLS[tool]
-		var tier := GatherTools.tier(p, tool)
-		if tier >= 2:
-			add_action("✓ " + t.craft, "", "", false, GatherTools.icon(tool, 2))
+		var cost := GatherTools.forge_cost(p, tool)
+		if cost.is_empty():
+			add_action("✓ " + GatherTools.title(p, tool), "", "", false, GatherTools.icon(tool, 2))
 			continue
 		var need := PackedStringArray()
-		for m in t.cost:
-			need.append("%s %d/%d" % [Professions.NAMES[m].to_lower(), int(stock.get(m, 0)), int(t.cost[m])])
-		add_action("Выковать: %s · %d мед., %s" % [t.craft, int(t.coins), ", ".join(need)], "make", "tool:" + tool,
+		for m in cost.mats:
+			need.append("%s %d/%d" % [Professions.NAMES[m].to_lower(), int(stock.get(m, 0)), int(cost.mats[m])])
+		add_action("Выковать: %s · %d мед." % [cost.name, int(cost.coins)], "make", "tool:" + tool,
 			GatherTools.can_forge(p, tool), GatherTools.icon(tool, 2))
-		_note("   сейчас: %s · откроет: %s" % [t.basic, t.unlocks])
+		_note("   нужно: %s · сейчас: %s%s" % [", ".join(need), GatherTools.title(p, tool),
+			(" · откроет: " + str(t.unlocks)) if GatherTools.tier(p, tool) == 1 else ""])
 	_header("Материалы")
 	var flow := HFlowContainer.new()
 	flow.custom_minimum_size = Vector2(268, 0)
@@ -226,6 +234,13 @@ func _header(text: String) -> void:
 	if rows.get_child_count() > 0:
 		rows.add_child(Kit.divider())
 	rows.add_child(Kit.label(text, 9, Kit.GOLD))
+
+
+func _smelt_silver_max(stock: Dictionary) -> int:
+	var n := 99
+	for m in Professions.SMELT_SILVER:
+		n = mini(n, int(stock.get(m, 0)) / int(Professions.SMELT_SILVER[m]))
+	return n
 
 
 func _smelt_max(stock: Dictionary) -> int:

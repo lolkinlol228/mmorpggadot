@@ -16,7 +16,7 @@ const BOUNTIES := [
 const SHOP_STOCK := ["potion", "sword", "axe", "dagger", "hammer", "staff", "wand", "bow", "helm", "hood", "armor",
 	"jerkin", "robe", "boots"]
 const SLOTS := ["weapon", "head", "body", "feet", "offhand"]
-const SLOT_NAMES := {"weapon": "Оружие", "head": "Голова", "body": "Тело", "feet": "Ноги", "offhand": "Щит", "use": "Расходник", "currency": "Монеты", "trophy": "Трофей"}
+const SLOT_NAMES := {"weapon": "Оружие", "head": "Голова", "body": "Тело", "feet": "Ноги", "offhand": "Щит", "use": "Расходник", "currency": "Монеты", "trophy": "Трофей", "material": "Ресурс"}
 
 # "icon" — клетка в assets/icons/shikashi_icons.png (сетка 32×32).
 const BASES := {
@@ -41,6 +41,28 @@ const BASES := {
 	"dawn_crown": {"name": "Корона Рассвета", "slot": "head", "dmg": 5, "armor": 12, "unique": true, "icon": Vector2i(9, 3)},
 	"potion": {"name": "Зелье лечения", "slot": "use", "dmg": 0, "armor": 0, "icon": Vector2i(0, 9), "stack": 10, "heal": 45},
 	"coins": {"name": "Монеты", "slot": "currency", "dmg": 0, "armor": 0, "icon": Vector2i(10, 12)},
+	# материалы ремёсел — живут в мешке ресурсов героя (p.materials); в сумку выкладываются стопкой,
+	# чтобы обменять или продать. Подобранный материал сам уходит в мешок (host_economy.add_item).
+	"ore": {"name": "Железная руда", "slot": "material", "dmg": 0, "armor": 0, "icon": Vector2i(1, 17), "stack": 99},
+	"coal": {"name": "Уголь", "slot": "material", "dmg": 0, "armor": 0, "icon": Vector2i(11, 15), "stack": 99},
+	"ingot": {"name": "Железный слиток", "slot": "material", "dmg": 0, "armor": 0, "icon": Vector2i(3, 17), "stack": 99},
+	"silver": {"name": "Серебряный слиток", "slot": "material", "dmg": 0, "armor": 0, "icon": Vector2i(4, 17), "stack": 99},
+	"wood": {"name": "Берёзовая древесина", "slot": "material", "dmg": 0, "armor": 0, "icon": Vector2i(0, 17), "stack": 99},
+	"cloth": {"name": "Волокно", "slot": "material", "dmg": 0, "armor": 0, "icon": Vector2i(5, 17), "stack": 99},
+	"hide": {"name": "Шкура", "slot": "material", "dmg": 0, "armor": 0, "icon": Vector2i(8, 17), "stack": 99},
+	"fish": {"name": "Рыба", "slot": "material", "dmg": 0, "armor": 0, "icon": Vector2i(3, 16), "stack": 99},
+	"herb": {"name": "Травы", "slot": "material", "dmg": 0, "armor": 0, "icon": Vector2i(13, 11), "stack": 99},
+	"rich_ore": {"name": "Серебряная руда", "slot": "material", "dmg": 0, "armor": 0, "icon": Vector2i(1, 17), "stack": 99},
+	"rich_wood": {"name": "Сосновая древесина", "slot": "material", "dmg": 0, "armor": 0, "icon": Vector2i(0, 17), "stack": 99},
+	"rich_cloth": {"name": "Тонкий шёлк", "slot": "material", "dmg": 0, "armor": 0, "icon": Vector2i(6, 17), "stack": 99},
+	"rich_hide": {"name": "Крепкая шкура", "slot": "material", "dmg": 0, "armor": 0, "icon": Vector2i(8, 17), "stack": 99},
+	"rich_fish": {"name": "Крупная рыба", "slot": "material", "dmg": 0, "armor": 0, "icon": Vector2i(3, 16), "stack": 99},
+	"rich_herb": {"name": "Редкие травы", "slot": "material", "dmg": 0, "armor": 0, "icon": Vector2i(13, 11), "stack": 99},
+	"gem": {"name": "Самоцвет", "slot": "material", "dmg": 0, "armor": 0, "icon": Vector2i(15, 12), "stack": 99},
+	"ancient_wood": {"name": "Древняя древесина", "slot": "material", "dmg": 0, "armor": 0, "icon": Vector2i(0, 17), "stack": 99},
+	"moon_silk": {"name": "Лунный шёлк", "slot": "material", "dmg": 0, "armor": 0, "icon": Vector2i(6, 17), "stack": 99},
+	"prime_hide": {"name": "Отборная шкура", "slot": "material", "dmg": 0, "armor": 0, "icon": Vector2i(8, 17), "stack": 99},
+	"star_iron": {"name": "Звёздное железо", "slot": "material", "dmg": 0, "armor": 0, "icon": Vector2i(2, 17), "stack": 99},
 	# трофеи — падают с врагов; из них в мастерской делают компоненты (relics.gd)
 	"slime_gel": {"name": "Сгусток слизи", "slot": "trophy", "dmg": 0, "armor": 0, "icon": Vector2i(2, 18), "stack": 99},
 	"wolf_fang": {"name": "Клык вожака", "slot": "trophy", "dmg": 0, "armor": 0, "icon": Vector2i(9, 17), "stack": 99},
@@ -86,7 +108,8 @@ const COIN_NAMES := ["Платиновый Осколок", "Золотой", "�
 const COIN_SHORT := ["пл.", "зол.", "сер.", "мед."]
 const COIN_SHEET := preload("res://assets/custom/coins.png")     # медь, серебро, золото, платина
 # цена предметов в медяках (до множителя редкости)
-const VALUE := {"bell_tongue": 65, "recipe_bell_hammer": 1500, "bell_hammer": 4500, "recipe_scrap": 25, "recipe_acid_blade": 700, "recipe_moon_bow": 900, "recipe_mountain_hammer": 1500,
+const VALUE := {"ore": 3, "coal": 2, "ingot": 10, "silver": 40, "wood": 2, "cloth": 2, "hide": 3, "fish": 2, "herb": 2, "rich_ore": 12, "rich_wood": 8, "rich_cloth": 12, "rich_hide": 12, "rich_fish": 8, "rich_herb": 8, "gem": 60, "ancient_wood": 45, "moon_silk": 45, "prime_hide": 45, "star_iron": 60,
+	"bell_tongue": 65, "recipe_bell_hammer": 1500, "bell_hammer": 4500, "recipe_scrap": 25, "recipe_acid_blade": 700, "recipe_moon_bow": 900, "recipe_mountain_hammer": 1500,
 	"recipe_soul_lantern": 1100, "recipe_shadow_fang": 1100, "recipe_dawn_scepter": 1200,
 	"slime_gel": 2, "wolf_fang": 6, "golem_shard": 40, "echo_dust": 5, "elite_mark": 30,
 	"acid_essence": 60, "pack_charm": 120, "golem_heart": 300, "lantern_soul": 150, "champion_seal": 260,
@@ -349,6 +372,12 @@ func tooltip(it: Dictionary) -> String:
 		lines.append("Ковка Горна · " + preload("res://scripts/weapon_forge.gd").NAMES[it.forge])
 	if it.base == "golem_shard":
 		lines.append("Рыбак у Пристани знает проход. Покажи осколок Горну для перековки оружия.")
+	if b.slot == "material":
+		lines.append("Ресурс ремёсел · мастерская Горна")
+		lines.append("В мешке ресурсов не занимает ячейки сумки")
+		lines.append("В сумке — клик, чтобы убрать в мешок; стопкой можно обменять или продать")
+		lines.append("Цена у торговки: %s за штуку" % format_coins(int(VALUE.get(it.base, 1))))
+		return "\n".join(lines)
 	if b.has("teaches"):
 		lines.append("Рецепт реликвии · клик в сумке — изучить навсегда")
 		lines.append("Учит ковать: %s" % BASES[b.teaches].name)

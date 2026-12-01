@@ -316,6 +316,19 @@ func _hero_steps() -> void:
 				str(hpa.gifts), str(hpa.inv.any(func(it): return it.base == "bow" and int(it.rarity) == 5)), str(hpa.get("admin_god", false)),
 				int(hpa.hp), int(hpa.max_hp)])
 			ad.handle("god", {})
+			ad.handle("mat", {"key": "*", "n": 20})           # мешок ресурсов, серебро, инструменты до 3 тира
+			game.eco("unpack", "wood")
+			var stack_in_bag: bool = hpa.inv.any(func(it): return it.base == "wood")
+			for it in hpa.inv.duplicate():
+				if it.base == "wood":
+					game.eco("pack", it.uid)                    # обратно в мешок
+			var pr = game.host.professions
+			var silver_msg: String = pr.finish_craft(game.my_id, "smelt_silver", "3")
+			hpa.coins = 1000
+			var t1: String = pr.finish_craft(game.my_id, "tool:axe", "")
+			var t2: String = pr.finish_craft(game.my_id, "tool:axe", "")
+			print("[autotest] ресурсы: берёза в сумке %s, в мешке %d; %s; %s / %s; тир топора %d" % [str(stack_in_bag),
+				int(hpa.materials.get("wood", 0)), silver_msg, t1, t2, int(hpa.tools.axe)])
 		if t > 21.6 and _once("shot_relic"):
 			game.attack()
 			_shot("13_relic")
