@@ -22,6 +22,7 @@ const SKILL_KEYS := {KEY_1: 0, KEY_2: 1, KEY_3: 2, KEY_4: 3, KEY_5: 4}
 
 
 func _move_local(delta: float) -> void:
+	game.explore.reveal(game.my_pos)                       # туман войны: открыть клетки вокруг героя
 	if game.me.is_empty() or int(game.me.hp) <= 0 or game.ui.is_typing() or Time.get_ticks_msec() < stun_local_until:
 		return
 	var dir := Vector2.ZERO

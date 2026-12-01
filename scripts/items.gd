@@ -13,7 +13,7 @@ const BOUNTIES := [
 	{"id": "golem1", "title": "Пробуждённый камень", "text": "Победи Каменного Голема", "kind": "golem", "need": 1, "reward": 900},
 ]
 # Что продаёт торговка (обычное качество) — по цене value()*3
-const SHOP_STOCK := ["potion", "sword", "axe", "dagger", "hammer", "staff", "wand", "bow", "helm", "hood", "armor",
+const SHOP_STOCK := ["potion", "map_meadow", "sword", "axe", "dagger", "hammer", "staff", "wand", "bow", "helm", "hood", "armor",
 	"jerkin", "robe", "boots"]
 const SLOTS := ["weapon", "head", "body", "feet", "offhand"]
 const SLOT_NAMES := {"weapon": "Оружие", "head": "Голова", "body": "Тело", "feet": "Ноги", "offhand": "Щит", "use": "Расходник", "currency": "Монеты", "trophy": "Трофей", "material": "Ресурс"}
@@ -80,7 +80,12 @@ const BASES := {
 	"lantern_soul": {"name": "Душа фонаря", "slot": "trophy", "dmg": 0, "armor": 0, "icon": Vector2i(9, 10), "stack": 20, "component": true},
 	"champion_seal": {"name": "Печать чемпиона", "slot": "trophy", "dmg": 0, "armor": 0, "icon": Vector2i(11, 13), "stack": 20, "component": true},
 	# рецепты реликвий — выбиваются или собираются из обрывков; клик в сумке — изучить навсегда (relics.gd)
-	"recipe_scrap": {"name": "Обрывок рецепта", "slot": "trophy", "dmg": 0, "armor": 0, "icon": Vector2i(12, 13), "stack": 99},
+	"recipe_scrap": {"name": "Обрывок рецепта", "slot": "trophy", "dmg": 0, "armor": 0, "icon": Vector2i(10, 13), "stack": 99},
+	# карты местности — клик в сумке: локация на мини-карте открыта целиком, видны лагеря зверей; карта тратится
+	"map_meadow": {"name": "Карта: Тихие луга", "slot": "use", "dmg": 0, "armor": 0, "icon": Vector2i(12, 13), "stack": 5, "map": "meadow"},
+	"map_forest": {"name": "Карта: Волчий лес", "slot": "use", "dmg": 0, "armor": 0, "icon": Vector2i(12, 13), "stack": 5, "map": "forest"},
+	"map_cave": {"name": "Карта: Пещера эха", "slot": "use", "dmg": 0, "armor": 0, "icon": Vector2i(12, 13), "stack": 5, "map": "cave"},
+	"map_arena": {"name": "Карта: Круг Голема", "slot": "use", "dmg": 0, "armor": 0, "icon": Vector2i(12, 13), "stack": 5, "map": "arena"},
 	"recipe_acid_blade": {"name": "Рецепт: Разъедающий клинок", "slot": "use", "dmg": 0, "armor": 0, "icon": Vector2i(11, 13), "stack": 5, "teaches": "acid_blade"},
 	"recipe_moon_bow": {"name": "Рецепт: Лук Лунной стаи", "slot": "use", "dmg": 0, "armor": 0, "icon": Vector2i(11, 13), "stack": 5, "teaches": "moon_bow"},
 	"recipe_mountain_hammer": {"name": "Рецепт: Молот Каменной Горы", "slot": "use", "dmg": 0, "armor": 0, "icon": Vector2i(11, 13), "stack": 5, "teaches": "mountain_hammer"},
@@ -108,7 +113,8 @@ const COIN_NAMES := ["Платиновый Осколок", "Золотой", "�
 const COIN_SHORT := ["пл.", "зол.", "сер.", "мед."]
 const COIN_SHEET := preload("res://assets/custom/coins.png")     # медь, серебро, золото, платина
 # цена предметов в медяках (до множителя редкости)
-const VALUE := {"ore": 3, "coal": 2, "ingot": 10, "silver": 40, "wood": 2, "cloth": 2, "hide": 3, "fish": 2, "herb": 2, "rich_ore": 12, "rich_wood": 8, "rich_cloth": 12, "rich_hide": 12, "rich_fish": 8, "rich_herb": 8, "gem": 60, "ancient_wood": 45, "moon_silk": 45, "prime_hide": 45, "star_iron": 60,
+const VALUE := {"map_meadow": 10, "map_forest": 20, "map_cave": 30, "map_arena": 30,
+	"ore": 3, "coal": 2, "ingot": 10, "silver": 40, "wood": 2, "cloth": 2, "hide": 3, "fish": 2, "herb": 2, "rich_ore": 12, "rich_wood": 8, "rich_cloth": 12, "rich_hide": 12, "rich_fish": 8, "rich_herb": 8, "gem": 60, "ancient_wood": 45, "moon_silk": 45, "prime_hide": 45, "star_iron": 60,
 	"bell_tongue": 65, "recipe_bell_hammer": 1500, "bell_hammer": 4500, "recipe_scrap": 25, "recipe_acid_blade": 700, "recipe_moon_bow": 900, "recipe_mountain_hammer": 1500,
 	"recipe_soul_lantern": 1100, "recipe_shadow_fang": 1100, "recipe_dawn_scepter": 1200,
 	"slime_gel": 2, "wolf_fang": 6, "golem_shard": 40, "echo_dust": 5, "elite_mark": 30,

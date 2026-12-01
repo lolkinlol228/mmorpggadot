@@ -11,7 +11,8 @@ const NAMES := {"ore": "Железная руда", "coal": "Уголь", "ingot
 const RECIPES := {
 	"sword": ["smith", "ingot", 2], "shield": ["smith", "ingot", 2], "robe": ["tailor", "cloth", 3],
 	"jerkin": ["tanner", "hide", 3], "staff": ["carpenter", "wood", 3], "meal": ["cook", "fish", 2],
-	"scroll": ["scribe", "herb", 2], "book": ["scribe", "cloth", 3]
+	"scroll": ["scribe", "herb", 2], "book": ["scribe", "cloth", 3],
+	"map_forest": ["scribe", "cloth", 3], "map_cave": ["scribe", "rich_cloth", 2], "map_arena": ["scribe", "rich_cloth", 2]
 }
 const PROFESSIONS := {"mining": "Горное дело", "smith": "Кузнечное дело", "tailor": "Ткачество",
 	"tanner": "Кожевничество", "carpenter": "Плотницкое дело", "cook": "Кулинария", "scribe": "Письмо"}

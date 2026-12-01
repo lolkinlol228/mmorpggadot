@@ -332,6 +332,12 @@ func _hero_steps() -> void:
 			hpa.res = 100.0
 			hpa.skill_uses = {"cleave": 14}
 			game.host.skills.use("cleave", Vector2.RIGHT * 40.0)
+			ad.handle("give", {"base": "map_forest", "rarity": 0, "count": 1})    # карта местности
+			for it in hpa.inv.duplicate():
+				if it.base == "map_forest":
+					game.eco("use", it.uid)
+			game.explore.reveal(World.regions.meadow.rect.get_center())
+			print("[autotest] карты: изучены %s, туман сохраняется: %s" % [str(hpa.get("maps", [])), str(game.explore.dump().has("meadow"))])
 			print("[autotest] умения: слоты %s, ранг Рассекающего %d, всего умений %d" % [str(Rules.class_skills(hpa)),
 				Rules.skill_rank(hpa, "cleave"), Rules.SKILLS.size()])
 			print("[autotest] ресурсы: берёза в сумке %s, в мешке %d; %s; %s / %s; тир топора %d" % [str(stack_in_bag),

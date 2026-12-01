@@ -79,7 +79,7 @@ func store_char(data: Dictionary) -> void:
 func sanitize_char(d) -> Dictionary:
 	var out := {"hid": "", "name": "Игрок", "coins": 0, "inv": [], "equip": {}, "look": {}, "bank": [], "bounties": {},
 		"level": 1, "xp": 0, "points": 0, "stats": {}, "cls": "warrior", "gifts": [], "gift_state": {"fate_blade": 0, "devourer": 0, "pet": false},
-		"materials": {}, "professions": {}, "visited": {"ford": true}, "tools": preload("res://scripts/gather_tools.gd").sanitize({}), "cross_skill": "", "recipes": [], "loadout": [], "skill_uses": {}}
+		"materials": {}, "professions": {}, "visited": {"ford": true}, "tools": preload("res://scripts/gather_tools.gd").sanitize({}), "cross_skill": "", "recipes": [], "loadout": [], "skill_uses": {}, "maps": [], "explored": {}}
 	if not (d is Dictionary):
 		return out
 	var hid = d.get("hid", "")
@@ -118,6 +118,16 @@ func sanitize_char(d) -> Dictionary:
 		for key in known:
 			if preload("res://scripts/relics.gd").RELICS.has(str(key)) and str(key) not in out.recipes:
 				out.recipes.append(str(key))
+	var mp = d.get("maps", [])                                    # прочитанные карты местности
+	if mp is Array:
+		for r in mp:
+			if str(r) in ["meadow", "forest", "cave", "arena"] and str(r) not in out.maps:
+				out.maps.append(str(r))
+	var ex = d.get("explored", {})                                # туман войны (клиент): регион -> base64
+	if ex is Dictionary:
+		for r in ex:
+			if ex[r] is String and str(ex[r]).length() < 20000:
+				out.explored[str(r)] = str(ex[r])
 	var lo = d.get("loadout", [])                                 # выбранные варианты умений (окно «Умения»)
 	if lo is Array:
 		for v in lo.slice(0, 4):

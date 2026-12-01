@@ -87,13 +87,45 @@ func _draw() -> void:
 	if wp != Vector2.INF:                                        # цель «Пути героя»: пульсирующее кольцо
 		var m := _to_map(wp, inner).clamp(inner.position + Vector2(3, 3), inner.end - Vector2(3, 3))
 		draw_arc(m, 3.5 + sin(Time.get_ticks_msec() / 200.0), 0, TAU, 12, Color(1, 0.85, 0.35), 1.5)
+	var known: bool = id in game.me.get("maps", [])
+	if not known:
+		_draw_fog(id, rr, inner)
+	else:
+		_draw_camps(id, inner)
 	_draw_units(inner)
+
+
+## Туман: клетки, где герой ещё не был, закрыты. Прочитанная карта местности снимает его целиком.
+func _draw_fog(id: String, rr: Rect2, inner: Rect2) -> void:
+	if id == "town" or id == "mine" or not World.regions.has(id):
+		return
+	var cell: float = game.explore.CELL
+	var c: int = game.explore.cols(id)
+	var rows := int(ceil(rr.size.y / cell))
+	var k := inner.size.x / rr.size.x
+	for y in rows:
+		for x in c:
+			if not game.explore.is_seen(id, x, y):
+				draw_rect(Rect2(inner.position + Vector2(x, y) * cell * k, Vector2.ONE * cell * k + Vector2(0.6, 0.6)), Color(0.04, 0.04, 0.06))
+
+
+## Карта местности: лагеря зверей — кружок и первая буква вида.
+func _draw_camps(id: String, inner: Rect2) -> void:
+	for camp in World.zones.get("camps", []):
+		var at := Vector2(camp.x, camp.y)
+		if World.region_at(at) != id:
+			continue
+		var m := _to_map(at, inner)
+		draw_arc(m, 4.0, 0, TAU, 12, Color(1.0, 0.45, 0.35, 0.9), 1.0)
+		var name: String = str(Items.ENEMIES.get(camp.kind, {}).get("name", camp.kind))
+		draw_string(get_theme_default_font(), m + Vector2(-3, 3), name.left(1), HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(1, 0.8, 0.7))
 
 
 func _draw_units(inner: Rect2) -> void:
 	for ev in game.enemy_views.values():
-		if not _shown(ev.position):
-			continue
+		var boss: bool = ev.kind in ["golem", "warden"]
+		if not _shown(ev.position) or (not boss and ev.position.distance_to(game.my_pos) > game.explore.ENEMY_SIGHT):
+			continue                                         # враги на карте — только те, что рядом
 		var p := _to_map(ev.position, inner)
 		if ev.kind in ["golem", "warden"]:
 			draw_rect(Rect2(p - Vector2(2, 2), Vector2(5, 5)), Color(1, 0.3, 0.2))

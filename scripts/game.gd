@@ -4,6 +4,7 @@ extends Node2D
 ## Поэтому этот же код потом можно запустить как выделенный сервер.
 
 var client_input
+var explore                  # exploration.gd: туман войны на мини-карте
 var client_combat
 var client_inventory
 var client_adventure
@@ -51,6 +52,8 @@ func _ready() -> void:
 	client_inventory.game = self
 	client_combat = preload("res://scripts/client_combat.gd").new()
 	client_combat.game = self
+	explore = preload("res://scripts/exploration.gd").new()
+	explore.load_from(Save.peek_char(Net.player_name).get("explored", {}))
 	client_input = preload("res://scripts/client_input.gd").new()
 	client_input.game = self
 	client_world = preload("res://scripts/client_world.gd").new()
