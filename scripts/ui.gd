@@ -33,6 +33,7 @@ var market
 var shop                         # окна хранилища/лавки/доски/разговора
 var trading := false
 var charwin                      # окно героя (C)
+var admin                        # админка (F1, только хост)
 var my_offer: Array = []
 
 
@@ -65,6 +66,10 @@ func _ready() -> void:
 	charwin.game = game
 	add_child(charwin)
 	charwin.build(root)
+	admin = preload("res://scripts/admin_panel.gd").new()
+	admin.game = game
+	add_child(admin)
+	admin.build(root)
 	adventure_panel.game = game
 	add_child(adventure_panel)
 	adventure_panel.build(root)

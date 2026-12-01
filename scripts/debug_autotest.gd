@@ -303,6 +303,19 @@ func _hero_steps() -> void:
 			game.host._after_equip(game.my_id)
 			print("[autotest] реликвия: %s; клинок %s; дары героя %s; стиль %s" % [m1, "есть" if blade_uid != "" else "НЕТ",
 				str(Rules.Gifts.ids(hp2)), Items.style_of(hp2.equip.get("weapon"))])
+		if t > 21.4 and _once("admin"):                # админка: уровень, дар, предмет, бессмертие
+			var ad = game.host.admin
+			var lv := int(game.host.players[game.my_id].level)
+			ad.handle("level", {"n": 2})
+			ad.handle("gift_add", {"id": "berserk"})
+			ad.handle("give", {"base": "bow", "rarity": 5, "count": 1})
+			ad.handle("god", {})
+			var hpa: Dictionary = game.host.players[game.my_id]
+			game.host._hurt_player(game.my_id, 50, -1)
+			print("[autotest] админка: уровень %d -> %d, дары %s, лук %s, бессмертие %s, здоровье %d/%d" % [lv, int(hpa.level),
+				str(hpa.gifts), str(hpa.inv.any(func(it): return it.base == "bow" and int(it.rarity) == 5)), str(hpa.get("admin_god", false)),
+				int(hpa.hp), int(hpa.max_hp)])
+			ad.handle("god", {})
 		if t > 21.6 and _once("shot_relic"):
 			game.attack()
 			_shot("13_relic")

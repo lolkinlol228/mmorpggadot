@@ -24,6 +24,7 @@ var gifts
 var talents
 var professions
 var enemy_gift_ai
+var admin                    # host_admin.gd: команды админки (F1), только для хоста
 var combat                   # enemy_combat.gd: уровни, замахи, блок/уклонение, стая
 var host_enemies
 var host_players
@@ -63,6 +64,8 @@ func _ready() -> void:
 	enemy_gift_ai.host = self
 	combat = preload("res://scripts/enemy_combat.gd").new()
 	combat.host = self
+	admin = preload("res://scripts/host_admin.gd").new()
+	admin.host = self
 	trader = preload("res://scripts/host_trade.gd").new()
 	trader.host = self
 	market = preload("res://scripts/host_market.gd").new()
@@ -219,8 +222,8 @@ func parry() -> void:
 func _hurt_player(pid: int, dmg: int, eid: int = -1, kind: String = "melee") -> void:
 	var p: Dictionary = players[pid]
 	var now := Time.get_ticks_msec()
-	if p.hp <= 0 or now < int(p.get("invuln_until", 0)):
-		return
+	if p.hp <= 0 or now < int(p.get("invuln_until", 0)) or p.get("admin_god", false):
+		return                                              # мёртв, неуязвим или бессмертие из админки
 	if kind == "melee" and eid >= 0 and now < int(p.get("parry_until", 0)) and enemies.has(eid):
 		p.parry_until = 0
 		p.parry_ready = now + 600                            # удачное парирование быстро готово снова
