@@ -402,6 +402,8 @@ func finish_craft(pid: int, key: String, material: String) -> String:
 		if host.gifts.has(p, "craft_mythic") and randf() < 0.02:
 			rarity = 5
 		var item := Items.make(key, rarity, p.name, false)
+		var ilvl := 3 if material == recipe[1] else (6 if material.begins_with("rich_") else 9)   # из чего — такой и уровень
+		Items.apply_level(item, ilvl + proficiency(p, str(recipe[0])))
 		if host.gifts.has(p, "craft_extra_affix") and key not in ["meal", "scroll", "book"]:
 			var affix := "dmg" if randf() < 0.5 else "armor"
 			item[affix] += 1

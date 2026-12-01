@@ -145,7 +145,8 @@ const RARITY_COLORS := [
 	Color(0.82, 0.82, 0.82), Color(0.35, 0.9, 0.35), Color(0.3, 0.6, 1.0),
 	Color(0.75, 0.4, 1.0), Color(1.0, 0.6, 0.1), Color(1.0, 0.22, 0.38),
 ]
-const RARITY_MULT := [1.0, 1.35, 1.8, 2.5, 3.5, 5.0]
+const RARITY_MULT := [1.0, 1.4, 2.0, 2.8, 3.8, 5.2]   # шаг между редкостями заметный
+const LEVEL_STEP := 0.15                                # уровень предмета: +15% характеристик за уровень
 const SHINY_COLOR := Color(1.0, 0.88, 0.3)
 
 # Веса редкостей на 100 000 бросков.
@@ -302,7 +303,7 @@ func roll_drop(boss: bool, mods: Dictionary = {}, rarity_shift: int = 0) -> Dict
 
 func make(base: String, rarity: int, finder: String, shiny: bool) -> Dictionary:
 	var b: Dictionary = BASES[base]
-	var mult: float = RARITY_MULT[rarity] * (1.5 if shiny else 1.0) * randf_range(0.9, 1.15)
+	var mult: float = RARITY_MULT[rarity] * (1.5 if shiny else 1.0) * randf_range(0.95, 1.05)   # узкий разброс: редкая не сильнее эпической
 	return {
 		"uid": new_uid(), "base": base, "rarity": rarity, "shiny": shiny,
 		"dmg": int(round(b.dmg * mult)), "armor": int(round(b.armor * mult)),
@@ -325,7 +326,19 @@ func normalize(d) -> Dictionary:
 		"finder": str(d.get("finder", "")).left(20), "found": str(d.get("found", "")).left(12),
 		"serial": maxi(0, int(d.get("serial", 0))),
 		"count": clampi(int(d.get("count", 1)), 1, 99999999),
+		"lvl": clampi(int(d.get("lvl", 1)), 1, 99),
 	}
+
+
+## Уровень предмета = уровень врага, с которого он упал (или ремесла): сильнее зона — сильнее вещи.
+func apply_level(it: Dictionary, lvl: int) -> Dictionary:
+	if BASES[it.base].slot not in SLOTS:
+		return it
+	it.lvl = clampi(lvl, 1, 99)
+	var k := 1.0 + LEVEL_STEP * (int(it.lvl) - 1)
+	it.dmg = int(round(int(it.dmg) * k))
+	it.armor = int(round(int(it.armor) * k))
+	return it
 
 
 func _forge_of(base: String, value: Variant) -> String:
@@ -403,6 +416,8 @@ func tooltip(it: Dictionary) -> String:
 		lines.append("★ Дары реликвии: " + ", ".join(gifts))
 	lines.append("%s · %s%s" % [RARITY_NAMES[int(it.rarity)], SLOT_NAMES[b.slot],
 		(" · " + KIND_NAMES[b.kind]) if b.has("kind") else ""])
+	if b.slot in SLOTS:
+		lines.append("Уровень предмета %d" % int(it.get("lvl", 1)))
 	var who: String = Rules.classes_for(it.base)
 	if who != "":
 		lines.append("Для класса: " + who)
