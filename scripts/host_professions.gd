@@ -54,9 +54,10 @@ func handle(pid: int, op: String, arg: String) -> void:
 			"relic": message = preload("res://scripts/relics.gd").craft(host, pid, arg)
 			"make": message = craft(pid, arg)
 			"repair":
-				if p.coins >= 12 and float(p.tools.wear) > 0.0:
+				if p.coins >= 12 and GatherTools.worn_any(p):
 					p.coins -= 12
-					p.tools.wear = 0.0
+					for t in GatherTools.TOOLS:
+						p.tools["wear_" + t] = 0.0
 					message = "Инструменты восстановлены."
 			"salvage": message = salvage(pid, arg)
 			"transmute": message = transmute(pid, arg)
@@ -238,9 +239,9 @@ func start_gather(pid: int, kind: String, id: String, tier: int, pos: Vector2) -
 	if host.gifts.now() < int(ready_at.get(id, 0)):
 		return "Здесь уже всё собрано — вырастет через %d с." % ceili((int(ready_at[id]) - host.gifts.now()) / 1000.0)
 	var reinforced: bool = host.gifts.has(p, "tool_tier_up")
-	if float(p.tools.wear) >= MAX_WEAR and not reinforced:
-		return "Инструмент изношен. Почините его в мастерской."
 	var tool: String = GatherTools.FOR_KIND.get(kind, "pick")
+	if GatherTools.wear(p, tool) >= MAX_WEAR and not reinforced:
+		return "%s изношен — почините его в мастерской. Остальные инструменты целы." % GatherTools.title(p, tool)
 	var tool_tier := GatherTools.tier(p, tool) + int(reinforced)
 	if tool_tier < tier:
 		return "Нужен %s — выкуй его у Горна в мастерской Пепельного Брода." % GatherTools.TOOLS[tool].craft
@@ -277,7 +278,8 @@ func finish_gather(pid: int, job: Dictionary) -> String:
 				var moved: Vector2 = host.veins.relocate(nid) if host.veins.is_vein(nid) else Vector2.ZERO   # жила вырастет в другом месте
 				host._all("c_node", [nid, wait / 1000.0, moved])
 	if not host.gifts.has(p, "tool_tier_up"):
-		p.tools.wear = minf(MAX_WEAR, float(p.tools.wear) + host.gifts.factor(pid, "tool_wear"))
+		var used := "wear_" + str(GatherTools.FOR_KIND.get(job.kind, "pick"))
+		p.tools[used] = minf(MAX_WEAR, float(p.tools.get(used, 0.0)) + host.gifts.factor(pid, "tool_wear"))
 	if job.kind == "ore":
 		gain_xp(pid, "mining", 10)
 		host.host_players.journey(pid, "ore")

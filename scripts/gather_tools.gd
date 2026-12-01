@@ -1,6 +1,6 @@
 extends RefCounted
 ## Инструменты добычи. У героя пять своих инструментов (tools.axe/pick/knife/rod/sickle, тир 1 или 2)
-## и общий износ (tools.wear). Тир 2 выковывается у Горна и открывает редкие источники.
+## и износ у каждого свой (tools.wear_<инструмент>): сломанный нож не мешает рубить и косить. Тир 2 выковывается у Горна и открывает редкие источники.
 ## Спрайты — assets/custom/tools.png (tools/art/tools_art.py): столбец = COLUMN, строка = тир - 1.
 
 const SHEET := preload("res://assets/custom/tools.png")
@@ -20,6 +20,18 @@ const TOOLS := {
 	"sickle": {"basic": "Простой серп", "name": "Серп", "craft": "Серп травника", "unlocks": "паучье гнездо — тонкий шёлк",
 		"cost": {"ingot": 2, "wood": 2}, "coins": 20},
 }
+
+
+static func wear(p: Dictionary, tool: String) -> float:
+	return float(p.get("tools", {}).get("wear_" + tool, 0.0))
+
+
+## Самый изношенный инструмент (для строки в мастерской).
+static func worn_any(p: Dictionary) -> bool:
+	for tool in TOOLS:
+		if wear(p, tool) > 0.0:
+			return true
+	return false
 
 
 static func tier(p: Dictionary, tool: String) -> int:
@@ -64,4 +76,7 @@ static func sanitize(raw: Variant) -> Dictionary:
 	for tool in TOOLS:
 		var v = raw.get(tool) if raw is Dictionary else null
 		out[tool] = clampi(int(v), 1, 2) if (v is float or v is int) else legacy
+		var w = raw.get("wear_" + tool) if raw is Dictionary else null      # старый общий износ — на каждый инструмент
+		out["wear_" + tool] = clampf(float(w), 0.0, 10.0) if (w is float or w is int) else float(out.wear)
+	out.erase("wear")
 	return out

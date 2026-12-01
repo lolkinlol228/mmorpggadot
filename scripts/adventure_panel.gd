@@ -82,7 +82,6 @@ const FINE := {"ingot": "star_iron", "ore": "star_iron", "wood": "ancient_wood",
 
 ## Мастерская: инструмент, материалы, рецепты (есть/нужно), разборка и самоцветы.
 func _workshop_page(p: Dictionary) -> void:
-	var tools: Dictionary = p.get("tools", {})
 	var stock: Dictionary = p.get("materials", {})
 	var coins := int(p.get("coins", 0))
 	var weapon: Dictionary = p.equip.get("weapon", {})
@@ -105,10 +104,12 @@ func _workshop_page(p: Dictionary) -> void:
 	if can > 1:
 		add_action("Выплавить всё · слитков: %d" % can, "make", "smelt:%d" % can, true, Items.icon_at(MAT_ICONS.ingot))
 	_header("Инструменты")
-	var wear := float(tools.get("wear", 0.0))
-	rows.add_child(Kit.label("Износ %.1f / %d" % [wear, int(Professions.MAX_WEAR)], 9,
-		Color(1.0, 0.55, 0.45) if wear >= Professions.MAX_WEAR * 0.7 else Kit.TEXT))
-	add_action("Починить все · 12 мед.", "repair", "", coins >= 12 and wear > 0.0, GatherTools.icon("hammer", 2))
+	for tool in GatherTools.TOOLS:                      # износ у каждого инструмента свой
+		var w := GatherTools.wear(p, tool)
+		rows.add_child(Kit.label("%s · износ %.0f / %d%s" % [GatherTools.title(p, tool), w, int(Professions.MAX_WEAR),
+			"  — сломан" if w >= Professions.MAX_WEAR else ""], 9,
+			Color(1.0, 0.55, 0.45) if w >= Professions.MAX_WEAR * 0.7 else Kit.TEXT))
+	add_action("Починить все · 12 мед.", "repair", "", coins >= 12 and GatherTools.worn_any(p), GatherTools.icon("hammer", 2))
 	_note("Простыми инструментами добывается обычное сырьё. Выкованный у Горна инструмент открывает редкое.")
 	for tool in GatherTools.TOOLS:
 		var t: Dictionary = GatherTools.TOOLS[tool]
