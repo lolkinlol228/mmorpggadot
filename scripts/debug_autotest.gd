@@ -338,6 +338,15 @@ func _hero_steps() -> void:
 					game.eco("use", it.uid)
 			game.explore.reveal(World.regions.meadow.rect.get_center())
 			print("[autotest] карты: изучены %s, туман сохраняется: %s" % [str(hpa.get("maps", [])), str(game.explore.dump().has("meadow"))])
+			var ap = game.ui.adventure_panel                        # мастерская: все вкладки строятся
+			ap.show_page(true)
+			var counts := PackedStringArray()
+			for tb in ap.shop.TABS:
+				ap.shop.tab = tb[0]
+				ap.refresh()
+				counts.append("%s=%d" % [tb[0], ap.rows.get_child_count()])
+			ap.close()
+			print("[autotest] мастерская: " + ", ".join(counts))
 			print("[autotest] умения: слоты %s, ранг Рассекающего %d, всего умений %d" % [str(Rules.class_skills(hpa)),
 				Rules.skill_rank(hpa, "cleave"), Rules.SKILLS.size()])
 			print("[autotest] ресурсы: берёза в сумке %s, в мешке %d; %s; %s / %s; тир топора %d" % [str(stack_in_bag),
