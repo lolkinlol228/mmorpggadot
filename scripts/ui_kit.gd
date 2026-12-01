@@ -3,7 +3,8 @@ extends RefCounted
 
 const DIR := "res://assets/custom/ui/"
 const TEXT := Color(0.88, 0.85, 0.8)
-const DIM := Color(0.58, 0.56, 0.62)
+const DIM := Color(0.72, 0.70, 0.76)        # было темнее — плохо читалось на тёмных окнах
+const OK := Color(0.55, 0.92, 0.55)
 const GOLD := Color(0.95, 0.78, 0.42)
 const RED := Color(0.9, 0.32, 0.3)
 const MARGINS := {
@@ -51,6 +52,7 @@ static func make_theme() -> Theme:
 		sb.content_margin_bottom = 3
 		th.set_stylebox(s, "Button", sb if s != "focus" else StyleBoxEmpty.new())
 	th.set_color("font_color", "Button", TEXT)
+	th.set_color("font_disabled_color", "Button", Color(0.66, 0.64, 0.7))
 	th.set_color("font_hover_color", "Button", GOLD)
 	th.set_color("font_pressed_color", "Button", DIM)
 	th.set_stylebox("normal", "LineEdit", box("chat", 3))

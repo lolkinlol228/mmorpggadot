@@ -78,7 +78,7 @@ func start() -> void:
 	else:
 		game.rpc_id(1, "h_register", char_data)
 	game.ui.add_feed("WASD — ходьба · Shift — бег · Пробел — рывок · ЛКМ — удар · ПКМ/F — парирование · E — взаимодействие · I — сумка", game.GREY)
-	game.ui.add_feed("1 2 3 4 — умения класса (открываются с уровнем) · C — герой, класс и дары", game.GREY)
+	game.ui.add_feed("1 2 3 4 — умения (зажми — прицел) · K — выбор умений · C — герой и класс · F1 — админка (хост)", game.GREY)
 	_maybe_autotest()
 
 

@@ -95,22 +95,27 @@ func _build_portrait() -> void:
 	v.add_child(res_bg)
 	res_fill = ColorRect.new()
 	res_fill.size = Vector2(0, 4)
+	res_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	res_bg.add_child(res_fill)
 	var st_bg := ColorRect.new()                       # выносливость: бег и рывок
 	st_bg.color = Color(0.05, 0.05, 0.07, 0.9)
-	st_bg.custom_minimum_size = Vector2(110, 3)
+	st_bg.custom_minimum_size = Vector2(110, 4)
+	st_bg.tooltip_text = "Выносливость: тратится на бег (Shift), рывок (Пробел) и парирование (ПКМ / F)"
 	v.add_child(st_bg)
 	st_fill = ColorRect.new()
 	st_fill.color = Color(0.85, 0.8, 0.3)
-	st_fill.size = Vector2(110, 3)
+	st_fill.size = Vector2(110, 4)
+	st_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	st_bg.add_child(st_fill)
 	var xp_bg := ColorRect.new()                       # опыт до следующего уровня
 	xp_bg.color = Color(0.05, 0.05, 0.07, 0.9)
-	xp_bg.custom_minimum_size = Vector2(110, 2)
+	xp_bg.custom_minimum_size = Vector2(110, 3)
+	xp_bg.tooltip_text = "Опыт до следующего уровня. Новый уровень — очки характеристик (C) и новые умения (K)"
 	v.add_child(xp_bg)
 	xp_fill = ColorRect.new()
 	xp_fill.color = Color(0.5, 0.6, 1.0)
-	xp_fill.size = Vector2(0, 2)
+	xp_fill.size = Vector2(0, 3)
+	xp_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	xp_bg.add_child(xp_fill)
 	var lvl_bg := ColorRect.new()                     # значок уровня в углу портрета, на тёмной подложке
 	lvl_bg.color = Color(0.06, 0.05, 0.08, 0.92)
@@ -288,7 +293,9 @@ func set_res(me: Dictionary) -> void:
 	var kind := Rules.res_kind(me)
 	res_fill.color = Rules.RES_COLORS[kind]
 	res_fill.size.x = 110.0 * clampf(float(me.get("res", 0)) / maxf(1.0, float(me.get("res_max", 100))), 0.0, 1.0)
-	res_fill.get_parent().tooltip_text = "%s %d / %d" % [Rules.RES_NAMES[kind], int(me.get("res", 0)), int(me.get("res_max", 100))]
+	res_fill.get_parent().tooltip_text = "%s %d / %d — тратится на умения класса (1–4)%s" % [Rules.RES_NAMES[kind],
+		int(me.get("res", 0)), int(me.get("res_max", 100)),
+		{"rage": ". Копится от ударов и полученного урона", "mana": ". Восстанавливается сама", "energy": ". Быстро восстанавливается"}.get(kind, "")]
 	skills.set_res(float(me.get("res", 0)))
 
 

@@ -22,9 +22,11 @@ func build(root: Control) -> void:
 	root.add_child(panel)
 	var body: VBoxContainer = window[1]
 	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(290, 250)
+	scroll.custom_minimum_size = Vector2(320, 270)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	body.add_child(scroll)
 	rows = VBoxContainer.new()
+	rows.add_theme_constant_override("separation", 3)
 	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(rows)
 	panel.hide()
@@ -124,16 +126,15 @@ func _workshop_page(p: Dictionary) -> void:
 		if cost.is_empty():
 			add_action("✓ " + GatherTools.title(p, tool), "", "", false, GatherTools.icon(tool, 2))
 			continue
-		var need := PackedStringArray()
+		add_action("Выковать: %s" % cost.name, "make", "tool:" + tool, GatherTools.can_forge(p, tool), GatherTools.icon(tool, 2))
+		var pairs: Array = [["медяки", coins, int(cost.coins)]]
 		for m in cost.mats:
-			need.append("%s %d/%d" % [Professions.NAMES[m].to_lower(), int(stock.get(m, 0)), int(cost.mats[m])])
-		add_action("Выковать: %s · %d мед." % [cost.name, int(cost.coins)], "make", "tool:" + tool,
-			GatherTools.can_forge(p, tool), GatherTools.icon(tool, 2))
-		_note("   нужно: %s · сейчас: %s%s" % [", ".join(need), GatherTools.title(p, tool),
-			(" · откроет: " + str(t.unlocks)) if GatherTools.tier(p, tool) == 1 else ""])
+			pairs.append([Professions.NAMES[m], int(stock.get(m, 0)), int(cost.mats[m])])
+		_need_line(pairs)
+		_note("   сейчас: %s%s" % [GatherTools.title(p, tool), (" · откроет: " + str(t.unlocks)) if GatherTools.tier(p, tool) == 1 else ""])
 	_header("Материалы")
 	var flow := HFlowContainer.new()
-	flow.custom_minimum_size = Vector2(268, 0)
+	flow.custom_minimum_size = Vector2(300, 0)
 	flow.add_theme_constant_override("h_separation", 8)
 	rows.add_child(flow)
 	for material in stock:
@@ -150,7 +151,8 @@ func _workshop_page(p: Dictionary) -> void:
 		var recipe: Array = Professions.RECIPES[base]
 		var need := int(recipe[2])
 		var have := int(stock.get(recipe[1], 0))
-		add_action("%s · %s %d/%d" % [Items.BASES[base].name, Professions.NAMES[recipe[1]], have, need], "make", base, have >= need, _icon(base))
+		add_action(str(Items.BASES[base].name), "make", base, have >= need, _icon(base))
+		_need_line([[Professions.NAMES[recipe[1]], have, need]])
 		if FINE.has(recipe[1]):
 			var top := int(stock.get(FINE[recipe[1]], 0))
 			var rich := int(stock.get("rich_" + str(recipe[1]), 0))
@@ -171,7 +173,7 @@ func _workshop_page(p: Dictionary) -> void:
 			names.append(Items.BASES[key].name)
 		var kl := Kit.label("Изучено: " + ", ".join(names), 9, Color(1.0, 0.8, 0.45))
 		kl.autowrap_mode = TextServer.AUTOWRAP_WORD
-		kl.custom_minimum_size = Vector2(268, 0)
+		kl.custom_minimum_size = Vector2(300, 0)
 		rows.add_child(kl)
 	var gear: Array = []
 	for item in p.inv:
@@ -210,10 +212,15 @@ func _relic_section(p: Dictionary, title: String, table: Dictionary) -> void:
 		var b: Dictionary = Items.BASES[key]
 		var lock := "" if Relics.knows(p, key) else " [нет рецепта]"
 		add_action("%s%s%s" % ["★ " if b.get("relic", false) else "", b.name, lock], "relic", key, Relics.can_make(p, key), _icon(key))
-		var need := Kit.label("   " + Relics.need_text(p, key, Professions.NAMES), 9, Kit.DIM)
-		need.autowrap_mode = TextServer.AUTOWRAP_WORD
-		need.custom_minimum_size = Vector2(268, 0)
-		rows.add_child(need)
+		var r: Dictionary = Relics.recipe(key)
+		var pairs: Array = []
+		for base in r.items:
+			pairs.append([Items.BASES[base].name, Relics.count(p.inv, base), int(r.items[base])])
+		for m in r.mats:
+			pairs.append([Professions.NAMES.get(m, m), int(p.get("materials", {}).get(m, 0)), int(r.mats[m])])
+		if not Relics.knows(p, key):
+			_note("   нет рецепта: выбить с голема или элиты, собрать из обрывков")
+		_need_line(pairs)
 
 
 ## Иконка материала с числом; название — во всплывающей подсказке. Редкие материалы подсвечены.
@@ -253,10 +260,24 @@ func _icon(base: String) -> Texture2D:
 
 
 ## Пояснение мелким текстом с переносом по ширине окна.
+## «Нужно»: каждый материал отдельной плашкой — зелёной, если хватает, красной, если нет.
+func _need_line(pairs: Array) -> void:
+	var flow := HFlowContainer.new()
+	flow.custom_minimum_size = Vector2(300, 0)
+	flow.add_theme_constant_override("h_separation", 10)
+	var pad := Control.new()
+	pad.custom_minimum_size = Vector2(10, 0)
+	flow.add_child(pad)
+	for pr in pairs:
+		var enough: bool = int(pr[1]) >= int(pr[2])
+		flow.add_child(Kit.label("%s %d/%d" % [pr[0], int(pr[1]), int(pr[2])], 9, Kit.OK if enough else Color(1.0, 0.5, 0.45)))
+	rows.add_child(flow)
+
+
 func _note(text: String) -> void:
 	var l := Kit.label(text, 9, Kit.DIM)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD
-	l.custom_minimum_size = Vector2(268, 0)
+	l.custom_minimum_size = Vector2(300, 0)
 	rows.add_child(l)
 
 
