@@ -97,6 +97,7 @@ func c_enemy_spawn(d: Array) -> void:
 	var v = EnemyView.new()
 	v.setup(d[1], d[2], d[3], d[4])
 	v.elite = d.size() > 5 and bool(d[5])
+	v.level = int(d[6]) if d.size() > 6 else 1
 	game.entities.add_child(v)
 	game.enemy_views[d[0]] = v
 
@@ -190,6 +191,36 @@ func c_gift_motion(values: Dictionary) -> void:
 
 func c_parry_reset() -> void:
 	game.client_input.parry_ready_at = 0
+
+
+func c_enemy_level(eid: int, level: int) -> void:
+	var view = game.enemy_views.get(eid)
+	if view:
+		view.level = level
+
+
+## Враг замахнулся: подсветка и предупреждение на земле — есть время уйти рывком или парировать.
+func c_enemy_windup(eid: int, dur: float, point: Vector2) -> void:
+	var view = game.enemy_views.get(eid)
+	if view:
+		view.windup(dur, point)
+
+
+func c_enemy_miss(eid: int) -> void:
+	var view = game.enemy_views.get(eid)
+	if view:
+		view.lunge()
+		float_text(view.position + Vector2(0, -30), "мимо", Color(0.75, 0.8, 0.9))
+
+
+## Зверь увернулся или принял удар на шкуру.
+func c_enemy_evade(eid: int, how: String) -> void:
+	var view = game.enemy_views.get(eid)
+	if view:
+		view.evade(how)
+		float_text(view.position + Vector2(0, -30), "уклон" if how == "dodge" else "блок",
+			Color(0.6, 0.85, 1.0) if how == "dodge" else Color(0.85, 0.85, 0.75))
+		Sfx.play_at("swing" if how == "dodge" else "hit_stone", view.position, game.my_pos)
 
 
 func c_enemy_elite(eid: int, hp: int, maximum: int) -> void:

@@ -11,6 +11,7 @@ func c_self(priv: Dictionary) -> void:
 		Sfx.play("coins")
 	var old_level = int(game.me.get("level", 0))
 	game.me = priv
+	preload("res://scripts/enemy_view.gd").hero_level = int(priv.get("level", 1))
 	World.update_mine(priv)
 	game.me["_recv"] = Time.get_ticks_msec()
 	game.ui.refresh()

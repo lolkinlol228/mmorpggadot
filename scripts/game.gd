@@ -369,6 +369,22 @@ func c_enemy_elite(eid: int, hp: int, maximum: int) -> void:
 	client_combat.c_enemy_elite(eid, hp, maximum)
 
 @rpc("authority", "call_remote", "reliable")
+func c_enemy_level(eid: int, level: int) -> void:
+	client_combat.c_enemy_level(eid, level)
+
+@rpc("authority", "call_remote", "reliable")
+func c_enemy_windup(eid: int, dur: float, point: Vector2) -> void:
+	client_combat.c_enemy_windup(eid, dur, point)
+
+@rpc("authority", "call_remote", "reliable")
+func c_enemy_miss(eid: int) -> void:
+	client_combat.c_enemy_miss(eid)
+
+@rpc("authority", "call_remote", "reliable")
+func c_enemy_evade(eid: int, how: String) -> void:
+	client_combat.c_enemy_evade(eid, how)
+
+@rpc("authority", "call_remote", "reliable")
 func c_dash_reset() -> void:
 	client_combat.c_dash_reset()
 

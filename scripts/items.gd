@@ -379,6 +379,11 @@ func tooltip(it: Dictionary) -> String:
 		lines.append("Уникальный трофей Каменного Голема")
 	if int(it.dmg) > 0:
 		lines.append("Урон +%d" % int(it.dmg))
+		if b.slot == "weapon":                          # тип оружия: сила одного удара и скорость
+			var st: Array = Rules.ATTACKS[style_of(it)]
+			lines.append("%s · удар ×%.2f · %.1f удара/с · сила в секунду ×%.2f" % [
+				{"slash": "Рубящее", "chop": "Тяжёлое", "stab": "Колющее", "bolt": "Магия", "shot": "Стрелковое"}[style_of(it)],
+				float(st[1]), 1000.0 / float(st[0]), float(st[1]) * 1000.0 / float(st[0]) / 3.33])
 	if int(it.armor) > 0:
 		lines.append("Броня +%d" % int(it.armor))
 	if str(it.finder) != "":

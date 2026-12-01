@@ -66,7 +66,7 @@ def build():
         r.node("herb", "herb", 1, x, y)
     r.keep_clear(520, 60, 60)
     r.keep_clear(930, 410, 60)
-    r.future("town_w", "left", 430, 500, "Западный тракт · ур. 12+ · путь закрыт")
+    r.future("town_w", "left", 430, 500, "Западный тракт · ур. 12+ · ещё строится")
     r.belt(depth=75, openings=[("top", 470, 570), ("right", 370, 450), ("left", 430, 500)])
     r.scatter(900, np.where(c.busy | c.water, 0.0, 0.05).astype(np.float32), ["pine", "pine_small", "bush", "bush_berry"])
     r.solid(pond)

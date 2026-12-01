@@ -31,6 +31,34 @@ var t := 0.0
 var hit_t := 0.0
 var face := -1.0
 var moving := false
+static var hero_level := 1    # уровень своего героя — для цвета уровня врага
+var level := 1
+var level_label: Label
+var windup_t := 0.0           # замах: сколько осталось и сколько всего
+var windup_dur := 0.4
+var windup_point := Vector2.ZERO
+var lunge_t := 0.0            # выпад после замаха
+var lunge_dir := Vector2.ZERO
+var evade_t := 0.0            # отскок при уклонении / присед при блоке
+var evade_how := ""
+var evade_dir := Vector2.ZERO
+
+
+func windup(dur: float, point: Vector2) -> void:
+	windup_dur = maxf(0.05, dur)
+	windup_t = windup_dur
+	windup_point = point
+	lunge_dir = (point - position).normalized()
+
+
+func lunge() -> void:
+	lunge_t = 0.16
+
+
+func evade(how: String) -> void:
+	evade_how = how
+	evade_t = 0.22
+	evade_dir = Vector2.from_angle(randf() * TAU)
 
 
 func setup(k: String, pos: Vector2, h: int, mh: int) -> void:
@@ -62,6 +90,25 @@ func _ready() -> void:
 		l.add_theme_constant_override("shadow_offset_y", 1)
 		l.add_theme_color_override("font_shadow_color", Color.BLACK)
 		overlay.add_child(l)
+	level_label = Label.new()
+	level_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	level_label.size = Vector2(40, 10)
+	level_label.add_theme_font_size_override("font_size", 9)
+	level_label.add_theme_constant_override("shadow_offset_y", 1)
+	level_label.add_theme_color_override("font_shadow_color", Color.BLACK)
+	overlay.add_child(level_label)
+
+
+## Цвет уровня врага относительно героя: серый — слабее, белый — вровень, жёлтый/красный — опасен.
+func level_color() -> Color:
+	var gap := level - hero_level
+	if gap <= -4:
+		return Color(0.6, 0.6, 0.62)
+	if gap <= 1:
+		return Color(0.92, 0.92, 0.9)
+	if gap <= 3:
+		return Color(1.0, 0.82, 0.35)
+	return Color(1.0, 0.35, 0.3)
 
 
 func flash() -> void:
@@ -71,6 +118,17 @@ func flash() -> void:
 func _process(delta: float) -> void:
 	t += delta
 	hit_t = maxf(0.0, hit_t - delta)
+	if windup_t > 0.0:
+		windup_t = maxf(0.0, windup_t - delta)
+		if windup_t <= 0.0:
+			lunge()                                     # замах закончился — выпад
+	lunge_t = maxf(0.0, lunge_t - delta)
+	evade_t = maxf(0.0, evade_t - delta)
+	if level_label:
+		var s: Dictionary = SPRITES.get(kind, SPRITES.slime)
+		level_label.text = "ур.%d" % level
+		level_label.add_theme_color_override("font_color", level_color())
+		level_label.position = Vector2(-20, (12.0 if kind in ["golem", "warden"] else 6.0) - s.h - 16.0)
 	var dx := target.x - position.x
 	if absf(dx) > 0.5:
 		face = signf(dx)
@@ -93,12 +151,39 @@ func _draw() -> void:
 	if kind in FLYERS:
 		foot -= 12.0 + sin(t * 6.0) * 2.0                       # в воздухе над своей тенью
 	var tint := Color(1, 0.45, 0.45) if hit_t > 0.0 else (Color.PLUM if elite else Color.WHITE)
+	var off := Vector2.ZERO
+	var squash := Vector2.ONE
+	if windup_t > 0.0:                                   # замах: присел, дрожит, наливается красным
+		var k := 1.0 - windup_t / windup_dur
+		squash = Vector2(1.0 + 0.12 * k, 1.0 - 0.12 * k)
+		off = Vector2(sin(t * 60.0) * k * 1.2, 0) - lunge_dir * 3.0 * k
+		tint = tint.lerp(Color(1.0, 0.5, 0.3), 0.6 * k)
+		_draw_warning(k)
+	if lunge_t > 0.0:
+		off += lunge_dir * 9.0 * sin(lunge_t / 0.16 * PI)
+	if evade_t > 0.0:
+		if evade_how == "dodge":
+			off += evade_dir * 10.0 * sin(evade_t / 0.22 * PI)
+			tint.a = 0.7
+		else:
+			squash *= Vector2(1.08, 0.92)
+			tint = tint.lerp(Color(0.8, 0.85, 1.0), 0.5)
 	if kind in MINE_KINDS and hit_t <= 0.0 and phase == "open":
 		tint = Color(0.6, 1.0, 0.9)          # окно уязвимости после замаха
 	var right := heading.x > 0.0 if kind in ["shell", "warden"] else face > 0.0   # щит панцирника смотрит туда же, куда его броня
 	var big := 1.35 if elite else 1.0                         # вожак крупнее остальных
-	draw_set_transform(Vector2(0, foot) * (1.0 - big), 0, Vector2(-big if (kind in FACES_LEFT and right) else big, big))
+	draw_set_transform(Vector2(0, foot) * (1.0 - big * squash.y) + off, 0, Vector2((-big if (kind in FACES_LEFT and right) else big) * squash.x, big * squash.y))
 	draw_texture_rect_region(s.tex, Rect2(-w / 2.0, foot - h + 3, w, h), Rect2(frame * w, 0, w, h), tint)   # +3: запас холста
+	draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
+
+
+## Красная метка там, куда придёт удар: дуга заполняется к концу замаха.
+func _draw_warning(k: float) -> void:
+	var at := windup_point - position
+	var r := float(data.radius) + 14.0
+	draw_set_transform(at, 0, Vector2(1, 0.5))
+	draw_circle(Vector2.ZERO, r * k, Color(1.0, 0.2, 0.15, 0.22))
+	draw_arc(Vector2.ZERO, r, 0, TAU, 24, Color(1.0, 0.3, 0.2, 0.7), 1.5)
 	draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
 
 

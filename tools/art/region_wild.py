@@ -93,7 +93,7 @@ def meadow():
     r.nodes_scatter(10, np.where(open_ & rim, 0.6, 0.02).astype(np.float32), "herb", "herb", 1)
     r.nodes_scatter(12, np.where(open_ & ~marsh, 0.1, 0.0).astype(np.float32), "birch", "wood", 1, spacing=70)
     dens = np.where(c.busy | c.water | marsh, 0.0, 0.05 + 0.5 * (c.noise(120, 13) > 0.68)).astype(np.float32)
-    r.future("meadow_n", "top", 1200, 1280, "Северный перевал · ур. 8–12 · путь закрыт")
+    r.future("meadow_n", "top", 1200, 1280, "Северный перевал · ур. 8–12 · ещё строится")
     r.belt(depth=80, openings=[("bottom", 740, 860), ("top", 1200, 1280)])
     r.scatter(2600, dens, ["pine", "pine_small", "pine", "bush", "bush_berry"])
     r.scatter(400, np.where(marsh & ~c.busy & ~c.water, 0.15, 0.0).astype(np.float32), ["bush", "deadtree", "mushrooms"], col=None)
@@ -189,7 +189,7 @@ def forest():
     r.nodes_scatter(8, np.where(open_ & deep, 0.1, 0.0).astype(np.float32), "herb", "herb", 1, spacing=80)
     grove = c.noise(110, 12) > 0.52                                          # рощи и прогалины, а не сплошная стена
     dens = np.where(c.busy | c.water, 0.0, np.where(deep & grove, 0.5, np.where(deep, 0.07, 0.05))).astype(np.float32)
-    r.future("forest_e", "right", 585, 665, "Гнилые топи · ур. 6–9 · путь закрыт")
+    r.future("forest_e", "right", 585, 665, "Гнилые топи · ур. 6–9 · ещё строится")
     r.belt(depth=95, openings=[("left", 620, 700), ("top", 1550, 1650), ("right", 585, 665)])
     r.scatter(5200, dens, PINES, spacing=22)
     r.scatter(300, np.where(deep & ~grove & ~c.busy, 0.25, 0.0).astype(np.float32), ["deadtree"], spacing=60)

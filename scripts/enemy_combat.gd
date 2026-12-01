@@ -1,0 +1,181 @@
+extends RefCounted
+## Хост: как враги дерутся, чтобы бой был вызовом, а не «две тычки».
+## - Уровни: у каждого вида свой уровень (±1), вожак +2. Здоровье и урон растут с уровнем.
+##   Опыт за врага растёт с его уровнем и падает, если он намного слабее героя.
+## - Замах: перед ударом враг замирает и подсвечивается (WINDUP), потом бьёт. Ушёл рывком,
+##   отошёл или парировал — промах. Кабан после замаха таранит по прямой.
+## - Уклонение и блок: звери иногда уворачиваются или принимают удар на шкуру (EVADE).
+## - Стая: ударил одного — поднимаются все из его лагеря рядом. Раненые волки и кабаны отступают.
+## - Поводок: далеко от своего лагеря враг бросает погоню, уходит домой и лечится.
+
+const LEVELS := {"slime": 1, "wasp": 2, "boar": 3, "wolf": 4, "spider": 5, "bear": 6, "bat": 6, "undead": 7, "golem": 9}
+const HP_PER_LEVEL := 0.30          # здоровье врага +30% за уровень сверх первого
+const DMG_PER_LEVEL := 0.16         # урон +16% за уровень
+const HP_BASE := 2.2                # все обычные враги крепче, чем были (кроме боссов шахты — у них своя механика)
+const XP_PER_LEVEL := 0.25
+const GREY_GAP := 4                 # враг на 4+ уровня слабее героя — почти без опыта
+# секунд замаха перед ударом
+const WINDUP := {"slime": 0.55, "wasp": 0.35, "boar": 0.65, "wolf": 0.4, "spider": 0.45, "bear": 0.75, "bat": 0.3,
+	"undead": 0.5, "golem": 0.8}
+# [шанс уклониться, шанс блока, доля урона в блоке]
+const EVADE := {"wolf": [0.15, 0.0, 1.0], "boar": [0.0, 0.25, 0.35], "spider": [0.12, 0.0, 1.0], "bat": [0.22, 0.0, 1.0],
+	"wasp": [0.18, 0.0, 1.0], "bear": [0.0, 0.2, 0.4], "undead": [0.08, 0.1, 0.5], "golem": [0.0, 0.15, 0.5]}
+const FLEE := ["wolf", "boar", "spider"]   # уходят при малом здоровье, потом возвращаются
+const PACK_RADIUS := 260.0
+const LEASH := 520.0                # дальше этого от дома погоня бросается
+const CHARGE_SPEED := 3.2
+const CHARGE_TIME := 0.35
+
+var host
+
+
+func now() -> int:
+	return Time.get_ticks_msec()
+
+
+func level_of(kind: String) -> int:
+	return int(LEVELS.get(kind, 1))
+
+
+## При появлении: уровень и здоровье по уровню. Вожак лагеря получит +2 уровня позже (leader()).
+func setup(e: Dictionary) -> void:
+	if not LEVELS.has(e.kind):
+		e.level = 1
+		return
+	e.level = maxi(1, level_of(e.kind) + randi_range(-1, 1))
+	_scale_hp(e)
+
+
+func leader(e: Dictionary) -> void:
+	if LEVELS.has(e.kind):
+		e.level = int(e.get("level", 1)) + 2
+		_scale_hp(e)
+
+
+func _scale_hp(e: Dictionary) -> void:
+	var base := float(Items.ENEMIES[e.kind].hp) * (1.0 if e.kind == "golem" else HP_BASE)
+	e.max_hp = int(base * (1.0 + HP_PER_LEVEL * (int(e.level) - 1)) * (3.0 if e.has("leader") else 1.0))
+	e.hp = e.max_hp
+
+
+func dmg_mult(e: Dictionary) -> float:
+	return 1.0 + DMG_PER_LEVEL * (int(e.get("level", 1)) - 1)
+
+
+## Опыт за врага с учётом его уровня и разницы с героем.
+func xp_for(e: Dictionary, base: int, hero_level: int) -> int:
+	var lvl := int(e.get("level", 1))
+	var amount := float(base) * (1.0 + XP_PER_LEVEL * (lvl - 1)) * (3.0 if e.get("leader", "") != "" else 1.0)
+	var gap := hero_level - lvl
+	if gap >= GREY_GAP:
+		amount *= 0.1
+	elif gap > 1:
+		amount *= 1.0 - 0.2 * (gap - 1)
+	return maxi(1, int(amount))
+
+
+# ---------- защита врага ----------
+
+## Уклонение / блок. Возвращает множитель урона: 0 — увернулся, <1 — блок, 1 — попал.
+## Удар со спины (враг смотрит на другого) блокировать нельзя.
+func defend(e: Dictionary, pid: int, skill: bool) -> float:
+	var ev: Array = EVADE.get(e.kind, [])
+	if ev.is_empty() or int(e.get("stun_until", 0)) > now() or e.has("windup"):
+		return 1.0                                    # оглушённый и замахнувшийся не защищаются — окно для удара
+	var dodge := float(ev[0]) * (0.5 if skill else 1.0)
+	if randf() < dodge:
+		host._all("c_enemy_evade", [e.id, "dodge"])
+		var side := Vector2.from_angle(randf() * TAU) * 14.0  # отскок вбок
+		host._step(e, side, Items.ENEMIES[e.kind])
+		return 0.0
+	if randf() < float(ev[1]) and int(e.get("target", -1)) == pid:
+		host._all("c_enemy_evade", [e.id, "block"])
+		return float(ev[2])
+	return 1.0
+
+
+## Удар по врагу будит его стаю и запоминает обидчика.
+func provoked(e: Dictionary, pid: int) -> void:
+	e.target = pid
+	e.alert_until = now() + 8000
+	var camp := int(e.get("camp", -1))
+	for o in host.enemies.values():
+		if o != e and (camp != -1 and int(o.get("camp", -1)) == camp or o.kind == e.kind) and o.pos.distance_to(e.pos) <= PACK_RADIUS:
+			o.alert_until = now() + 8000
+			o.target = pid
+
+
+func aggro_range(e: Dictionary, base: float) -> float:
+	return base * (2.5 if int(e.get("alert_until", 0)) > now() else 1.0)
+
+
+## Враг бросил погоню (поводок) — не берёт цели, пока не вернётся домой.
+func leashed(e: Dictionary) -> bool:
+	return int(e.get("leash_until", 0)) > now()
+
+
+# ---------- атака ----------
+
+## Шаг боя рядом с целью. true — бой обработан здесь (замах, таран, отступление), движение не нужно.
+func tick(eid: int, pid: int, stats: Dictionary, delta: float, distance: float, reach: float, power: float) -> bool:
+	var e: Dictionary = host.enemies[eid]
+	var p: Dictionary = host.players[pid]
+	var home: Vector2 = e.get("home", e.pos)
+	if e.kind != "golem" and e.pos.distance_to(home) > LEASH:     # поводок: назад и лечиться
+		e.leash_until = now() + 5000
+		e.erase("windup")
+		e.hp = e.max_hp
+		host._all("c_enemy_hit", [eid, e.hp, 0, false])
+		return true
+	if e.has("charge"):                                  # таран кабана
+		var c: Dictionary = e.charge
+		host._step(e, c.dir * float(stats.speed) * CHARGE_SPEED * delta, stats)
+		if e.pos.distance_to(p.pos) <= float(stats.radius) + 10.0 and not c.get("hit", false):
+			c.hit = true
+			host._hurt_player(pid, maxi(1, roundi(float(stats.dmg) * power * 1.3)), eid, "melee")
+		if now() >= int(c.until):
+			e.erase("charge")
+		return true
+	if e.kind in FLEE and not e.get("fled", false) and float(e.hp) < float(e.max_hp) * 0.25:
+		e.fled = true                                    # раненый зверь уходит
+		e.flee_until = now() + 2200
+	if int(e.get("flee_until", 0)) > now():
+		host._step(e, (e.pos - p.pos).normalized() * float(stats.speed) * 1.1 * delta, stats)
+		return true
+	if e.has("windup"):
+		var w: Dictionary = e.windup
+		if now() < int(w.at):
+			return true                                  # стоит, замахнувшись
+		e.erase("windup")
+		if e.kind == "boar":
+			e.cd = float(stats.cooldown)
+			e.charge = {"dir": (w.point - e.pos).normalized(), "until": now() + int(CHARGE_TIME * 1000.0)}
+			return true
+		if not w.ranged and e.pos.distance_to(p.pos) > reach + 10.0:
+			e.cd = float(stats.cooldown)
+			host._all("c_enemy_miss", [eid])           # увернулся — удар в пустоту
+			return true
+		e.strike_now = true
+		return false                                     # удар: выполнит engage()
+	if distance <= reach and e.cd <= 0.0:
+		var dur := float(WINDUP.get(e.kind, 0.4)) * (0.8 if e.get("elite", false) else 1.0)
+		e.windup = {"at": now() + int(dur * 1000.0), "point": p.pos, "ranged": distance > float(stats.radius) + 20.0}
+		host._all("c_enemy_windup", [eid, dur, p.pos])
+		return true
+	return false
+
+
+## Волки заходят с боков: точка цели сдвинута вбок в зависимости от номера волка.
+func approach_point(e: Dictionary, point: Vector2) -> Vector2:
+	if e.kind != "wolf" or e.pos.distance_to(point) < 50.0:
+		return point
+	var side := 1.0 if int(e.id) % 2 == 0 else -1.0
+	return point + (point - e.pos).normalized().orthogonal() * 34.0 * side
+
+
+## Сплеш: чем больше врагов задето одним ударом, тем меньше урон каждому.
+## Базовая атака режется сильнее, чем умения по площади (у мага это основа класса).
+static func splash_mult(n: int, skill: bool) -> float:
+	if n <= 1:
+		return 1.0
+	return 1.0 / (1.0 + (0.15 if skill else 0.4) * (n - 1))

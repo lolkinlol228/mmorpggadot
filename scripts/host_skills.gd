@@ -144,6 +144,11 @@ func hit_enemy(pid: int, eid: int, mult: float, crit_bonus: float, opts: Diction
 		dmg = maxf(dmg, e.hp)
 	if forge == "crusher" and now_ms() < int(e.get("stun_until", 0)):
 		dmg *= 1.4
+	var guard: float = host.combat.defend(e, pid, skill)          # уклонение / блок зверя
+	host.combat.provoked(e, pid)
+	if guard <= 0.0:
+		return
+	dmg *= guard * float(opts.get("splash", 1.0))
 	opts.impact = maxi(1, int(dmg))
 	var d: int = host.mine.damage(pid, e, opts.impact, forge == "silence" and opts.get("projectile", false))
 	if Forge.third_hit(p, w):
@@ -172,13 +177,17 @@ func hit_enemy(pid: int, eid: int, mult: float, crit_bonus: float, opts: Diction
 func strike(pid: int, center: Vector2, radius: float, mult: float, crit_bonus: float, opts: Dictionary = {}) -> int:
 	if opts.get("skill", false):
 		radius *= host.gifts.factor(pid, "aoe")
-	var n := 0
+	var hit: Array = []
 	for eid in host.enemies.keys():
 		var e: Dictionary = host.enemies.get(eid, {})
 		if e.is_empty() or eid == opts.get("pierced", -1) or e.pos.distance_to(center) > radius + Items.ENEMIES[e.kind].radius:
 			continue
+		hit.append(eid)
+	var n := hit.size()
+	opts.splash = preload("res://scripts/enemy_combat.gd").splash_mult(n, bool(opts.get("skill", false)))
+	for eid in hit:                                          # чем больше задето, тем меньше каждому
 		hit_enemy(pid, eid, mult, crit_bonus, opts)
-		n += 1
+	opts.erase("splash")
 	if n > 0 and Rules.res_kind(host.players[pid]) == "rage":
 		add_res(host.players[pid], RAGE_PER_HIT)
 	return n
@@ -237,10 +246,12 @@ func _allies_near(pos: Vector2, radius: float) -> Array:
 # ---------- опыт и уровни ----------
 
 func on_kill(killer: int, kind: String, pos: Vector2, ctx: Dictionary = {}) -> void:
-	var xp: int = Rules.XP_FOR_KILL.get(kind, 5)
+	var base_xp: int = Rules.XP_FOR_KILL.get(kind, 5)
+	var e: Dictionary = ctx.get("enemy", {})
 	for pid in host.players:
 		var p: Dictionary = host.players[pid]
 		if pid == killer or p.pos.distance_to(pos) <= Rules.SHARE_XP_RADIUS:
+			var xp: int = host.combat.xp_for(e, base_xp, int(p.level)) if not e.is_empty() else base_xp
 			give_xp(pid, xp, float(Rules.race_of(p).get("xp_mult", 1.0)), ctx)
 			host.host_players.journey(pid, kind)            # слизни и волки засчитываются всей группе рядом
 

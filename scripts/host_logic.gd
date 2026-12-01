@@ -24,6 +24,7 @@ var gifts
 var talents
 var professions
 var enemy_gift_ai
+var combat                   # enemy_combat.gd: уровни, замахи, блок/уклонение, стая
 var host_enemies
 var host_players
 var skills                   # host_skills.gd
@@ -60,6 +61,8 @@ func _ready() -> void:
 	professions.setup()
 	enemy_gift_ai = preload("res://scripts/enemy_gift_ai.gd").new()
 	enemy_gift_ai.host = self
+	combat = preload("res://scripts/enemy_combat.gd").new()
+	combat.host = self
 	trader = preload("res://scripts/host_trade.gd").new()
 	trader.host = self
 	market = preload("res://scripts/host_market.gd").new()

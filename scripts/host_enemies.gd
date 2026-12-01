@@ -87,9 +87,9 @@ func spawn_in_camp(i: int, initial: bool) -> bool:
 		if str(c.leader) != "" and not has_leader:
 			e.leader = str(c.leader)
 			e.elite = true
-			e.max_hp = int(e.max_hp) * 3
-			e.hp = e.max_hp
+			host.combat.leader(e)                       # вожак: +2 уровня, втрое крепче
 			host._all("c_enemy_elite", [eid, e.hp, e.max_hp])
+			host._all("c_enemy_level", [eid, int(e.level)])
 		return true
 	return false
 
@@ -99,7 +99,9 @@ func spawn_at(kind: String, pos: Vector2) -> int:
 	var eid = host._nid()
 	host.enemies[eid] = {"id": eid, "kind": kind, "pos": pos, "hp": k.hp, "max_hp": k.hp, "cd": 0.0,
 		"wander": Vector2.ZERO, "wander_t": 0.0, "home": pos, "fly": k.get("fly", false)}
-	host._all("c_enemy_spawn", [[eid, kind, pos, k.hp, k.hp]])
+	var e: Dictionary = host.enemies[eid]
+	host.combat.setup(e)                                    # уровень и здоровье по уровню
+	host._all("c_enemy_spawn", [[eid, kind, pos, e.hp, e.max_hp, false, int(e.get("level", 1))]])
 	return eid
 
 

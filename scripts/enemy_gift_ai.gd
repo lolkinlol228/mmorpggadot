@@ -26,7 +26,9 @@ func target(enemy: Dictionary, stats: Dictionary) -> int:
 			curse = curse or host.gifts.has(p, "enemies_stronger25")
 			elite = elite or host.gifts.has(p, "all_elite")
 		var hunted: bool = enemy.kind in ["golem", "warden"] and host.gifts.has(p, "boss_aggro_loot")
-		if distance > float(stats.aggro) and not hunted:
+		if host.combat.leashed(enemy):
+			continue                                    # бросил погоню и идёт домой
+		if distance > host.combat.aggro_range(enemy, float(stats.aggro)) and not hunted:
 			continue
 		if enemy.kind == "wolf" and host.gifts.has(p, "beast_passive") and not enemy.get("attacked_by", {}).has(pid):
 			continue
@@ -53,23 +55,29 @@ func engage(eid: int, pid: int, stats: Dictionary, delta: float) -> void:
 	var point: Vector2 = p.get("decoy_pos", p.pos) if decoy else p.pos
 	var distance: float = e.pos.distance_to(point)
 	var slowdown := float(e.get("slow_factor", 0.5)) if int(e.get("slow_until", 0)) > now else 1.0
-	var velocity: Vector2 = host.nav.dir(e, point, float(stats.radius) * 0.5) * float(stats.speed) * slowdown * delta   # в обход деревьев
+	var go: Vector2 = host.combat.approach_point(e, point)               # волки заходят с боков
+	var velocity: Vector2 = host.nav.dir(e, go, float(stats.radius) * 0.5) * float(stats.speed) * slowdown * delta   # в обход деревьев
 	if e.kind == "wolf" and not e.get("elite", false) and host.gifts.has(p, "fear_weak") and float(p.max_hp) > float(e.max_hp):
 		host._step(e, -velocity, stats)
 		return
 	var ranged: bool = e.kind in ["undead", "spider"] and distance > 35.0
 	var reach: float = 120.0 if ranged else float(stats.radius) + 16.0
-	if distance > reach:
+	var weaken: Array = e.get("weaken", [0.0, 0])
+	var power := maxf(0.0, 1.0 - float(weaken[0])) if now < int(weaken[1]) else 1.0
+	power *= 1.25 if e.gift_cursed else 1.0
+	power *= 1.35 if e.get("elite", false) else 1.0
+	power *= host.combat.dmg_mult(e)                                    # уровень врага
+	e.target = pid
+	if not decoy and host.combat.tick(eid, pid, stats, delta, distance, reach, power):
+		return                                                          # замах, таран или отступление
+	if distance > reach and not e.get("strike_now", false):
 		host._step(e, velocity, stats)
-	elif e.cd <= 0.0:
+	elif e.cd <= 0.0 or decoy:
+		e.erase("strike_now")
 		e.cd = float(stats.cooldown) / slowdown
 		if decoy:
 			host._all("c_world_pulse", [point, 12.0, Color.LIGHT_STEEL_BLUE])
 			return
-		var weaken: Array = e.get("weaken", [0.0, 0])
-		var power := maxf(0.0, 1.0 - float(weaken[0])) if now < int(weaken[1]) else 1.0
-		power *= 1.25 if e.gift_cursed else 1.0
-		power *= 1.35 if e.get("elite", false) else 1.0
 		if ranged:                                    # сгусток летит — от него можно уйти
 			host.shots.enemy_shot(eid, e.pos, point, maxi(1, roundi(float(stats.dmg) * power)), "web" if e.kind == "spider" else "arcane")
 			return
