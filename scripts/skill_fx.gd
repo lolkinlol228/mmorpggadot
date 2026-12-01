@@ -18,10 +18,25 @@ func skill(v, id: String, aim: Vector2) -> void:
 	var at := Rules.skill_point(sk, pos, dir, aim)
 	var mine: bool = v.pid == game.my_id
 	match id:
-		"meteor":
+		"meteor", "fire_volley":
 			_meteor(at, float(sk.r), float(sk.get("delay", 0.5)), mine)
 		"arrow_rain":
 			_arrow_rain(at, float(sk.r), float(sk.get("delay", 0.35)))
+		"blizzard", "ice_rain":                         # лёд падает в точку прицела
+			game.get_tree().create_timer(float(sk.get("delay", 0.4))).timeout.connect(func():
+				Vfx.play(game, "frost_nova", at, {"scale": float(sk.r) / 53.0, "fps": 14.0})
+				_shake(mine, 0.15))
+		"wrath_of_heaven", "wrath_of_gods":             # столп света с неба
+			game.get_tree().create_timer(float(sk.get("delay", 0.4))).timeout.connect(func():
+				Vfx.play(game, "holy_pillar", at, {"anchor": "bottom", "add": true, "scale": 1.3})
+				Vfx.play(game, "shockwave", at, {"scale": float(sk.r) / 40.0, "color": Color(1, 0.92, 0.6)})
+				_shake(mine, 0.3))
+		"fire_ring", "consecration", "quake":
+			Vfx.play(game, "shockwave", pos, {"scale": float(sk.r) / 40.0,
+				"color": {"fire_ring": Color(1, 0.55, 0.3), "consecration": Color(1, 0.92, 0.6)}.get(id, Color.WHITE)})
+			Vfx.play(game, "ring", pos, {"scale": float(sk.r) / 40.0, "add": true,
+				"color": {"fire_ring": Color(1, 0.5, 0.2), "consecration": Color(1, 0.9, 0.5)}.get(id, Color(0.85, 0.8, 0.7))})
+			_shake(mine, 0.15)
 		"frost_nova":
 			Vfx.play(game, "frost_nova", pos, {"scale": float(sk.r) / 53.0, "fps": 14.0})
 			_shake(mine, 0.12)

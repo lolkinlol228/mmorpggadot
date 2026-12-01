@@ -96,6 +96,9 @@ func _tip(id: String, me: Dictionary) -> String:
 	var cost := Rules.skill_cost(me, id)
 	if cost > 0:
 		lines.append("%s: %d" % [Rules.RES_NAMES[Rules.res_kind(me)], cost])
+	var uses := int(me.get("skill_uses", {}).get(id, 0))
+	var need: int = preload("res://scripts/skill_book.gd").next_need(uses)
+	lines.append("Ранг %d%s · заменить — окно «Умения» (K)" % [Rules.skill_rank(me, id), (" (%d/%d)" % [uses, need]) if need > 0 else ""])
 	if not Rules.skill_unlocked(me, id):
 		lines.append("Откроется на %d уровне" % Rules.skill_level(me, id))
 	if not Rules.has_class_weapon(me):

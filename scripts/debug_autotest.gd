@@ -327,6 +327,13 @@ func _hero_steps() -> void:
 			hpa.coins = 1000
 			var t1: String = pr.finish_craft(game.my_id, "tool:axe", "")
 			var t2: String = pr.finish_craft(game.my_id, "tool:axe", "")
+			game._to_host("h_loadout", [0, "cleave"])          # замена умения в слоте 1
+			hpa.cds.erase("cleave")
+			hpa.res = 100.0
+			hpa.skill_uses = {"cleave": 14}
+			game.host.skills.use("cleave", Vector2.RIGHT * 40.0)
+			print("[autotest] умения: слоты %s, ранг Рассекающего %d, всего умений %d" % [str(Rules.class_skills(hpa)),
+				Rules.skill_rank(hpa, "cleave"), Rules.SKILLS.size()])
 			print("[autotest] ресурсы: берёза в сумке %s, в мешке %d; %s; %s / %s; тир топора %d" % [str(stack_in_bag),
 				int(hpa.materials.get("wood", 0)), silver_msg, t1, t2, int(hpa.tools.axe)])
 		if t > 21.6 and _once("shot_relic"):

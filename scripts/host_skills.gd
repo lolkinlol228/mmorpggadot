@@ -234,6 +234,31 @@ func _ally_at(point: Vector2, origin: Vector2, radius: float) -> int:
 	return best
 
 
+## Свойства умения, которые снаряд передаёт в удар: замедление, добивание, вампиризм.
+func _skill_opts(sk: Dictionary) -> Dictionary:
+	var o := {"skill": true}
+	for k in ["slow", "execute", "leech"]:
+		if sk.has(k):
+			o[k] = sk[k]
+	return o
+
+
+## Выбрать вариант умения в слоте (окно «Умения», K). Перезарядка нового умения — полная.
+func set_loadout(slot: int, id: String) -> void:
+	var pid: int = host._sender()
+	var p = host.players.get(pid)
+	if p == null or slot < 0 or slot > 3 or Rules.skill_slot(p, id) != slot:
+		return
+	var lo: Array = p.get_or_add("loadout", ["", "", "", ""])
+	while lo.size() < 4:
+		lo.append("")
+	if lo[slot] == id:
+		return
+	lo[slot] = id
+	p.cds[id] = now_ms() + int(float(Rules.SKILLS[id].cd) * 1000.0)
+	host._send_self(pid)
+
+
 func _allies_near(pos: Vector2, radius: float) -> Array:
 	var out := []
 	for pid in host.players:
@@ -311,7 +336,12 @@ func use(id: String, dir: Vector2) -> void:
 			return
 		add_res(p, -cost)
 	var cd := maxf(Gifts.CAPS.cd_mult_min, (1.0 + float(host.gifts.mod(pid, "cd"))) / (1.0 + Rules.stat(p, "spi") * 0.02))
-	p.cds[id] = now_ms() + int(float(Rules.SKILLS[id].cd) * cd * 1000.0)
+	p.cds[id] = now_ms() + int(float(Rules.SKILLS[id].cd) * cd * Rules.rank_cd(p, id) * 1000.0)
+	var uses: Dictionary = p.get_or_add("skill_uses", {})        # умение качается от применения
+	var before := Rules.skill_rank(p, id)
+	uses[id] = int(uses.get(id, 0)) + 1
+	if Rules.skill_rank(p, id) > before:
+		host._to(pid, "c_announce", ["%s — ранг %d! Сильнее и чаще." % [Rules.SKILLS[id].name, Rules.skill_rank(p, id)], Color(1.0, 0.85, 0.4)])
 	perform(pid, id, dir.normalized() if dir.length() > 0.01 else Vector2.RIGHT, false, dir)
 
 
@@ -330,19 +360,19 @@ func perform(pid: int, id: String, dir: Vector2, repeat: bool = false, aim: Vect
 			if sk.has("delay"):                           # метеор и град стрел падают не сразу
 				get_tree().create_timer(float(sk.delay)).timeout.connect(func():
 					if host.players.has(pid):
-						strike(pid, at, float(sk.r), float(sk.mult), float(sk.crit), opts))
+						strike(pid, at, float(sk.r), float(sk.mult) * Rules.rank_power(p, id), float(sk.crit), opts))
 			else:
-				strike(pid, at, float(sk.r), float(sk.mult), float(sk.crit), opts)
+				strike(pid, at, float(sk.r), float(sk.mult) * Rules.rank_power(p, id), float(sk.crit), opts)
 		"bolt":
-			bolt(pid, dir, float(sk.range), float(sk.mult), float(sk.aoe), float(sk.crit), str(sk.fx), {"skill": true})
+			bolt(pid, dir, float(sk.range), float(sk.mult) * Rules.rank_power(p, id), float(sk.aoe), float(sk.crit), str(sk.fx), _skill_opts(sk))
 		"multi":
 			var n := int(sk.count)
 			for i in n:
 				var a := (i - (n - 1) / 2.0) * float(sk.spread)
-				bolt(pid, dir.rotated(a), float(sk.range), float(sk.mult), 0.0, 0.0, str(sk.fx), {"skill": true})
+				bolt(pid, dir.rotated(a), float(sk.range), float(sk.mult) * Rules.rank_power(p, id), 0.0, 0.0, str(sk.fx), _skill_opts(sk))
 		"heal":
 			host.talents.phoenix(pid, float(sk.get("radius", 120.0)))
-			var amount := int((float(sk.base) + Rules.stat(p, "spi") * float(sk.spi)) * (1.0 + Rules.stat(p, "spi") * 0.04) * host.gifts.factor(pid, "heal"))
+			var amount := int((float(sk.base) + Rules.stat(p, "spi") * float(sk.spi)) * (1.0 + Rules.stat(p, "spi") * 0.04) * host.gifts.factor(pid, "heal") * Rules.rank_power(p, id))
 			var target := "allies" if Gifts.has_flag(p, "heal_splash") else str(sk.target)
 			match target:
 				"self":

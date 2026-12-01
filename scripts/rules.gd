@@ -1,6 +1,7 @@
 extends Node
 
 const Gifts := preload("res://scripts/gifts.gd")
+const SkillBook := preload("res://scripts/skill_book.gd")
 ## Правила развития героя: характеристики, расы, классы, умения, ресурсы (мана / ярость / энергия),
 ## штраф за чужую экипировку. Хост считает по этим формулам; клиент — только показывает.
 
@@ -87,7 +88,7 @@ const CLASSES := {
 #   buff   — усиление: buff (имя), dur, allies (радиус; 0 — только себе)
 #   blink  — перенос вперёд
 # icon — клетка в листе Shikashi (ряд 3 — «особые приёмы»), cost — расход ресурса класса.
-const SKILLS := {
+const BASE_SKILLS := {
 	# воин
 	"smash": {"name": "Сокрушение", "icon": Vector2i(11, 3), "cd": 6.0, "cost": 15, "kind": "strike",
 		"off": 28.0, "r": 30.0, "mult": 2.5, "crit": 0.1, "desc": "Мощный удар вперёд: 250% урона"},
@@ -193,8 +194,20 @@ func class_of(p: Dictionary) -> Dictionary:
 	return CLASSES[class_id(p)]
 
 
+## Все умения: основные + замены из книги умений (skill_book.gd).
+var SKILLS: Dictionary = BASE_SKILLS.merged(SkillBook.ALT)
+
+
+## Что стоит в 4 слотах героя: выбранный вариант (p.loadout) или основной.
 func class_skills(p: Dictionary) -> Array:
-	var native: Array = class_of(p).skills
+	var opts: Array = SkillBook.OPTIONS.get(class_id(p), [])
+	var chosen: Array = p.get("loadout", [])
+	var native: Array = []
+	for i in opts.size():
+		var pick := str(chosen[i]) if i < chosen.size() else ""
+		native.append(pick if pick in opts[i] else opts[i][0])
+	if native.is_empty():
+		native = class_of(p).skills
 	var extra := str(p.get("cross_skill", ""))
 	if Gifts.has_flag(p, "cross_skill") and SKILLS.has(extra) and extra not in native:
 		return native + [extra]
@@ -376,6 +389,28 @@ func res_regen(p: Dictionary, mana_factor: float = -1.0) -> float:
 
 func skill_cost(p: Dictionary, id: String) -> int:
 	return int(ceil(float(SKILLS[id].get("cost", 0)) * (1.3 if heavy_caster(p) else 1.0) * (Gifts.factor(p, "mana_cost") if res_kind(p) == "mana" else 1.0)))
+
+
+## Ранг умения (1–5) по числу применений; сила +10% за ранг, перезарядка −5%.
+func skill_rank(p: Dictionary, id: String) -> int:
+	return SkillBook.rank(int(p.get("skill_uses", {}).get(id, 0)))
+
+
+func rank_power(p: Dictionary, id: String) -> float:
+	return 1.0 + SkillBook.RANK_POWER * (skill_rank(p, id) - 1)
+
+
+func rank_cd(p: Dictionary, id: String) -> float:
+	return 1.0 - SkillBook.RANK_CD * (skill_rank(p, id) - 1)
+
+
+## Слот (0–3), в котором стоит умение у класса героя; -1 — не из его класса.
+func skill_slot(p: Dictionary, id: String) -> int:
+	var opts: Array = SkillBook.OPTIONS.get(class_id(p), [])
+	for i in opts.size():
+		if id in opts[i]:
+			return i
+	return -1
 
 
 func skill_unlocked(p: Dictionary, id: String) -> bool:

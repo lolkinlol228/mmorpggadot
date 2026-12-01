@@ -142,6 +142,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				game.get_viewport().set_input_as_handled()
 			KEY_ESCAPE:
 				game.ui.close_panels()
+			KEY_K:
+				game.ui.skillwin.toggle()
 			KEY_F1:
 				game.ui.admin.toggle()
 			KEY_F9:

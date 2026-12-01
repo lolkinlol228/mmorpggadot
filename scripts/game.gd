@@ -336,6 +336,11 @@ func adventure(op: String, arg: String = "") -> void:
 	client_adventure.adventure(op, arg)
 
 @rpc("any_peer", "call_remote", "reliable")
+func h_loadout(slot: int, id: String) -> void:
+	if host:
+		host.skills.set_loadout(slot, id)
+
+@rpc("any_peer", "call_remote", "reliable")
 func h_admin(op: String, a: Dictionary) -> void:
 	if host:
 		host.admin.handle(op, a)
