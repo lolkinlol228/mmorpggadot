@@ -32,6 +32,7 @@ var lvl_label: Label
 var xp_fill: ColorRect
 var res_fill: ColorRect
 var res_text: Label
+var res_icon: TextureRect
 var st_text: Label
 var xp_text: Label
 
@@ -92,37 +93,18 @@ func _build_portrait() -> void:
 	shield_fill.position = Vector2(2, 2)
 	shield_fill.size = Vector2(0, 1)
 	bar.add_child(shield_fill)
-	var res_bg := ColorRect.new()                      # ресурс класса: мана / ярость / энергия
-	res_bg.color = Color(0.05, 0.05, 0.07, 0.9)
-	res_bg.custom_minimum_size = Vector2(110, 9)
-	v.add_child(res_bg)
-	res_fill = ColorRect.new()
-	res_fill.size = Vector2(0, 9)
-	res_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	res_bg.add_child(res_fill)
-	res_text = _bar_text(res_bg)                       # подпись прямо на полоске: «Ярость 23 / 100»
-	var st_bg := ColorRect.new()                       # выносливость: бег и рывок
-	st_bg.color = Color(0.05, 0.05, 0.07, 0.9)
-	st_bg.custom_minimum_size = Vector2(110, 9)
-	st_bg.tooltip_text = "Выносливость: тратится на бег (Shift), рывок (Пробел) и парирование (ПКМ / F)"
-	v.add_child(st_bg)
-	st_fill = ColorRect.new()
-	st_fill.color = Color(0.85, 0.8, 0.3)
-	st_fill.size = Vector2(110, 9)
-	st_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	st_bg.add_child(st_fill)
-	st_text = _bar_text(st_bg)
-	var xp_bg := ColorRect.new()                       # опыт до следующего уровня
-	xp_bg.color = Color(0.05, 0.05, 0.07, 0.9)
-	xp_bg.custom_minimum_size = Vector2(110, 9)
-	xp_bg.tooltip_text = "Опыт до следующего уровня. Новый уровень — очки характеристик (C) и новые умения (K)"
-	v.add_child(xp_bg)
-	xp_fill = ColorRect.new()
-	xp_fill.color = Color(0.5, 0.6, 1.0)
-	xp_fill.size = Vector2(0, 9)
-	xp_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	xp_bg.add_child(xp_fill)
-	xp_text = _bar_text(xp_bg)
+	var rr := _stat_row(v, Vector2i(11, 3))            # ресурс класса: мана / ярость / энергия
+	res_fill = rr[0]
+	res_text = rr[1]
+	res_icon = rr[2]
+	var sr := _stat_row(v, Vector2i(13, 3), Color(0.85, 0.8, 0.3))     # выносливость: бег, рывок, парирование
+	st_fill = sr[0]
+	st_text = sr[1]
+	sr[3].tooltip_text = "Выносливость: тратится на бег (Shift), рывок (Пробел) и парирование (ПКМ / F)"
+	var xr := _stat_row(v, Vector2i(0, 21), Color(0.5, 0.6, 1.0))      # опыт до следующего уровня
+	xp_fill = xr[0]
+	xp_text = xr[1]
+	xr[3].tooltip_text = "Опыт до следующего уровня. Новый уровень — очки характеристик (C) и новые умения (K)"
 	var lvl_bg := ColorRect.new()                     # значок уровня в углу портрета, на тёмной подложке
 	lvl_bg.color = Color(0.06, 0.05, 0.08, 0.92)
 	lvl_bg.position = Vector2(2, 29)
@@ -290,34 +272,58 @@ func _build_death() -> void:
 
 # ---------- обновление ----------
 
-## Подпись поверх тонкой полоски: белый текст с тенью, по центру.
-func _bar_text(bar: Control) -> Label:
-	var l := Kit.label("", 9, Color.WHITE)
-	l.position = Vector2(0, -3)
-	l.size = Vector2(110, 9)
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	l.add_theme_constant_override("shadow_offset_y", 1)
-	l.add_theme_color_override("font_shadow_color", Color.BLACK)
-	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	bar.add_child(l)
-	return l
+const ROW_BAR := 72.0               # ширина полоски в строке (значок + полоска + число)
+
+
+## Строка показателя: значок, полоска в такой же рамке, как здоровье, и число справа в своей колонке.
+## Возвращает [заливка, число, значок, строка].
+func _stat_row(parent: Control, icon_cell: Vector2i, color: Color = Color.WHITE) -> Array:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 3)
+	row.mouse_filter = Control.MOUSE_FILTER_PASS
+	parent.add_child(row)
+	var ic := Kit.icon(icon_cell, 10)
+	row.add_child(ic)
+	var frame := NinePatchRect.new()
+	frame.texture = Kit.tex("bar_frame")
+	frame.patch_margin_left = 4
+	frame.patch_margin_right = 4
+	frame.patch_margin_top = 3
+	frame.patch_margin_bottom = 3
+	frame.custom_minimum_size = Vector2(ROW_BAR, 10)
+	frame.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(frame)
+	var fill := ColorRect.new()
+	fill.color = color
+	fill.position = Vector2(2, 3)
+	fill.size = Vector2(ROW_BAR - 4, 4)
+	fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	frame.add_child(fill)
+	var num := Kit.label("", 9, Kit.TEXT)
+	num.custom_minimum_size = Vector2(34, 0)
+	num.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	num.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(num)
+	return [fill, num, ic, row]
 
 
 func set_stamina(ratio: float) -> void:
-	st_fill.size.x = 110.0 * clampf(ratio, 0.0, 1.0)
-	st_text.text = "Выносливость %d" % roundi(ratio * 100.0)
+	st_fill.size.x = (ROW_BAR - 4) * clampf(ratio, 0.0, 1.0)
+	st_text.text = "%d%%" % roundi(ratio * 100.0)
 	st_fill.color = Color(0.85, 0.8, 0.3) if ratio > 0.3 else Color(0.9, 0.45, 0.25)
 
 
 func set_res(me: Dictionary) -> void:
 	var kind := Rules.res_kind(me)
 	res_fill.color = Rules.RES_COLORS[kind]
-	res_fill.size.x = 110.0 * clampf(float(me.get("res", 0)) / maxf(1.0, float(me.get("res_max", 100))), 0.0, 1.0)
-	res_fill.get_parent().tooltip_text = "%s %d / %d — тратится на умения класса (1–4)%s" % [Rules.RES_NAMES[kind],
+	res_fill.size.x = (ROW_BAR - 4) * clampf(float(me.get("res", 0)) / maxf(1.0, float(me.get("res_max", 100))), 0.0, 1.0)
+	res_icon.texture = Items.icon_at({"rage": Vector2i(11, 3), "mana": Vector2i(1, 9), "energy": Vector2i(3, 9)}.get(kind, Vector2i(11, 3)))
+	res_fill.get_parent().get_parent().tooltip_text = "%s %d / %d — тратится на умения класса (1–4)%s" % [Rules.RES_NAMES[kind],
 		int(me.get("res", 0)), int(me.get("res_max", 100)),
 		{"rage": ". Копится от ударов и полученного урона", "mana": ". Восстанавливается сама", "energy": ". Быстро восстанавливается"}.get(kind, "")]
 	skills.set_res(float(me.get("res", 0)))
-	res_text.text = "%s %d / %d" % [Rules.RES_NAMES[kind], int(me.get("res", 0)), int(me.get("res_max", 100))]
+	res_text.text = "%d/%d" % [int(me.get("res", 0)), int(me.get("res_max", 100))]
 
 
 func refresh(me: Dictionary) -> void:
@@ -341,8 +347,10 @@ func refresh(me: Dictionary) -> void:
 	var lvl := int(me.get("level", 1))
 	lvl_label.text = str(lvl) + ("+" if int(me.get("points", 0)) > 0 else "")
 	lvl_label.add_theme_color_override("font_color", Kit.GOLD if int(me.get("points", 0)) > 0 else Color.WHITE)
-	xp_fill.size.x = 110.0 * clampf(float(me.get("xp", 0)) / Rules.xp_to_next(lvl), 0.0, 1.0)
-	xp_text.text = "Опыт %d / %d" % [int(me.get("xp", 0)), Rules.xp_to_next(lvl)]
+	xp_fill.size.x = (ROW_BAR - 4) * clampf(float(me.get("xp", 0)) / Rules.xp_to_next(lvl), 0.0, 1.0)
+	xp_text.text = "%d%%" % floori(100.0 * float(me.get("xp", 0)) / Rules.xp_to_next(lvl))
+	xp_text.get_parent().tooltip_text = "Опыт %d / %d до %d уровня. Новый уровень — очки характеристик (C) и новые умения (K)" % [
+		int(me.get("xp", 0)), Rules.xp_to_next(lvl), lvl + 1]
 	skills.sync(me)
 	set_res(me)
 
