@@ -115,7 +115,20 @@ func provoked(e: Dictionary, pid: int) -> void:
 
 func aggro_range(e: Dictionary, base: float) -> float:
 	var r := base if e.kind in ["golem", "warden"] else minf(base, AGGRO_MAX)
-	return r * (1.5 if int(e.get("alert_until", 0)) > now() else 1.0)
+	return r * (2.2 if int(e.get("alert_until", 0)) > now() else 1.0)   # ударенный зверь гонится далеко
+
+
+## Без цели и без тревоги зверь залечивает раны (15% в секунду): «ткнул и убежал» не работает.
+func regen(e: Dictionary, delta: float) -> void:
+	if int(e.hp) >= int(e.max_hp) or int(e.get("alert_until", 0)) > now() or e.kind in ["shell", "ringer", "warden"]:
+		return
+	e._regen = float(e.get("_regen", 0.0)) + float(e.max_hp) * 0.15 * delta
+	if e._regen >= 1.0:
+		e.hp = mini(int(e.max_hp), int(e.hp) + int(e._regen))
+		e._regen = fmod(e._regen, 1.0)
+		if now() - int(e.get("_regen_sent", 0)) > 400:
+			e._regen_sent = now()
+			host._all("c_enemy_hit", [e.id, e.hp, 0, false])
 
 
 ## Враг бросил погоню (поводок) — не берёт цели, пока не вернётся домой.

@@ -25,7 +25,7 @@ func populate(sorted_parent: Node2D, shadow_parent: Node2D) -> void:
 		var s := Sprite2D.new()
 		s.texture = tex
 		s.centered = false
-		var pad := 0 if kind in NO_PAD else PAD
+		var pad := 0 if kind in NO_PAD or kind.begins_with("mine_wall") else PAD   # перемычки шахты — без запаса снизу
 		s.offset = Vector2(-tex.get_width() / 2.0, -tex.get_height() + pad)
 		s.position = Vector2(p.x, p.y)
 		if kind in SWAY:

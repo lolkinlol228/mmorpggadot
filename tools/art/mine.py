@@ -64,7 +64,56 @@ def paint(img, mask, col, k=1.0):
 
 
 def ground():
-    """Утоптанная порода: тёплый серо-бурый тон, крупные пятна, мелкая крошка, трещины."""
+    """Пол выработки: неровные каменные плиты с тёмными швами, грязь в стыках, крошка и трещины.
+    Плиты освещены сверху-слева: верхняя кромка светлее, нижняя темнее (объём, как у мостовой в городе)."""
+    # неровные плиты: разбиение Вороного по сетке со смещёнными центрами (не «кирпичная стена»)
+    cell = 26
+    rng0 = np.random.default_rng(17)
+    gw, gh = W // cell + 3, H // cell + 3
+    jit = rng0.random((gh, gw, 2)) * cell * 0.8 + cell * 0.1
+    ci, cj = YY // cell, XX // cell
+    d1 = np.full((H, W), 1e9)
+    d2 = np.full((H, W), 1e9)
+    owner = np.zeros((H, W), int)
+    for di in (-1, 0, 1):
+        for dj in (-1, 0, 1):
+            gi, gj = np.clip(ci + di + 1, 0, gh - 1), np.clip(cj + dj + 1, 0, gw - 1)
+            px = (gj - 1) * cell + jit[gi, gj, 0]
+            py = (gi - 1) * cell + jit[gi, gj, 1]
+            d = np.hypot((XX - px), (YY - py) * 1.25)         # плиты чуть сплюснуты — вид сверху под углом
+            closer = d < d1
+            d2 = np.where(closer, d1, np.minimum(d2, d))
+            owner = np.where(closer, gi * gw + gj, owner)
+            d1 = np.where(closer, d, d1)
+    edge = d2 - d1
+    tone = ((owner * 2654435761) % 997) / 997.0               # у каждой плиты свой оттенок
+    img = np.array([72, 66, 62], float)[None, None, :] + (tone[..., None] - 0.5) * 16 + (N2[..., None] - 0.5) * 12
+    seam = edge < 1.6
+    img[seam] = (42, 38, 37)
+    lit = (edge >= 1.6) & (edge < 3.2) & (np.roll(edge, 2, 0) < 1.6)   # свет на северной кромке плиты
+    img[lit] += 12
+    shade_ = (edge >= 1.6) & (edge < 3.0) & (np.roll(edge, -2, 0) < 1.6)
+    img[shade_] -= 10
+    img[seam & (N2 > 0.55)] = (52, 54, 44)                    # грязь и мох в швах
+    dirt = N1 > 0.63                                          # участки утоптанной земли поверх плит
+    img[dirt] = img[dirt] * 0.4 + np.array([66, 58, 50]) * 0.6
+    rng = np.random.default_rng(6)
+    for _ in range(90):                                       # трещины по плитам
+        x, y = rng.integers(20, W - 20), rng.integers(40, H - 20)
+        for _ in range(rng.integers(5, 12)):
+            x = int(np.clip(x + rng.integers(-1, 2), 0, W - 1))
+            y = int(np.clip(y + rng.integers(0, 2), 0, H - 1))
+            img[y, x] = (38, 34, 34)
+    for _ in range(900):                                      # каменная крошка с бликом
+        x, y = rng.integers(0, W - 2), rng.integers(0, H - 2)
+        c = rng.integers(96, 124)
+        img[y, x] = (c, c - 6, c - 12)
+        img[y + 1, x] = (40, 36, 34)
+    return img
+
+
+def _old_ground():
+    """Утоптанная порода (прежний пол, не используется)."""
     n = N1 * 0.55 + N2 * 0.3 + N3 * 0.15
     pal = [np.array(c, float) for c in [(56, 50, 48), (66, 60, 56), (76, 70, 64), (86, 80, 72)]]
     band = np.clip((n * 4.4 - 0.9).astype(int), 0, 3)
@@ -210,19 +259,56 @@ def walls(img):
         timber(img, x + 46, 8, TOP_FACE + 2)
         img[6:10, x - 2:x + 53] = (118, 86, 56)
         img[9, x - 2:x + 53] = (66, 46, 32)
-    for wx, wy, ww, wh in WALLS:                              # перемычки между выработками
+    for wx, wy, ww, wh in WALLS:                              # под перемычками — тень на полу; сами стены — спрайты
         ax, ay = int(wx - X0), int(wy - Y0)
         bx, by = ax + int(ww), ay + int(wh)
-        m = rock_mask(ax, ay, bx, by, int(wx + wy), grow=6)
-        rock(img, m, int(wx) + 3)
-        if by < H - 12:                                       # торец над проёмом: откос с крепью и фонарём
-            fy = by - 12
-            fm = m & (YY >= fy) & (YY <= by + 4)
-            img[fm] = np.array([72, 68, 72]) + noise(W, H, 3, ay)[fm][:, None] * 30
-            timber(img, ax - 6, fy - 4, by + 8)
-            timber(img, bx + 1, fy - 4, by + 8)
-        if ay > Y0 - Y0 + 12:                                 # нижний сегмент: верхний торец светлее
-            paint(img, m & (YY < ay + 3) & (YY > ay - 6), (98, 94, 100), 0.6)
+        sh = (XX >= ax - 2) & (XX <= bx + 10) & (YY >= ay) & (YY <= by + 7)
+        img[sh] *= 0.6
+
+
+WALL_H = 28                       # высота перемычки: на столько верх скалы поднят над полом
+
+
+def wall_sprite(wx, wy, ww, wh, seed):
+    """Перемычка в 2.5D: верх скалы с камнями, левая кромка в свете, правая в тени, внизу передний
+    откос с пластами породы и деревянной крепью. Основание спрайта — южный край стены (для y-сортировки)."""
+    w, h = int(ww) + 10, int(wh) + WALL_H
+    im = np.zeros((h, w, 4), float)
+    yy, xx = np.mgrid[0:h, 0:w]
+    rng = np.random.default_rng(seed)
+    n = rng.random((h // 3 + 2, w // 3 + 2))
+    n = np.asarray(Image.fromarray((n * 255).astype(np.uint8)).resize((w // 3 * 3 + 6, h // 3 * 3 + 6), Image.BILINEAR),
+                   float)[:h, :w] / 255
+    jag = (rng.random(h) * 3).astype(int)
+    left = 4 - jag[:, None] // 2
+    right = 4 + int(ww) + jag[:, None] // 2
+    body = (xx >= left) & (xx <= right)
+    top = body & (yy < int(wh))                                # верх скалы
+    face = body & (yy >= int(wh))                              # передний откос
+    pal = np.array([[46, 44, 52], [60, 57, 64], [76, 72, 80], [94, 90, 98]], float)
+    band = np.clip(((n - 0.2) * 5).astype(int), 0, 3)
+    for i in range(4):
+        im[top & (band == i), :3] = pal[i]
+    im[top & (xx <= left + 1), :3] = (114, 110, 118)           # левая кромка в свете
+    im[top & (xx >= right - 1), :3] = (32, 30, 36)             # правая в тени
+    im[top & (n > 0.82), :3] = (106, 102, 110)                 # выпуклые камни
+    im[top & (np.roll(n, -1, 0) > 0.82) & (n <= 0.82), :3] = (36, 34, 40)
+    im[face, :3] = np.array([64, 58, 60]) + n[face][:, None] * 28
+    im[face & ((yy + (n * 6).astype(int)) % 6 == 0), :3] = (44, 40, 44)   # пласты породы
+    im[face & (yy == int(wh)), :3] = (120, 114, 120)           # освещённая кромка откоса
+    im[face & (yy >= h - 3), :3] *= 0.7
+    lft, rgt = int(left.min()) + 1, int(right.max()) - 4
+    for x0 in (lft, rgt):                                      # крепь: стойки и верхняк
+        im[int(wh) + 3:h, x0:x0 + 4, :3] = (104, 74, 48)
+        im[int(wh) + 3:h, x0 + 3, :3] = (64, 44, 30)
+        im[int(wh) + 3:h, x0, :3] = (134, 98, 64)
+    im[int(wh) + 1:int(wh) + 4, lft:rgt + 4, :3] = (118, 86, 56)
+    im[int(wh) + 3, lft:rgt + 4, :3] = (66, 46, 32)
+    im[body, 3] = 255
+    a = im[..., 3] > 0                                         # тёмная обводка, как у остальных спрайтов
+    edge = ~a & (np.roll(a, 1, 0) | np.roll(a, -1, 0) | np.roll(a, 1, 1) | np.roll(a, -1, 1))
+    im[edge] = (24, 22, 28, 255)
+    return Image.fromarray(im.clip(0, 255).astype(np.uint8), "RGBA")
 
 
 def light(img):
@@ -282,8 +368,13 @@ def main():
     g.alpha_composite(gate(False), (0, 0))
     g.alpha_composite(gate(True), (44, 0))
     g.save(OUT / "mine_gate.png")
+    props_dir = ROOT / "assets" / "custom" / "props"
+    wall_props = []
+    for i, (wx, wy, ww, wh) in enumerate(WALLS):              # объёмные перемычки — спрайты с y-сортировкой
+        wall_sprite(wx, wy, ww, wh, 70 + i).save(props_dir / f"mine_wall{i}.png")
+        wall_props.append({"k": f"mine_wall{i}", "x": int(wx + ww / 2), "y": int(wy + wh), "r": 0})
     meta = {"top_face": TOP_FACE, "lights": [[x, y, r] for x, y, r in LIGHTS],
-            "props": [{"k": k, "x": x, "y": y, "r": r} for k, x, y, r in PROPS]}
+            "props": [{"k": k, "x": x, "y": y, "r": r} for k, x, y, r in PROPS] + wall_props}
     (OUT / "mine.json").write_text(json.dumps(meta), encoding="utf-8")
     if "--preview" in sys.argv:
         path = sys.argv[sys.argv.index("--preview") + 1]

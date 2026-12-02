@@ -13,15 +13,19 @@ static func is_vein(id: String) -> bool:
 	return World.nodes.has(id) and str(World.nodes[id].sprite).begins_with("vein_")
 
 
-## Все жилы — на случайные места (при запуске мира).
+## Жилы стоят на своих местах у скал (как в раскладке мира) и после выработки вырастают там же:
+## руда не появляется где попало посреди леса и не перекрывает тропы.
 func shuffle_all() -> void:
-	for id in World.nodes:
-		if is_vein(id):
-			relocate(id, false)
+	pass
 
 
-## Переносит жилу на новое случайное место её локации и возвращает его.
-func relocate(id: String, avoid_players := true) -> Vector2:
+func relocate(id: String, _avoid_players := true) -> Vector2:
+	var n: Dictionary = World.nodes[id]
+	return Vector2(n.x, n.y)
+
+
+## Старое поведение (переезд на случайное место локации) — не используется.
+func _relocate_random(id: String, avoid_players := true) -> Vector2:
 	var n: Dictionary = World.nodes[id]
 	var here := Vector2(n.x, n.y)
 	var spots: Array = World.zones.get("vein_spots", {}).get(World.region_at(here), [])

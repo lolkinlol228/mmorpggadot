@@ -31,6 +31,9 @@ var skills                   # панель умений
 var lvl_label: Label
 var xp_fill: ColorRect
 var res_fill: ColorRect
+var res_text: Label
+var st_text: Label
+var xp_text: Label
 
 
 func build() -> void:
@@ -91,32 +94,35 @@ func _build_portrait() -> void:
 	bar.add_child(shield_fill)
 	var res_bg := ColorRect.new()                      # ресурс класса: мана / ярость / энергия
 	res_bg.color = Color(0.05, 0.05, 0.07, 0.9)
-	res_bg.custom_minimum_size = Vector2(110, 4)
+	res_bg.custom_minimum_size = Vector2(110, 9)
 	v.add_child(res_bg)
 	res_fill = ColorRect.new()
-	res_fill.size = Vector2(0, 4)
+	res_fill.size = Vector2(0, 9)
 	res_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	res_bg.add_child(res_fill)
+	res_text = _bar_text(res_bg)                       # подпись прямо на полоске: «Ярость 23 / 100»
 	var st_bg := ColorRect.new()                       # выносливость: бег и рывок
 	st_bg.color = Color(0.05, 0.05, 0.07, 0.9)
-	st_bg.custom_minimum_size = Vector2(110, 4)
+	st_bg.custom_minimum_size = Vector2(110, 9)
 	st_bg.tooltip_text = "Выносливость: тратится на бег (Shift), рывок (Пробел) и парирование (ПКМ / F)"
 	v.add_child(st_bg)
 	st_fill = ColorRect.new()
 	st_fill.color = Color(0.85, 0.8, 0.3)
-	st_fill.size = Vector2(110, 4)
+	st_fill.size = Vector2(110, 9)
 	st_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	st_bg.add_child(st_fill)
+	st_text = _bar_text(st_bg)
 	var xp_bg := ColorRect.new()                       # опыт до следующего уровня
 	xp_bg.color = Color(0.05, 0.05, 0.07, 0.9)
-	xp_bg.custom_minimum_size = Vector2(110, 3)
+	xp_bg.custom_minimum_size = Vector2(110, 9)
 	xp_bg.tooltip_text = "Опыт до следующего уровня. Новый уровень — очки характеристик (C) и новые умения (K)"
 	v.add_child(xp_bg)
 	xp_fill = ColorRect.new()
 	xp_fill.color = Color(0.5, 0.6, 1.0)
-	xp_fill.size = Vector2(0, 3)
+	xp_fill.size = Vector2(0, 9)
 	xp_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	xp_bg.add_child(xp_fill)
+	xp_text = _bar_text(xp_bg)
 	var lvl_bg := ColorRect.new()                     # значок уровня в углу портрета, на тёмной подложке
 	lvl_bg.color = Color(0.06, 0.05, 0.08, 0.92)
 	lvl_bg.position = Vector2(2, 29)
@@ -284,8 +290,22 @@ func _build_death() -> void:
 
 # ---------- обновление ----------
 
+## Подпись поверх тонкой полоски: белый текст с тенью, по центру.
+func _bar_text(bar: Control) -> Label:
+	var l := Kit.label("", 9, Color.WHITE)
+	l.position = Vector2(0, -3)
+	l.size = Vector2(110, 9)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.add_theme_constant_override("shadow_offset_y", 1)
+	l.add_theme_color_override("font_shadow_color", Color.BLACK)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bar.add_child(l)
+	return l
+
+
 func set_stamina(ratio: float) -> void:
 	st_fill.size.x = 110.0 * clampf(ratio, 0.0, 1.0)
+	st_text.text = "Выносливость %d" % roundi(ratio * 100.0)
 	st_fill.color = Color(0.85, 0.8, 0.3) if ratio > 0.3 else Color(0.9, 0.45, 0.25)
 
 
@@ -297,6 +317,7 @@ func set_res(me: Dictionary) -> void:
 		int(me.get("res", 0)), int(me.get("res_max", 100)),
 		{"rage": ". Копится от ударов и полученного урона", "mana": ". Восстанавливается сама", "energy": ". Быстро восстанавливается"}.get(kind, "")]
 	skills.set_res(float(me.get("res", 0)))
+	res_text.text = "%s %d / %d" % [Rules.RES_NAMES[kind], int(me.get("res", 0)), int(me.get("res_max", 100))]
 
 
 func refresh(me: Dictionary) -> void:
@@ -321,6 +342,7 @@ func refresh(me: Dictionary) -> void:
 	lvl_label.text = str(lvl) + ("+" if int(me.get("points", 0)) > 0 else "")
 	lvl_label.add_theme_color_override("font_color", Kit.GOLD if int(me.get("points", 0)) > 0 else Color.WHITE)
 	xp_fill.size.x = 110.0 * clampf(float(me.get("xp", 0)) / Rules.xp_to_next(lvl), 0.0, 1.0)
+	xp_text.text = "Опыт %d / %d" % [int(me.get("xp", 0)), Rules.xp_to_next(lvl)]
 	skills.sync(me)
 	set_res(me)
 

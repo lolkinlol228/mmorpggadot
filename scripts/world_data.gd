@@ -43,12 +43,15 @@ func _ready() -> void:
 		exits.append({"id": e.id, "region": e.region, "rect": Rect2(e.rect[0], e.rect[1], e.rect[2], e.rect[3]),
 			"to": Vector2.ZERO if locked else Vector2(e.to[0], e.to[1]), "label": e.label, "side": e.side, "locked": locked})
 	var flax := 0
+	veins.clear()
 	for n in zones.get("nodes", []):
 		if str(n.get("sprite", "")) == "flax":                 # льна было 71 куст — поле обесценивалось; оставляем каждый третий
 			flax += 1
 			if flax % 3 != 0:
 				continue
 		nodes[n.id] = n
+		if str(n.get("sprite", "")).begins_with("vein_"):
+			veins.append(Vector2(n.x, n.y))
 	var sites := preload("res://scripts/adventure_sites.gd")
 	zones.interact.append({"kind": "market", "x": 1100, "y": 1010, "h": 22, "label": "Рынок"})
 	zones.interact.append({"kind": "market", "x": sites.CAMPS.east.x + 30, "y": sites.CAMPS.east.y, "h": 22, "label": "Рынок"})
@@ -68,7 +71,8 @@ func _ready() -> void:
 		mine_top = Sites.MINE.position.y + float(mine.top_face)
 		for p in mine.props:
 			props.append({"k": p.k, "x": p.x, "y": p.y})
-			add_circle(Vector2(p.x, p.y - 4), float(p.r))
+			if float(p.r) > 0.0:                                # у перемычек столкновение задаёт MINE_WALLS
+				add_circle(Vector2(p.x, p.y - 4), float(p.r))
 
 
 func update_mine(p: Dictionary) -> void:
@@ -91,6 +95,9 @@ func add_circle(p: Vector2, r: float) -> void:
 	_add(Rect2(p.x - r, p.y - r, r * 2, r * 2), ["c", Vector3(p.x, p.y, r)])
 
 
+var veins: Array = []          # позиции рудных жил — для столкновений (жилы стоят на своих местах)
+
+
 func blocked(p: Vector2, r: float) -> bool:
 	if Sites.MINE.has_point(p):
 		for wall: Rect2 in Sites.MINE_WALLS:
@@ -104,6 +111,9 @@ func blocked(p: Vector2, r: float) -> bool:
 	var region := region_at(p)
 	if region == "" or not regions[region].rect.grow(-maxf(8.0, r)).has_point(p):
 		return true                                     # за краем локации — пустота
+	for v in veins:                                     # рудные жилы твёрдые: сквозь камень не пройти
+		if p.distance_to(v) < 9.0 + r:
+			return true
 	return _hits_grid(p, r)
 
 

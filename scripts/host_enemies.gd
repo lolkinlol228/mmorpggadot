@@ -133,6 +133,7 @@ func _enemy_ai(delta: float) -> void:
 ## Без цели враг бродит у своего лагеря; ушёл дальше радиуса лагеря — возвращается по пути.
 ## Упёрся — сразу выбирает новое направление, а не трётся о дерево.
 func _wander(e: Dictionary, k: Dictionary, delta: float) -> void:
+	host.combat.regen(e, delta)                             # без цели — залечивает раны
 	var home: Vector2 = e.get("home", e.pos)
 	if e.pos.distance_to(home) > float(e.get("roam", 150.0)):
 		host._step(e, host.nav.dir(e, home, float(k.radius) * 0.5) * float(k.speed) * 0.6 * delta, k)
