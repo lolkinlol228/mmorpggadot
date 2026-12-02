@@ -427,6 +427,8 @@ func _apply_cmdline_args() -> void:
 		name_edit.text = args.name
 		if args.has("fresh") and OS.is_debug_build():          # тест: герой создаётся заново
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(Save._char_path(args.name)))
+	if args.has("port") and str(args.port).is_valid_int():      # тесты — на своём порту, не в мир игрока
+		port_edit.text = str(args.port)
 	if args.has("cls") and Rules.CLASSES.has(args.cls):
 		cls = args.cls
 		fate.cls = cls

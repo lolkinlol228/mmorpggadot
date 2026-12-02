@@ -13,7 +13,7 @@ const TABS := [["gear", "Снаряжение"], ["supplies", "Расходни�
 	["relics", "Реликвии"], ["misc", "Разбор"]]
 const HINTS := {
 	"gear": "Оружие и броня из материалов. Из лучших материалов вещь выходит выше уровнем и чаще редкой.",
-	"supplies": "Еда, свитки, книги и карты местности.",
+	"supplies": "Еда, свитки и книги. Карты местности рисует картограф Лина у колодца.",
 	"smelt": "Руда и уголь превращаются в слитки — из них куются оружие и инструменты.",
 	"tools": "Простой → железный (железо + берёза) → серебряный (серебро + сосна).",
 	"relics": "Трофеи с врагов → компонент → реликвия. Для реликвии нужен изученный рецепт.",
@@ -35,8 +35,8 @@ func build(p: Dictionary) -> void:
 	_tabs()
 	var hint := Kit.label(HINTS[tab], 9, Kit.DIM)
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	hint.custom_minimum_size = Vector2(300, 0)
-	owner.rows.add_child(hint)
+	hint.custom_minimum_size = Vector2(320, 0)
+	owner.head.add_child(hint)
 	match tab:
 		"gear": _gear(p, false)
 		"supplies": _gear(p, true)
@@ -48,7 +48,7 @@ func build(p: Dictionary) -> void:
 
 func _tabs() -> void:
 	var flow := HFlowContainer.new()
-	flow.custom_minimum_size = Vector2(300, 0)
+	flow.custom_minimum_size = Vector2(330, 0)
 	flow.add_theme_constant_override("h_separation", 2)
 	flow.add_theme_constant_override("v_separation", 2)
 	for t in TABS:
@@ -58,8 +58,7 @@ func _tabs() -> void:
 		if t[0] == tab:
 			b.add_theme_color_override("font_color", Kit.GOLD)
 		flow.add_child(b)
-	owner.rows.add_child(flow)
-	owner.rows.add_child(Kit.divider())
+	owner.head.add_child(flow)
 
 
 func _open(t: String) -> void:
@@ -240,15 +239,18 @@ func _misc(p: Dictionary) -> void:
 			card(icon_of("golem_shard"), ("✓ " if active else "") + str(forge.NAMES[key]), str(forge.DESC[key]),
 				[item_need(p, "golem_shard", 1)], [["Вковать", "forge", key, not active and shards > 0]])
 	var gear: Array = p.inv.filter(func(it): return Items.slot_of(it) in Items.SLOTS)
-	owner.rows.add_child(Kit.label("Разобрать на материалы", 9, Kit.GOLD))
+	owner.rows.add_child(Kit.label("Разобрать на материалы — выход идёт в мешок ресурсов", 9, Kit.GOLD))
 	if gear.is_empty():
 		owner.rows.add_child(Kit.label("в сумке нет вещей для разбора", 9, Kit.DIM))
+	else:
+		card(GatherTools.icon("hammer", 2), "Разобрать всё", "все вещи из сумки, кроме реликвий", [], [["Разобрать всё", "salvage", "*", true]])
 	for it in gear:
-		var buttons: Array = [["Разобрать", "salvage", it.uid, true]]
+		var y: Array = Professions.salvage_yield(it)
+		var buttons: Array = [["Разобрать", "salvage", it.uid, not Items.is_relic(it)]]
 		if Items.slot_of(it) == "weapon" and not it.get("socketed", false) and int(stock.get("gem", 0)) > 0:
 			buttons.append(["Самоцвет", "make", "gem:" + str(it.uid), true])
-		card(Items.icon(it), Items.display_name(it), "%s · ур. %d" % [Items.RARITY_NAMES[int(it.rarity)], int(it.get("lvl", 1))], [], buttons,
-			Items.color(it))
+		card(Items.icon(it), Items.display_name(it), "%s · ур. %d · даст: %s ×%d" % [Items.RARITY_NAMES[int(it.rarity)],
+			int(it.get("lvl", 1)), Professions.NAMES[y[0]], int(y[1])], [], buttons, Items.color(it))
 	if Gifts.has_flag(p, "transmute"):
 		owner.rows.add_child(Kit.label("Преобразование (дар)", 9, Kit.GOLD))
 		for key in stock:

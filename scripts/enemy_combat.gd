@@ -8,9 +8,11 @@ extends RefCounted
 ## - Стая: ударил одного — поднимаются все из его лагеря рядом. Раненые волки и кабаны отступают.
 ## - Поводок: далеко от своего лагеря враг бросает погоню, уходит домой и лечится.
 
-const LEVELS := {"slime": 1, "wasp": 2, "boar": 3, "wolf": 4, "spider": 5, "bear": 6, "bat": 6, "undead": 7, "golem": 9}
+# уровни по зонам: Тихие луга (у города) 1–4 — для новичков, Волчий лес 5–8, Пещера эха 9–10, голем 12
+const LEVELS := {"slime": 1, "wasp": 2, "boar": 4, "wolf": 6, "spider": 6, "bear": 8, "bat": 9, "undead": 10, "golem": 12}
 const HP_PER_LEVEL := 0.30          # здоровье врага +30% за уровень сверх первого
-const DMG_PER_LEVEL := 0.16         # урон +16% за уровень
+const DMG_PER_LEVEL := 0.20         # урон +20% за уровень
+const DMG_BASE := 1.5               # звери бьют ощутимо: слизень 1 ур. ~8, волк 6 ур. ~30 (было: урон почти съедала броня)
 const HP_BASE := 2.2                # все обычные враги крепче, чем были (кроме боссов шахты — у них своя механика)
 const XP_PER_LEVEL := 0.25
 const GREY_GAP := 4                 # враг на 4+ уровня слабее героя — почти без опыта
@@ -20,6 +22,7 @@ const WINDUP := {"slime": 0.55, "wasp": 0.35, "boar": 0.65, "wolf": 0.4, "spider
 # [шанс уклониться, шанс блока, доля урона в блоке]
 const EVADE := {"wolf": [0.15, 0.0, 1.0], "boar": [0.0, 0.25, 0.35], "spider": [0.12, 0.0, 1.0], "bat": [0.22, 0.0, 1.0],
 	"wasp": [0.18, 0.0, 1.0], "bear": [0.0, 0.2, 0.4], "undead": [0.08, 0.1, 0.5], "golem": [0.0, 0.15, 0.5]}
+const LUNGE := {"wolf": 34.0, "bear": 26.0, "slime": 24.0, "spider": 20.0, "undead": 18.0, "wasp": 22.0, "bat": 22.0}   # дотягивается выпадом
 const FLEE := ["wolf", "boar", "spider"]   # уходят при малом здоровье, потом возвращаются
 const PACK_RADIUS := 260.0
 const LEASH := 520.0                # дальше этого от дома погоня бросается
@@ -59,7 +62,7 @@ func _scale_hp(e: Dictionary) -> void:
 
 
 func dmg_mult(e: Dictionary) -> float:
-	return 1.0 + DMG_PER_LEVEL * (int(e.get("level", 1)) - 1)
+	return DMG_BASE * (1.0 + DMG_PER_LEVEL * (int(e.get("level", 1)) - 1))
 
 
 ## Опыт за врага с учётом его уровня и разницы с героем.
@@ -151,7 +154,7 @@ func tick(eid: int, pid: int, stats: Dictionary, delta: float, distance: float, 
 			e.cd = float(stats.cooldown)
 			e.charge = {"dir": (w.point - e.pos).normalized(), "until": now() + int(CHARGE_TIME * 1000.0)}
 			return true
-		if not w.ranged and e.pos.distance_to(p.pos) > reach + 10.0:
+		if not w.ranged and e.pos.distance_to(p.pos) > reach + float(LUNGE.get(e.kind, 12.0)):   # шаг назад не спасает — нужен рывок или парирование
 			e.cd = float(stats.cooldown)
 			host._all("c_enemy_miss", [eid])           # увернулся — удар в пустоту
 			return true

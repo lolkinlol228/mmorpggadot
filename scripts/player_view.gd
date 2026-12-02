@@ -72,7 +72,7 @@ func _ready() -> void:
 	label = Label.new()
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.size = Vector2(120, 10)
-	label.position = Vector2(-60, -44)
+	label.position = Vector2(-60, -57)          # имя выше полоски здоровья
 	label.add_theme_color_override("font_shadow_color", Color.BLACK)
 	label.add_theme_constant_override("shadow_offset_y", 1)
 	overlay.add_child(label)
@@ -355,8 +355,8 @@ func _draw_overlay() -> void:
 		return
 	WorkAnim.draw_bar(self, overlay)
 	var ratio := clampf(float(hp) / max_hp, 0.0, 1.0)
-	overlay.draw_rect(Rect2(-10, -34, 20, 2), Color(0, 0, 0, 0.7))
-	overlay.draw_rect(Rect2(-10, -34, 20 * ratio, 2), Color(0.4, 0.85, 0.4) if ratio > 0.35 else Color(0.9, 0.3, 0.25))
+	overlay.draw_rect(Rect2(-12, -43, 24, 3), Color(0, 0, 0, 0.75))
+	overlay.draw_rect(Rect2(-12, -43, 24 * ratio, 3), Color(0.4, 0.85, 0.4) if ratio > 0.35 else Color(0.9, 0.3, 0.25))
 
 
 ## След удара: дуга (меч), удар о землю (топор), выпад (кинжал). Цвет — по редкости оружия.

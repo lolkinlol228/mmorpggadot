@@ -11,9 +11,12 @@ const NAMES := {"ore": "Железная руда", "coal": "Уголь", "ingot
 const RECIPES := {
 	"sword": ["smith", "ingot", 2], "shield": ["smith", "ingot", 2], "robe": ["tailor", "cloth", 3],
 	"jerkin": ["tanner", "hide", 3], "staff": ["carpenter", "wood", 3], "meal": ["cook", "fish", 2],
-	"scroll": ["scribe", "herb", 2], "book": ["scribe", "cloth", 3],
-	"map_forest": ["scribe", "cloth", 3], "map_cave": ["scribe", "rich_cloth", 2], "map_arena": ["scribe", "rich_cloth", 2]
+	"scroll": ["scribe", "herb", 2], "book": ["scribe", "cloth", 3]
 }
+# Картограф Лина (у колодца в городе) рисует карты местности на заказ: монеты + материалы для пергамента и красок.
+const CARTOGRAPHER := Vector2(1050, 1084)
+const MAP_ORDERS := {"meadow": {"coins": 15, "mats": {"cloth": 1}}, "forest": {"coins": 45, "mats": {"cloth": 2, "hide": 1}},
+	"cave": {"coins": 90, "mats": {"rich_cloth": 1, "herb": 2}}, "arena": {"coins": 90, "mats": {"rich_cloth": 1, "coal": 2}}}
 const PROFESSIONS := {"mining": "Горное дело", "smith": "Кузнечное дело", "tailor": "Ткачество",
 	"tanner": "Кожевничество", "carpenter": "Плотницкое дело", "cook": "Кулинария", "scribe": "Письмо"}
 const MAX_WEAR := 10.0
@@ -48,6 +51,8 @@ func handle(pid: int, op: String, arg: String) -> void:
 			message = start_gather(pid, str(n.res), "n:" + arg, int(n.tier), Vector2(n.x, n.y))
 	elif op == "field":
 		message = field(pid)
+	elif op == "map" and p.pos.distance_to(CARTOGRAPHER) <= 80.0:
+		message = order_map(pid, arg)
 	elif op in ["forge", "make", "repair", "salvage", "transmute", "relic"] and near_workshop(p):
 		match op:
 			"forge":
@@ -61,7 +66,7 @@ func handle(pid: int, op: String, arg: String) -> void:
 					for t in GatherTools.TOOLS:
 						p.tools["wear_" + t] = 0.0
 					message = "Инструменты восстановлены."
-			"salvage": message = salvage(pid, arg)
+			"salvage": message = salvage(pid, arg) if arg != "*" else salvage_all(pid)
 			"transmute": message = transmute(pid, arg)
 	if message != "":
 		host._to(pid, "c_announce", [message, Color(0.95, 0.82, 0.54)])
@@ -425,14 +430,66 @@ func salvage(pid: int, uid: String) -> String:
 	var base: Dictionary = Items.BASES[item.base]
 	if base.slot not in Items.SLOTS:
 		return "Этот предмет нельзя разобрать."
-	var key := str({"cloth": "cloth", "leather": "hide"}.get(base.get("kind", ""), "ingot"))
-	if item.base in ["staff", "bow", "wand"]:
-		key = "wood"
-	var amount := roundi((1 + int(item.rarity) / 2.0) * host.gifts.factor(pid, "salvage"))
+	var y := salvage_yield(item)
+	var key: String = y[0]
+	var amount := roundi(int(y[1]) * host.gifts.factor(pid, "salvage"))
 	if not add_materials(pid, {key: amount}):
 		return "Не хватает места для материалов."
 	p.inv.remove_at(index)
-	return "Разобрано: %s ×%d." % [NAMES[key], amount]
+	return "Разобрано: %s → %s ×%d (в мешке ресурсов)." % [Items.display_name(item), NAMES[key], amount]
+
+
+## Заказ карты у картографа: списать монеты и материалы, выдать карту местности.
+func order_map(pid: int, region: String) -> String:
+	var p: Dictionary = host.players[pid]
+	var o: Dictionary = MAP_ORDERS.get(region, {})
+	if o.is_empty():
+		return ""
+	if int(p.coins) < int(o.coins):
+		return "Лине нужно %s за работу." % Items.format_coins(int(o.coins))
+	for m in o.mats:
+		if int(p.materials.get(m, 0)) < int(o.mats[m]):
+			return "Для карты нужно: %s ×%d." % [NAMES[m], int(o.mats[m])]
+	for m in o.mats:
+		p.materials[m] = int(p.materials[m]) - int(o.mats[m])
+	p.coins = int(p.coins) - int(o.coins)
+	var it := Items.make("map_" + region, 0, "Лина", false)
+	if not host.eco.add_item(p, it):
+		host.drop(it, p.pos)
+	return "Лина нарисовала: %s. Прочитай её в сумке — откроются пути и лагеря зверей." % Items.BASES["map_" + region].name
+
+
+## Что даст разбор вещи: [материал, количество]. Для подсказки в мастерской и самого разбора.
+static func salvage_yield(item: Dictionary) -> Array:
+	var base: Dictionary = Items.BASES[item.base]
+	var key := str({"cloth": "cloth", "leather": "hide"}.get(base.get("kind", ""), "ingot"))
+	if Items.art_base(item.base) in ["staff", "bow", "wand"]:
+		key = "wood"
+	return [key, int(round(1 + int(item.rarity) / 2.0 + int(item.get("lvl", 1)) / 6.0))]
+
+
+## Разобрать все вещи из сумки разом (кроме надетых и реликвий). Итог — одной строкой.
+func salvage_all(pid: int) -> String:
+	var p: Dictionary = host.players[pid]
+	var got := {}
+	var n := 0
+	var full := false
+	for it in p.inv.duplicate():
+		if Items.slot_of(it) in Items.SLOTS and not Items.is_relic(it):
+			var y := salvage_yield(it)
+			var amount := roundi(int(y[1]) * host.gifts.factor(pid, "salvage"))
+			if not add_materials(pid, {y[0]: amount}):
+				full = true
+				break
+			p.inv.erase(it)
+			got[y[0]] = int(got.get(y[0], 0)) + amount
+			n += 1
+	if n == 0:
+		return "Мешок ресурсов полон — сначала потрать или выложи ресурсы." if full else "Нечего разбирать (реликвии не разбираются)."
+	var parts := PackedStringArray()
+	for k in got:
+		parts.append("%s ×%d" % [NAMES[k], got[k]])
+	return "Разобрано вещей: %d → %s (в мешке ресурсов)." % [n, ", ".join(parts)]
 
 
 ## Превращает пять обычных ресурсов в один ресурс следующего тира.

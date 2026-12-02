@@ -13,7 +13,7 @@ const BOUNTIES := [
 	{"id": "golem1", "title": "Пробуждённый камень", "text": "Победи Каменного Голема", "kind": "golem", "need": 1, "reward": 900},
 ]
 # Что продаёт торговка (обычное качество) — по цене value()*3
-const SHOP_STOCK := ["potion", "map_meadow", "sword", "axe", "dagger", "hammer", "staff", "wand", "bow", "helm", "hood", "armor",
+const SHOP_STOCK := ["potion", "sword", "axe", "dagger", "hammer", "staff", "wand", "bow", "helm", "hood", "armor",
 	"jerkin", "robe", "boots"]
 const SLOTS := ["weapon", "head", "body", "feet", "offhand"]
 const SLOT_NAMES := {"weapon": "Оружие", "head": "Голова", "body": "Тело", "feet": "Ноги", "offhand": "Щит", "use": "Расходник", "currency": "Монеты", "trophy": "Трофей", "material": "Ресурс"}

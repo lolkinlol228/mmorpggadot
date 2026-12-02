@@ -76,7 +76,7 @@ def npcs(f):
         ["Стражник", "у северных ворот", 978, 836, {"skin": "light", "hair": "short", "hair_color": "brown"}, {"body": ["armor", 1], "head": ["helm", 1], "weapon": ["sword", 1]}, "down"],
         ["Стражник", "у северных ворот", 1064, 836, {"skin": "mid", "hair": "short", "hair_color": "black"}, {"body": ["armor", 1], "head": ["helm", 1], "weapon": ["sword", 1]}, "down"],
         ["Стражница", "у восточных ворот", 1262, 1050, {"race": "felin", "skin": "light", "hair": "tail", "hair_color": "blond"}, {"body": ["armor", 1], "weapon": ["sword", 1]}, "side_left"],
-        ["Лина", "жительница", 1050, 1084, {"skin": "light", "hair": "tail", "hair_color": "blond"}, {}, "side_left"],
+        ["Лина", "картограф", 1050, 1084, {"skin": "light", "hair": "tail", "hair_color": "blond"}, {}, "side_left"],
         ["Старый Ив", "трактирщик", 944, 1130, {"race": "human", "skin": "light", "hair": "short", "hair_color": "white"}, {}, "down"],
         ["Рыбак", "на Пристани", cx - 100, cy + 4, {"race": "orc", "skin": "olive", "hair": "spiky", "hair_color": "black"}, {"feet": ["boots", 0]}, "side_left"],
     ]

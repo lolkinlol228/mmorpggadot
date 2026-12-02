@@ -7,6 +7,7 @@ const ItemSlot := preload("res://scripts/item_slot.gd")
 
 var game
 var ui
+var talk_extra: VBoxContainer     # заказы у картографа
 var mode := ""                 # "", "bank", "shop", "board", "talk"
 var bank_win: PanelContainer
 var bank_grid: GridContainer
@@ -59,9 +60,36 @@ func open(kind: String, spot: Dictionary) -> void:
 		"talk":
 			talk_title.text = spot.label
 			talk_text.text = "«%s»" % (spot.lines as Array).pick_random()
+			_fill_cartographer(str(spot.label) == "Лина")
 			talk_win.show()
 	Sfx.play("open")
 	ui.refresh()
+
+
+## Картограф: заказ карт местности. Цена — монеты и материалы для пергамента и красок.
+func _fill_cartographer(on: bool) -> void:
+	for ch in talk_extra.get_children():
+		ch.queue_free()
+	talk_win.offset_top = -210 if on else -120
+	if not on:
+		return
+	talk_extra.add_child(Kit.label("Заказать карту местности (откроет пути и лагеря зверей на мини-карте):", 9, Kit.GOLD))
+	var me: Dictionary = ui.game.me
+	var Prof := preload("res://scripts/host_professions.gd")
+	for region in Prof.MAP_ORDERS:
+		var o: Dictionary = Prof.MAP_ORDERS[region]
+		var ok: bool = int(me.get("coins", 0)) >= int(o.coins)
+		var parts := PackedStringArray([Items.format_coins(int(o.coins))])
+		for m in o.mats:
+			var have := int(me.get("materials", {}).get(m, 0))
+			ok = ok and have >= int(o.mats[m])
+			parts.append("%s %d/%d" % [Prof.NAMES[m], have, int(o.mats[m])])
+		var known: bool = region in me.get("maps", [])
+		var b := Kit.button("%s · %s%s" % [Items.BASES["map_" + region].name, ", ".join(parts), "  (уже изучена)" if known else ""],
+			func(): ui.game.adventure("map", region))
+		b.disabled = not ok
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		talk_extra.add_child(b)
 
 
 func close_all() -> void:
@@ -81,6 +109,8 @@ func refresh() -> void:
 		_refresh_board()
 	elif mode == "shop":
 		_refresh_prices()
+	elif mode == "talk" and talk_title.text == "Лина":
+		_fill_cartographer(true)                          # после заказа — обновить «есть/нужно»
 
 
 ## Клик по вещи в сумке, пока открыто хранилище/лавка. true — клик обработан здесь.
@@ -241,4 +271,7 @@ func _build_talk() -> void:
 	talk_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	talk_text.custom_minimum_size = Vector2(280, 0)
 	body.add_child(talk_text)
+	talk_extra = VBoxContainer.new()
+	talk_extra.add_theme_constant_override("separation", 2)
+	body.add_child(talk_extra)
 	body.add_child(Kit.button("До встречи", close_all))

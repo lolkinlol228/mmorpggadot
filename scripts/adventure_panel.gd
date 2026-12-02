@@ -12,6 +12,7 @@ var game
 var panel: PanelContainer
 var title_label: Label
 var rows: VBoxContainer
+var head: VBoxContainer       # над прокруткой: вкладки мастерской — всегда на виду
 var workshop := false
 var shop := preload("res://scripts/workshop_page.gd").new()   # вкладки и карточки мастерской
 
@@ -21,11 +22,14 @@ func build(root: Control) -> void:
 	var window := Kit.window("Мастерская Горна", close)
 	panel = window[0]
 	title_label = window[2]
-	panel.position = Vector2(12, 94)
+	panel.position = Vector2(8, 30)                # окно целиком в экране 640×360
 	root.add_child(panel)
 	var body: VBoxContainer = window[1]
+	head = VBoxContainer.new()
+	head.add_theme_constant_override("separation", 2)
+	body.add_child(head)
 	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(330, 290)
+	scroll.custom_minimum_size = Vector2(330, 196)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	body.add_child(scroll)
 	rows = VBoxContainer.new()
@@ -53,9 +57,10 @@ func show_page(at_workshop: bool) -> void:
 func refresh() -> void:
 	if not panel.visible or game.me.is_empty():
 		return
-	for child in rows.get_children():
-		rows.remove_child(child)
-		child.queue_free()
+	for box in [rows, head]:
+		for child in box.get_children():
+			box.remove_child(child)
+			child.queue_free()
 	var p: Dictionary = game.me
 	title_label.text = "Мастерская Горна" if workshop else "Действия"
 	if workshop:

@@ -79,6 +79,12 @@ func _draw() -> void:
 			draw_rect(Rect2(size / 2 + Vector2(cos(a), sin(a)) * 10.0 - Vector2.ONE, Vector2(2, 2)), Items.SHINY_COLOR)
 	if marked:
 		draw_string(get_theme_default_font(), Vector2(size.x - 8, size.y - 2), "✓", HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color(1, 0.85, 0.3))
+	var count := int(item.get("count", 1))
+	if count > 1 or (Items.BASES.has(item.base) and Items.is_stack(item)):   # число в стопке видно сразу, без наведения
+		var font := get_theme_default_font()
+		var text := str(count) if count < 1000 else "%dk" % (count / 1000)
+		draw_string(font, Vector2(1, size.y - 2), text, HORIZONTAL_ALIGNMENT_RIGHT, size.x - 3, 9, Color(0, 0, 0, 0.9))
+		draw_string(font, Vector2(0, size.y - 3), text, HORIZONTAL_ALIGNMENT_RIGHT, size.x - 3, 9, Color(1, 0.95, 0.8))
 
 
 func _make_custom_tooltip(_for_text: String) -> Object:

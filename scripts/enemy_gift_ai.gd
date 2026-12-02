@@ -56,7 +56,7 @@ func engage(eid: int, pid: int, stats: Dictionary, delta: float) -> void:
 	var distance: float = e.pos.distance_to(point)
 	var slowdown := float(e.get("slow_factor", 0.5)) if int(e.get("slow_until", 0)) > now else 1.0
 	var go: Vector2 = host.combat.approach_point(e, point)               # волки заходят с боков
-	var velocity: Vector2 = host.nav.dir(e, go, float(stats.radius) * 0.5) * float(stats.speed) * slowdown * delta   # в обход деревьев
+	var velocity: Vector2 = host.nav.dir(e, go, float(stats.radius) * 0.5) * float(stats.speed) * 1.2 * slowdown * delta   # в обход деревьев; в погоне быстрее, чем бродит
 	if e.kind == "wolf" and not e.get("elite", false) and host.gifts.has(p, "fear_weak") and float(p.max_hp) > float(e.max_hp):
 		host._step(e, -velocity, stats)
 		return

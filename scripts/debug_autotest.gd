@@ -332,10 +332,14 @@ func _hero_steps() -> void:
 			hpa.res = 100.0
 			hpa.skill_uses = {"cleave": 14}
 			game.host.skills.use("cleave", Vector2.RIGHT * 40.0)
-			ad.handle("give", {"base": "map_forest", "rarity": 0, "count": 1})    # карта местности
+			hpa.coins = 1000                                   # карта у картографа Лины
+			var map_msg: String = game.host.professions.order_map(game.my_id, "forest")
 			for it in hpa.inv.duplicate():
 				if it.base == "map_forest":
 					game.eco("use", it.uid)
+			print("[autotest] картограф: " + map_msg)
+			var sal: String = game.host.professions.salvage_all(game.my_id)
+			print("[autotest] разбор: " + sal)
 			game.explore.reveal(World.regions.meadow.rect.get_center())
 			print("[autotest] карты: изучены %s, туман сохраняется: %s" % [str(hpa.get("maps", [])), str(game.explore.dump().has("meadow"))])
 			var ap = game.ui.adventure_panel                        # мастерская: все вкладки строятся
