@@ -13,6 +13,9 @@ var confirmed_at := -1.0
 var market_test := OS.get_cmdline_user_args().has("--market-test")
 var market_runner
 var adventure_test := OS.get_cmdline_user_args().has("--adventure-test")
+var circle_test := OS.get_cmdline_user_args().has("--circle-test")     # бег кругами вокруг стаи: сколько урона прилетело
+var circle_hp := 0
+var circle_dodges := 0
 
 
 ## Наводит мышь на элемент интерфейса (два движения, чтобы запустился таймер подсказки).
@@ -67,7 +70,9 @@ func _process(delta: float) -> void:
 		_adventure_steps()
 	if market_test:
 		market_runner.step(t)
-	if t > ((52.0 if game.is_host else 46.0) if adventure_test else (36.0 if market_test else 22.0)) and _once("quit"):   # хост ждёт гостя
+	if circle_test and game.is_host:
+		_circle_steps(delta)
+	if t > (27.0 if circle_test else 0.0) and t > ((52.0 if game.is_host else 46.0) if adventure_test else (36.0 if market_test else 22.0)) and _once("quit"):   # хост ждёт гостя
 		print("[autotest] %s: кошелёк %s, в хранилище %d" % [Net.player_name, Items.format_coins(int(game.me.coins)), game.me.get("bank", []).size()])
 		print("[autotest] %s: предметов %d, в сумке: %s" % [Net.player_name, game.me.inv.size(),
 			", ".join(game.me.inv.map(func(it): return Items.display_name(it)))])
@@ -412,3 +417,33 @@ func _adventure_steps() -> void:
 			_shot("13_workshop")
 	if t > 39.0 and _once("adventure_result") and not done.has("craft_result"):
 		push_error("[autotest] этапы гостя: %s, позиция %s" % [str(done.keys()), str(game.my_pos)])
+
+
+## Бег кругами (радиус 70) вокруг трёх волков 6 ур. 4 секунды — с упреждением звери должны попадать.
+func _circle_steps(delta: float) -> void:
+	var host = game.host
+	var me: Dictionary = host.players[game.my_id]
+	if t > 22.2 and _once("circle_start"):
+		for eid in host.enemies.keys():
+			host.host_enemies.despawn(eid)
+		me.admin_god = false
+		me.equip = {"weapon": Items.make("sword", 2, "тест", false), "body": Items.make("armor", 1, "тест", false)}   # обычное снаряжение
+		me.gifts = []
+		me.buffs = {}                                   # без «Глухой обороны» и прочих баффов с прошлых шагов
+		me.max_hp = Rules.max_hp(me)
+		me.hp = me.max_hp
+		host.combat.counts = {"windup": 0, "miss": 0, "strike": 0}
+		var center: Vector2 = World.regions.forest.rect.get_center()
+		game.my_pos = center + Vector2(70, 0)
+		for i in 3:
+			var eid: int = host.host_enemies.spawn_at("wolf", center + Vector2.from_angle(i * 2.1) * 20.0)
+			host.enemies[eid].level = 6
+			host.combat._scale_hp(host.enemies[eid])
+		circle_hp = int(me.hp)
+	if t > 22.2 and t < 26.2 and not get_meta("circle_done", false):
+		var center: Vector2 = World.regions.forest.rect.get_center()
+		var a := (t - 22.2) * 2.2                            # ~150 шагов/с по кругу — как бег со спринтом
+		game.my_pos = World.move(game.my_pos, (center + Vector2.from_angle(a) * 70.0) - game.my_pos)
+	if t > 26.3 and _once("circle_report"):
+		set_meta("circle_done", true)
+		print("[autotest] круги вокруг 3 волков 6 ур. за 4 с: здоровье %d -> %d (из %d), замахов %s" % [circle_hp, int(me.hp), int(me.max_hp), str(host.combat.counts)])

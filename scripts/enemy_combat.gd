@@ -17,19 +17,24 @@ const HP_BASE := 2.2                # все обычные враги креп�
 const XP_PER_LEVEL := 0.25
 const GREY_GAP := 4                 # враг на 4+ уровня слабее героя — почти без опыта
 # секунд замаха перед ударом
-const WINDUP := {"slime": 0.55, "wasp": 0.35, "boar": 0.65, "wolf": 0.4, "spider": 0.45, "bear": 0.75, "bat": 0.3,
+const WINDUP := {"slime": 0.5, "wasp": 0.35, "boar": 0.6, "wolf": 0.35, "spider": 0.45, "bear": 0.75, "bat": 0.3,
 	"undead": 0.5, "golem": 0.8}
 # [шанс уклониться, шанс блока, доля урона в блоке]
 const EVADE := {"wolf": [0.15, 0.0, 1.0], "boar": [0.0, 0.25, 0.35], "spider": [0.12, 0.0, 1.0], "bat": [0.22, 0.0, 1.0],
 	"wasp": [0.18, 0.0, 1.0], "bear": [0.0, 0.2, 0.4], "undead": [0.08, 0.1, 0.5], "golem": [0.0, 0.15, 0.5]}
-const LUNGE := {"wolf": 34.0, "bear": 26.0, "slime": 24.0, "spider": 20.0, "undead": 18.0, "wasp": 22.0, "bat": 22.0}   # дотягивается выпадом
+# выпад на ударе: на сколько шагов зверь прыгает к точке удара (к упреждённому месту героя)
+const LUNGE := {"wolf": 72.0, "bear": 46.0, "slime": 58.0, "spider": 52.0, "undead": 36.0, "wasp": 60.0, "bat": 60.0, "golem": 30.0}
+const HIT_RADIUS := 30.0            # насколько близко к зверю после выпада надо быть, чтобы получить удар
+const LEAD := 1.0                  # насколько зверь упреждает бег героя (1 — идеально)
+const AGGRO_MAX := 180.0            # дальше этого обычный зверь героя не замечает
 const FLEE := ["wolf", "boar", "spider"]   # уходят при малом здоровье, потом возвращаются
-const PACK_RADIUS := 260.0
+const PACK_RADIUS := 200.0
 const LEASH := 520.0                # дальше этого от дома погоня бросается
 const CHARGE_SPEED := 3.2
 const CHARGE_TIME := 0.35
 
 var host
+var counts := {"windup": 0, "miss": 0, "strike": 0}   # для автотеста баланса
 
 
 func now() -> int:
@@ -102,14 +107,15 @@ func provoked(e: Dictionary, pid: int) -> void:
 	e.target = pid
 	e.alert_until = now() + 8000
 	var camp := int(e.get("camp", -1))
-	for o in host.enemies.values():
-		if o != e and (camp != -1 and int(o.get("camp", -1)) == camp or o.kind == e.kind) and o.pos.distance_to(e.pos) <= PACK_RADIUS:
+	for o in host.enemies.values():                     # поднимается только свой лагерь, а не весь лес
+		if o != e and camp != -1 and int(o.get("camp", -1)) == camp and o.pos.distance_to(e.pos) <= PACK_RADIUS:
 			o.alert_until = now() + 8000
 			o.target = pid
 
 
 func aggro_range(e: Dictionary, base: float) -> float:
-	return base * (2.5 if int(e.get("alert_until", 0)) > now() else 1.0)
+	var r := base if e.kind in ["golem", "warden"] else minf(base, AGGRO_MAX)
+	return r * (1.5 if int(e.get("alert_until", 0)) > now() else 1.0)
 
 
 ## Враг бросил погоню (поводок) — не берёт цели, пока не вернётся домой.
@@ -154,18 +160,49 @@ func tick(eid: int, pid: int, stats: Dictionary, delta: float, distance: float, 
 			e.cd = float(stats.cooldown)
 			e.charge = {"dir": (w.point - e.pos).normalized(), "until": now() + int(CHARGE_TIME * 1000.0)}
 			return true
-		if not w.ranged and e.pos.distance_to(p.pos) > reach + float(LUNGE.get(e.kind, 12.0)):   # шаг назад не спасает — нужен рывок или парирование
-			e.cd = float(stats.cooldown)
-			host._all("c_enemy_miss", [eid])           # увернулся — удар в пустоту
-			return true
+		if not w.ranged:                                 # выпад в упреждённую точку: кружить бесполезно
+			var to: Vector2 = w.point
+			var jump := minf(float(LUNGE.get(e.kind, 24.0)), maxf(0.0, e.pos.distance_to(to) - float(stats.radius) * 0.6))
+			var dir: Vector2 = (to - e.pos).normalized()
+			var steps := int(ceil(jump / 6.0))
+			for i in steps:
+				host._step(e, dir * (jump / float(maxi(1, steps))), stats)
+			var close: bool = e.pos.distance_to(p.pos) <= float(stats.radius) + HIT_RADIUS
+			if not close:
+				e.cd = float(stats.cooldown)
+				host._all("c_enemy_miss", [eid])       # ушёл рывком или сменил направление — промах
+				counts.miss += 1
+				return true
 		e.strike_now = true
+		counts.strike += 1
 		return false                                     # удар: выполнит engage()
-	if distance <= reach and e.cd <= 0.0:
+	velocity(p)
+	if distance <= reach + float(LUNGE.get(e.kind, 0.0)) * 0.6 and e.cd <= 0.0:   # замахивается уже издали — выпад дотянется
 		var dur := float(WINDUP.get(e.kind, 0.4)) * (0.8 if e.get("elite", false) else 1.0)
-		e.windup = {"at": now() + int(dur * 1000.0), "point": p.pos, "ranged": distance > float(stats.radius) + 20.0}
-		host._all("c_enemy_windup", [eid, dur, p.pos])
+		var ranged: bool = distance > float(stats.radius) + 20.0 and e.kind in ["undead", "spider"]
+		var aim: Vector2 = p.pos if ranged else predict(p, dur)   # куда герой прибежит к концу замаха
+		e.windup = {"at": now() + int(dur * 1000.0), "point": aim, "ranged": ranged}
+		host._all("c_enemy_windup", [eid, dur, aim])     # красная метка — там, куда придёт удар
+		counts.windup += 1
 		return true
 	return false
+
+
+## Скорость героя по его последним позициям (работает и для хоста, и для гостей).
+func velocity(p: Dictionary) -> Vector2:
+	var t := now()
+	var dt := t - int(p.get("_vt", 0))
+	if dt >= 60:
+		var v: Vector2 = (p.pos - Vector2(p.get("_vp", p.pos))) / (dt / 1000.0)
+		p._vel = Vector2(p.get("_vel", Vector2.ZERO)).lerp(v.limit_length(400.0), 0.6)
+		p._vp = p.pos
+		p._vt = t
+	return p.get("_vel", Vector2.ZERO)
+
+
+## Упреждение: где герой будет через замах, если продолжит бежать так же.
+func predict(p: Dictionary, dur: float) -> Vector2:
+	return p.pos + (velocity(p) * (dur + 0.1) * LEAD).limit_length(110.0)
 
 
 ## Волки заходят с боков: точка цели сдвинута вбок в зависимости от номера волка.
