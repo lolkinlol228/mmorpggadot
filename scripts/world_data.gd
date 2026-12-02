@@ -53,8 +53,12 @@ func _ready() -> void:
 		if str(n.get("sprite", "")).begins_with("vein_"):
 			veins.append(Vector2(n.x, n.y))
 	var sites := preload("res://scripts/adventure_sites.gd")
-	zones.interact.append({"kind": "market", "x": 1100, "y": 1010, "h": 22, "label": "Рынок"})
-	zones.interact.append({"kind": "market", "x": sites.CAMPS.east.x + 30, "y": sites.CAMPS.east.y, "h": 22, "label": "Рынок"})
+	zones.interact.append({"kind": "market", "x": 1112, "y": 1012, "h": 30, "label": "Рынок"})
+	zones.interact.append({"kind": "market", "x": sites.CAMPS.east.x + 30, "y": sites.CAMPS.east.y, "h": 30, "label": "Рынок"})
+	props = props.filter(func(pr): return not (pr.k == "sacks" and Vector2(pr.x, pr.y).distance_to(Vector2(1140, 978)) < 4.0))   # мешки уступили место рынку
+	for m in [Vector2(1112, 1004), Vector2(sites.CAMPS.east.x + 30, sites.CAMPS.east.y - 6)]:   # прилавок рынка: синий навес
+		props.append({"k": "market_stall", "x": m.x, "y": m.y})
+		add_circle(m + Vector2(0, -4), 14.0)
 	for pair in [[sites.MINE_GATE, "Затопленная шахта", "enter"], [sites.MINE_EXIT, "К Пристани", "leave"]]:
 		zones.interact.append({"kind": "mine", "x": pair[0].x, "y": pair[0].y, "label": pair[1], "action": pair[2], "h": 12})
 	for spot in zones.interact:

@@ -179,10 +179,6 @@ func _draw() -> void:
 			draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
 		if s.kind == "node":
 			continue                                              # точки добычи видно по спрайту, значок над ними не нужен
-		if s.kind == "market":
-			draw_rect(Rect2(base + Vector2(-7, -21), Vector2(14, 14)), Color(0.26, 0.18, 0.12))
-			draw_rect(Rect2(base + Vector2(-7, -21), Vector2(14, 14)), Color(0.80, 0.65, 0.37), false)
-			draw_line(base + Vector2(0, -7), base + Vector2(0, 1), Color(0.36, 0.24, 0.15), 3)
 		var a := 1.0 if on else 0.8
 		if (s.get("action", "") == "ore" or s.get("res", "") == "ore") and Rules.Gifts.has_flag(game.me, "see_ore"):
 			draw_circle(base, 16.0, Color(0.38, 0.78, 1.0, 0.30))
