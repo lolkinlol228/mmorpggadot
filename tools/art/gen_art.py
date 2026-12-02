@@ -57,6 +57,10 @@ def build_enemies():
         "bear.png": hstack([enemies.bear(f) for f in range(4)]),
         "bat.png": hstack([enemies.bat(f) for f in range(2)]),
     }
+    import enemy_poses                                   # боевые позы: ряд 1 — замах и удар, ряд 2 — урон и смерть
+    counts = {"slime": 2, "wolf": 4, "boar": 4, "bear": 4, "spider": 2, "wasp": 2, "bat": 2, "undead": 2}
+    for kind, n in counts.items():
+        sheets[kind + ".png"] = enemy_poses.sheet(kind, [getattr(enemies, kind)(f) for f in range(n)])
     for name, img in sheets.items():
         img.save(OUT / name)
     return sheets

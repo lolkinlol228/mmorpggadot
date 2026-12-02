@@ -17,6 +17,9 @@ const SPRITES := {
 }
 
 const MINE_KINDS := ["shell", "ringer", "warden"]
+# у этих зверей в листе 3 ряда (tools/art/enemy_poses.py): 0 — ходьба, 1 — замах ×2 и удар ×2, 2 — урон, падение, лежит
+const POSED := ["slime", "wolf", "boar", "bear", "spider", "wasp", "bat", "undead"]
+const DEATH_TIME := 1.4          # падение, полежать, раствориться
 const FACES_LEFT := ["wolf", "shell", "ringer", "warden", "undead", "boar", "spider", "wasp", "bear"]
 const FLYERS := ["wasp", "bat"]                                  # парят над землёй: тень меньше, спрайт покачивается   # в листах эти враги смотрят влево
 var phase := ""
@@ -42,6 +45,24 @@ var lunge_dir := Vector2.ZERO
 var evade_t := 0.0            # отскок при уклонении / присед при блоке
 var evade_how := ""
 var evade_dir := Vector2.ZERO
+var dying := false
+var knock_t := 0.0            # отдача от попадания
+var knock_dir := Vector2.ZERO
+
+
+func knock(from: Vector2, strength: float) -> void:
+	knock_dir = (position - from).normalized() * strength
+	knock_t = 0.12
+var death_t := 0.0
+
+
+## Смерть: проиграть падение, полежать и раствориться (узел удаляет себя сам).
+func die() -> void:
+	dying = true
+	death_t = 0.0
+	windup_t = 0.0
+	if level_label:
+		level_label.visible = false
 
 
 func windup(dur: float, point: Vector2) -> void:
@@ -117,12 +138,20 @@ func flash() -> void:
 
 func _process(delta: float) -> void:
 	t += delta
+	if dying:
+		death_t += delta
+		if death_t >= DEATH_TIME:
+			queue_free()
+		queue_redraw()
+		overlay.queue_redraw()
+		return
 	hit_t = maxf(0.0, hit_t - delta)
 	if windup_t > 0.0:
 		windup_t = maxf(0.0, windup_t - delta)
 		if windup_t <= 0.0:
 			lunge()                                     # замах закончился — выпад
 	lunge_t = maxf(0.0, lunge_t - delta)
+	knock_t = maxf(0.0, knock_t - delta)
 	evade_t = maxf(0.0, evade_t - delta)
 	if level_label:
 		var s: Dictionary = SPRITES.get(kind, SPRITES.slime)
@@ -144,23 +173,41 @@ func _draw() -> void:
 	var h: int = s.h
 	var fps: float = s.fps if (moving or kind not in ["wolf", "boar", "spider", "bear"]) else 0.0
 	var frame := int(t * fps) % int(s.frames)
+	var row := 0
+	if kind in POSED:                                    # боевые кадры важнее ходьбы
+		if dying:
+			row = 2
+			frame = 1 if death_t < 0.25 else 2
+		elif windup_t > 0.0:
+			row = 1
+			frame = 0 if windup_t > windup_dur * 0.5 else 1
+		elif lunge_t > 0.0:
+			row = 1
+			frame = 2 if lunge_t > 0.08 else 3
+		elif hit_t > 0.0 or evade_t > 0.0:
+			row = 2
+			frame = 0
 	var foot := 12.0 if kind in ["golem", "warden"] else 6.0
 	draw_set_transform(Vector2(0, foot), 0, Vector2(1, 0.35))
 	draw_circle(Vector2.ZERO, w * (0.25 if kind in FLYERS else 0.42), Color(0, 0, 0, 0.3))
 	draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
-	if kind in FLYERS:
+	if kind in FLYERS and not dying:
 		foot -= 12.0 + sin(t * 6.0) * 2.0                       # в воздухе над своей тенью
+	elif kind in FLYERS:
+		foot -= 12.0 * maxf(0.0, 1.0 - death_t / 0.25)          # убитый летун падает на землю
 	var tint := Color(1, 0.45, 0.45) if hit_t > 0.0 else (Color.PLUM if elite else Color.WHITE)
 	var off := Vector2.ZERO
 	var squash := Vector2.ONE
 	if windup_t > 0.0:                                   # замах: присел, дрожит, наливается красным
 		var k := 1.0 - windup_t / windup_dur
-		squash = Vector2(1.0 + 0.12 * k, 1.0 - 0.12 * k)
+		squash = Vector2(1.0 + 0.04 * k, 1.0 - 0.04 * k) if kind in POSED else Vector2(1.0 + 0.12 * k, 1.0 - 0.12 * k)
 		off = Vector2(sin(t * 60.0) * k * 1.2, 0) - lunge_dir * 3.0 * k
 		tint = tint.lerp(Color(1.0, 0.5, 0.3), 0.6 * k)
 		_draw_warning(k)
 	if lunge_t > 0.0:
 		off += lunge_dir * 9.0 * sin(lunge_t / 0.16 * PI)
+	if knock_t > 0.0:
+		off += knock_dir * (knock_t / 0.12)
 	if evade_t > 0.0:
 		if evade_how == "dodge":
 			off += evade_dir * 10.0 * sin(evade_t / 0.22 * PI)
@@ -173,7 +220,9 @@ func _draw() -> void:
 	var right := heading.x > 0.0 if kind in ["shell", "warden"] else face > 0.0   # щит панцирника смотрит туда же, куда его броня
 	var big := 1.35 if elite else 1.0                         # вожак крупнее остальных
 	draw_set_transform(Vector2(0, foot) * (1.0 - big * squash.y) + off, 0, Vector2((-big if (kind in FACES_LEFT and right) else big) * squash.x, big * squash.y))
-	draw_texture_rect_region(s.tex, Rect2(-w / 2.0, foot - h + 3, w, h), Rect2(frame * w, 0, w, h), tint)   # +3: запас холста
+	if dying:
+		tint = Color(tint, clampf((DEATH_TIME - death_t) / 0.5, 0.0, 1.0))      # растворяется в конце
+	draw_texture_rect_region(s.tex, Rect2(-w / 2.0, foot - h + 3, w, h), Rect2(frame * w, row * h, w, h), tint)   # +3: запас холста
 	draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
 
 
@@ -188,6 +237,8 @@ func _draw_warning(k: float) -> void:
 
 
 func _draw_overlay() -> void:
+	if dying:
+		return                                          # у павшего врага нет полоски здоровья
 	if phase == "ring":
 		var at := Vector2(0, -51)
 		overlay.draw_circle(at, 5, Color.GOLD)

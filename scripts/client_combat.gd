@@ -121,7 +121,7 @@ func c_enemy_died(eid: int) -> void:
 	if v:
 		game.fx.burst(v.position, v.data.color, 24, false)
 		Sfx.play_at("enemy_die", v.position, game.my_pos)
-		v.queue_free()
+		v.die()                                   # анимация смерти; узел удалит себя сам
 		game.enemy_views.erase(eid)
 
 

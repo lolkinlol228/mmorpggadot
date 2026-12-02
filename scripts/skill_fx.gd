@@ -128,6 +128,8 @@ func swing(v, dir: Vector2) -> void:
 func enemy_hit(ev, crit: bool) -> void:
 	Vfx.play(game, "hit_spark", ev.position + Vector2(randf_range(-4, 4), -10 + randf_range(-4, 4)),
 		{"scale": 1.5 if crit else 1.0, "color": Color(1, 0.9, 0.5) if crit else Color.WHITE})
+	ev.knock(game.my_pos, 6.0 if crit else 3.5)          # отдача: отлетает от удара
+	game.fx.burst(ev.position + Vector2(0, -8), ev.data.color, 3 if not crit else 6, false)   # клочья шерсти, брызги слизи
 	if crit:
 		game.fx.shake = maxf(game.fx.shake, 0.08)
 
