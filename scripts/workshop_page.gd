@@ -10,19 +10,19 @@ const Relics := preload("res://scripts/relics.gd")
 const Gifts := preload("res://scripts/gifts.gd")
 
 const TABS := [["gear", "Снаряжение"], ["supplies", "Расходники"], ["smelt", "Плавильня"], ["tools", "Инструменты"],
-	["relics", "Реликвии"], ["misc", "Разбор"]]
+	["relics", "Реликвии"], ["misc", "Перековка и разбор"]]
 const HINTS := {
 	"gear": "Оружие и броня из материалов. Из лучших материалов вещь выходит выше уровнем и чаще редкой.",
 	"supplies": "Еда, свитки и книги. Карты местности рисует картограф Лина у колодца.",
 	"smelt": "Руда и уголь превращаются в слитки — из них куются оружие и инструменты.",
-	"tools": "Простой → железный (железо + берёза) → серебряный (серебро + сосна).",
+	"tools": "Простой → железный (железо + берёза) → серебряный (серебро, дуб или сосна).",
 	"relics": "Трофеи с врагов → компонент → реликвия. Для реликвии нужен изученный рецепт.",
 	"misc": "Разобрать ненужные вещи на материалы, вставить самоцвет, перековать оружие.",
 }
 const MAT_ICONS := {"ore": Vector2i(1, 17), "coal": Vector2i(11, 15), "ingot": Vector2i(3, 17), "silver": Vector2i(4, 17),
 	"wood": Vector2i(0, 17), "cloth": Vector2i(5, 17), "hide": Vector2i(8, 17), "fish": Vector2i(3, 16), "herb": Vector2i(13, 11),
 	"gem": Vector2i(15, 12), "star_iron": Vector2i(2, 17), "ancient_wood": Vector2i(0, 17), "moon_silk": Vector2i(6, 17),
-	"prime_hide": Vector2i(8, 17), "rich_ore": Vector2i(1, 17), "rich_wood": Vector2i(0, 17), "rich_cloth": Vector2i(6, 17),
+	"prime_hide": Vector2i(8, 17), "rich_ore": Vector2i(1, 17), "oak": Vector2i(0, 17), "rich_wood": Vector2i(0, 17), "rich_cloth": Vector2i(6, 17),
 	"rich_hide": Vector2i(8, 17), "rich_fish": Vector2i(3, 16), "rich_herb": Vector2i(13, 11)}
 const FINE := {"ingot": "star_iron", "wood": "ancient_wood", "cloth": "moon_silk", "hide": "prime_hide"}
 const RED := Color(1.0, 0.5, 0.45)
@@ -33,7 +33,7 @@ var tab := "gear"
 
 func build(p: Dictionary) -> void:
 	_tabs()
-	var hint := Kit.label(HINTS[tab], 9, Kit.DIM)
+	var hint := Kit.label(HINTS[tab], 11, Kit.DIM)
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	hint.custom_minimum_size = Vector2(320, 0)
 	owner.head.add_child(hint)
@@ -56,7 +56,7 @@ func _tabs() -> void:
 		b.toggle_mode = true
 		b.button_pressed = t[0] == tab
 		if t[0] == tab:
-			b.add_theme_color_override("font_color", Kit.GOLD)
+			b.add_theme_color_override("font_pressed_color", Kit.GOLD)
 		flow.add_child(b)
 	owner.head.add_child(flow)
 
@@ -86,9 +86,11 @@ func card(icon: Texture2D, title: String, sub: String, pairs: Array, buttons: Ar
 	v.add_theme_constant_override("separation", 1)
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(v)
-	v.add_child(Kit.label(title, 9, title_color))
+	var heading := Kit.label(title, 11, title_color.lightened(0.25))
+	heading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(heading)
 	if sub != "":
-		var s := Kit.label(sub, 9, Kit.DIM)
+		var s := Kit.label(sub, 11, Kit.DIM)
 		s.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		s.custom_minimum_size = Vector2(170, 0)
 		v.add_child(s)
@@ -108,9 +110,8 @@ func card(icon: Texture2D, title: String, sub: String, pairs: Array, buttons: Ar
 				t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 				t.mouse_filter = Control.MOUSE_FILTER_IGNORE
 				chip.add_child(t)
-			else:
-				chip.add_child(Kit.label(str(pr[0]), 9, Kit.TEXT))
-			chip.add_child(Kit.label("%d/%d" % [int(pr[2]), int(pr[3])], 9, Kit.OK if int(pr[2]) >= int(pr[3]) else RED))
+			chip.add_child(Kit.label(str(pr[0]), 11, Kit.TEXT))
+			chip.add_child(Kit.label("%d/%d" % [int(pr[2]), int(pr[3])], 11, Kit.OK if int(pr[2]) >= int(pr[3]) else RED))
 			flow.add_child(chip)
 		v.add_child(flow)
 	var bv := VBoxContainer.new()
@@ -118,6 +119,7 @@ func card(icon: Texture2D, title: String, sub: String, pairs: Array, buttons: Ar
 	bv.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	for b in buttons:
 		var btn := Kit.button(b[0], func(): owner.game.adventure(b[1], b[2]))
+		btn.add_theme_font_size_override("font_size", 11)
 		btn.disabled = not b[3]
 		btn.custom_minimum_size = Vector2(62, 0)
 		bv.add_child(btn)
@@ -159,7 +161,7 @@ func _gear(p: Dictionary, supplies: bool) -> void:
 				buttons.append(["Из лучшего", "make", base + ":fine", true])
 				pairs.append(mat(p, best, need))
 		var who: String = Rules.classes_for(base)
-		card(icon_of(base), str(b.name), ("для: " + who) if who != "" else "", pairs, buttons)
+		card(icon_of(base), str(b.name), ("Классы · " + who) if who != "" else "", pairs, buttons)
 
 
 func _smelt(p: Dictionary) -> void:
@@ -190,7 +192,7 @@ func _tools(p: Dictionary) -> void:
 		var pairs: Array = [["медяки", Items.coin_icon(3), coins, int(cost.coins)]]
 		for m in cost.mats:
 			pairs.append(mat(p, m, int(cost.mats[m])))
-		var extra: String = (" · откроет: " + str(GatherTools.TOOLS[tool].unlocks)) if GatherTools.tier(p, tool) == 1 else ""
+		var extra: String = (" · откроет: " + str(GatherTools.TOOLS[tool].unlocks)) if GatherTools.tier(p, tool) == 1 else " · подойдут дуб и сосна"
 		card(GatherTools.icon(tool, GatherTools.tier(p, tool)), "%s → %s" % [GatherTools.title(p, tool), cost.name],
 			state + extra, pairs, [["Выковать", "make", "tool:" + tool, GatherTools.can_forge(p, tool)]])
 
@@ -238,6 +240,13 @@ func _misc(p: Dictionary) -> void:
 			var active: bool = key == weapon.get("forge")
 			card(icon_of("golem_shard"), ("✓ " if active else "") + str(forge.NAMES[key]), str(forge.DESC[key]),
 				[item_need(p, "golem_shard", 1)], [["Вковать", "forge", key, not active and shards > 0]])
+	else:
+		var next := "Поговори с Рыбаком у Пристани, затем покажи осколок Голема Горну."
+		if p.get("quests", {}).get("step", 0) >= 2:
+			next = "Надень оружие, которое хочешь перековать."
+		var hint := Kit.label(next, 11, Kit.GOLD)
+		hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		owner.rows.add_child(hint)
 	var gear: Array = p.inv.filter(func(it): return Items.slot_of(it) in Items.SLOTS)
 	owner.rows.add_child(Kit.label("Разобрать на материалы — выход идёт в мешок ресурсов", 9, Kit.GOLD))
 	if gear.is_empty():

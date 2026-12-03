@@ -73,7 +73,7 @@ func _fill_cartographer(on: bool) -> void:
 	talk_win.offset_top = -210 if on else -120
 	if not on:
 		return
-	talk_extra.add_child(Kit.label("Заказать карту местности (откроет пути и лагеря зверей на мини-карте):", 9, Kit.GOLD))
+	talk_extra.add_child(Kit.label("Прочитай карту в сумке. Наведи на лагерь, чтобы узнать вид врага.", 9, Kit.GOLD))
 	var me: Dictionary = ui.game.me
 	var Prof := preload("res://scripts/host_professions.gd")
 	for region in Prof.MAP_ORDERS:

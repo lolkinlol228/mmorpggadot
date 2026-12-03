@@ -1,5 +1,5 @@
 extends Node
-## Окно «Умения» (K): 4 слота класса, в каждом — 3 варианта на выбор. У каждого — описание,
+## Окно «Умения» (K): 4 слота класса, в каждом — 4 варианта на выбор. У каждого — описание,
 ## расход, перезарядка и ранг (растёт от применения). Выбор уходит хосту (h_loadout).
 
 const Kit := preload("res://scripts/ui_kit.gd")
@@ -15,7 +15,7 @@ func build(parent: Control) -> void:
 	panel = w[0]
 	panel.offset_left = 6
 	panel.offset_right = 330
-	panel.offset_top = 40
+	panel.offset_top = 14
 	panel.offset_bottom = 352
 	panel.visible = false
 	parent.add_child(panel)
@@ -40,7 +40,7 @@ func refresh(me: Dictionary) -> void:
 		return
 	for ch in rows.get_children():
 		ch.queue_free()
-	var intro := Kit.label("В каждом слоте выбери одно из трёх. Умение качается от применения: ранг даёт +10% силы и −5% перезарядки.", 9, Kit.DIM)
+	var intro := Kit.label("В каждом слоте выбери одно из четырёх. За применения растёт ранг. За ранг −5% перезарядки и +10% урона, лечения или длительности усиления.", 9, Kit.DIM)
 	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	intro.custom_minimum_size = Vector2(300, 0)
 	rows.add_child(intro)
@@ -72,8 +72,8 @@ func _option(me: Dictionary, slot: int, id: String, active: bool) -> void:
 	line.add_child(Kit.label("ранг %d%s" % [rank, (" · %d/%d" % [uses, need]) if need > 0 else " · макс."], 9,
 		Kit.GOLD if rank > 1 else Kit.DIM))
 	rows.add_child(line)
-	var d := Kit.label("   %s · %s %d · перезарядка %.0f с" % [sk.desc, Rules.RES_NAMES[Rules.res_kind(me)].to_lower(),
-		Rules.skill_cost(me, id), float(sk.cd)], 9, Kit.TEXT if active else Kit.DIM)
+	var d := Kit.label("   %s · %s %d · перезарядка до бонусов %.1f с" % [sk.desc, Rules.RES_NAMES[Rules.res_kind(me)].to_lower(),
+		Rules.skill_cost(me, id), float(sk.cd) * Rules.rank_cd(me, id)], 10, Kit.TEXT if active else Kit.DIM)
 	d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	d.custom_minimum_size = Vector2(300, 0)
 	rows.add_child(d)

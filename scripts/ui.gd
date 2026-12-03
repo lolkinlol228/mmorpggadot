@@ -104,7 +104,7 @@ func refresh() -> void:
 	for it in me.inv + me.equip.values():
 		if it is Dictionary and Items.is_jackpot(it):
 			jackpots += 1
-	stats_label.text = "Урон   %.0f\nБроня  %d\nМега-находки %d" % [
+	stats_label.text = "База удара  %.0f\nБроня  %d\nМега-находки %d" % [
 		Rules.damage(me), Rules.armor(me), jackpots]
 	shop.refresh()
 	market.refresh_inventory()
@@ -132,18 +132,25 @@ func _refresh_resources(me: Dictionary) -> void:
 	while res_slots.size() < res_keys.size():
 		var s = ItemSlot.new()
 		s.clicked.connect(_on_res_pressed.bind(res_slots.size()))
-		res_grid.add_child(s)
+		var row := HBoxContainer.new()
+		res_grid.add_child(row)
+		row.add_child(s)
+		var label := Kit.label("", 10, Kit.TEXT)
+		label.custom_minimum_size.x = 65
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		row.add_child(label)
 		res_slots.append(s)
 	for i in res_slots.size():
-		res_slots[i].visible = i < res_keys.size()
+		res_slots[i].get_parent().visible = i < res_keys.size()
 		if i < res_keys.size():
+			res_slots[i].get_parent().get_child(1).text = Items.BASES[res_keys[i]].name
 			res_slots[i].set_item({"uid": "res:" + str(res_keys[i]), "base": res_keys[i], "rarity": 0, "shiny": false,
 				"dmg": 0, "armor": 0, "finder": "", "found": "", "serial": 0, "count": int(stock[res_keys[i]])})
 	var cap: int = floori(150 * Rules.Gifts.factor(me, "carry"))
 	if res_keys.is_empty():
 		res_label.text = "Ресурсы · пусто (собирай у источников: E)"
 	else:
-		res_label.text = "Ресурсы · %d / %d" % [total, cap]
+		res_label.text = "Ресурсы · %d / %d · клик — в сумку для торговли" % [total, cap]
 
 
 func _on_res_pressed(i: int) -> void:
@@ -188,7 +195,7 @@ func _build_inventory() -> void:
 	var body: VBoxContainer = w[1]
 	inv_panel.anchor_left = 1.0
 	inv_panel.anchor_right = 1.0
-	inv_panel.offset_left = -232
+	inv_panel.offset_left = -252
 	inv_panel.offset_right = -6
 	inv_panel.offset_top = 6                     # поверх мини-карты: иначе низ окна уходил за экран и закрывал умения
 	inv_panel.visible = false
@@ -219,17 +226,25 @@ func _build_inventory() -> void:
 	grid.columns = 8
 	grid.add_theme_constant_override("h_separation", 0)
 	grid.add_theme_constant_override("v_separation", 0)
-	body.add_child(grid)
+	var bag_scroll := ScrollContainer.new()
+	bag_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	bag_scroll.custom_minimum_size = Vector2(220, 78)
+	body.add_child(bag_scroll)
+	bag_scroll.add_child(grid)
 	inv_grid = grid
 	_fill_inv_slots(Items.MAX_INV)
 	res_label = Kit.label("Ресурсы", 9, Kit.GOLD)
 	body.add_child(res_label)
 	res_grid = GridContainer.new()
-	res_grid.columns = 8
+	res_grid.columns = 2
 	res_grid.add_theme_constant_override("h_separation", 0)
 	res_grid.add_theme_constant_override("v_separation", 0)
-	body.add_child(res_grid)
-	var hint := Kit.label("клик: надеть · ресурс — выложить стопку в сумку (обмен, рынок), в сумке — убрать обратно", 9, Kit.DIM)
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.custom_minimum_size.y = 56
+	body.add_child(scroll)
+	scroll.add_child(res_grid)
+	var hint := Kit.label("Нажми значок, чтобы переместить стопку между сумкой и мешком.", 9, Kit.DIM)
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	hint.custom_minimum_size = Vector2(210, 0)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

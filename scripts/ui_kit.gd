@@ -3,7 +3,7 @@ extends RefCounted
 
 const DIR := "res://assets/custom/ui/"
 const TEXT := Color(0.88, 0.85, 0.8)
-const DIM := Color(0.72, 0.70, 0.76)        # было темнее — плохо читалось на тёмных окнах
+const DIM := Color("#cecbd8")        # было темнее — плохо читалось на тёмных окнах
 const OK := Color(0.55, 0.92, 0.55)
 const GOLD := Color(0.95, 0.78, 0.42)
 const RED := Color(0.9, 0.32, 0.3)
@@ -42,7 +42,7 @@ static func make_theme() -> Theme:
 	th.set_color("font_shadow_color", "Label", Color(0, 0, 0, 0.85))
 	th.set_constant("shadow_offset_x", "Label", 1)
 	th.set_constant("shadow_offset_y", "Label", 1)
-	th.set_constant("line_spacing", "Label", -2)
+	th.set_constant("line_spacing", "Label", 0)
 	for s in ["normal", "hover", "pressed", "focus", "disabled"]:
 		var name: String = {"hover": "button_hover", "pressed": "button_pressed"}.get(s, "button")
 		var sb := box(name)
@@ -52,7 +52,7 @@ static func make_theme() -> Theme:
 		sb.content_margin_bottom = 3
 		th.set_stylebox(s, "Button", sb if s != "focus" else StyleBoxEmpty.new())
 	th.set_color("font_color", "Button", TEXT)
-	th.set_color("font_disabled_color", "Button", Color(0.66, 0.64, 0.7))
+	th.set_color("font_disabled_color", "Button", Color("#c4becf"))
 	th.set_color("font_hover_color", "Button", GOLD)
 	th.set_color("font_pressed_color", "Button", DIM)
 	th.set_stylebox("normal", "LineEdit", box("chat", 3))

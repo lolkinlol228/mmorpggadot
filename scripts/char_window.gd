@@ -33,7 +33,7 @@ func build(parent: Control) -> void:
 	body.add_theme_constant_override("separation", 3)
 	panel.offset_left = 6
 	panel.offset_right = 6 + W
-	panel.offset_top = 62
+	panel.offset_top = 18
 	panel.visible = false
 	parent.add_child(panel)
 
@@ -123,7 +123,7 @@ func _derived_defs() -> Array:
 		["hp", Vector2i(6, 0), "Здоровье", "максимум здоровья"],
 		["res", Vector2i(1, 18), "Ресурс", "максимум ресурса класса"],
 		["res_regen", Vector2i(10, 0), "Восстановление ресурса", "в секунду"],
-		["dmg", Vector2i(1, 5), "Урон", "урон обычной атаки"],
+		["dmg", Vector2i(1, 5), "Удар / урон в секунду", "Одна цель · без критов, защиты цели и временных эффектов"],
 		["skill", Vector2i(8, 0), "Сила умений", "прибавка к урону умений (Интеллект и дары)"],
 		["crit", Vector2i(11, 3), "Крит", "шанс критического удара (потолок %d%%)" % int(Gifts.CAPS.crit * 100)],
 		["crit_dmg", Vector2i(9, 0), "Сила крита", "множитель урона крита"],
@@ -258,7 +258,7 @@ func refresh(me: Dictionary) -> void:
 		"hp": str(Rules.max_hp(me)),
 		"res": str(int(me.get("res_max", Rules.res_max(me)))),
 		"res_regen": ("%.1f" % Rules.res_regen(me)) if rk != "rage" else "бой",
-		"dmg": "%.0f" % Rules.damage(me),
+		"dmg": _weapon_power(me),
 		"skill": _signed(Rules.skill_power(me) + Gifts.mod(me, "skill_dmg")),
 		"crit": _pct(Rules.crit_chance(me)),
 		"crit_dmg": "×%.2f" % (Rules.crit_mult(me) * Gifts.factor(me, "crit_dmg")),
@@ -290,3 +290,10 @@ func refresh(me: Dictionary) -> void:
 		cell[0].add_theme_color_override("font_color", Kit.DIM if idle else Kit.TEXT)
 		cell[1].tooltip_text = "%s: %s\n%s" % [name, v, d[3]]
 		cell[0].tooltip_text = cell[1].tooltip_text
+
+
+func _weapon_power(me: Dictionary) -> String:
+	var style := "stab" if not me.equip.has("weapon") and Gifts.has_flag(me, "fists") else Items.style_of(me.equip.get("weapon"))
+	var st: Array = Items.attack_profile(style)
+	var hit: float = Rules.damage(me) * float(st[1])
+	return "%.0f / %.0f" % [hit, hit * 1000.0 * Rules.attack_speed(me) / float(st[0])]
