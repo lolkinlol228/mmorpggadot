@@ -1,9 +1,10 @@
 extends Node2D
 ## Враг: спрайты из tools/art (assets/custom). Позицию присылает хост, здесь — плавность и анимация.
 
+const Motion := preload("res://scripts/enemy_motion.gd")
 const SPRITES := {
-	"slime": {"tex": preload("res://assets/custom/slime.png"), "w": 30, "h": 26, "frames": 2, "fps": 3.0},
-	"wolf": {"tex": preload("res://assets/custom/wolf.png"), "w": 40, "h": 26, "frames": 4, "fps": 10.0},
+	"slime": {"tex": preload("res://assets/custom/actors/slime.png"), "w": 30, "h": 26, "frames": 8, "fps": 10.0},
+	"wolf": {"tex": preload("res://assets/custom/actors/wolf.png"), "w": 40, "h": 26, "frames": 8, "fps": 12.0},
 	"golem": {"tex": preload("res://assets/custom/golem.png"), "w": 58, "h": 58, "frames": 2, "fps": 1.5},
 	"shell": {"tex": preload("res://assets/custom/shell.png"), "w": 42, "h": 32, "frames": 2, "fps": 3.0},
 	"ringer": {"tex": preload("res://assets/custom/ringer.png"), "w": 34, "h": 38, "frames": 2, "fps": 2.0},
@@ -174,7 +175,11 @@ func _draw() -> void:
 	var fps: float = s.fps if (moving or kind not in ["wolf", "boar", "spider", "bear"]) else 0.0
 	var frame := int(t * fps) % int(s.frames)
 	var row := 0
-	if kind in POSED:                                    # боевые кадры важнее ходьбы
+	if kind in Motion.KINDS:
+		var pose := Motion.pose(kind,t,moving,dying,death_t,windup_t,windup_dur,lunge_t,maxf(hit_t,evade_t))
+		frame = pose.x
+		row = pose.y
+	elif kind in POSED:                                    # боевые кадры важнее ходьбы
 		if dying:
 			row = 2
 			frame = 1 if death_t < 0.25 else 2

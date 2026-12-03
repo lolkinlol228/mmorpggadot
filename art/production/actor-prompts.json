@@ -1,0 +1,29 @@
+{
+  "tool": "built-in image_gen, transparent_background=true",
+  "prompts": [
+    {
+      "kind": "slime",
+      "refs": [
+        "C:/Users/isi08/Desktop/coop-rpg/art/direction/in-game-study.png",
+        "C:/Users/isi08/Desktop/coop-rpg/assets/custom/slime.png"
+      ],
+      "prompt": "Create a production pixel-art animation sheet for the small slime enemy of this original game. Image1 is the actual game camera, palette, scale and environment style reference ONLY. Image2 is the enemy identity and old animation reference, redesign it to have coherent simple 2.5D volume and clearer poses. Transparent background. EXACTLY EIGHT COLUMNS by THREE ROWS, 24 equal cells, no labels/grid. Row1 eight chronological idle/movement frames: squat moss-turquoise gel creature pulses, squashes then pushes off, tiny hop and settles; same volume maintained. Row2 eight chronological attack frames: first4 gather body backward in clear anticipation, last4 forward snap/body jab toward LEFT then recoil. Row3 first2 hurt recoil/recover, next5 gradual collapse from intact gel to low puddle, final frame motionless puddle. Every cell fixed bottom-center ground anchor and same size; no global bobbing position errors. Low logical resolution target30x26 each cell with actual body about19x17 pixels, deliberate large crisp pixel clusters, three or four tones, top-left light, dark moss underside, two tiny dark eyes. Muted turquoise, no glossy white highlights, no spikes, no noisy pixel dust, no particles, no drawn shadows, no ground. Clearly slightly top-down game camera, not side-on studio illustration. All 24 poses of EXACT SAME creature, matching volumes/colors/frame placement."
+    },
+    {
+      "kind": "wolf",
+      "refs": [
+        "C:/Users/isi08/Desktop/coop-rpg/art/direction/in-game-study.png",
+        "C:/Users/isi08/Desktop/coop-rpg/assets/custom/wolf.png"
+      ],
+      "prompt": "Production pixel-art animation sheet of same small gray wolf enemy redesigned with clearer anatomy and simple 2.5D planes, in exact camera/style of Image1 actual game scene. Image2 old wolf identity reference. TRUE transparent background. EXACTLY 8 COLUMNS by 3 ROWS, 24 equal cells, no text/grid. All wolves face LEFT in slightly top-down three-quarter game camera so back and top of head visible. Logical target40x26 cells, wolf body about32x19 logical pixels, restrained low detail bold clusters, graphite outline selective, cool gray back, warm gray muzzle, dark underside. Row1 8 sequential WALK cycle poses: genuine alternating fore/hind leg steps, feet planted appropriately, back and head stable not whole sprite translated. Row2 first4 anticipation lowering front head shoulders, coiling hind legs, last4 bite/lunge and recoil with recognizable teeth tiny only. Row3 first2 hit recoil/recover, then5 collapse onto side, last frame lying dead. Same exact wolf proportions ears tail and muzzle across all24. Fixed bottom-center ground anchor, same cell position, generous transparent padding, poses never overlap cell. Do not depict furry realism, aggressive bright red eyes, fluffy puppy or generic side profile icon. No particles, blood, shadow, backdrop or terrain."
+    },
+    {
+      "kind": "hero_walk",
+      "refs": [
+        "C:/Users/isi08/Desktop/coop-rpg/art/direction/in-game-study.png",
+        "C:/Users/isi08/Desktop/coop-rpg/art/production/source/hero-walk-reference.png"
+      ],
+      "prompt": "Production animation study of the main human male adventurer for this ORIGINAL pixel RPG. Reference1 actual game establishes exact slightly overhead game camera, low-res pixel cluster style, muted palette and character/world scale. Reference2 old body proportions and direction layout, improve design while retaining proportions: head aboutone third of total height, clear feet, hands and face, no superdeformed giant head. Make an understated original starter adventurer, short warm brown tousled hair, muted charcoal-green plain tunic, small tan collar, brown belt, dark trousers and plain boots, no weapon shield cape backpack or helmet. EXACTLY 8 COLUMNS by 3 ROWS, 24 equal cells, true transparent background, no text or gridlines. Row1 eight chronological walking cycle frames facing DOWN toward camera, row2 eight walking frames facing UP away from camera, row3 eight walking frames facing RIGHT. Each row a seamless complete8frame walk cycle with genuine alternating planted feet and arms, stable head mass, slight shoulder rotation, belt/collar consistent in every frame. Exact same person all24. Target logical cell48x48, character actual heightabout30 pixels, feet atlogical y38, horizontal center24. Large crisp opaque pixel clusters, three tones per material, subtle top-left light and darker lower/right planes, no gradient, no glow or noise. Keep original game's top-down angle, NOT side-scroller side-on. Empty generous margin around eachfigure. No environment or shadow."
+    }
+  ]
+}
