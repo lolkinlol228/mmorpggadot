@@ -21,6 +21,8 @@ class LocalGame:
 	func c_shot(_from: Vector2, _to: Vector2, _kind: String, _aoe: float) -> void: pass
 	func c_shot_fly(_id: int, _from: Vector2, _dir: Vector2, _speed: float, _reach: float, _kind: String) -> void: pass
 	func c_shot_end(_id: int, _at: Vector2, _boom: float) -> void: pass
+	func c_levelup(_pid: int, _level: int) -> void: pass
+	func c_teleport(_pos: Vector2, _snap: bool) -> void: pass
 	func c_hp(_pid: int, _hp: int, _max: int, _damage: int) -> void: pass
 	func c_enemy_spawn(_row: Array) -> void: pass
 	func c_equip(_pid: int, _equip: Dictionary) -> void: pass
@@ -70,9 +72,9 @@ func encounters() -> bool:
 	m.brain(r, 1, stats, 0.0, 3010)
 	check(host.enemies.size() == 8, "Два подкрепления")
 	m.brain(r, 1, stats, 0.0, 15010)
-	m.damage(1, r, 7)
+	m.damage(1, r, ceili(r.max_hp * 0.15) - 1)
 	check(r.phase == "ring", "Слабое попадание оставляет звон")
-	m.damage(1, r, 8)
+	m.damage(1, r, ceili(r.max_hp * 0.15))
 	m.brain(r, 1, stats, 0.0, Time.get_ticks_msec())
 	check(r.phase == "" and host.enemies.size() == 8, "Прерывание отменило призыв")
 	var now := Time.get_ticks_msec()
@@ -305,6 +307,66 @@ func rewards() -> bool:
 
 
 
+func admin_checks() -> bool:
+	var p: Dictionary = host.players[1]
+	host.admin.handle("stat", {"key":"str","n":8})
+	check(p.stats.str == 8, "Хост задаёт характеристику")
+	host.admin.handle("ranks", {"maxed":true})
+	var rules = root.get_node("Rules")
+	check(rules.skill_rank(p,rules.class_skills(p)[0]) == 5, "Хост задаёт ранг")
+	host.admin.handle("give", {"base":"axe","rarity":3,"level":8})
+	check(p.inv.any(func(it): return it.base == "axe" and it.lvl == 8), "Выдача с уровнем")
+	host.admin.handle("take", {"base":"axe","rarity":3,"count":1})
+	check(not p.inv.any(func(it): return it.base == "axe"), "Изъятие")
+	var it = root.get_node("Items").make("map_highlands",0,"",false)
+	p.inv.append(it)
+	host.eco._use(p,it.uid)
+	check("highlands" in root.get_node("Save").sanitize_char(p).maps and it not in p.inv, "Карта израсходована и записана герою")
+	return true
+
+
+func progress_checks() -> bool:
+	var world = root.get_node("World")
+	var rules = root.get_node("Rules")
+	var p := player(1, Vector2(1240,1620))
+	host.players = {1:p}
+	p.level = 7
+	host.host_players.portal(1,"meadow_n")
+	check(world.region_at(p.pos) == "meadow", "Вход закрыт на седьмом уровне")
+	p.level = 8
+	host.host_players.portal(1,"meadow_n")
+	check(world.region_at(p.pos) == "highlands", "Вход открыт на восьмом уровне")
+	p.pos = Vector2(2050,1400)
+	host.host_players.portal(1,"highlands_s")
+	check(world.region_at(p.pos) == "meadow", "Обратный переход")
+	for y in range(1620,1701,4):
+		check(not world.blocked(Vector2(1240,y), 9), "Путь до ворот свободен")
+	var book = load("res://scripts/skill_book.gd")
+	for cls in rules.CLASSES:
+		var seen := {}
+		for row in book.OPTIONS[cls]:
+			check(row.size() == 4, "Три замены в каждом слоте")
+			for id in row:
+				check(not seen.has(id) and rules.SKILLS.has(id), "Умение доступно в одном слоте")
+				seen[id] = true
+	var combat = host.combat
+	check(is_equal_approx(combat.splash_mult(1,false),1.0) and combat.splash_mult(5,false) < 0.3, "Урон по группе уменьшается")
+	p.tools.wear_knife = 10
+	p.tools.axe = 2
+	p.pos = Vector2(1800,1250)
+	host.professions.start_gather(1, "wood", "n:oak1250", 2, p.pos)
+	p.work.done = 0
+	host.professions.update()
+	check(p.materials.get("oak",0) == 1 and p.tools.wear_knife == 10 and p.tools.wear_axe == 1, "Сломанный нож не мешает добыть дуб")
+	host.professions.start_gather(1, "cloth", "testflax", 1, p.pos)
+	p.work.done = 0
+	host.professions.update()
+	check(p.materials.get("cloth",0) == 1 and p.tools.wear_sickle == 1, "Износ серпа независим")
+	var tools = load("res://scripts/gather_tools.gd")
+	check(tools.forge_cost(p,"axe").mats == {"silver":2,"oak":1,"rich_wood":1}, "Дуб можно смешать с сосной")
+	return true
+
+
 func _run() -> void:
 	var save := root.get_node("Save")
 	var original: String = save.WORLD_PATH
@@ -323,6 +385,8 @@ func _run() -> void:
 	check(forge(), "Сценарий forge завершён")
 	check(properties(), "Боевые свойства проверены")
 	check(rewards(), "Сценарий rewards завершён")
+	check(progress_checks(), "Прогрессия проверена")
+	check(admin_checks(), "Админка проверена")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(save.WORLD_PATH))
 	save.WORLD_PATH = original
 	host.free()

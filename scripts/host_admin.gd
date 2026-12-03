@@ -17,24 +17,60 @@ func handle(op: String, a: Dictionary) -> void:
 	if not host.players.has(pid):
 		return
 	var p: Dictionary = host.players[pid]
+	if int(p.get("trade", 0)) != 0:
+		host._to(sender, "c_announce", ["Сначала завершите обмен.", Color.GOLD])
+		return
 	var msg := ""
 	match op:
+		"stat":
+			var key := str(a.get("key", ""))
+			if key in Rules.STATS:
+				p.stats[key] = clampi(int(a.n), 0, 300)
+				_refresh(pid)
+				msg = "%s · итог %d" % [Rules.STAT_NAMES[key], Rules.stat(p, key)]
+		"ranks":
+			for id in Rules.class_skills(p):
+				p.get_or_add("skill_uses", {})[id] = 150 if a.maxed else 0
+			msg = "Ранги выбранных умений изменены"
+		"take":
+			var remaining := clampi(int(a.count), 1, 999)
+			for i in range(p.inv.size() - 1, -1, -1):
+				var it: Dictionary = p.inv[i]
+				if it.get("base") != a.base or int(it.get("rarity", 0)) != int(a.rarity):
+					continue
+				var num := int(it.get("count", 1))
+				var take := mini(remaining, num)
+				if num == take:
+					p.inv.remove_at(i)
+				else:
+					it.count = num - take
+				remaining -= take
+				if remaining == 0:
+					break
+			msg = "Из сумки изъято %d" % (int(a.count) - remaining)
 		"give":
 			var base := str(a.get("base", ""))
 			if Items.BASES.has(base):
-				var it := Items.make(base, clampi(int(a.get("rarity", 0)), 0, 5), "Админ", false)
-				if Items.is_stack(it):
-					it.count = clampi(int(a.get("count", 1)), 1, 999)
-				if not host.eco.add_item(p, it):
-					host.drop(it, p.pos)
-				msg = "Выдано: %s" % Items.display_name(it)
+				var remaining := clampi(int(a.get("count", 1)), 1, 999)
+				var given := 0
+				while remaining > 0:
+					var it := Items.make(base, clampi(int(a.get("rarity", 0)), 0, 5), "Админ", false)
+					Items.apply_level(it, clampi(int(a.get("level", 1)), 1, 99))
+					var n := mini(remaining, maxi(1, int(Items.BASES[base].get("stack", 1))))
+					it.count = n
+					if not host.eco.add_item(p, it):
+						given += n - int(it.count)
+						break
+					given += n
+					remaining -= n
+				msg = "%s ×%d%s" % [Items.BASES[base].name, given, " · сумка заполнена" if remaining > 0 else ""]
 		"mat":
 			var key := str(a.get("key", ""))
 			var keys: Array = host.professions.NAMES.keys() if key == "*" else [key]
 			for k in keys:
 				if host.professions.NAMES.has(k):
-					p.materials[k] = int(p.materials.get(k, 0)) + clampi(int(a.get("n", 10)), 1, 999)
-			msg = "Материалы выданы"
+					p.materials[k] = clampi(int(p.materials.get(k, 0)) + int(a.get("n", 10)), 0, 99999)
+			msg = "Количество материалов изменено"
 		"coins":
 			p.coins = maxi(0, int(p.coins) + int(a.get("n", 0)))
 			msg = "Монеты: %s" % Items.format_coins(int(p.coins))

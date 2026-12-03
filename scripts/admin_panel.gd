@@ -29,14 +29,14 @@ func build(parent: Control) -> void:
 	var body: VBoxContainer = w[1]
 	panel.anchor_left = 1.0
 	panel.anchor_right = 1.0
-	panel.offset_left = -300
+	panel.offset_left = -338
 	panel.offset_right = -6
-	panel.offset_top = 40
+	panel.offset_top = 14
 	panel.offset_bottom = 340
 	panel.visible = false
 	parent.add_child(panel)
 	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(286, 270)
+	scroll.custom_minimum_size = Vector2(308, 270)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	body.add_child(scroll)
 	var v := VBoxContainer.new()
@@ -55,7 +55,7 @@ func build(parent: Control) -> void:
 		["+1 плат.", func(): _send("coins", {"n": 2000})]])
 	_row(v, [["Вылечить всё", func(): _send("heal", {})], ["Бессмертие", func(): _send("god", {})],
 		["Все рецепты", func(): _send("recipes_all", {})]])
-	_row(v, [["Инструменты 2 тир", func(): _send("tools_max", {})], ["Очистить сумку", func(): _send("clear_bag", {})],
+	_row(v, [["Серебряные инструменты", func(): _send("tools_max", {})], ["Очистить сумку", func(): _send("clear_bag", {})],
 		["Снять всё", func(): _send("strip", {})]])
 
 	_head(v, "Класс")
@@ -75,11 +75,22 @@ func build(parent: Control) -> void:
 	item_rarity = OptionButton.new()
 	for r in Items.RARITY_NAMES:
 		item_rarity.add_item(r)
+	var ilvl := _spin(1, 99, 1)
+	_line(v, Kit.label("Уровень выдаваемой вещи"), "", Callable(), ilvl)
 	item_count = _spin(1, 999, 1)
 	_line(v, item_rarity, "", Callable(), item_count)
 	v.add_child(Kit.button("Выдать предмет", func(): _send("give", {"base": _bases[item_base.selected],
-		"rarity": item_rarity.selected, "count": int(item_count.value)})))
+		"level": int(ilvl.value), "rarity": item_rarity.selected, "count": int(item_count.value)})))
 
+	v.add_child(Kit.button("Забрать из сумки по типу и редкости", func(): _send("take", {"base":_bases[item_base.selected], "rarity":item_rarity.selected, "count":int(item_count.value)})))
+	_head(v, "Вложенные очки · без бонусов расы и класса")
+	var attr := OptionButton.new()
+	for k in Rules.STATS:
+		attr.add_item(Rules.STAT_NAMES[k])
+	var value := _spin(0, 300, 0)
+	_line(v, attr, "Задать", func(): _send("stat", {"key":Rules.STATS[attr.selected],"n":int(value.value)}), value)
+	_row(v, [["Ранги 5", func(): _send("ranks", {"maxed":true})], ["Ранги 1", func(): _send("ranks", {"maxed":false})]])
+	_row(v, [["−10 очков", func(): _send("points", {"n":-10})], ["−1 зол.", func(): _send("coins", {"n":-200})], ["−1 плат.", func(): _send("coins", {"n":-2000})]])
 	_head(v, "Материалы")
 	mat = OptionButton.new()
 	var names: Dictionary = preload("res://scripts/host_professions.gd").NAMES   # интерфейс строится раньше хоста
@@ -89,6 +100,7 @@ func build(parent: Control) -> void:
 	mat_count = _spin(1, 999, 10)
 	_line(v, mat, "", Callable(), mat_count)
 	_row(v, [["Выдать", func(): _send("mat", {"key": _mats[mat.selected], "n": int(mat_count.value)})],
+		["Забрать", func(): _send("mat", {"key":_mats[mat.selected], "n":-int(mat_count.value)})],
 		["Всех по 20", func(): _send("mat", {"key": "*", "n": 20})]])
 
 	_head(v, "Дары судьбы")
@@ -102,6 +114,7 @@ func build(parent: Control) -> void:
 		["Убрать все дары", func(): _send("gift_clear", {})]])
 
 	_head(v, "Мир")
+	_row(v, [["На перевал", func(): _send("teleport", {"pos":Vector2(2050,1340)})], ["К воротам", func(): _send("teleport", {"pos":Vector2(1240,1690)})]])
 	enemy = OptionButton.new()
 	for k in Items.ENEMIES:
 		_enemies.append(k)
