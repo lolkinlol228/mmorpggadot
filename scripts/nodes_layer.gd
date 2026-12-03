@@ -37,11 +37,11 @@ func _show(id: String, done: bool) -> void:
 		kind = "oak"
 	var tex: Texture2D = load(DIR + kind + ".png")
 	var s: Sprite2D = sprites[id]
-	s.material = null if done else Wind.for_kind(kind)
 	if n.get("yield_base") == "oak":
 		s.scale = Vector2(1.5, 1.2)
 	s.texture = tex
 	s.offset = Vector2(-tex.get_width() / 2.0, -tex.get_height() + PAD)
+	Wind.apply_to(s,"" if done else kind)
 	var sh_path := DIR + kind + "_shadow.png"
 	var sh: Sprite2D = shadows[id]
 	sh.texture = load(sh_path) if ResourceLoader.exists(sh_path) else null

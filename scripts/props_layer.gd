@@ -27,7 +27,7 @@ func populate(sorted_parent: Node2D, shadow_parent: Node2D) -> void:
 		var pad := 0 if kind in NO_PAD or kind.begins_with("mine_wall") else PAD   # перемычки шахты — без запаса снизу
 		s.offset = Vector2(-tex.get_width() / 2.0, -tex.get_height() + pad)
 		s.position = Vector2(p.x, p.y)
-		s.material = Wind.for_kind(kind)
+		Wind.apply_to(s,kind)
 		sorted_parent.add_child(s)
 		if _shadows.has(kind):
 			var sh := Sprite2D.new()
