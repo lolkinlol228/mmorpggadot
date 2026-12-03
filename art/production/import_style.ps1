@@ -39,7 +39,7 @@ public class GameArtStyle {
  }
  public static void Sprite(string source,string dest,int cell,int w,int h){
   using(var atlas=new Bitmap(source)){
-   int cw=atlas.Width/3,ch=atlas.Height/3,x0=(cell%3)*cw,y0=(cell/3)*ch;
+   int cw=cell<0?atlas.Width:atlas.Width/3,ch=cell<0?atlas.Height:atlas.Height/3,x0=cell<0?0:(cell%3)*cw,y0=cell<0?0:(cell/3)*ch;
    int l=cw,t=ch,r=0,b=0;
    for(int y=0;y<ch;y++)for(int x=0;x<cw;x++)if(atlas.GetPixel(x0+x,y0+y).A>=160){l=Math.Min(l,x);t=Math.Min(t,y);r=Math.Max(r,x);b=Math.Max(b,y);}
    if(r<=l||b<=t)throw new Exception("Empty atlas cell "+cell);
@@ -73,7 +73,7 @@ if(-not $SpritesOnly){foreach($f in Get-ChildItem -LiteralPath $baseCustom -Filt
 }}
 $sheets=Join-Path $PSScriptRoot 'source'
 $specs=@(
- @('nature',0,'pine'),@('nature',0,'pine_big'),@('nature',0,'pine_small'),@('nature',0,'old_pine'),
+ @('pine-clean',-1,'pine'),@('pine-clean',-1,'pine_big'),@('pine-clean',-1,'pine_small'),@('pine-clean',-1,'old_pine'),
  @('nature',1,'birch'),@('nature',2,'oak'),@('nature',3,'rock'),@('nature',4,'vein_iron'),@('nature',5,'vein_coal'),@('nature',6,'vein_rich'),@('nature',7,'herb'),@('nature',8,'flax'),
  @('town',0,'house'),@('town',1,'forge'),@('town',2,'tavern'),@('town',3,'well'),@('town',4,'tower'),@('town',5,'chest'),@('town',6,'stall'),@('town',6,'market_stall'),@('town',7,'cart'),@('town',8,'crate'),
  @('props',0,'bush'),@('props',1,'bush_berry'),@('props',2,'stump'),@('props',2,'birch_done'),@('props',2,'old_pine_done'),@('props',3,'log'),@('props',4,'barrel'),@('props',5,'deadtree'),@('props',6,'pillar'),@('props',7,'pillar_broken'),@('props',8,'anvil'),

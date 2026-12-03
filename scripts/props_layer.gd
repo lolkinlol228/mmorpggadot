@@ -5,8 +5,7 @@ extends Node
 const DIR := "res://assets/custom/props/"
 const PAD := 3                       # прозрачный запас по краям спрайта (tools/art/shade.py)
 const NO_PAD := ["wall_h", "wall_v"]
-const SWAY := ["pine", "pine_big", "pine_small", "bush", "bush_berry"]
-var _sway_mat: ShaderMaterial
+const Wind := preload("res://scripts/prop_wind.gd")
 const LIGHTS := {"lamp": [Vector2(0, -29), 28.0], "campfire0": [Vector2(0, -10), 42.0]}
 
 var _tex := {}
@@ -28,11 +27,7 @@ func populate(sorted_parent: Node2D, shadow_parent: Node2D) -> void:
 		var pad := 0 if kind in NO_PAD or kind.begins_with("mine_wall") else PAD   # перемычки шахты — без запаса снизу
 		s.offset = Vector2(-tex.get_width() / 2.0, -tex.get_height() + pad)
 		s.position = Vector2(p.x, p.y)
-		if kind in SWAY:
-			if _sway_mat == null:
-				_sway_mat = ShaderMaterial.new()
-				_sway_mat.shader = load("res://shaders/sway.gdshader")
-			s.material = _sway_mat
+		s.material = Wind.for_kind(kind)
 		sorted_parent.add_child(s)
 		if _shadows.has(kind):
 			var sh := Sprite2D.new()
@@ -78,15 +73,30 @@ func _texture(kind: String) -> Texture2D:
 
 
 func _animate_fire(s: Sprite2D) -> void:
-	var frames := [_texture("campfire0"), _texture("campfire1")]
+	s.texture = _texture("campfire_anim")
+	s.hframes = 9
+	s.frame = randi() % s.hframes
 	var timer := Timer.new()
-	timer.wait_time = 0.18
+	timer.wait_time = 0.1
 	timer.autostart = true
-	var i := [0]
 	timer.timeout.connect(func():
-		i[0] = (i[0] + 1) % 2
-		s.texture = frames[i[0]])
+		s.frame = (s.frame + 1) % s.hframes)
 	s.add_child(timer)
+	var sparks := CPUParticles2D.new()
+	sparks.position = Vector2(0,-12)
+	sparks.amount = 5
+	sparks.lifetime = 1.0
+	sparks.direction = Vector2(0,-1)
+	sparks.spread = 18.0
+	sparks.gravity = Vector2(1,-4)
+	sparks.initial_velocity_min = 4.0
+	sparks.initial_velocity_max = 9.0
+	sparks.scale_amount_min = 0.5
+	sparks.scale_amount_max = 0.8
+	var fade := Gradient.new()
+	fade.colors = PackedColorArray([Color(1,0.65,0.2,0.8), Color(0.8,0.25,0.1,0.0)])
+	sparks.color_ramp = fade
+	s.add_child(sparks)
 
 
 ## Мягкое тёплое свечение (аддитивное), слегка «дышит».

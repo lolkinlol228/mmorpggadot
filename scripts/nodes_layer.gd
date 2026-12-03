@@ -5,6 +5,7 @@ extends Node
 
 const DIR := "res://assets/custom/props/"
 const PAD := 3
+const Wind := preload("res://scripts/prop_wind.gd")
 
 var game
 var sprites := {}        # id -> Sprite2D
@@ -36,6 +37,7 @@ func _show(id: String, done: bool) -> void:
 		kind = "oak"
 	var tex: Texture2D = load(DIR + kind + ".png")
 	var s: Sprite2D = sprites[id]
+	s.material = null if done else Wind.for_kind(kind)
 	if n.get("yield_base") == "oak":
 		s.scale = Vector2(1.5, 1.2)
 	s.texture = tex
