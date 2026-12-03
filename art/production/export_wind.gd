@@ -1,64 +1,92 @@
 extends SceneTree
-## Девять нарисованных фаз. Постоянные опоры берутся из игрового оригинала.
+## Единый масштаб и общая рамка всех 24 фаз. Опоры не перерисовываются.
 const KINDS := ["laundry", "scarecrow", "planter", "planter2"]
+const COLUMNS := 6
+const ROWS := 4
+const FRAMES := COLUMNS * ROWS
 
 func _initialize() -> void:
 	if not OS.get_cmdline_user_args().has("--autotest"):
 		quit(1)
 		return
-	for kind in KINDS:
-		var source: String = "res://art/production/source/" + ("planter" if kind == "planter2" else kind) + "-wind.png"
-		if not FileAccess.file_exists(source):
-			push_error("Нет источника анимации: " + source)
+	for kind: String in KINDS:
+		var source := "res://art/production/source/" + ("planter" if kind == "planter2" else kind) + "-gust.png"
+		if not FileAccess.file_exists(source) or not _export(kind,source):
 			quit(1)
 			return
-		_export(kind,source)
 	quit()
 
-func _moving(kind: String, uv: Vector2) -> bool:
+func _image(path: String) -> Image:
+	var result := Image.new()
+	result.load_png_from_buffer(FileAccess.get_file_as_bytes(path))
+	result.convert(Image.FORMAT_RGBA8)
+	return result
+
+func _moving(kind: String, point: Vector2i, old_size: Vector2i, extra: int) -> bool:
+	var uv := Vector2(point-Vector2i(0,extra))/Vector2(old_size)
 	match kind:
 		"laundry": return uv.x > 0.20 and uv.x < 0.80 and uv.y > 0.30 and uv.y < 0.86
-		"scarecrow": return uv.x > 0.13 and uv.x < 0.87 and uv.y > 0.34 and uv.y < 0.79
+		"scarecrow": return point.y >= 15 and point.y < 36
 		_: return uv.y < 0.57
 
-func _export(kind: String, path: String) -> void:
-	var atlas := Image.new()
-	atlas.load_png_from_buffer(FileAccess.get_file_as_bytes(path))
-	var original := Image.new()
-	original.load_png_from_buffer(FileAccess.get_file_as_bytes("res://assets/custom/props/"+kind+".png"))
-	atlas.convert(Image.FORMAT_RGBA8)
-	original.convert(Image.FORMAT_RGBA8)
-	var size := original.get_size()
-	var cell := Vector2i(atlas.get_width()/3,atlas.get_height()/3)
-	var sheet := Image.create(size.x*9,size.y,false,Image.FORMAT_RGBA8)
+func _export(kind: String, path: String) -> bool:
+	var atlas := _image(path)
+	if atlas.get_pixel(0,0).a > 0.1:
+		push_error("Атлас должен иметь настоящий прозрачный фон: " + path)
+		return false
+	var original := _image("res://art/production/source/"+kind+"-base.png")
+	var old_size := original.get_size()
+	var cell := Vector2i(atlas.get_width()/COLUMNS,atlas.get_height()/ROWS)
+	var drawings: Array[Image] = []
+	var common := Rect2i()
+	for i in FRAMES:
+		var drawing := atlas.get_region(Rect2i(Vector2i((i%COLUMNS)*cell.x,(i/COLUMNS)*cell.y),cell))
+		# Полупрозрачные обводки не участвуют ни в рамке, ни в рисунке.
+		for y in cell.y:
+			for x in cell.x:
+				if drawing.get_pixel(x,y).a < 0.5:
+					drawing.set_pixel(x,y,Color.TRANSPARENT)
+		var used := drawing.get_used_rect()
+		if used.size == Vector2i.ZERO:
+			push_error("Пустая фаза " + str(i) + " в " + path)
+			return false
+		common = used if i == 0 else common.merge(used)
+		drawings.append(drawing)
 	var bounds := original.get_used_rect()
+	var scale := float(bounds.size.x)/common.size.x
+	if not kind.begins_with("planter"):
+		scale = minf(scale,float(bounds.size.y)/common.size.y)
+	var drawn_size := Vector2i(maxi(1,roundi(common.size.x*scale)),maxi(1,roundi(common.size.y*scale)))
+	var extra := maxi(0,drawn_size.y-bounds.size.y) if kind.begins_with("planter") else 0
+	var size := old_size+Vector2i(0,extra)
+	var fixed := Image.create(size.x,size.y,false,Image.FORMAT_RGBA8)
+	fixed.blit_rect(original,Rect2i(Vector2i.ZERO,old_size),Vector2i(0,extra))
+	var at := Vector2i(bounds.position.x,bounds.end.y+extra-drawn_size.y)
 	var palette: Array[Color] = []
-	for y in size.y:
-		for x in size.x:
+	for y in old_size.y:
+		for x in old_size.x:
 			var c := original.get_pixel(x,y)
 			if c.a > 0.5 and not palette.has(c):
 				palette.append(c)
-	for i in 9:
-		var frame := original.duplicate() as Image
-		var drawing := atlas.get_region(Rect2i(Vector2i((i%3)*cell.x,(i/3)*cell.y),cell))
-		# Удаляем полупрозрачный ореол до вычисления границ.
-		for y in drawing.get_height():
-			for x in drawing.get_width():
-				if drawing.get_pixel(x,y).a < 0.6:
-					drawing.set_pixel(x,y,Color.TRANSPARENT)
-		drawing = drawing.get_region(drawing.get_used_rect())
-		drawing.resize(bounds.size.x,bounds.size.y,Image.INTERPOLATE_NEAREST)
-		var aligned := Image.create(size.x,size.y,false,Image.FORMAT_RGBA8)
-		aligned.blit_rect(drawing,Rect2i(Vector2i.ZERO,drawing.get_size()),bounds.position)
+	var sheet := Image.create(size.x*FRAMES,size.y,false,Image.FORMAT_RGBA8)
+	var rest: Image
+	for i in FRAMES:
+		var frame := fixed.duplicate() as Image
+		var drawing := drawings[i].get_region(common)
+		# Одинаковая рамка для всех фаз сохраняет размер лепестков и корни.
+		drawing.resize(drawn_size.x,drawn_size.y,Image.INTERPOLATE_LANCZOS)
 		for y in size.y:
 			for x in size.x:
-				if not _moving(kind,Vector2(x,y)/Vector2(size)):
+				if not _moving(kind,Vector2i(x,y),old_size,extra):
 					continue
-				var color := aligned.get_pixel(x,y)
-				if color.a < 0.6:
+				var p := Vector2i(x,y)-at
+				var color := Color.TRANSPARENT
+				if Rect2i(Vector2i.ZERO,drawn_size).has_point(p):
+					color = drawing.get_pixelv(p)
+				if color.a < 0.45:
 					frame.set_pixel(x,y,Color.TRANSPARENT)
 					continue
-				var nearest := Color.TRANSPARENT
+				var nearest := palette[0]
 				var distance := INF
 				for candidate in palette:
 					var d := Vector3(color.r-candidate.r,color.g-candidate.g,color.b-candidate.b).length_squared()
@@ -66,6 +94,13 @@ func _export(kind: String, path: String) -> void:
 						distance = d
 						nearest = candidate
 				frame.set_pixel(x,y,nearest)
+		if i == 0:
+			rest = frame
+		if i == FRAMES-1:
+			frame = rest
 		sheet.blit_rect(frame,Rect2i(Vector2i.ZERO,size),Vector2i(i*size.x,0))
+	# Штиль использует ровно тот же рисунок, без скачка к другому спрайту.
+	rest.save_png("res://assets/custom/props/"+kind+".png")
 	sheet.save_png("res://assets/custom/props/"+kind+"_wind.png")
-	print("[art] ",kind," · 9 нарисованных фаз, постоянное основание")
+	print("[art] ",kind," · 24 фазы, общая рамка ",size,", неподвижное основание")
+	return true

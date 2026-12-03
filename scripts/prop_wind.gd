@@ -1,91 +1,78 @@
 extends RefCounted
-## Нарисованные фазы для ткани и цветов; слабый ветер сеткой для прочих растений.
+## Регистрация без кадровых callback у отдельных объектов. Ресурсы создаются по видимости.
 const SHADER := preload("res://shaders/prop_wind.gdshader")
+const Controller := preload("res://scripts/wind_controller.gd")
 const PRESETS := {
-	"pine":[0,1.2,0.86], "pine_big":[0,1.4,0.88], "pine_small":[0,1.0,0.84],
-	"birch":[0,1.0,0.77], "old_pine":[0,1.2,0.86], "oak":[0,1.0,0.79],
-	"bush":[0,0.85,0.88], "bush_berry":[0,0.85,0.88],
-	"herb":[0,0.95,0.83], "flax":[0,1.1,0.84], "mushrooms":[0,0.6,0.8],
-	}
+	"pine":[1.2,0.86], "pine_big":[1.4,0.88], "pine_small":[1.0,0.84],
+	"birch":[1.0,0.77], "old_pine":[1.2,0.86], "oak":[1.0,0.79],
+	"bush":[0.85,0.88], "bush_berry":[0.85,0.88],
+	"herb":[0.95,0.83], "flax":[1.1,0.84]}
+const DRAWN := ["laundry", "scarecrow", "planter", "planter2"]
+const FRAME_COUNT := 24
 static var materials := {}
 static var meshes := {}
-static var animations := {}
-const DRAWN := ["laundry", "scarecrow", "planter", "planter2"]
-
-
-static func for_kind(kind: String) -> ShaderMaterial:
-	if not PRESETS.has(kind):
-		return null
-	if not materials.has(kind):
-		var material := ShaderMaterial.new()
-		material.shader = SHADER
-		var p: Array = PRESETS[kind]
-		material.set_shader_parameter("kind", p[0])
-		material.set_shader_parameter("strength", p[1])
-		material.set_shader_parameter("anchor", p[2])
-		materials[kind] = material
-	return materials[kind]
-
+static var sheets := {}
+static var controllers := {}
 
 static func apply_to(sprite: Sprite2D, kind: String) -> void:
-	var previous := sprite.get_node_or_null("WindMesh")
+	if not sprite.is_inside_tree():
+		sprite.tree_entered.connect(func(): apply_to(sprite,kind),CONNECT_ONE_SHOT)
+		return
+	var viewport := sprite.get_viewport()
+	var id := viewport.get_instance_id()
+	var controller = controllers.get(id)
+	if is_instance_valid(controller):
+		controller.unregister(sprite.get_instance_id())
+	var previous := sprite.get_node_or_null("WindVisual")
 	if previous:
-		previous.hide()
 		sprite.remove_child(previous)
 		previous.queue_free()
 	sprite.self_modulate = Color.WHITE
 	sprite.material = null
+	if not PRESETS.has(kind) and not kind in DRAWN:
+		return
+	if not is_instance_valid(controller):
+		controller = Controller.new()
+		controller.name = "AmbientWind"
+		controllers[id] = controller
+		viewport.call_deferred("add_child",controller)
+	controller.register(sprite,func(target: Sprite2D): return _build(target,kind))
+
+static func _build(sprite: Sprite2D, kind: String) -> Node2D:
+	var visual: Node2D
 	if kind in DRAWN:
-		_drawn_animation(sprite,kind)
-		return
-	var material := for_kind(kind)
-	if material == null:
-		return
-	var original := sprite.texture
-	sprite.self_modulate.a = 0.0
-	var mesh := MeshInstance2D.new()
-	mesh.name = "WindMesh"
-	mesh.texture = original
-	mesh.mesh = _grid(original.get_size(),sprite.offset)
-	mesh.material = material
-	mesh.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	sprite.add_child(mesh)
-
-
-static func _drawn_animation(sprite: Sprite2D, kind: String) -> bool:
-	var path := "res://assets/custom/props/" + kind + "_wind.png"
-	if not ResourceLoader.exists(path):
-		return false
-	if not animations.has(kind):
-		var sheet: Texture2D = load(path)
-		var frames := SpriteFrames.new()
-		frames.set_animation_speed("default",6.0)
-		var size := Vector2(sheet.get_width()/9.0,sheet.get_height())
-		for i in 9:
-			var frame := AtlasTexture.new()
-			frame.atlas = sheet
-			frame.region = Rect2(Vector2(i*size.x,0),size)
-			frames.add_frame("default",frame)
-		animations[kind] = frames
-	var animation := AnimatedSprite2D.new()
-	animation.name = "WindMesh"
-	animation.centered = false
-	animation.offset = sprite.offset
-	animation.sprite_frames = animations[kind]
-	animation.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	animation.frame = posmod(int(sprite.position.x*0.19+sprite.position.y*0.13),9)
-	sprite.self_modulate.a = 0.0
-	sprite.add_child(animation)
-	animation.play()
-	return true
-
+		if not sheets.has(kind):
+			sheets[kind] = load("res://assets/custom/props/" + kind + "_wind.png")
+		var frame := Sprite2D.new()
+		frame.texture = sheets[kind]
+		frame.hframes = FRAME_COUNT
+		frame.centered = false
+		frame.offset = sprite.offset
+		visual = frame
+	else:
+		if not materials.has(kind):
+			var material := ShaderMaterial.new()
+			material.shader = SHADER
+			material.set_shader_parameter("strength",PRESETS[kind][0])
+			material.set_shader_parameter("anchor",PRESETS[kind][1])
+			materials[kind] = material
+		var mesh := MeshInstance2D.new()
+		mesh.texture = sprite.texture
+		mesh.mesh = _grid(sprite.texture.get_size(),sprite.offset)
+		mesh.material = materials[kind]
+		visual = mesh
+	visual.name = "WindVisual"
+	visual.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	visual.hide()
+	sprite.add_child(visual)
+	return visual
 
 static func _grid(size: Vector2, offset: Vector2) -> ArrayMesh:
 	var key := str(size) + ":" + str(offset)
 	if meshes.has(key):
 		return meshes[key]
-	var columns := maxi(2,ceili(size.x / 2.0))
-	var rows := maxi(2,ceili(size.y / 2.0))
+	var columns := maxi(2,ceili(size.x / 4.0))
+	var rows := maxi(2,ceili(size.y / 4.0))
 	var vertices := PackedVector2Array()
 	var uv := PackedVector2Array()
 	var indices := PackedInt32Array()
