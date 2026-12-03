@@ -14,7 +14,9 @@ func participants(e: Dictionary, killer: int) -> Array:
 		var rescue: Dictionary = p.get("rescue", {})
 		var ally: Dictionary = host.players.get(rescue.get("pid", -1), {})
 		var helping: bool = not ally.is_empty() and ally.hp <= 0 and p.hp > 0 and p.pos.distance_to(ally.pos) < 65 and rescue.until >= now and p.get("hurt_at", 0) <= rescue.started
-		if pid == killer or e.get("contributors", {}).has(p.hid) or p.pos.distance_to(e.pos) <= radius or helping:
+		var world = host.get_node("/root/World")
+		var close: bool = p.pos.distance_to(e.pos) <= radius and world.region_at(p.pos) == world.region_at(e.pos)
+		if pid == killer or e.get("contributors", {}).has(p.hid) or close or helping:
 			result.append(pid)
 	result.sort_custom(func(a, b): return host.players[a].hid < host.players[b].hid)
 	return result

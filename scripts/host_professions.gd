@@ -4,8 +4,8 @@ extends RefCounted
 const Gifts := preload("res://scripts/gifts.gd")
 const Sites := preload("res://scripts/adventure_sites.gd")
 const GatherTools := preload("res://scripts/gather_tools.gd")
-const NAMES := {"ore": "Железная руда", "coal": "Уголь", "ingot": "Железный слиток", "silver": "Серебряный слиток", "wood": "Берёзовая древесина", "cloth": "Волокно", "hide": "Шкура", "fish": "Рыба", "herb": "Травы",
-	"rich_ore": "Серебряная руда", "rich_wood": "Сосновая древесина", "rich_cloth": "Тонкий шёлк", "rich_hide": "Крепкая шкура",
+const NAMES := {"ore": "Железная руда", "coal": "Уголь", "ingot": "Железный слиток", "silver": "Серебряный слиток", "wood": "Берёзовая древесина", "cloth": "Льняное волокно", "hide": "Шкура", "fish": "Рыба", "herb": "Травы",
+	"rich_ore": "Серебряная руда", "oak": "Дубовая древесина", "rich_wood": "Сосновая древесина", "rich_cloth": "Тонкий шёлк", "rich_hide": "Крепкая шкура",
 	"rich_fish": "Крупная рыба", "rich_herb": "Редкие травы", "gem": "Самоцвет", "ancient_wood": "Древняя древесина",
 	"moon_silk": "Лунный шёлк", "prime_hide": "Отборная шкура", "star_iron": "Звёздное железо"}
 const RECIPES := {
@@ -15,7 +15,9 @@ const RECIPES := {
 }
 # Картограф Лина (у колодца в городе) рисует карты местности на заказ: монеты + материалы для пергамента и красок.
 const CARTOGRAPHER := Vector2(1050, 1084)
-const MAP_ORDERS := {"meadow": {"coins": 15, "mats": {"cloth": 1}}, "forest": {"coins": 45, "mats": {"cloth": 2, "hide": 1}},
+const MAP_ORDERS := {"mine": {"coins":90,"mats":{"rich_cloth":1,"coal":2}},
+	"highlands": {"coins":90,"mats":{"rich_cloth":1,"coal":2}},
+	"meadow": {"coins": 15, "mats": {"cloth": 1}}, "forest": {"coins": 45, "mats": {"cloth": 2, "hide": 1}},
 	"cave": {"coins": 90, "mats": {"rich_cloth": 1, "herb": 2}}, "arena": {"coins": 90, "mats": {"rich_cloth": 1, "coal": 2}}}
 const PROFESSIONS := {"mining": "Горное дело", "smith": "Кузнечное дело", "tailor": "Ткачество",
 	"tanner": "Кожевничество", "carpenter": "Плотницкое дело", "cook": "Кулинария", "scribe": "Письмо"}
@@ -255,7 +257,8 @@ func start_gather(pid: int, kind: String, id: String, tier: int, pos: Vector2) -
 		return "Нужен %s — выкуй его у Горна в мастерской Пепельного Брода." % GatherTools.TOOLS[tool].craft
 	var speed: float = host.gifts.factor(pid, "gather_" + kind) * (1.0 + maxi(0, tool_tier - tier) * 0.15)
 	begin(pid, {"kind": kind, "id": id, "tier": tier, "source_pos": pos}, 2.2 / maxf(0.1, speed))
-	return "Начата добыча: %s." % NAMES[kind]
+	var source: Dictionary = World.nodes.get(id.trim_prefix("n:"), {})
+	return "Начата добыча: %s." % NAMES.get(source.get("yield_base", kind if tier == 1 else "rich_" + kind), NAMES[kind])
 
 
 ## Начисляет ресурсы и применяет срабатывания добычи до расхода источника.
@@ -267,6 +270,8 @@ func finish_gather(pid: int, job: Dictionary) -> String:
 	host.gifts.fire(pid, "gather", context)
 	host.gifts.fire(pid, "gather_" + str(job.kind), context)
 	var item := str(job.kind) if int(job.tier) == 1 else "rich_" + str(job.kind)
+	if job.kind == "wood":
+		item = str(World.nodes.get(str(job.id).trim_prefix("n:"), {}).get("yield_base", item))
 	if job.kind == "herb" and randf() < 0.15:
 		item = "rich_herb"
 	var additions: Dictionary = context.bonus.duplicate()

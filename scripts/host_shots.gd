@@ -62,6 +62,8 @@ func tick(delta: float) -> void:
 
 ## Стены шахты и край мира останавливают снаряд.
 func _wall(s: Dictionary, prev: Vector2) -> bool:
+	if World.region_at(prev) != World.region_at(s.pos):
+		return true
 	if s.in_mine:
 		return not host.Sites.MINE.has_point(s.pos) or host.Sites.mine_wall_between(prev, s.pos)
 	return s.pos.x < 0 or s.pos.y < 0 or s.pos.x > World.size.x or s.pos.y > World.size.y

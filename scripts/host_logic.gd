@@ -285,7 +285,11 @@ func _broadcast_state() -> void:
 		es.append(row)
 	for pid in players:
 		if pid != game.my_id and multiplayer.get_peers().has(pid):
-			game.rpc_id(pid, "c_state", ps, es)
+			# Короткие пакеты ENet. Движение чужих стай вне локации не нужно.
+			var region := World.region_at(players[pid].pos)
+			var nearby := es.filter(func(row): return World.region_at(row[1]) == region)
+			for i in range(0, maxi(1, nearby.size()), 10):
+				game.rpc_id(pid, "c_state", ps if i == 0 else [], nearby.slice(i, i + 10))
 	game.c_state(ps, es)
 
 

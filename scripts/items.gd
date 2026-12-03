@@ -25,8 +25,8 @@ const BASES := {
 	"scroll": {"name": "Свиток силы", "slot": "use", "dmg": 0, "armor": 0, "icon": Vector2i(2, 10), "stack": 10},
 	"book": {"name": "Книга боя", "slot": "use", "dmg": 0, "armor": 0, "icon": Vector2i(3, 10), "stack": 10},
 	"sword": {"name": "Меч", "slot": "weapon", "dmg": 5, "armor": 0, "icon": Vector2i(1, 5)},
-	"axe": {"name": "Топор", "slot": "weapon", "dmg": 7, "armor": 0, "icon": Vector2i(11, 5)},
-	"dagger": {"name": "Кинжал", "slot": "weapon", "dmg": 4, "armor": 0, "icon": Vector2i(6, 5)},
+	"axe": {"name": "Топор", "slot": "weapon", "dmg": 6, "armor": 0, "icon": Vector2i(11, 5)},
+	"dagger": {"name": "Кинжал", "slot": "weapon", "dmg": 5, "armor": 0, "icon": Vector2i(6, 5)},
 	"staff": {"name": "Посох", "slot": "weapon", "dmg": 6, "armor": 0, "icon": Vector2i(8, 6)},
 	"wand": {"name": "Жезл", "slot": "weapon", "dmg": 4, "armor": 0, "icon": Vector2i(9, 6)},
 	"bow": {"name": "Лук", "slot": "weapon", "dmg": 5, "armor": 0, "icon": Vector2i(3, 6)},
@@ -48,11 +48,12 @@ const BASES := {
 	"ingot": {"name": "Железный слиток", "slot": "material", "dmg": 0, "armor": 0, "icon": Vector2i(3, 17), "stack": 99},
 	"silver": {"name": "Серебряный слиток", "slot": "material", "dmg": 0, "armor": 0, "icon": Vector2i(4, 17), "stack": 99},
 	"wood": {"name": "Берёзовая древесина", "slot": "material", "dmg": 0, "armor": 0, "icon": Vector2i(0, 17), "stack": 99},
-	"cloth": {"name": "Волокно", "slot": "material", "dmg": 0, "armor": 0, "icon": Vector2i(5, 17), "stack": 99},
+	"cloth": {"name": "Льняное волокно", "slot": "material", "dmg": 0, "armor": 0, "icon": Vector2i(5, 17), "stack": 99},
 	"hide": {"name": "Шкура", "slot": "material", "dmg": 0, "armor": 0, "icon": Vector2i(8, 17), "stack": 99},
 	"fish": {"name": "Рыба", "slot": "material", "dmg": 0, "armor": 0, "icon": Vector2i(3, 16), "stack": 99},
 	"herb": {"name": "Травы", "slot": "material", "dmg": 0, "armor": 0, "icon": Vector2i(13, 11), "stack": 99},
 	"rich_ore": {"name": "Серебряная руда", "slot": "material", "dmg": 0, "armor": 0, "icon": Vector2i(1, 17), "stack": 99},
+	"oak": {"name":"Дубовая древесина", "slot":"material","dmg":0,"armor":0,"icon":Vector2i(0,17),"stack":99},
 	"rich_wood": {"name": "Сосновая древесина", "slot": "material", "dmg": 0, "armor": 0, "icon": Vector2i(0, 17), "stack": 99},
 	"rich_cloth": {"name": "Тонкий шёлк", "slot": "material", "dmg": 0, "armor": 0, "icon": Vector2i(6, 17), "stack": 99},
 	"rich_hide": {"name": "Крепкая шкура", "slot": "material", "dmg": 0, "armor": 0, "icon": Vector2i(8, 17), "stack": 99},
@@ -85,6 +86,8 @@ const BASES := {
 	"map_meadow": {"name": "Карта: Тихие луга", "slot": "use", "dmg": 0, "armor": 0, "icon": Vector2i(12, 13), "stack": 5, "map": "meadow"},
 	"map_forest": {"name": "Карта: Волчий лес", "slot": "use", "dmg": 0, "armor": 0, "icon": Vector2i(12, 13), "stack": 5, "map": "forest"},
 	"map_cave": {"name": "Карта: Пещера эха", "slot": "use", "dmg": 0, "armor": 0, "icon": Vector2i(12, 13), "stack": 5, "map": "cave"},
+	"map_highlands": {"name": "Карта: Северный перевал", "slot": "use", "dmg": 0, "armor": 0, "icon": Vector2i(12, 13), "stack": 5, "map": "highlands"},
+	"map_mine": {"name": "Карта: Затопленная шахта", "slot": "use", "dmg": 0, "armor": 0, "icon": Vector2i(12, 13), "stack": 5, "map": "mine"},
 	"map_arena": {"name": "Карта: Круг Голема", "slot": "use", "dmg": 0, "armor": 0, "icon": Vector2i(12, 13), "stack": 5, "map": "arena"},
 	"recipe_acid_blade": {"name": "Рецепт: Разъедающий клинок", "slot": "use", "dmg": 0, "armor": 0, "icon": Vector2i(11, 13), "stack": 5, "teaches": "acid_blade"},
 	"recipe_moon_bow": {"name": "Рецепт: Лук Лунной стаи", "slot": "use", "dmg": 0, "armor": 0, "icon": Vector2i(11, 13), "stack": 5, "teaches": "moon_bow"},
@@ -113,8 +116,8 @@ const COIN_NAMES := ["Платиновый Осколок", "Золотой", "�
 const COIN_SHORT := ["пл.", "зол.", "сер.", "мед."]
 const COIN_SHEET := preload("res://assets/custom/coins.png")     # медь, серебро, золото, платина
 # цена предметов в медяках (до множителя редкости)
-const VALUE := {"map_meadow": 10, "map_forest": 20, "map_cave": 30, "map_arena": 30,
-	"ore": 3, "coal": 2, "ingot": 10, "silver": 40, "wood": 2, "cloth": 2, "hide": 3, "fish": 2, "herb": 2, "rich_ore": 12, "rich_wood": 8, "rich_cloth": 12, "rich_hide": 12, "rich_fish": 8, "rich_herb": 8, "gem": 60, "ancient_wood": 45, "moon_silk": 45, "prime_hide": 45, "star_iron": 60,
+const VALUE := {"map_meadow": 10, "map_forest": 20, "map_cave": 30, "map_highlands": 30, "map_mine": 30, "map_arena": 30,
+	"ore": 3, "coal": 2, "ingot": 10, "silver": 40, "wood": 2, "cloth": 2, "hide": 3, "fish": 2, "herb": 2, "rich_ore": 12, "oak": 10, "rich_wood": 8, "rich_cloth": 12, "rich_hide": 12, "rich_fish": 8, "rich_herb": 8, "gem": 60, "ancient_wood": 45, "moon_silk": 45, "prime_hide": 45, "star_iron": 60,
 	"bell_tongue": 65, "recipe_bell_hammer": 1500, "bell_hammer": 4500, "recipe_scrap": 25, "recipe_acid_blade": 700, "recipe_moon_bow": 900, "recipe_mountain_hammer": 1500,
 	"recipe_soul_lantern": 1100, "recipe_shadow_fang": 1100, "recipe_dawn_scepter": 1200,
 	"slime_gel": 2, "wolf_fang": 6, "golem_shard": 40, "echo_dust": 5, "elite_mark": 30,
@@ -158,11 +161,11 @@ const SHINY_CHANCE := 0.001          # "сияющая" версия любог�
 const BOSS_UNIQUE_CHANCE := 0.0025   # уникальный предмет босса: ~1% за убийство голема
 
 const ENEMIES := {
-	"shell": {"name": "Панцирник", "hp": 85, "dmg": 19, "speed": 62.0, "radius": 16.0,
+	"shell": {"name": "Панцирник", "hp": 210, "dmg": 32, "speed": 62.0, "radius": 16.0,
 		"aggro": 142.0, "cooldown": 2.4, "color": Color.SLATE_GRAY},
-	"ringer": {"name": "Звонарь", "hp": 48, "dmg": 8, "speed": 61.0, "radius": 12.0,
+	"ringer": {"name": "Звонарь", "hp": 76, "dmg": 15, "speed": 61.0, "radius": 12.0,
 		"aggro": 146.0, "cooldown": 2.5, "color": Color.GOLDENROD},
-	"warden": {"name": "Колокольный Страж", "hp": 1600, "dmg": 30, "speed": 66.0, "radius": 30.0,
+	"warden": {"name": "Колокольный Страж", "hp": 1600, "dmg": 46, "speed": 66.0, "radius": 30.0,
 		"aggro": 190.0, "cooldown": 2.8, "color": Color.DARK_GOLDENROD},
 	"undead": {"name": "Пещерный мертвец", "hp": 58, "dmg": 14, "speed": 95.0, "radius": 15.0,
 		"aggro": 180.0, "cooldown": 1.6, "color": Color(0.5, 0.75, 0.55)},
@@ -428,12 +431,12 @@ func tooltip(it: Dictionary) -> String:
 	if b.get("unique", false):
 		lines.append("Уникальный трофей Каменного Голема")
 	if int(it.dmg) > 0:
-		lines.append("Урон +%d" % int(it.dmg))
+		lines.append("К базовому урону +%d" % int(it.dmg))
 		if b.slot == "weapon":                          # тип оружия: сила одного удара и скорость
-			var st: Array = Rules.ATTACKS[style_of(it)]
-			lines.append("%s · удар ×%.2f · %.1f удара/с · сила в секунду ×%.2f" % [
-				{"slash": "Рубящее", "chop": "Тяжёлое", "stab": "Колющее", "bolt": "Магия", "shot": "Стрелковое"}[style_of(it)],
-				float(st[1]), 1000.0 / float(st[0]), float(st[1]) * 1000.0 / float(st[0]) / 3.33])
+			var st: Array = attack_profile(style_of(it))
+			lines.append("Один удар ×%.2f · %.1f удара/с без бонусов" % [float(st[1]), 1000.0 / float(st[0])])
+			if style_of(it) in ["slash", "stab", "chop"] and it.get("forge") != "cleave":
+				lines.append("По группе · 2 цели по 63%, 3 по 45%, 5 по 29%")
 	if int(it.armor) > 0:
 		lines.append("Броня +%d" % int(it.armor))
 	if str(it.finder) != "":
@@ -451,6 +454,15 @@ func art_base(base: String) -> String:
 
 func is_relic(it) -> bool:
 	return it is Dictionary and not it.is_empty() and bool(BASES.get(it.base, {}).get("relic", false))
+
+
+const TEMPO := {"slash":[340,1.0], "chop":[510,1.35], "stab":[250,0.67], "bolt":[420,1.05], "shot":[420,1.05]}
+
+
+## Время и сила базовой атаки общие для хоста и интерфейса. Геометрию и крит задаёт Rules.
+func attack_profile(style: String) -> Array:
+	var st: Array = Rules.ATTACKS[style]
+	return [TEMPO[style][0], TEMPO[style][1], st[2], st[3], st[4]]
 
 
 func style_of(it) -> String:

@@ -30,6 +30,7 @@ func _ready() -> void:
 		push_error("layout.json не загрузился")
 		return
 	size = Vector2(data.size[0], data.size[1])
+	preload("res://scripts/north_pass.gd").install(data)
 	zones = data.zones
 	spawn = Vector2(zones.spawn[0], zones.spawn[1])
 	var t: Array = zones.town
@@ -41,7 +42,7 @@ func _ready() -> void:
 	for e in zones.get("exits", []):
 		var locked: bool = e.get("locked", false)        # путь к будущей локации: завал и табличка
 		exits.append({"id": e.id, "region": e.region, "rect": Rect2(e.rect[0], e.rect[1], e.rect[2], e.rect[3]),
-			"to": Vector2.ZERO if locked else Vector2(e.to[0], e.to[1]), "label": e.label, "side": e.side, "locked": locked})
+			"to": Vector2.ZERO if locked else Vector2(e.to[0], e.to[1]), "label": e.label, "side": e.side, "min_level": int(e.get("min_level", 1)), "locked": locked})
 	var flax := 0
 	veins.clear()
 	for n in zones.get("nodes", []):
@@ -53,12 +54,11 @@ func _ready() -> void:
 		if str(n.get("sprite", "")).begins_with("vein_"):
 			veins.append(Vector2(n.x, n.y))
 	var sites := preload("res://scripts/adventure_sites.gd")
-	zones.interact.append({"kind": "market", "x": 1112, "y": 1012, "h": 30, "label": "Рынок"})
-	zones.interact.append({"kind": "market", "x": sites.CAMPS.east.x + 30, "y": sites.CAMPS.east.y, "h": 30, "label": "Рынок"})
-	props = props.filter(func(pr): return not (pr.k == "sacks" and Vector2(pr.x, pr.y).distance_to(Vector2(1140, 978)) < 4.0))   # мешки уступили место рынку
-	for m in [Vector2(1112, 1004), Vector2(sites.CAMPS.east.x + 30, sites.CAMPS.east.y - 6)]:   # прилавок рынка: синий навес
+	for m: Vector2 in [Vector2(1153, 1053), sites.CAMPS.east + Vector2(30, -6)]:
+		zones.interact.append({"kind": "market", "x": m.x, "y": m.y + 8, "h": 58, "label": "Рынок"})
 		props.append({"k": "market_stall", "x": m.x, "y": m.y})
-		add_circle(m + Vector2(0, -4), 14.0)
+		var counter := Rect2(m + Vector2(-28, -13), Vector2(56, 13))
+		_add(counter.grow(12), ["r", counter])
 	for pair in [[sites.MINE_GATE, "Затопленная шахта", "enter"], [sites.MINE_EXIT, "К Пристани", "leave"]]:
 		zones.interact.append({"kind": "mine", "x": pair[0].x, "y": pair[0].y, "label": pair[1], "action": pair[2], "h": 12})
 	for spot in zones.interact:

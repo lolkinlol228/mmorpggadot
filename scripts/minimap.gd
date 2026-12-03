@@ -16,7 +16,7 @@ var _frame: StyleBox
 
 func _ready() -> void:
 	custom_minimum_size = Vector2(132, 90)
-	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mouse_filter = Control.MOUSE_FILTER_PASS
 	_frame = Kit.box("panel", 0)
 
 
@@ -89,15 +89,24 @@ func _draw() -> void:
 		draw_arc(m, 3.5 + sin(Time.get_ticks_msec() / 200.0), 0, TAU, 12, Color(1, 0.85, 0.35), 1.5)
 	var known: bool = id in game.me.get("maps", [])
 	if not known:
+		tooltip_text = "Карту местности можно заказать у Лины."
 		_draw_fog(id, rr, inner)
 	else:
+		for road in World.zones.get("roads", []):
+			var path := PackedVector2Array()
+			for xy in road:
+				var at := Vector2(xy[0], xy[1])
+				if rr.grow(1.0).has_point(at):
+					path.append(_to_map(at, inner))
+			if path.size() >= 2:
+				draw_polyline(path, Color("#d3b081"), 1.0)
 		_draw_camps(id, inner)
 	_draw_units(inner)
 
 
 ## Туман: клетки, где герой ещё не был, закрыты. Прочитанная карта местности снимает его целиком.
 func _draw_fog(id: String, rr: Rect2, inner: Rect2) -> void:
-	if id == "town" or id == "mine" or not World.regions.has(id):
+	if id == "town" or not World.regions.has(id):
 		return
 	var cell: float = game.explore.CELL
 	var c: int = game.explore.cols(id)
@@ -111,20 +120,35 @@ func _draw_fog(id: String, rr: Rect2, inner: Rect2) -> void:
 
 ## Карта местности: лагеря зверей — кружок и первая буква вида.
 func _draw_camps(id: String, inner: Rect2) -> void:
-	for camp in World.zones.get("camps", []):
+	var camps: Array = World.zones.camps
+	if id == "mine":
+		camps = []
+		for post in preload("res://scripts/host_mine.gd").POSTS:
+			camps.append({"kind":post[0],"x":post[1].x,"y":post[1].y})
+	elif id == "arena":
+		camps = [{"kind":"golem","x":World.zones.golem[0],"y":World.zones.golem[1]}]
+	var hint := ""
+	var nearest := 10.0
+	for camp in camps:
 		var at := Vector2(camp.x, camp.y)
 		if World.region_at(at) != id:
 			continue
 		var m := _to_map(at, inner)
 		draw_arc(m, 4.0, 0, TAU, 12, Color(1.0, 0.45, 0.35, 0.9), 1.0)
 		var name: String = str(Items.ENEMIES.get(camp.kind, {}).get("name", camp.kind))
+		var distance := m.distance_to(get_local_mouse_position())
+		if distance < nearest:
+			nearest = distance
+			hint = name + (" · ур. %d" % camp.level if camp.has("level") else "") + (" · " + str(camp.leader) if camp.get("leader","") != "" else "")
 		draw_string(get_theme_default_font(), m + Vector2(-3, 3), name.left(1), HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(1, 0.8, 0.7))
+
+	if tooltip_text != hint:
+		tooltip_text = hint
 
 
 func _draw_units(inner: Rect2) -> void:
 	for ev in game.enemy_views.values():
-		var boss: bool = ev.kind in ["golem", "warden"]
-		if not _shown(ev.position) or (not boss and ev.position.distance_to(game.my_pos) > game.explore.ENEMY_SIGHT):
+		if not _shown(ev.position) or ev.position.distance_to(game.my_pos) > game.explore.ENEMY_SIGHT:
 			continue                                         # враги на карте — только те, что рядом
 		var p := _to_map(ev.position, inner)
 		if ev.kind in ["golem", "warden"]:

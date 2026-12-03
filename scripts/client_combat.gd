@@ -91,6 +91,10 @@ func c_levelup(pid: int, level: int) -> void:
 		game.ui.add_feed("%s достиг %d уровня!" % [v.pname, level], Color(1, 0.85, 0.4))
 	if pid == game.my_id:
 		Sfx.fanfare(2)
+		if level == 4:
+			game.ui.add_feed("Пора охотиться на кабанов. За восточными воротами Брода — Волчий лес.", Color.GOLD)
+		elif level == 8:
+			game.ui.add_feed("Открыт Северный перевал! Иди на северо-восток Тихих лугов.", Color.GOLD)
 
 
 func c_enemy_spawn(d: Array) -> void:

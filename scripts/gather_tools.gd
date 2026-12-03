@@ -1,5 +1,5 @@
 extends RefCounted
-## Инструменты добычи. У героя пять своих инструментов (tools.axe/pick/knife/rod/sickle, тир 1 или 2)
+## Инструменты добычи. У героя пять своих инструментов (tools.axe/pick/knife/rod/sickle, тир 1–3)
 ## и износ у каждого свой (tools.wear_<инструмент>): сломанный нож не мешает рубить и косить. Тир 2 выковывается у Горна и открывает редкие источники.
 ## Спрайты — assets/custom/tools.png (tools/art/tools_art.py): столбец = COLUMN, строка = тир - 1.
 
@@ -9,7 +9,7 @@ const GRIP := Vector2(4, 16)          # точка хвата в клетке л
 const COLUMN := {"axe": 0, "pick": 1, "knife": 2, "rod": 3, "sickle": 4, "hammer": 5}
 const FOR_KIND := {"wood": "axe", "ore": "pick", "coal": "pick", "hide": "knife", "fish": "rod", "cloth": "sickle", "herb": "sickle"}
 const TOOLS := {
-	"axe": {"basic": "Простой топор", "name": "Топор", "craft": "Топор лесоруба", "unlocks": "Старая сосна — сосновая древесина",
+	"axe": {"basic": "Простой топор", "name": "Топор", "craft": "Топор лесоруба", "unlocks": "Сосна в лесу и дуб на перевале",
 		"cost": {"ingot": 2, "wood": 2}, "coins": 30},
 	"pick": {"basic": "Простая кирка", "name": "Кирка", "craft": "Кирка рудокопа", "unlocks": "Глубокая жила — серебряная руда",
 		"cost": {"ingot": 3, "wood": 2}, "coins": 30},
@@ -35,10 +35,9 @@ static func worn_any(p: Dictionary) -> bool:
 
 
 const MAX_TIER := 3
-# тир 3 — серебряный: серебряный слиток + сосна. Быстрее и с шансом двойной добычи.
+# тир 3 — серебряный: серебряный слиток + сосна или дуб. Быстрее и с шансом двойной добычи.
 const SILVER := {"axe": "Серебряный топор", "pick": "Серебряная кирка", "knife": "Серебряный нож",
 	"rod": "Серебряная удочка", "sickle": "Серебряный серп"}
-const SILVER_COST := {"silver": 2, "rich_wood": 2}
 const SILVER_COINS := 80
 
 
@@ -58,7 +57,14 @@ static func title(p: Dictionary, tool: String) -> String:
 static func forge_cost(p: Dictionary, tool: String) -> Dictionary:
 	match tier(p, tool):
 		1: return {"mats": TOOLS[tool].cost, "coins": int(TOOLS[tool].coins), "name": str(TOOLS[tool].craft)}
-		2: return {"mats": SILVER_COST, "coins": SILVER_COINS, "name": str(SILVER[tool])}
+		2:
+			var mats := {"silver": 2}
+			var oak := clampi(int(p.get("materials", {}).get("oak", 0)), 0, 2)
+			if oak > 0:
+				mats.oak = oak
+			if oak < 2:
+				mats.rich_wood = 2 - oak
+			return {"mats": mats, "coins": SILVER_COINS, "name": str(SILVER[tool])}
 	return {}
 
 
@@ -87,7 +93,7 @@ static func sanitize(raw: Variant) -> Dictionary:
 	var legacy := 1
 	if raw is Dictionary:
 		if raw.get("wear") is float or raw.get("wear") is int:
-			out.wear = clampf(float(raw.wear), 0.0, 10.0)
+			out.wear = 0.0 if float(raw.wear) >= 10.0 else maxf(0.0, float(raw.wear)) # старый сломанный набор чиним при переносе
 		if raw.get("tier") is float or raw.get("tier") is int:
 			legacy = clampi(int(raw.tier), 1, 2)
 	for tool in TOOLS:

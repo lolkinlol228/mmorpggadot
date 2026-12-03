@@ -56,7 +56,7 @@ func professions() -> void:
 	expect(p.work.done - p.work.started < 2200, "Шахтёр уменьшает время добычи")
 	p.work.done = 0
 	craft.update()
-	expect(materials.ore == 1 and is_equal_approx(p.tools.wear, 0.7), "Добыча руды и износ инструмента")
+	expect(materials.ore == 1 and is_equal_approx(p.tools.wear_pick, 0.7), "Добыча руды и износ инструмента")
 	expect(is_equal_approx(p.professions.mining, 15.0), "Профильный опыт добычи")
 	materials.ore = 4                                         # плавка: 2 руды + уголь → слиток
 	materials.coal = 1
@@ -78,12 +78,12 @@ func professions() -> void:
 	craft.salvage(1, p.inv[0].uid)
 	expect(materials.ingot >= 5 and p.inv.is_empty(), "Разбор с даром возвращает удвоенные слитки")
 	p.gifts = ["endless_tools"]
-	p.tools.wear = 10.0
+	p.tools.wear_pick = 10.0
 	craft.start_gather(1, "ore", "deep", 2, p.pos)
 	expect(p.has("work"), "Вечный инструмент добывает ресурс второго тира")
 	p.work.done = 0
 	craft.update()
-	expect(is_equal_approx(p.tools.wear, 10.0) and materials.rich_ore == 2, "Неуязвимый инструмент не расходуется")
+	expect(is_equal_approx(p.tools.wear_pick, 10.0) and materials.rich_ore == 2, "Неуязвимый инструмент не расходуется")
 	for spot in craft.spots:
 		var world := root.get_node("World")
 		expect(not world.blocked(Vector2(spot.x, spot.y), 9.0), "Точка доступна: " + spot.label)
@@ -153,7 +153,7 @@ func party() -> void:
 func forged_tools() -> void:
 	var T = load("res://scripts/gather_tools.gd")
 	var old: Dictionary = T.sanitize({"tier": 2, "wear": 3.0})
-	expect(old.axe == 2 and old.knife == 2 and is_equal_approx(old.wear, 3.0), "Старый тир 2 переходит на все инструменты")
+	expect(old.axe == 2 and old.knife == 2 and is_equal_approx(old.wear_axe, 3.0), "Старый тир 2 переходит на все инструменты")
 	expect(T.sanitize({}).pick == 1, "Новый герой — простые инструменты")
 	var craft = host.professions
 	var workshop: Dictionary = craft.spot_of("workshop")

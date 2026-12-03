@@ -1,23 +1,23 @@
 extends RefCounted
-## Книга умений: на каждый из 4 слотов класса — 3 варианта (основное + 2 замены). Герой выбирает,
+## Книга умений: на каждый из 4 слотов класса — 4 варианта (основное + 3 замены). Герой выбирает,
 ## что стоит в слоте, в окне «Умения» (K). Умения качаются от использования: ранги 1–5.
 ## Формат умений — как в Rules.SKILLS (kind: strike / bolt / multi / heal / buff / blink).
 ## Дополнительно: fx — как выглядит удар по точке (fire, arrows, holy, frost).
 
 # класс -> 4 слота -> варианты (первый — основной, он же по умолчанию)
 const OPTIONS := {
-	"warrior": [["smash", "cleave", "hamstring"], ["whirl", "quake", "blood_whirl"], ["warcry", "berserk_rage", "war_horn"],
-		["bulwark", "execute", "charge"]],
-	"mage": [["fireball", "ice_lance", "arcane_missiles"], ["frost_nova", "fire_ring", "chain_lightning"],
-		["blink", "mana_shield", "haste"], ["meteor", "blizzard", "fire_pillar"]],
-	"priest": [["holy_light", "flash_heal", "self_heal"], ["smite", "holy_fire", "chastise"],
-		["barrier", "blessing", "swift_faith"], ["renew", "heaven_light", "wrath_of_heaven"]],
-	"ranger": [["power_shot", "snare_arrow", "double_shot"], ["volley", "fan_of_arrows", "piercing_shot"],
-		["hunter_pace", "camouflage", "battle_spirit"], ["arrow_rain", "fire_volley", "ice_rain"]],
-	"rogue": [["dirty_trick", "hamstring_cut", "bloodletting"], ["pounce", "shadow_step", "vanish"],
-		["blade_fan", "throwing_knives", "blade_whirl"], ["assassinate", "backstab", "deadly_poison"]],
-	"paladin": [["holy_strike", "shield_bash", "judgement"], ["lay_hands", "light_for_all", "paladin_light"],
-		["valor_aura", "aura_of_guard", "aura_of_speed"], ["divine_shield", "consecration", "wrath_of_gods"]],
+	"warrior": [["smash", "cleave", "hamstring", "shield_bash"], ["whirl", "quake", "blood_whirl", "throwing_knives"], ["warcry", "berserk_rage", "war_horn", "aura_of_speed"],
+		["bulwark", "execute", "charge", "self_heal"]],
+	"mage": [["fireball", "ice_lance", "arcane_missiles", "holy_fire"], ["frost_nova", "fire_ring", "chain_lightning", "chastise"],
+		["blink", "mana_shield", "haste", "swift_faith"], ["meteor", "blizzard", "fire_pillar", "wrath_of_heaven"]],
+	"priest": [["holy_light", "flash_heal", "self_heal", "paladin_light"], ["smite", "holy_fire", "chastise", "ice_lance"],
+		["barrier", "blessing", "swift_faith", "aura_of_guard"], ["renew", "heaven_light", "wrath_of_heaven", "blizzard"]],
+	"ranger": [["power_shot", "snare_arrow", "double_shot", "throwing_knives"], ["volley", "fan_of_arrows", "piercing_shot", "bloodletting"],
+		["hunter_pace", "camouflage", "battle_spirit", "shadow_step"], ["arrow_rain", "fire_volley", "ice_rain", "deadly_poison"]],
+	"rogue": [["dirty_trick", "hamstring_cut", "bloodletting", "snare_arrow"], ["pounce", "shadow_step", "vanish", "haste"],
+		["blade_fan", "throwing_knives", "blade_whirl", "camouflage"], ["assassinate", "backstab", "deadly_poison", "execute"]],
+	"paladin": [["holy_strike", "shield_bash", "judgement", "hamstring"], ["lay_hands", "light_for_all", "paladin_light", "flash_heal"],
+		["valor_aura", "aura_of_guard", "aura_of_speed", "war_horn"], ["divine_shield", "consecration", "wrath_of_gods", "quake"]],
 }
 
 # ранги: сколько применений нужно до ранга 2, 3, 4, 5. Каждый ранг: +10% силы, −5% перезарядки.

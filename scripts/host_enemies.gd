@@ -56,8 +56,8 @@ func camps_tick(delta: float) -> void:
 			camp_wait[i] = full
 			continue
 		camp_wait[i] = float(camp_wait.get(i, full)) - delta
-		if float(camp_wait[i]) <= 0.0 and spawn_in_camp(i, false):
-			camp_wait[i] = full
+		if float(camp_wait[i]) <= 0.0:
+			camp_wait[i] = full if spawn_in_camp(i, false) else 2.0
 
 
 func _camp_alive(i: int) -> int:
@@ -78,10 +78,12 @@ func spawn_in_camp(i: int, initial: bool) -> bool:
 			continue
 		if not initial and host.players.values().any(func(pl): return pl.pos.distance_to(p) < UNSEEN):
 			continue
-		var eid := spawn_at(str(c.kind), p)
+		if host.Sites.on_road(p) or World.exits.any(func(g): return g.rect.grow(70).has_point(p)):
+			continue
+		var eid := spawn_at(str(c.kind), p, int(c.get("level", 0)))
 		var e: Dictionary = host.enemies[eid]
 		e.camp = i
-		e.roam = float(c.r) + 40.0
+		e.roam = float(c.r)
 		e.home = center
 		var has_leader: bool = host.enemies.values().any(func(o): return int(o.get("camp", -1)) == i and o.has("leader"))
 		if str(c.leader) != "" and not has_leader:
@@ -94,13 +96,13 @@ func spawn_in_camp(i: int, initial: bool) -> bool:
 	return false
 
 
-func spawn_at(kind: String, pos: Vector2) -> int:
+func spawn_at(kind: String, pos: Vector2, level := 0) -> int:
 	var k: Dictionary = Items.ENEMIES[kind]
 	var eid = host._nid()
 	host.enemies[eid] = {"id": eid, "kind": kind, "pos": pos, "hp": k.hp, "max_hp": k.hp, "cd": 0.0,
 		"wander": Vector2.ZERO, "wander_t": 0.0, "home": pos, "fly": k.get("fly", false)}
 	var e: Dictionary = host.enemies[eid]
-	host.combat.setup(e)                                    # уровень и здоровье по уровню
+	host.combat.setup(e, level)                                    # уровень и здоровье по уровню
 	host._all("c_enemy_spawn", [[eid, kind, pos, e.hp, e.max_hp, false, int(e.get("level", 1))]])
 	return eid
 
@@ -196,7 +198,7 @@ func _step(e: Dictionary, d: Vector2, k: Dictionary) -> void:
 			np = World.move(e.pos, side, r)
 			if np.distance_squared_to(e.pos) > 0.0001:
 				break
-	if not host.Sites.is_safe(World, np, 24.0) and (e.kind == "undead") == host.Sites.CAVE.has_point(np):
+	if not host.Sites.is_safe(World, np, 24.0) and World.region_at(np) == World.region_at(e.home):
 		e.pos = np
 
 

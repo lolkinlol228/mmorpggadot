@@ -64,7 +64,7 @@ func _run() -> void:
 		var dest: String = world.region_at(e.to)
 		check(dest != "" and dest != e.region and not world.blocked(e.to, 6.0), "Выход %s ведёт в свободную точку" % e.id)
 		check(world.exit_at(e.to).is_empty(), "После перехода %s герой не стоит в выходе" % e.id)
-	check(locked == 3, "Три закрытых пути к будущим локациям")
+	check(locked == 2, "Два закрытых пути к будущим локациям")
 	for id in world.regions:
 		for other in world.regions:
 			if id < other:
@@ -81,9 +81,7 @@ func _run() -> void:
 	var region: String = world.region_at(Vector2(world.nodes[vid].x, world.nodes[vid].y))
 	var before := Vector2(world.nodes[vid].x, world.nodes[vid].y)
 	var moved: Vector2 = veins.relocate(vid, false)
-	check(moved != before and world.region_at(moved) == region, "Жила переехала в своей же локации")
-	var spots: Array = world.zones.vein_spots[region]
-	check(spots.any(func(s): return Vector2(s[0], s[1]) == moved), "Новое место — из заготовленных мест под жилы")
+	check(moved == before and world.region_at(moved) == region and world.blocked(moved, 6.0), "Жила остаётся на месте и непроходима")
 	veins.shuffle_all()
 	var clash := false
 	for a in world.nodes:

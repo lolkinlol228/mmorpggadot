@@ -182,7 +182,8 @@ func strike(pid: int, center: Vector2, radius: float, mult: float, crit_bonus: f
 		var e: Dictionary = host.enemies.get(eid, {})
 		if e.is_empty() or eid == opts.get("pierced", -1) or e.pos.distance_to(center) > radius + Items.ENEMIES[e.kind].radius:
 			continue
-		hit.append(eid)
+		if World.region_at(e.pos) == World.region_at(host.players[pid].pos):
+			hit.append(eid)
 	var n := hit.size()
 	opts.splash = preload("res://scripts/enemy_combat.gd").splash_mult(n, bool(opts.get("skill", false)))
 	for eid in hit:                                          # чем больше задето, тем меньше каждому
@@ -275,7 +276,7 @@ func on_kill(killer: int, kind: String, pos: Vector2, ctx: Dictionary = {}) -> v
 	var e: Dictionary = ctx.get("enemy", {})
 	for pid in host.players:
 		var p: Dictionary = host.players[pid]
-		if pid == killer or p.pos.distance_to(pos) <= Rules.SHARE_XP_RADIUS:
+		if pid == killer or (World.region_at(p.pos) == World.region_at(pos) and p.pos.distance_to(pos) <= Rules.SHARE_XP_RADIUS):
 			var xp: int = host.combat.xp_for(e, base_xp, int(p.level)) if not e.is_empty() else base_xp
 			give_xp(pid, xp, float(Rules.race_of(p).get("xp_mult", 1.0)), ctx)
 			host.host_players.journey(pid, kind)            # слизни и волки засчитываются всей группе рядом
@@ -399,7 +400,7 @@ func perform(pid: int, id: String, dir: Vector2, repeat: bool = false, aim: Vect
 			for other in targets:
 				var powers: Dictionary = host.players[other].get_or_add("gift_buff_power", {})
 				powers[sk.buff] = host.gifts.factor(pid, "buff_power")
-				host.players[other].buffs[sk.buff] = now_ms() + int(float(sk.dur) * host.gifts.factor(pid, "buff_dur") * 1000.0)
+				host.players[other].buffs[sk.buff] = now_ms() + int(float(sk.dur) * Rules.rank_power(p, id) * host.gifts.factor(pid, "buff_dur") * 1000.0)
 				if other != pid:
 					host._to(other, "c_announce", ["%s: %s!" % [p.name, sk.name], Color(1, 0.75, 0.4)])
 					host._send_self(other)
@@ -420,7 +421,7 @@ func perform(pid: int, id: String, dir: Vector2, repeat: bool = false, aim: Vect
 func basic_attack(pid: int, dir: Vector2) -> void:
 	var p: Dictionary = host.players[pid]
 	var style := "stab" if not p.equip.has("weapon") and host.gifts.has(p, "fists") else Items.style_of(p.equip.get("weapon"))
-	var st: Array = Rules.ATTACKS[style]          # перезарядка, урон, радиус, шанс крита, дальность
+	var st: Array = Items.attack_profile(style)          # перезарядка, урон, радиус, шанс крита, дальность
 	var now := now_ms()
 	var speed := Rules.attack_speed(p, host.gifts.mod(pid, "aspd") + host.gifts.buff_value(p, "aspd"))
 	if now - int(p.get("atk_at", 0)) < int(float(st[0]) / speed):
@@ -447,7 +448,7 @@ func basic_attack(pid: int, dir: Vector2) -> void:
 			var second: Array = host.gifts.nearby(e.pos, 55)
 			hit_enemy(pid, eid, float(st[1]), float(st[3]), impact)
 			second.erase(eid)
-			if not second.is_empty():
+			if impact.has("impact") and not second.is_empty():
 				host.gifts.deal(pid, second[0], maxi(1, roundi(impact.impact * 0.5)))
 			if Rules.res_kind(p) == "rage":
 				add_res(p, RAGE_PER_HIT)

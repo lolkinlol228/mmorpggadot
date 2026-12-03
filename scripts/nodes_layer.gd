@@ -34,6 +34,9 @@ func _show(id: String, done: bool) -> void:
 	var kind: String = (("vein" if str(n.sprite).begins_with("vein_") else str(n.sprite)) + "_done") if done else str(n.sprite)
 	var tex: Texture2D = load(DIR + kind + ".png")
 	var s: Sprite2D = sprites[id]
+	if n.get("yield_base") == "oak":
+		s.modulate = Color("#dca965")
+		s.scale = Vector2(1.5, 1.2)
 	s.texture = tex
 	s.offset = Vector2(-tex.get_width() / 2.0, -tex.get_height() + PAD)
 	var sh_path := DIR + kind + "_shadow.png"

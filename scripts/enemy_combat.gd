@@ -46,11 +46,11 @@ func level_of(kind: String) -> int:
 
 
 ## При появлении: уровень и здоровье по уровню. Вожак лагеря получит +2 уровня позже (leader()).
-func setup(e: Dictionary) -> void:
+func setup(e: Dictionary, level := 0) -> void:
 	if not LEVELS.has(e.kind):
-		e.level = 1
+		e.level = int({"shell": 11, "ringer": 11, "warden": 13}.get(e.kind, 1))
 		return
-	e.level = maxi(1, level_of(e.kind) + randi_range(-1, 1))
+	e.level = level if level > 0 else maxi(1, level_of(e.kind) + randi_range(-1, 1))
 	_scale_hp(e)
 
 
@@ -67,6 +67,8 @@ func _scale_hp(e: Dictionary) -> void:
 
 
 func dmg_mult(e: Dictionary) -> float:
+	if not LEVELS.has(e.kind):
+		return 1.0
 	return DMG_BASE * (1.0 + DMG_PER_LEVEL * (int(e.get("level", 1)) - 1))
 
 
@@ -133,7 +135,12 @@ func regen(e: Dictionary, delta: float) -> void:
 
 ## Враг бросил погоню (поводок) — не берёт цели, пока не вернётся домой.
 func leashed(e: Dictionary) -> bool:
-	return int(e.get("leash_until", 0)) > now()
+	if not e.has("leash_until"):
+		return false
+	if int(e.leash_until) > now() or e.pos.distance_to(e.home) > float(e.get("roam", 150.0)):
+		return true
+	e.erase("leash_until")
+	return false
 
 
 # ---------- атака ----------
@@ -143,8 +150,9 @@ func tick(eid: int, pid: int, stats: Dictionary, delta: float, distance: float, 
 	var e: Dictionary = host.enemies[eid]
 	var p: Dictionary = host.players[pid]
 	var home: Vector2 = e.get("home", e.pos)
-	if e.kind != "golem" and e.pos.distance_to(home) > LEASH:     # поводок: назад и лечиться
-		e.leash_until = now() + 5000
+	if e.kind != "golem" and e.pos.distance_to(home) > minf(LEASH, float(e.get("roam", LEASH)) + 95.0):     # поводок: назад и лечиться
+		e.leash_until = now() + 3500
+		e.erase("charge")
 		e.erase("windup")
 		e.hp = e.max_hp
 		host._all("c_enemy_hit", [eid, e.hp, 0, false])
@@ -231,4 +239,4 @@ func approach_point(e: Dictionary, point: Vector2) -> Vector2:
 static func splash_mult(n: int, skill: bool) -> float:
 	if n <= 1:
 		return 1.0
-	return 1.0 / (1.0 + (0.15 if skill else 0.4) * (n - 1))
+	return 1.0 / (1.0 + (0.15 if skill else 0.6) * (n - 1))

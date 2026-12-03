@@ -19,8 +19,6 @@ func target(enemy: Dictionary, stats: Dictionary) -> int:
 			continue                                    # враг видит только тех, кто в его локации
 		if Sites.MINE.has_point(enemy.pos) and Sites.mine_wall_between(enemy.pos, p.pos):
 			continue
-		if (enemy.kind == "undead") != Sites.CAVE.has_point(p.pos):
-			continue
 		var distance: float = enemy.pos.distance_to(p.pos)
 		if distance <= 150.0:
 			curse = curse or host.gifts.has(p, "enemies_stronger25")

@@ -4,7 +4,6 @@ extends RefCounted
 const GiftMotion := preload("res://scripts/player_gift_motion.gd")
 
 var game
-const ATTACK_CD := {"slash": 340, "chop": 520, "stab": 220, "bolt": 560, "shot": 500}
 const DASH_COST := 30.0
 const SPRINT := 1.55
 var slow_local_until := 0
@@ -178,7 +177,7 @@ func attack() -> void:
 		return
 	var now := Time.get_ticks_msec()
 	var style: String = "stab" if not game.me.equip.has("weapon") and Rules.Gifts.has_flag(game.me, "fists") else Items.style_of(game.me.equip.get("weapon"))
-	if now - last_attack < int(float(ATTACK_CD[style]) / GiftMotion.attack_speed(game.me, game.ui.hud)):
+	if now - last_attack < 15 + int(float(Items.attack_profile(style)[0]) / GiftMotion.attack_speed(game.me, game.ui.hud)):
 		return
 	last_attack = now
 	game._to_host("h_attack", [game.my_facing])
