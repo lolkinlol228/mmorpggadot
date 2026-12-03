@@ -32,13 +32,12 @@ func populate(sorted_parent: Node2D, shadow_parent: Node2D) -> void:
 func _show(id: String, done: bool) -> void:
 	var n: Dictionary = World.nodes[id]
 	var kind: String = (("vein" if str(n.sprite).begins_with("vein_") else str(n.sprite)) + "_done") if done else str(n.sprite)
-	if n.get("yield_base") == "oak" and not done:
-		kind = "oak"
 	var tex: Texture2D = load(DIR + kind + ".png")
 	var s: Sprite2D = sprites[id]
 	if int(n.get("tier", 1)) >= 3:
 		s.modulate = Color("#c4b5ff") if int(n.tier) == 3 else Color("#ffcb75")
 	if n.get("yield_base") == "oak":
+		s.modulate = Color("#dca965")
 		s.scale = Vector2(1.5, 1.2)
 	s.texture = tex
 	s.offset = Vector2(-tex.get_width() / 2.0, -tex.get_height() + PAD)
