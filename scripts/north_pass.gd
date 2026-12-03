@@ -16,7 +16,7 @@ static func install(data: Dictionary) -> void:
 	data.rects = data.rects.filter(func(r): return Vector2i(r[0],r[1]) not in [Vector2i(1196,1653),Vector2i(1234,1653),Vector2i(1220,1659)])
 	z.roads.append([[2050,1420],[2050,1200],[2100,1010],[2000,790],[2050,590]])
 	for c in [["wolf",1810,1050,8],["bat",2290,910,9],["bear",1790,730,10],["wolf",2080,453,10]]:
-		z.camps.append({"kind":c[0],"x":c[1],"y":c[2],"level":c[3],"r":94,"n":3,"leader":"Седой клык" if c[2] == 453 else ""})
+		z.camps.append({"kind":c[0],"x":c[1],"y":c[2],"level":c[3],"r":94,"n":3,"leader":"Седой клык" if c[2] == 453 else ("Северный Шатун" if c[0] == "bear" else "")})
 	for at in [[1800,1250],[1870,1210],[1900,900],[2260,1160],[2340,1200],[2250,1040]]:
 		data.circles.append([at[0],at[1],7])
 		z.nodes.append({"id":"oak%d" % at[1],"sprite":"birch","label":"Дуб","yield_base":"oak","res":"wood","tier":2,"x":at[0],"y":at[1]})

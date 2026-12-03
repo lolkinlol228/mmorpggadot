@@ -226,6 +226,12 @@ func _build_board() -> void:
 func _refresh_board() -> void:
 	for c in board_list.get_children():
 		c.queue_free()
+	board_list.add_child(Kit.label("Куда идти и что добывать", 10, Kit.GOLD))
+	var guide := Kit.label(preload("res://scripts/progression_guide.gd").text(game.me), 10)
+	guide.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	guide.custom_minimum_size.x = 240
+	board_list.add_child(guide)
+	board_list.add_child(Kit.divider())
 	board_list.add_child(Kit.label("Затопленная шахта", 9, Kit.GOLD))
 	var quest := preload("res://scripts/mine_quest.gd")
 	board_list.add_child(Kit.label(quest.objective(game.me.quests) if game.me.mine_open else "Победите Каменного Голема", 9))

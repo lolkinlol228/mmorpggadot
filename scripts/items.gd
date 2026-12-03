@@ -40,6 +40,8 @@ const BASES := {
 	"abyss_blade": {"name": "Клинок Бездны", "slot": "weapon", "dmg": 30, "armor": 0, "unique": true, "icon": Vector2i(0, 3)},
 	"dawn_crown": {"name": "Корона Рассвета", "slot": "head", "dmg": 5, "armor": 12, "unique": true, "icon": Vector2i(9, 3)},
 	"potion": {"name": "Зелье лечения", "slot": "use", "dmg": 0, "armor": 0, "icon": Vector2i(0, 9), "stack": 10, "heal": 45},
+	"frost_potion":{"name":"Настой морозника","slot":"use","dmg":0,"armor":0,"icon":Vector2i(0,9),"stack":10,"heal":85},
+	"moon_potion":{"name":"Настой луноцвета","slot":"use","dmg":0,"armor":0,"icon":Vector2i(0,9),"stack":10,"heal":140},
 	"coins": {"name": "Монеты", "slot": "currency", "dmg": 0, "armor": 0, "icon": Vector2i(10, 12)},
 	# материалы ремёсел — живут в мешке ресурсов героя (p.materials); в сумку выкладываются стопкой,
 	# чтобы обменять или продать. Подобранный материал сам уходит в мешок (host_economy.add_item).
@@ -64,6 +66,11 @@ const BASES := {
 	"moon_silk": {"name": "Лунный шёлк", "slot": "material", "dmg": 0, "armor": 0, "icon": Vector2i(6, 17), "stack": 99},
 	"prime_hide": {"name": "Отборная шкура", "slot": "material", "dmg": 0, "armor": 0, "icon": Vector2i(8, 17), "stack": 99},
 	"star_iron": {"name": "Звёздное железо", "slot": "material", "dmg": 0, "armor": 0, "icon": Vector2i(2, 17), "stack": 99},
+	"cobalt_ore":{"name":"Кобальтовая руда","slot":"material","dmg":0,"armor":0,"icon":Vector2i(2,17),"stack":99},
+	"ironwood":{"name":"Железная древесина","slot":"material","dmg":0,"armor":0,"icon":Vector2i(0,17),"stack":99},
+	"frostleaf":{"name":"Морозник","slot":"material","dmg":0,"armor":0,"icon":Vector2i(13,11),"stack":99},
+	"moonflower":{"name":"Луноцвет","slot":"material","dmg":0,"armor":0,"icon":Vector2i(13,11),"stack":99},
+	"thick_hide":{"name":"Толстая медвежья шкура","slot":"material","dmg":0,"armor":0,"icon":Vector2i(8,17),"stack":99},
 	# трофеи — падают с врагов; из них в мастерской делают компоненты (relics.gd)
 	"slime_gel": {"name": "Сгусток слизи", "slot": "trophy", "dmg": 0, "armor": 0, "icon": Vector2i(2, 18), "stack": 99},
 	"wolf_fang": {"name": "Клык вожака", "slot": "trophy", "dmg": 0, "armor": 0, "icon": Vector2i(9, 17), "stack": 99},
@@ -385,7 +392,7 @@ func display_name(it: Dictionary) -> String:
 func tooltip(it: Dictionary) -> String:
 	var b: Dictionary = BASES[it.base]
 	var lines := PackedStringArray([display_name(it)])
-	if it.base == "potion":
+	if b.has("heal"):
 		lines.append("Расходник · лечит %d здоровья" % b.heal)
 		lines.append("Клик в сумке — выпить")
 		lines.append("Цена у торговки: %s" % format_coins(value(it)))

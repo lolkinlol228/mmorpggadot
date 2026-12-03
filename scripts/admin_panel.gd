@@ -55,7 +55,7 @@ func build(parent: Control) -> void:
 		["+1 плат.", func(): _send("coins", {"n": 2000})]])
 	_row(v, [["Вылечить всё", func(): _send("heal", {})], ["Бессмертие", func(): _send("god", {})],
 		["Все рецепты", func(): _send("recipes_all", {})]])
-	_row(v, [["Серебряные инструменты", func(): _send("tools_max", {})], ["Очистить сумку", func(): _send("clear_bag", {})],
+	_row(v, [["Лучшие инструменты", func(): _send("tools_max", {})], ["Очистить сумку", func(): _send("clear_bag", {})],
 		["Снять всё", func(): _send("strip", {})]])
 
 	_head(v, "Класс")

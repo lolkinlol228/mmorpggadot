@@ -15,7 +15,7 @@ const HINTS := {
 	"gear": "Оружие и броня из материалов. Из лучших материалов вещь выходит выше уровнем и чаще редкой.",
 	"supplies": "Еда, свитки и книги. Карты местности рисует картограф Лина у колодца.",
 	"smelt": "Руда и уголь превращаются в слитки — из них куются оружие и инструменты.",
-	"tools": "Простой → железный (железо + берёза) → серебряный (серебро, дуб или сосна).",
+	"tools": "Простой → железный → серебряный → кобальтовый. Каждый тир открывает свои источники. Кобальт и железное дерево добываются серебряными инструментами; древнее дерево требует кобальтового.",
 	"relics": "Трофеи с врагов → компонент → реликвия. Для реликвии нужен изученный рецепт.",
 	"misc": "Разобрать ненужные вещи на материалы, вставить самоцвет, перековать оружие.",
 }
@@ -157,6 +157,9 @@ func _gear(p: Dictionary, supplies: bool) -> void:
 			var top: String = FINE[r[1]]
 			var rich := "rich_" + str(r[1]) if r[1] != "ingot" else "rich_ore"
 			var best := top if int(stock.get(top, 0)) >= need else rich
+			var middle: String = {"ingot":"cobalt_ore", "wood":"ironwood", "hide":"thick_hide"}.get(r[1], "")
+			if int(stock.get(top,0)) < need and middle != "" and int(stock.get(middle,0)) >= need:
+				best = middle
 			if int(stock.get(best, 0)) >= need:
 				buttons.append(["Из лучшего", "make", base + ":fine", true])
 				pairs.append(mat(p, best, need))
@@ -192,7 +195,7 @@ func _tools(p: Dictionary) -> void:
 		var pairs: Array = [["медяки", Items.coin_icon(3), coins, int(cost.coins)]]
 		for m in cost.mats:
 			pairs.append(mat(p, m, int(cost.mats[m])))
-		var extra: String = (" · откроет: " + str(GatherTools.TOOLS[tool].unlocks)) if GatherTools.tier(p, tool) == 1 else " · подойдут дуб и сосна"
+		var extra := " · " + str({1:GatherTools.TOOLS[tool].unlocks,2:"дуб или сосна для рукояти; откроет кобальт, железное дерево, морозник и толстые шкуры",3:"откроет звёздную жилу, древнее дерево, луноцвет и шкуры вожака"}.get(GatherTools.tier(p,tool),""))
 		card(GatherTools.icon(tool, GatherTools.tier(p, tool)), "%s → %s" % [GatherTools.title(p, tool), cost.name],
 			state + extra, pairs, [["Выковать", "make", "tool:" + tool, GatherTools.can_forge(p, tool)]])
 

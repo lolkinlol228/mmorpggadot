@@ -34,7 +34,8 @@ static func worn_any(p: Dictionary) -> bool:
 	return false
 
 
-const MAX_TIER := 3
+const MAX_TIER := 4
+const COBALT := {"axe":"Кобальтовый топор", "pick":"Кобальтовая кирка", "knife":"Кобальтовый нож", "rod":"Кобальтовая удочка", "sickle":"Кобальтовый серп"}
 # тир 3 — серебряный: серебряный слиток + сосна или дуб. Быстрее и с шансом двойной добычи.
 const SILVER := {"axe": "Серебряный топор", "pick": "Серебряная кирка", "knife": "Серебряный нож",
 	"rod": "Серебряная удочка", "sickle": "Серебряный серп"}
@@ -48,6 +49,7 @@ static func tier(p: Dictionary, tool: String) -> int:
 ## Название инструмента героя с учётом тира.
 static func title(p: Dictionary, tool: String) -> String:
 	match tier(p, tool):
+		4: return str(COBALT[tool])
 		3: return str(SILVER[tool])
 		2: return str(TOOLS[tool].craft)
 	return str(TOOLS[tool].basic)
@@ -56,6 +58,7 @@ static func title(p: Dictionary, tool: String) -> String:
 ## Что нужно, чтобы выковать следующий тир: {mats, coins, name}. Пусто — уже максимум.
 static func forge_cost(p: Dictionary, tool: String) -> Dictionary:
 	match tier(p, tool):
+		3: return {"mats":{"cobalt_ore":4,"coal":2,"ironwood":3},"coins":180,"name":str(COBALT[tool])}
 		1: return {"mats": TOOLS[tool].cost, "coins": int(TOOLS[tool].coins), "name": str(TOOLS[tool].craft)}
 		2:
 			var mats := {"silver": 2}

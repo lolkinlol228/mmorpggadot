@@ -11,6 +11,11 @@ const FLAGS := "adapt all_elite ally_cheat_death any_weapon aura_banner aura_dmg
 
 var failures := 0
 
+class EmptyBuffs:
+	extends RefCounted
+	func has_buff(_key: String) -> bool:
+		return false
+
 
 ## Запускает проверки после инициализации автозагрузок.
 func _initialize() -> void:
@@ -58,6 +63,22 @@ func check_rules() -> void:
 	var base_hp: int = rules.max_hp(p)
 	var base_cost: int = rules.skill_cost(p, "fireball")
 	var base_speed: float = rules.speed_mult(p)
+	var training = load("res://scripts/character_training.gd")
+	var trainee := {"level":5,"coins":20,"points":2,"stats":{"str":3,"spd":4},"cls":"warrior","race":"human"}
+	check(training.reset(trainee) and trainee.coins == 0 and trainee.points == 9 and trainee.stats.is_empty(), "Платный сброс возвращает только вложенные очки")
+	check(not training.reset(trainee) and trainee.points == 9, "Повторный сброс не создаёт очки")
+	trainee.stats = {"str":2}
+	check(not training.reset(trainee) and trainee.stats.str == 2, "Без денег характеристики не меняются")
+	var motion = load("res://scripts/player_gift_motion.gd")
+	var hud := {"skills": EmptyBuffs.new()}
+	p.merge({"hp": 100, "max_hp": 100})
+	var walking: float = motion.speed(p, hud)
+	p.stats.spd = 10
+	check(motion.speed(p, hud) > walking, "Вложенная скорость меняет реальное движение")
+	check(is_equal_approx(motion.speed(p, hud), rules.speed_mult(p)), "Движение совпадает с характеристиками")
+	p.stats = {"def": 10}
+	check(rules.armor(p, 1.0) >= 15, "Стойкость учитывается с контекстом хоста")
+	p.stats = {}
 	p.gifts = ["strong_arm"]
 	check(is_equal_approx(rules.damage(p), base_damage * 1.08), "strong_arm: +8% урона")
 	p.gifts = ["glass_cannon"]

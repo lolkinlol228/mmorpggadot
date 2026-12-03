@@ -305,7 +305,23 @@ func give_xp(pid: int, amount: int, race_mult: float = 1.0, ctx: Dictionary = {}
 func add_stat(s: String) -> void:
 	var pid: int = host._sender()
 	var p = host.players.get(pid)
+	if s == "reset":
+		if p == null or not host.can_act(p) or int(p.trade) != 0 or not World.town.has_point(p.pos):
+			return
+		if now_ms() - maxi(int(p.get("hurt_at", 0)), int(p.get("atk_at", 0))) < 5000:
+			return
+		if not preload("res://scripts/character_training.gd").reset(p):
+			return
+		p.max_hp = Rules.max_hp(p, host.gifts.factor(pid, "hp"))
+		p.hp = mini(int(p.hp), int(p.max_hp))
+		p.res_max = Rules.res_max(p, host.gifts.factor(pid, "mana"))
+		p.res = minf(float(p.res), float(p.res_max))
+		host._all("c_hp", [pid, p.hp, p.max_hp, 0])
+		host._send_self(pid)
+		return
 	if p == null or s not in Rules.STATS or int(p.points) <= 0:
+		return
+	if s == "spd" and int(p.stats.get(s, 0)) >= Rules.speed_stat_limit(p):
 		return
 	p.points = int(p.points) - 1
 	p.stats[s] = int(p.stats.get(s, 0)) + 1

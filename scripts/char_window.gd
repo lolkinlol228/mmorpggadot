@@ -5,7 +5,7 @@ extends Node
 const Kit := preload("res://scripts/ui_kit.gd")
 const Gifts := preload("res://scripts/gifts.gd")
 
-const W := 214.0
+const W := 300.0
 const STAT_ICONS := {"str": Vector2i(4, 1), "agi": Vector2i(12, 3), "vit": Vector2i(0, 1), "spi": Vector2i(0, 21),
 	"int": Vector2i(3, 1), "def": Vector2i(2, 6), "luk": Vector2i(13, 13), "spd": Vector2i(13, 3)}
 const RES_ICONS := {"mana": Vector2i(1, 18), "rage": Vector2i(0, 18), "energy": Vector2i(3, 18)}
@@ -20,6 +20,8 @@ var shown_gifts := ["?"]
 var xp_fill: ColorRect
 var xp_label: Label
 var points_label: Label
+var reset_button: Button
+var reset_dialog: ConfirmationDialog
 var stat_cells := {}         # stat -> [value label, + button, cell]
 var grid: GridContainer
 var cells := {}              # ключ параметра -> [value label, cell]
@@ -75,6 +77,12 @@ func build(parent: Control) -> void:
 	points_label.mouse_filter = Control.MOUSE_FILTER_PASS
 	points_label.tooltip_text = "Свободные очки: +%d за каждый уровень" % Rules.POINTS_PER_LEVEL
 	sh.add_child(points_label)
+	reset_button = Kit.button("Сброс", func(): reset_dialog.popup_centered())
+	sh.add_child(reset_button)
+	reset_dialog = ConfirmationDialog.new()
+	reset_dialog.title = "Перераспределение характеристик"
+	reset_dialog.confirmed.connect(func(): game.add_stat("reset"))
+	panel.add_child(reset_dialog)
 	var sgrid := GridContainer.new()
 	sgrid.columns = 2
 	sgrid.add_theme_constant_override("h_separation", 8)
@@ -90,11 +98,15 @@ func build(parent: Control) -> void:
 		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		v.mouse_filter = Control.MOUSE_FILTER_PASS
 		cell.add_child(v)
+		var preview := Kit.label("", 9, Kit.DIM)
+		preview.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		preview.custom_minimum_size.x = 72
+		cell.add_child(preview)
 		var b := Kit.button("+", func(): game.add_stat(s))
 		b.custom_minimum_size = Vector2(16, 14)
 		cell.add_child(b)
 		sgrid.add_child(cell)
-		stat_cells[s] = [v, b, cell]
+		stat_cells[s] = [v, b, cell, preview]
 	body.add_child(Kit.divider())
 
 	# итоговые параметры: сетка 3 колонки, иконка + число
@@ -128,7 +140,7 @@ func _derived_defs() -> Array:
 		["crit", Vector2i(11, 3), "Крит", "шанс критического удара (потолок %d%%)" % int(Gifts.CAPS.crit * 100)],
 		["crit_dmg", Vector2i(9, 0), "Сила крита", "множитель урона крита"],
 		["aspd", Vector2i(9, 5), "Скорость атаки", "прибавка к скорости атаки"],
-		["armor", Vector2i(1, 6), "Броня", "каждое очко снимает 0,5 урона с удара врага"],
+		["armor", Vector2i(1, 6), "Броня", "снижает урон на броня / (броня + 60), с учётом минимального урона врага"],
 		["dodge", Vector2i(12, 3), "Уклонение", "шанс полностью избежать удара (потолок %d%%)" % int(Gifts.CAPS.dodge * 100)],
 		["cd", Vector2i(15, 10), "Перезарядка", "умения перезаряжаются быстрее на столько"],
 		["heal", Vector2i(5, 3), "Лечение", "прибавка к силе лечения"],
@@ -180,7 +192,8 @@ func _snapshot(p: Dictionary) -> Array:
 		[Rules.RES_NAMES[Rules.res_kind(p)].to_lower(), float(Rules.res_max(p)), false],
 		["перезарядка", 1.0 - Rules.cd_mult(p), true],
 		["лечение", Rules.heal_power(p), true],
-		["скорость бега", Rules.speed_mult(p), true],
+		["бег, ед/с", 120.0 * Rules.speed_mult(p), false],
+		["урон от удара 100", maxf(100.0 * Rules.ENEMY_MIN_DMG, 6000.0 / (Rules.armor(p) + 60.0)), false],
 		["выносливость", Rules.stamina_regen(p), true],
 		["редкие находки", minf(Gifts.CAPS.rare_find, Gifts.mod(p, "rare_find") + Rules.luck_find(p)), true],
 	]
@@ -200,10 +213,9 @@ func _preview(me: Dictionary, s: String) -> String:
 		if absf(d) < 0.0005:
 			continue
 		if a[i][2]:
-			lines.append("  %s +%.1f%%" % [a[i][0], d * 100.0])
+			lines.append("%s %.1f%% → %.1f%%" % [a[i][0], float(a[i][1]) * 100.0, float(b[i][1]) * 100.0])
 		else:
-			var rel := d / maxf(0.001, float(a[i][1])) * 100.0
-			lines.append("  %s +%s (+%.1f%%)" % [a[i][0], ("%.2f" % d) if d < 1.0 else ("%.1f" % d), rel])
+			lines.append("%s %.1f → %.1f" % [a[i][0], float(a[i][1]), float(b[i][1])])
 	return "\n".join(lines) if not lines.is_empty() else "  упирается в потолок"
 
 
@@ -239,6 +251,11 @@ func refresh(me: Dictionary) -> void:
 	xp_label.tooltip_text = "Опыт до следующего уровня"
 
 	var pts := int(me.get("points", 0))
+	var training = preload("res://scripts/character_training.gd")
+	reset_button.text = "Сброс · " + Items.format_coins(training.price(me))
+	reset_button.disabled = training.invested(me) == 0 or int(me.coins) < training.price(me) or not World.town.has_point(game.my_pos)
+	reset_button.tooltip_text = "В Пепельном Броде, вне боя. Вернёт вложенные очки, сохранив бонусы расы и класса."
+	reset_dialog.dialog_text = "Вернуть %d очков за %s?\nБонусы расы и класса сохранятся." % [training.invested(me), Items.format_coins(training.price(me))]
 	points_label.text = "Очки: %d" % pts if pts > 0 else "Характеристики"
 	for s in Rules.STATS:
 		var bonus := int(r.stats.get(s, 0)) + int(c.stats.get(s, 0))
@@ -246,6 +263,16 @@ func refresh(me: Dictionary) -> void:
 		cell[0].text = str(Rules.stat(me, s)) + ("  (+%d)" % bonus if bonus > 0 else "")
 		cell[0].add_theme_color_override("font_color", Color(0.7, 1.0, 0.7) if bonus > 0 else Color.WHITE)
 		cell[1].visible = pts > 0
+		cell[1].disabled = s == "spd" and int(me.get("stats", {}).get("spd", 0)) >= Rules.speed_stat_limit(me)
+		cell[1].tooltip_text = "Максимум скорости бега +45%" if cell[1].disabled else "Вложить очко"
+		var preview_text := _preview(me, s).strip_edges()
+		var primary := preview_text.get_slice("\n", 0)
+		var preferred: String = {"spd":"бег, ед/с", "def":"урон от удара 100"}.get(s, "")
+		if preferred != "":
+			for line in preview_text.split("\n"):
+				if line.begins_with(preferred):
+					primary = line
+		cell[3].text = "Максимум" if cell[1].disabled else primary
 		var tip := "%s — %s" % [Rules.STAT_NAMES[s], Rules.STAT_HELP[s]]
 		if bonus > 0:
 			tip += "\nРаса и класс: +%d" % bonus

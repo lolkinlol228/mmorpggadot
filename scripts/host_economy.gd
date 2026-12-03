@@ -179,13 +179,13 @@ func _use(p: Dictionary, uid: String) -> String:
 		if it.count <= 0:
 			p.inv.remove_at(i)
 		return host.professions.consume(host._sender(), it)
-	if it.base != "potion":
+	if not Items.BASES[it.base].has("heal"):
 		return ""
 	if Rules.Gifts.has_flag(p, "no_heal"):
 		return "Дар не позволяет пить зелья."
 	if int(p.hp) >= int(p.max_hp) and not Rules.Gifts.has_flag(p, "overheal_shield"):
 		return "Здоровье и так полное."
-	host.skills._heal(host._sender(), int(Items.BASES.potion.heal))
+	host.skills._heal(host._sender(), int(Items.BASES[it.base].heal))
 	it.count = int(it.count) - 1
 	if int(it.count) <= 0:
 		p.inv.remove_at(i)

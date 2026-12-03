@@ -254,7 +254,7 @@ func _hurt_player(pid: int, dmg: int, eid: int = -1, kind: String = "melee") -> 
 		p.gift_block_at = now + 30000
 		return
 	var floor_dmg := maxi(1, int(dmg * Rules.ENEMY_MIN_DMG))
-	var armor := 0.0 if Rules.Gifts.has_flag(p, "no_armor") else (Rules._gear_sum(p, "armor") + int(Rules.race_of(p).get("armor", 0))) * float(gifts.factor(pid, "armor", ctx))
+	var armor := float(Rules.armor(p, gifts.factor(pid, "armor", ctx)))
 	mult = maxf(Rules.MIN_DMG_TAKEN, mult * gifts.factor(pid, "dmg_taken_" + kind, ctx) * talents.resistance(pid, str(ctx.enemy.get("kind", ""))))
 	var dealt: int = gifts.protect(pid, maxi(floor_dmg, int(dmg * (1.0 - armor / (armor + 60.0)) * mult)), floor_dmg)   # броня режет долю, а не вычитает
 	dealt = talents.intervene(pid, dealt)

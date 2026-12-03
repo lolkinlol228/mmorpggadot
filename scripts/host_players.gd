@@ -10,6 +10,10 @@ func register(data: Dictionary) -> void:
 	if host.players.has(id):
 		return
 	var p := Save.sanitize_char(data)
+	var excess := maxi(0, int(p.stats.get("spd", 0)) - Rules.speed_stat_limit(p))
+	if excess > 0:
+		p.stats.spd = int(p.stats.spd) - excess
+		p.points = int(p.points) + excess
 	for present in host.players.values():
 		if present.name == p.name or present.hid == p.hid:
 			host._to(id, "c_register_denied", ["Герой с таким именем уже в мире"])

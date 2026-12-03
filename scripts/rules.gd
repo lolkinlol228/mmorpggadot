@@ -13,7 +13,7 @@ const STAT_NAMES := {"str": "Сила", "agi": "Ловкость", "vit": "Жи�
 const STAT_HELP := {"str": "урон оружием: +1 за очко", "agi": "крит +0,8% и скорость атаки +1,8% за очко",
 	"vit": "здоровье +8 и выносливость +3% за очко",
 	"spi": "мана +6, перезарядка умений −2%, лечение +4% за очко",
-	"int": "урон умений +3% за очко", "def": "броня +1,5 за очко (каждая единица снимает 0,5 урона с удара)",
+	"int": "урон умений +3% за очко", "def": "броня +1,5 за очко, снижение урона: броня / (броня + 60)",
 	"luk": "крит +0,4%, сила крита +3%, редкие находки +1,5% за очко",
 	"spd": "скорость бега +1% и уклонение +0,6% за очко"}
 ## Новые характеристики считаются от очков сверх базы 5 (вложенные + раса + класс).
@@ -317,10 +317,10 @@ func attack_speed(p: Dictionary, bonus: float = INF) -> float:
 	return clampf(1.0 + stat(p, "agi") * STAT_PER.agi_aspd + (Gifts.mod(p, "aspd") if bonus == INF else bonus), 0.1, 1.0 + Gifts.CAPS.aspd)
 
 
-func armor(p: Dictionary) -> int:
+func armor(p: Dictionary, gift_factor: float = -1.0) -> int:
 	if Gifts.has_flag(p, "no_armor"):
 		return 0
-	return int((_gear_sum(p, "armor") + int(race_of(p).get("armor", 0)) + extra(p, "def") * STAT_PER.def_armor) * Gifts.factor(p, "armor"))
+	return int((_gear_sum(p, "armor") + int(race_of(p).get("armor", 0)) + extra(p, "def") * STAT_PER.def_armor) * (Gifts.factor(p, "armor") if gift_factor < 0.0 else gift_factor))
 
 
 func cd_mult(p: Dictionary) -> float:
@@ -329,6 +329,12 @@ func cd_mult(p: Dictionary) -> float:
 
 func heal_power(p: Dictionary) -> float:
 	return (1.0 + stat(p, "spi") * 0.04) * Gifts.factor(p, "heal")
+
+
+func speed_stat_limit(p: Dictionary) -> int:
+	var racial := float(race_of(p).get("speed_mult", 1.0))
+	var innate := int(race_of(p).stats.get("spd", 0)) + int(class_of(p).stats.get("spd", 0))
+	return maxi(0, ceili(((1.0 + Gifts.CAPS.speed) / racial - 1.0) / STAT_PER.spd_speed - 0.00001) - innate)
 
 
 func speed_mult(p: Dictionary) -> float:

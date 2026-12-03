@@ -95,8 +95,13 @@ func battle() -> void:
 	host.players = {1: p}
 	var e := {"id": 7, "kind": "undead", "hp": 58, "max_hp": 58, "pos": p.pos + Vector2(42, 0)}
 	host.enemies = {7: e}
+	p.gifts.erase("arrow_catcher")
 	host._hurt_player(1, 20, 7, "ranged")
-	expect(p.hp == 82, "Ловец стрел уменьшает дальний урон")
+	var unprotected := 100 - int(p.hp)
+	p.hp = 100
+	p.gifts.append("arrow_catcher")
+	host._hurt_player(1, 20, 7, "ranged")
+	expect(100 - int(p.hp) < unprotected, "Ловец стрел уменьшает дальний урон поверх брони")
 	p.hp = 30
 	host.gifts.health_events(1, {})
 	expect(not p.has("invuln_until"), "Последний рубеж не срабатывает на 30% HP")

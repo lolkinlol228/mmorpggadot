@@ -364,6 +364,33 @@ func progress_checks() -> bool:
 	check(p.materials.get("cloth",0) == 1 and p.tools.wear_sickle == 1, "Износ серпа независим")
 	var tools = load("res://scripts/gather_tools.gd")
 	check(tools.forge_cost(p,"axe").mats == {"silver":2,"oak":1,"rich_wood":1}, "Дуб можно смешать с сосной")
+	for source in load("res://scripts/advanced_resources.gd").SOURCES:
+		var tool: String = tools.FOR_KIND[source[2]]
+		p.pos = Vector2(source[5],source[6]) + Vector2(20,0)
+		check(not world.blocked(p.pos, 6), "Подход к редкому источнику свободен")
+		p.tools[tool] = int(source[7])-1
+		host.professions.start_gather(1,source[2],"n:"+source[0],source[7],p.pos)
+		check(not p.has("work"), "Инструмент предыдущего тира не добывает источник")
+		p.tools[tool] = source[7]
+		host.professions.start_gather(1,source[2],"n:"+source[0],source[7],p.pos)
+		p.work.done = 0
+		host.professions.update()
+		check(p.materials.get(source[3],0) >= 1, "Материал получен: " + str(source[3]))
+	p.tools.pick = 3
+	p.coins = 500
+	p.materials.merge({"cobalt_ore":4,"coal":2,"ironwood":3},true)
+	check(tools.can_forge(p,"pick"), "Ресурсы третьего тира открывают следующий инструмент")
+	host.professions.finish_craft(1,"tool:pick","")
+	check(p.tools.pick == 4 and p.materials.cobalt_ore == 0 and p.materials.ironwood == 0 and p.coins == 320, "Кобальтовый инструмент создан с оплатой материалов")
+	var saved: Dictionary = root.get_node("Save").sanitize_char(p)
+	check(saved.tools.pick == 4 and saved.materials.has("moonflower"), "Новые инструменты и ресурсы сохраняются")
+	var items = root.get_node("Items")
+	p.hp = 1
+	p.max_hp = 300
+	p.inv.append(items.make("moon_potion",0,"",false))
+	var potion: Dictionary = p.inv.back()
+	host.eco._use(p,potion.uid)
+	check(p.hp == 141 and potion not in p.inv, "Настой из луноцвета лечит и расходуется")
 	return true
 
 

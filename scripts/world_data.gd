@@ -31,6 +31,7 @@ func _ready() -> void:
 		return
 	size = Vector2(data.size[0], data.size[1])
 	preload("res://scripts/north_pass.gd").install(data)
+	preload("res://scripts/advanced_resources.gd").install(data)
 	zones = data.zones
 	spawn = Vector2(zones.spawn[0], zones.spawn[1])
 	var t: Array = zones.town
