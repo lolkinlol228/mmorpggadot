@@ -1,0 +1,63 @@
+{
+  "logical_viewport": [
+    640,
+    360
+  ],
+  "reference": "art/direction/in-game-study.png",
+  "baseline_commit": "23bbc22",
+  "palette": [
+    "#222b2b",
+    "#34343e",
+    "#494752",
+    "#62616b",
+    "#82818a",
+    "#a7a396",
+    "#c6bda5",
+    "#e0d4ba",
+    "#294638",
+    "#3d604a",
+    "#52775a",
+    "#729067",
+    "#94a87a",
+    "#2c414b",
+    "#414f57",
+    "#626f73",
+    "#87908c",
+    "#453c2a",
+    "#624b36",
+    "#79573b",
+    "#a17b50",
+    "#bd9a6a",
+    "#7b4f43",
+    "#9c6250",
+    "#bc8070",
+    "#b6a17b",
+    "#c6b38a",
+    "#d9c69f",
+    "#3e6671",
+    "#548898",
+    "#80a9b6",
+    "#a6ccd0",
+    "#755249",
+    "#a9785c",
+    "#d0a27a",
+    "#e4c4a0",
+    "#65557a",
+    "#8d779b",
+    "#b5a2ba",
+    "#995849",
+    "#c17c57",
+    "#d6ae64"
+  ],
+  "grade": {
+    "shadow_mix": 0.12,
+    "light_mix": 0.045,
+    "preserve_eye_key": [
+      255,
+      0,
+      255
+    ],
+    "preserve_alpha": true
+  },
+  "note": "Palette applies to newly drawn environment sprites. Existing animation sheets keep their hues and receive only mild tone correction, preserving masks and eye customization."
+}
