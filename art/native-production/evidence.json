@@ -173,5 +173,20 @@
       "Independent silhouette connectivity check, no detached fragments over 3 pixels",
       "All frames rendered in actual town without SCRIPT ERROR"
     ]
+  },
+  {
+    "part": "Native leather and robe outfit sources",
+    "status": "two 42-frame garment sources and Godot review verified; rarity variants and runtime integration pending",
+    "source": [
+      "art/native-production/gear-jerkin.json",
+      "art/native-production/gear-robe.json"
+    ],
+    "checks": [
+      "Manual torso grids; 12 independent robe hem grids",
+      "504 Aseprite cells, zero visible RGB difference, nine clip timings",
+      "Original heads and floor/foot pixels preserved",
+      "No detached silhouette fragments over 3 pixels",
+      "Both 42-frame sets rendered in actual town without SCRIPT ERROR"
+    ]
   }
 ]

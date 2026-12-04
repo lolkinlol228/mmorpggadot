@@ -1,0 +1,173 @@
+{
+  "gear": "robe",
+  "palette": {
+    "o": "292d30",
+    "b": "46352d",
+    "B": "74553c",
+    "L": "98744d",
+    "l": "b59a63",
+    "n": "b98b6d",
+    "r": "373746",
+    "R": "535367",
+    "h": "77768a"
+  },
+  "poses": {
+    "down": [
+      {
+        "origin": [
+          20,
+          15
+        ],
+        "rows": ["..onnno..", ".rhrhrro.", "orhRhRrro", "orRhRhrro", "orRhrRrro", "orRhrRrro", "orRhrRrro", ".rRhRrro.", ".orRRrro.", ".bBlBBbo.", ".bBBBBbo.", ".rRhRrro.", "..rrrrr.."]
+      },
+      {
+        "origin": [
+          19,
+          15
+        ],
+        "rows": ["...onnno...", "..rhrhrrro.", ".rhRhRhrRro", "orRhRhRRrro", "orRhrRRRrro", ".rRhrRRrro.", "..rRhRrro..", "..orRRrro..", "..orRRro...", "..bBlBBbo..", "..bBBBBbo..", "..rRhRrro..", "...rrrrr..."]
+      }
+    ],
+    "up": [
+      {
+        "origin": [
+          20,
+          15
+        ],
+        "rows": ["..onnno..", ".rhhhhro.", "orhRRRhro", "orRRhRrro", "orRRhRrro", "orRRhRrro", "orRRhRrro", ".rRRhRro.", ".orRRrro.", ".bBBBBbo.", ".bBBBBbo.", ".rRRhRro.", "..rrrrr.."]
+      },
+      {
+        "origin": [
+          19,
+          15
+        ],
+        "rows": ["...onnno...", "..rhhhhrro.", ".rhRRRRrhro", "orRRRhRRRro", "orRRhRRRrro", ".rRhRRRrro.", "..rRhRrro..", "..orRRrro..", "..orRRro...", "..bBBBBbo..", "..bBBBBbo..", "..rRRhRro..", "...rrrrr..."]
+      }
+    ],
+    "right": [
+      {
+        "origin": [
+          20,
+          15
+        ],
+        "rows": [".onnno..", "orhRhro.", "orhRRRro", "orRhRRro", "orRhRRro", "orRhRRro", ".rRhrRro", ".orRRro.", ".orRRro.", ".bBlBBbo", ".bBBBBbo", ".rRhrRro", "..rrrrr."]
+      },
+      {
+        "origin": [
+          21,
+          15
+        ],
+        "rows": [".onnno...", "orhRhro..", "orhRRRro.", "orRhRRro.", "orRhRRRro", "orRhRRRro", ".rRhrRro.", ".orRRro..", ".orRRro..", ".bBlBBbo.", ".bBBBBbo.", ".rRhrRro.", "..rrrrr.."]
+      }
+    ]
+  },
+  "sleeve_ramp": {
+    "34383d": "373746",
+    "4f565e": "49495c",
+    "7c8389": "5d5d72",
+    "9a9da0": "6c6b80",
+    "c4c2ba": "77768a",
+    "50616c": "49495c",
+    "35454f": "373746",
+    "2c3238": "373746",
+    "3a454d": "49495c",
+    "56646c": "5d5d72",
+    "748087": "6c6b80",
+    "969f9f": "77768a",
+    "3d4e58": "49495c",
+    "2b3942": "373746"
+  },
+  "rarity_variants_pending": true,
+  "skirts": {
+    "down": [
+      {
+        "origin": [
+          17,
+          27
+        ],
+        "rows": ["...rRRhRRr....", "..rRRRhRRRr...", "..rRRRhRRRr...", ".rRRRrRhRRRr..", ".rRRr..rhRRr..", "orRr....rRRro.", ".rr......rr..."]
+      },
+      {
+        "origin": [
+          17,
+          27
+        ],
+        "rows": ["...rRRhRRr....", "..rRRRhRRRr...", ".rRRRrhRRRr...", "orRRr.rRhRRr..", ".rRr...rRhRro.", "..r.....rRRr..", ".........rr..."]
+      },
+      {
+        "origin": [
+          17,
+          27
+        ],
+        "rows": ["...rRRhRRr....", "...rRRhRRRr...", "...rRRhrRRRr..", "..rRRhr.rRRRro", ".orRhr...rRRr.", "..rRRr....rr..", "...rr........."]
+      },
+      {
+        "origin": [
+          17,
+          27
+        ],
+        "rows": ["...rRRhRRr....", "..rRRRhRRRr...", ".rRRRrRhRRRr..", "orRRr..rhRRRro", ".rRr....rRRRr.", "..r......rrr.."]
+      }
+    ],
+    "up": [
+      {
+        "origin": [
+          17,
+          27
+        ],
+        "rows": ["...rRRhRRr....", "..rRRRhRRRr...", "..rRRRhRRRr...", ".rRRRrhRRRRr..", ".rRRr..rRRRr..", "orRr....rRRro.", ".rr......rr..."]
+      },
+      {
+        "origin": [
+          17,
+          27
+        ],
+        "rows": ["...rRRhRRr....", "..rRRRhRRRr...", ".rRRRrhRRRr...", "orRRr.rRRRRr..", ".rRr...rRRRro.", "..r.....rRRr..", ".........rr..."]
+      },
+      {
+        "origin": [
+          17,
+          27
+        ],
+        "rows": ["...rRRhRRr....", "...rRRhRRRr...", "...rRRhrRRRr..", "..rRRRr.rRRRro", ".orRRr...rRRr.", "..rRRr....rr..", "...rr........."]
+      },
+      {
+        "origin": [
+          17,
+          27
+        ],
+        "rows": ["...rRRhRRr....", "..rRRRhRRRr...", ".rRRRrhRRRRr..", "orRRr..rRRRRro", ".rRr....rRRRr.", "..r......rrr.."]
+      }
+    ],
+    "right": [
+      {
+        "origin": [
+          17,
+          27
+        ],
+        "rows": ["...rRRhRRr...", "..rRRRhRRr...", "..rRRRhRRr...", ".rRRRrRhRr...", ".rRRr..rRr...", "orRr....rr...", ".rr.........."]
+      },
+      {
+        "origin": [
+          17,
+          27
+        ],
+        "rows": ["...rRRhRRr...", "..rRRRhRRr...", ".rRRRrhRRRr..", "orRRr.rRRRRro", ".rRr...rRRRr.", "..r.....rrr.."]
+      },
+      {
+        "origin": [
+          17,
+          27
+        ],
+        "rows": ["....rRRhRRr..", "....rRRhRRr..", "...rRRhRRRr..", "..rRRhrRRRr..", ".orRhr.rRRr..", "..rRRr..rr...", "...rr........"]
+      },
+      {
+        "origin": [
+          17,
+          27
+        ],
+        "rows": ["....rRRhRRr..", "...rRRRhRRr..", "..rRRRrhRRr..", ".rRRRr.rRRRro", "orRRr...rRRr.", ".rr......rr.."]
+      }
+    ]
+  }
+}

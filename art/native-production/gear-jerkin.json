@@ -1,0 +1,81 @@
+{
+  "gear": "jerkin",
+  "palette": {
+    "o": "292d30",
+    "b": "46352d",
+    "B": "74553c",
+    "L": "98744d",
+    "l": "b59a63",
+    "n": "b98b6d",
+    "r": "373746",
+    "R": "535367",
+    "h": "77768a"
+  },
+  "poses": {
+    "down": [
+      {
+        "origin": [
+          20,
+          15
+        ],
+        "rows": ["..onnno..", ".bLbbBbo.", "obBLbBBbo", "obBBLbBbo", "obBBbLbbo", "obBBbBLbo", "obBBbbBbo", ".bBBBBbo.", ".obBBBbo.", ".bllllbo.", ".bBlBBbo.", ".bBbbBbo.", "..ooooo.."]
+      },
+      {
+        "origin": [
+          19,
+          15
+        ],
+        "rows": ["...onnno...", "..bLbbbBbo.", ".bBBLBBbBbo", "obBBBbLBBbo", "obBBBbbLBbo", ".bBBBBbbbo.", "..bBBbbbo..", "..obBBBbo..", "..obBBbo...", "..bllllbo..", "..bBlBBbo..", "..bBbbBbo..", "...ooooo..."]
+      }
+    ],
+    "up": [
+      {
+        "origin": [
+          20,
+          15
+        ],
+        "rows": ["..onnno..", ".bBBBBbo.", "obBLLBBbo", "obBBbBBbo", "obBBbBBbo", "obBBbBBbo", "obBBbBBbo", ".bBBBBbo.", ".obBBBbo.", ".bllllbo.", ".bBBBBbo.", ".bBbbBbo.", "..ooooo.."]
+      },
+      {
+        "origin": [
+          19,
+          15
+        ],
+        "rows": ["...onnno...", "..bBBBBBbo.", ".bBBLLBbBbo", "obBBBbBBBbo", "obBBbBBBbbo", ".bBbBBBbbo.", "..bBBbbbo..", "..obBBBbo..", "..obBBbo...", "..bllllbo..", "..bBBBBbo..", "..bBbbBbo..", "...ooooo..."]
+      }
+    ],
+    "right": [
+      {
+        "origin": [
+          20,
+          15
+        ],
+        "rows": [".onnno..", "obBLBbo.", "obBLLBbo", "obBBbBbo", "obBBbBbo", "obBBbBbo", ".bBbbBbo", ".obBBbo.", ".obBBbo.", ".bllllbo", ".bBlBBbo", ".bBbbBbo", "..ooooo."]
+      },
+      {
+        "origin": [
+          21,
+          15
+        ],
+        "rows": [".onnno...", "obBLBbo..", "obBLLBbo.", "obBBbBbo.", "obBBbBBbo", "obBBbBBbo", ".bBbbBbo.", ".obBBbo..", ".obBBbo..", ".bllllbo.", ".bBlBBbo.", ".bBbbBbo.", "..ooooo.."]
+      }
+    ]
+  },
+  "sleeve_ramp": {
+    "34383d": "3b302b",
+    "4f565e": "594434",
+    "7c8389": "74553c",
+    "9a9da0": "896845",
+    "c4c2ba": "98744d",
+    "50616c": "594434",
+    "35454f": "3b302b",
+    "2c3238": "3b302b",
+    "3a454d": "594434",
+    "56646c": "74553c",
+    "748087": "896845",
+    "969f9f": "98744d",
+    "3d4e58": "594434",
+    "2b3942": "3b302b"
+  },
+  "rarity_variants_pending": true
+}
