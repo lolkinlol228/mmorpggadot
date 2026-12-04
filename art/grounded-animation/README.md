@@ -1,3 +1,8 @@
+> REJECTED by the user: articulated cutout motion and flat weapon batch.
+> Do not use these animations or weapons for production. The accepted static
+> reference has been frozen separately in art/walk-keyframes/source/.
+> Active work and full remaining scope: art/native-production/progress.json.
+
 # Selected character: animation batch 1
 
 The user selected option 1 (grounded) and accepted its original side view.

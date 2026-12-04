@@ -1,0 +1,325 @@
+{
+  "objective": "Complete the agreed RPG sprite/animation redraw using the last accepted side contact pose; preserve scope, no rejected cutout animations or flat weapon batch.",
+  "goal_status": "active",
+  "accepted": {
+    "base": "art/walk-keyframes/source/approved-base.png",
+    "base_sha256": "6714bfccd568b13a63a4d0871f255a7d86c8925f6ee47d0761704db298558607",
+    "side_contact": "art/walk-keyframes/native/pose-study.png",
+    "face": "Original selected grounded face; no later grounded-refine corrections",
+    "legs": "Explicit contact drawings 0 and 4 in art/walk-keyframes/walk.json"
+  },
+  "constraints": [
+    "Native pixel drawings; no new image generation or downsampling",
+    "No limb-cutout translations, rotations, rigging or automated tweening",
+    "Retain customization, equipment swaps, existing IDs and host authority",
+    "No new gameplay, locations or art subjects beyond existing agreed content",
+    "Do not modify tools/, regenerate layout, enable wind, replace approved fire or push"
+  ],
+  "rejected_inputs": [
+    "art/character-study",
+    "art/grounded-refine face corrections",
+    "art/grounded-animation articulated animation and flat weapon outputs"
+  ],
+  "completed_evidence": [
+    {
+      "part": "Human male right walk",
+      "status": "eight native drawings and preview verified; runtime integration pending",
+      "source": "art/walk-keyframes/walk.json",
+      "aseprite": "art/walk-keyframes/native/walk.aseprite",
+      "checks": [
+        "Original head fixed in all eight frames",
+        "Thigh/calf width and stride bounded by accepted contacts",
+        "Alternating support and raised swing feet",
+        "Reference sole drift <= 1 native pixel at 14px/cycle",
+        "640x360 actual-town captures, no SCRIPT ERROR"
+      ]
+    },
+    {
+      "part": "Sword inventory icon",
+      "status": "installed and verified through real inventory UI; held/action sprites pending",
+      "source": "art/walk-keyframes/sword.json",
+      "asset": "assets/custom/redesign/items/sword.png",
+      "checks": [
+        "32x32 native canvas padded from 24x32, no rescaling",
+        "Imported visible pixels and alpha equal source",
+        "Distinct bevel/ridge/shadow values",
+        "Actual inventory capture at 640x360"
+      ]
+    },
+    {
+      "part": "Compatibility smoke check",
+      "status": "passed; does not certify completion of remaining artwork",
+      "command": "Godot --headless --path . --script tests/test_art.gd -- --autotest",
+      "result": "OK: 4462 checks, 12 enemies, 81 items, 7 races and both sexes"
+    }
+  ],
+  "remaining": [
+    "Female walk and other directions with individually drawn phases",
+    "Run, slash/chop/stab, use, hurt and block poses with real silhouette changes",
+    "Race-specific bodies/heads and all existing appearance options",
+    "Equipment layers and held weapon/action sprites, all current tiers and relic aliases",
+    "All existing enemies with hand-drawn action phases, including mine shell/ringer/warden",
+    "Remaining existing item icons using the established material/volume treatment",
+    "Runtime integration preserving character customization, direction handling and item identity",
+    "Preview, Godot runtime, relevant regression tests and final requirement audit"
+  ],
+  "runtime_scope": {
+    "races": [
+      "dwarf",
+      "elf",
+      "felin",
+      "goblin",
+      "human",
+      "orc",
+      "undead"
+    ],
+    "sex": [
+      "m",
+      "f"
+    ],
+    "directions": [
+      "down",
+      "up",
+      "right"
+    ],
+    "frames": 42,
+    "hair_styles": [
+      "short",
+      "long",
+      "tail",
+      "spiky",
+      "braid",
+      "bob",
+      "bun",
+      "bald",
+      "mohawk",
+      "tufts",
+      "topknot",
+      "wisps",
+      "crop",
+      "slick",
+      "straight"
+    ],
+    "hair_colors": [
+      "brown",
+      "black",
+      "blond",
+      "red",
+      "white"
+    ],
+    "beards": [
+      "full",
+      "moustache",
+      "stubble",
+      "goatee",
+      "braided"
+    ],
+    "marks": [
+      "scar",
+      "freckles",
+      "warpaint",
+      "leafmark",
+      "soot",
+      "runes",
+      "tribal",
+      "stitches",
+      "bones",
+      "whiskers",
+      "stripes",
+      "earrings"
+    ],
+    "equipment_layers": [
+      "abyss_blade",
+      "acid_blade",
+      "armor",
+      "axe",
+      "bell_hammer",
+      "boots",
+      "bow",
+      "dagger",
+      "dawn_crown",
+      "dawn_scepter",
+      "hammer",
+      "helm",
+      "hood",
+      "jerkin",
+      "moon_bow",
+      "mountain_hammer",
+      "robe",
+      "shadow_fang",
+      "soul_lantern",
+      "staff",
+      "sword",
+      "wand"
+    ],
+    "enemies": {
+      "slime": {
+        "w": 30,
+        "h": 26,
+        "rows": 3,
+        "fps": 8
+      },
+      "wolf": {
+        "w": 40,
+        "h": 26,
+        "rows": 3,
+        "fps": 12
+      },
+      "golem": {
+        "w": 58,
+        "h": 58,
+        "rows": 3,
+        "fps": 5
+      },
+      "boar": {
+        "w": 42,
+        "h": 28,
+        "rows": 3,
+        "fps": 10
+      },
+      "bear": {
+        "w": 52,
+        "h": 40,
+        "rows": 3,
+        "fps": 8
+      },
+      "bat": {
+        "w": 36,
+        "h": 26,
+        "rows": 3,
+        "fps": 12
+      },
+      "wasp": {
+        "w": 28,
+        "h": 26,
+        "rows": 3,
+        "fps": 16
+      },
+      "spider": {
+        "w": 40,
+        "h": 28,
+        "rows": 3,
+        "fps": 10
+      },
+      "undead": {
+        "w": 32,
+        "h": 38,
+        "rows": 3,
+        "fps": 8
+      },
+      "shell": {
+        "w": 42,
+        "h": 32,
+        "rows": 4,
+        "fps": 6
+      },
+      "ringer": {
+        "w": 34,
+        "h": 38,
+        "rows": 4,
+        "fps": 8
+      },
+      "warden": {
+        "w": 62,
+        "h": 64,
+        "rows": 4,
+        "fps": 5
+      }
+    },
+    "items": [
+      "shield",
+      "meal",
+      "scroll",
+      "book",
+      "sword",
+      "axe",
+      "dagger",
+      "staff",
+      "wand",
+      "bow",
+      "hammer",
+      "helm",
+      "hood",
+      "armor",
+      "jerkin",
+      "robe",
+      "boots",
+      "abyss_blade",
+      "dawn_crown",
+      "potion",
+      "frost_potion",
+      "moon_potion",
+      "coins",
+      "ore",
+      "coal",
+      "ingot",
+      "silver",
+      "wood",
+      "cloth",
+      "hide",
+      "fish",
+      "herb",
+      "rich_ore",
+      "oak",
+      "rich_wood",
+      "rich_cloth",
+      "rich_hide",
+      "rich_fish",
+      "rich_herb",
+      "gem",
+      "ancient_wood",
+      "moon_silk",
+      "prime_hide",
+      "star_iron",
+      "cobalt_ore",
+      "ironwood",
+      "frostleaf",
+      "moonflower",
+      "thick_hide",
+      "slime_gel",
+      "wolf_fang",
+      "golem_shard",
+      "bell_tongue",
+      "recipe_bell_hammer",
+      "bell_hammer",
+      "echo_dust",
+      "elite_mark",
+      "acid_essence",
+      "pack_charm",
+      "golem_heart",
+      "lantern_soul",
+      "champion_seal",
+      "recipe_scrap",
+      "map_meadow",
+      "map_forest",
+      "map_cave",
+      "map_highlands",
+      "map_mine",
+      "map_arena",
+      "recipe_acid_blade",
+      "recipe_moon_bow",
+      "recipe_mountain_hammer",
+      "recipe_soul_lantern",
+      "recipe_shadow_fang",
+      "recipe_dawn_scepter",
+      "acid_blade",
+      "moon_bow",
+      "mountain_hammer",
+      "soul_lantern",
+      "shadow_fang",
+      "dawn_scepter"
+    ]
+  },
+  "not_evidence_of_completion": [
+    "Old art test counts or old redraw reports",
+    "Distinct-frame counts alone",
+    "Manifests and successful exports without visual inspection",
+    "Uninstalled animation studies"
+  ],
+  "runtime_config_references": [
+    "assets/custom/char_v2/char.json",
+    "art/redesign/production/enemies.json",
+    "scripts/items.gd"
+  ],
+  "current_next": "Author down/up walk key drawings and female variants from the accepted scale; then complete held sword poses and remaining actions without cutout motion."
+}
