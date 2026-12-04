@@ -84,7 +84,9 @@
         [19, 26, 36],
         [20, 27, 36],
         [21, 28, 30],
-        [21, 34, 35]
+        [21, 34, 35],
+        [21, 31, 33],
+        [22, 30, 34]
       ],
       "right": [
         [10, 25, 38],
@@ -149,7 +151,7 @@
           19,
           4
         ],
-        "rows": ["..........", "..osSSso..", ".osSHHSso.", ".sSSHHSSso", ".sSSHHSSso", ".sSSHHSSso", ".sSSHHSSso", ".sSSHHSSso", ".sSSSSSSso", "..sSSSSso.", "...ssss..."]
+        "rows": ["..........", "..osSSso..", ".osSHHSso.", ".sSSHHSSso", ".sSSHHSSso", ".sSSHHSSso", ".sSSHHSSso", "ssSSHHSSso", "ssSSSSSSso", "..sSSSSso.", "...ssss..."]
       },
       "right": {
         "origin": [
@@ -172,7 +174,7 @@
           19,
           4
         ],
-        "rows": ["..........", "..osSSso..", ".osSHHSso.", ".sSSHHSSso", ".sSSHHSSso", ".sSSHHSSso", ".sSSHHSSso", ".sSSHHSSso", ".sSSSSSSso", "..sSSSSso.", "...ssss..."]
+        "rows": ["..........", "..osSSso..", ".osSHHSso.", ".sSSHHSSso", ".sSSHHSSso", ".sSSHHSSso", ".sSSHHSSso", "ssSSHHSSso", "ssSSSSSSso", "..sSSSSso.", "...ssss..."]
       },
       "right": {
         "origin": [

@@ -1,0 +1,96 @@
+{
+  "canvas": [
+    64,
+    64
+  ],
+  "styles": {
+    "short": "hairstyles/short.json",
+    "long": "hairstyles/long.json",
+    "tail": "hairstyles/tail.json",
+    "spiky": "hairstyles/spiky.json",
+    "braid": "hairstyles/braid.json",
+    "bob": "hairstyles/bob.json",
+    "bun": "hairstyles/bun.json",
+    "bald": "hairstyles/bald.json",
+    "mohawk": "hairstyles/mohawk.json",
+    "tufts": "hairstyles/tufts.json",
+    "topknot": "hairstyles/topknot.json",
+    "wisps": "hairstyles/wisps.json",
+    "crop": "hairstyles/crop.json",
+    "slick": "hairstyles/slick.json",
+    "straight": "hairstyles/straight.json"
+  },
+  "palettes": {
+    "brown": {
+      "o": "34231c",
+      "d": "563b2e",
+      "m": "78523d",
+      "L": "9b6e4e",
+      "H": "bb8a61",
+      "t": "53616a"
+    },
+    "black": {
+      "o": "24232a",
+      "d": "36333c",
+      "m": "4d4650",
+      "L": "665d64",
+      "H": "817477",
+      "t": "53616a"
+    },
+    "blond": {
+      "o": "5c4533",
+      "d": "8e6a43",
+      "m": "b29059",
+      "L": "cdb47a",
+      "H": "e2d09d",
+      "t": "53616a"
+    },
+    "red": {
+      "o": "462c27",
+      "d": "724332",
+      "m": "995d40",
+      "L": "b87f54",
+      "H": "d3a476",
+      "t": "53616a"
+    },
+    "white": {
+      "o": "494b53",
+      "d": "70747c",
+      "m": "979da0",
+      "L": "bec3bb",
+      "H": "dfe1d2",
+      "t": "53616a"
+    }
+  },
+  "note": "Native direction drawings for all 15 existing hair IDs and five existing colors. Accepted reference retained separately. No face or head geometry changes.",
+  "reference_fringe_exclusions": {
+    "male": {
+      "up": [
+        [
+          22,
+          25,
+          26
+        ],
+        [
+          22,
+          37,
+          38
+        ]
+      ]
+    },
+    "female": {
+      "up": [
+        [
+          22,
+          26,
+          27
+        ],
+        [
+          22,
+          35,
+          37
+        ]
+      ]
+    }
+  }
+}

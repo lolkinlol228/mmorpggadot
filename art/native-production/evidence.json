@@ -222,5 +222,20 @@
       "504 full pose cells; all default cells match master, original eyes/brows unchanged when hair disabled",
       "Two full 42-frame actual-town captures without SCRIPT ERROR"
     ]
+  },
+  {
+    "part": "All existing native hairstyle IDs and hair colors",
+    "status": "source/preview verified; skin/race/headwear compatibility and live customizer pending",
+    "source": [
+      "art/native-production/hairstyles.json",
+      "art/native-production/hairstyles/*.json"
+    ],
+    "checks": [
+      "All 15 existing hairstyle IDs and five colors, 450 native head combinations",
+      "Five layered Aseprite sources, exact pixel roundtrips",
+      "Original eyes/brows unchanged; all 15 style pixel sets differ in each sex/color",
+      "3780 brown-hair full pose cells connected after fixing old shoulder-cutout fragments",
+      "15 final Godot town captures, each rendering all 42 frames in six views, no SCRIPT ERROR; logs retained"
+    ]
   }
 ]

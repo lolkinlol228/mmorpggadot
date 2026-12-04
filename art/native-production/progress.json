@@ -319,6 +319,6 @@
     "scripts/gather_tools.gd",
     "scripts/work_anim.gd"
   ],
-  "current_next": "Author remaining existing hairstyle and color variants using the newly separated head foundation; preserve original eye/brow features. Then complete skin/race/headwear compatibility, clothing rarity variants and native weapons/tools, and integrate the complete 64px baker with actual movement/combat/network states. Do not treat isolated source previews as runtime completion.",
+  "current_next": "Complete skin/eye color variants, existing beards/marks and race-specific native head/body geometry; adapt all hairstyles to headwear and race restrictions. Existing 15 hairstyle IDs/five hair colors now have native sources, but the live baker is still pending. Continue clothing rarity variants, remaining weapons/tools, enemies/items, then verify actual live animation and coop states.",
   "completed_evidence_file": "art/native-production/evidence.json"
 }

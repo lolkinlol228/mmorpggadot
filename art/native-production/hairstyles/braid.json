@@ -1,0 +1,44 @@
+{
+  "down": {
+    "front": {
+      "origin": [
+        17,
+        2
+      ],
+      "rows": [".....oooo.....", "...odLLHdo....", "..odLHHLLmdo..", ".odLHHHLLmmdo.", ".dLHHLLLmmmdo.", "odLLLLLmmmmddo", "odLLLmmmmmdddo", ".dLLmmmdddmmdo", ".odmdo..odddo.", "..oo.......o.."]
+    },
+    "back": {
+      "origin": [
+        15,
+        10
+      ],
+      "rows": ["..otto..", ".odLmdo.", "..odLmdo", ".odLmdo.", "..odLmdo", ".odLmdo.", "..odmdo.", "...oto.."]
+    }
+  },
+  "up": {
+    "front": {
+      "origin": [
+        17,
+        2
+      ],
+      "rows": [".....oooo.....", "...odLLHdo....", "..odLHHLLmdo..", ".odLHHHLLmmdo.", ".dLHHLLLmmmdo.", "odLLLLLmmmmddo", "odLLLmmmmmdddo", ".dLLmmmmmmddo.", ".odmmmmdddddo.", "..odttttddo...", "...odLmdo.....", "....odLmdo....", "...odLmdo.....", "....odLmdo....", "...odLmdo.....", "....odmdo.....", ".....oto......"]
+    },
+    "back": null
+  },
+  "right": {
+    "front": {
+      "origin": [
+        17,
+        2
+      ],
+      "rows": [".....oooo.....", "...odLLHdo....", "..odLHHLLmdo..", ".odLHHHLLmmdo.", ".dLHHLLLmmmddo", "odLLLLLmmmmmdo", "odLLLmmmmdddo.", ".dLLmmmdddo...", ".odmmmddo.....", "..oddddo......", "...oooo......."]
+    },
+    "back": {
+      "origin": [
+        14,
+        10
+      ],
+      "rows": ["..otto..", ".odLmdo.", "odLmdo..", ".odLmdo.", "odLmdo..", ".odLmdo.", "..odmdo.", "...oto.."]
+    }
+  }
+}
