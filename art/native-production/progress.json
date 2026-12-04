@@ -147,6 +147,17 @@
         "340ms chop and 160ms stab match existing visual durations",
         "Actual town 640x360 captures; no SCRIPT ERROR"
       ]
+    },
+    {
+      "part": "Human guard with sword",
+      "status": "12 native body poses and equipped previews verified; runtime integration pending",
+      "source": "art/native-production/block-{down,up,right}.json",
+      "checks": [
+        "Two distinct keys per view, original heads and planted feet",
+        "Hand grips on skin; full weapon fits canvas before occlusion",
+        "Aseprite roundtrip RGB max 1/255",
+        "Actual Godot town captures at 640x360, no SCRIPT ERROR"
+      ]
     }
   ],
   "remaining": [
