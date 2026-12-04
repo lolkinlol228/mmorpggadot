@@ -5,7 +5,9 @@ func run():
 	if not OS.get_cmdline_user_args().has("--autotest"):
 		quit(1)
 		return
-	DirAccess.make_dir_recursive_absolute(OUT)
+	var native_pixels:=OS.get_cmdline_user_args().has("--native-pixels")
+	var output:=OUT+"/native-pixels" if native_pixels else OUT
+	DirAccess.make_dir_recursive_absolute(output)
 	root.get_node("Net").player_name="Проверка рисунка"
 	var game=load("res://scripts/game.gd").new()
 	root.add_child(game)
@@ -33,6 +35,7 @@ func run():
 		sprites.append(sprite)
 		var label:=Label.new()
 		label.text=["Текущий","A · компактный","B · пропорции"][i]
+		if native_pixels: label.text=["Текущий","B · прежний","Вручную"][i]
 		label.position=sprite.position+Vector2(-50,8)
 		label.size.x=100
 		label.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
@@ -43,6 +46,9 @@ func run():
 		var look: Dictionary=baker.sanitize_look({"race":"human","sex":"m" if sex==0 else "f","hair":"short","hair_color":"brown","skin":"light"})
 		var equip: Dictionary={"body":items.make("armor",2,"",false)}
 		sources.assign([baker.bake(equip,look),load("res://art/redesign/rethink/native/compact.png"),load("res://art/redesign/rethink/native/grounded.png")])
+		if native_pixels:
+			sources[1]=load("res://art/redesign/rethink/native/grounded.png")
+			sources[2]=load("res://art/pixel-native/native/character.png")
 		for direction in 3:
 			for i in 3:
 				var tex:=AtlasTexture.new()
@@ -52,6 +58,6 @@ func run():
 			await RenderingServer.frame_post_draw
 			var image:=root.get_texture().get_image()
 			var size:=image.get_size()
-			image.get_region(Rect2i(size/2-Vector2i(320,180),Vector2i(640,360))).save_png(OUT+"/sex%d-dir%d.png"%[sex,direction])
+			image.get_region(Rect2i(size/2-Vector2i(320,180),Vector2i(640,360))).save_png(output+"/sex%d-dir%d.png"%[sex,direction])
 	print("[art] Два цельных варианта в настоящем городе, оба пола и три поворота")
 	quit()
