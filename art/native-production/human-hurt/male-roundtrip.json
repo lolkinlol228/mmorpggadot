@@ -1,0 +1,29 @@
+{ "frames": [
+   {
+    "filename": "male 0.aseprite",
+    "frame": { "x": 0, "y": 0, "w": 192, "h": 64 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 192, "h": 64 },
+    "sourceSize": { "w": 192, "h": 64 },
+    "duration": 90
+   },
+   {
+    "filename": "male 1.aseprite",
+    "frame": { "x": 192, "y": 0, "w": 192, "h": 64 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 192, "h": 64 },
+    "sourceSize": { "w": 192, "h": 64 },
+    "duration": 110
+   }
+ ],
+ "meta": {
+  "app": "https://www.aseprite.org/",
+  "version": "1.3.14-beta1-x64",
+  "image": "male-roundtrip.png",
+  "format": "RGBA8888",
+  "size": { "w": 384, "h": 64 },
+  "scale": "1"
+ }
+}

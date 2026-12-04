@@ -158,6 +158,16 @@
         "Aseprite roundtrip RGB max 1/255",
         "Actual Godot town captures at 640x360, no SCRIPT ERROR"
       ]
+    },
+    {
+      "part": "Human hurt reaction",
+      "status": "12 native body keys verified; held weapon and runtime integration pending",
+      "source": "art/native-production/hurt-{down,up,right}.json",
+      "checks": [
+        "Original heads; connected silhouette; grounded feet and leg thickness",
+        "Two distinct bodies per view; Aseprite source roundtrip RGB max 1/255",
+        "Actual town six-view review at 640x360 without SCRIPT ERROR"
+      ]
     }
   ],
   "remaining": [
