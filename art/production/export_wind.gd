@@ -73,13 +73,18 @@ func _export(kind: String, path: String) -> bool:
 			var c := original.get_pixel(x,y)
 			if c.a > 0.5 and not palette.has(c):
 				palette.append(c)
+	if kind.begins_with("planter"):
+		# Материальная палитра листвы: серые полутона не должны заменять белые лепестки.
+		palette.clear()
+		for value in ["#222b2b","#294638","#3d604a","#52775a","#729067","#c6b38a","#e0d4ba","#f4e6bc","#fff1cf","#d6ae64"]:
+			palette.append(Color(value))
 	var sheet := Image.create(size.x*FRAMES,size.y,false,Image.FORMAT_RGBA8)
 	var rest: Image
 	for i in FRAMES:
 		var frame := fixed.duplicate() as Image
 		var drawing := drawings[i].get_region(common)
 		# Одинаковая рамка для всех фаз сохраняет размер лепестков и корни.
-		drawing.resize(drawn_size.x,drawn_size.y,Image.INTERPOLATE_LANCZOS)
+		drawing.resize(drawn_size.x,drawn_size.y,Image.INTERPOLATE_NEAREST if kind.begins_with("planter") else Image.INTERPOLATE_LANCZOS)
 		for y in size.y:
 			for x in size.x:
 				if not _moving(kind,Vector2i(x,y),old_size,extra):
@@ -90,6 +95,11 @@ func _export(kind: String, path: String) -> bool:
 					color = drawing.get_pixelv(p)
 				if color.a < 0.45:
 					frame.set_pixel(x,y,Color.TRANSPARENT)
+					continue
+				if kind.begins_with("planter") and color.r > 0.4 and color.g > 0.4 and color.b > 0.35 and absf(color.r-color.g) < 0.13 and color.g < color.r*1.08:
+					# Светлые нейтральные пиксели — лепестки, а не камень или металл.
+					var light := (color.r+color.g+color.b)/3.0
+					frame.set_pixel(x,y,Color("#fff1cf" if light > 0.78 else ("#f4e6bc" if light > 0.6 else "#e0d4ba")))
 					continue
 				var nearest := palette[0]
 				var distance := INF

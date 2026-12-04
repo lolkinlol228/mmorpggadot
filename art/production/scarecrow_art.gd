@@ -5,6 +5,7 @@ const FRAMES := 24
 const CLOTH_RECT := Rect2i(5,21,22,17)
 const CLEAR_RECT := Rect2i(4,21,24,17)
 const HEAD_RECT := Rect2i(0,0,32,21)
+const SHOULDERS_RECT := Rect2i(0,19,32,7)
 const POST_RECT := Rect2i(0,38,32,8)
 const HANDS := [Rect2i(0,21,7,6),Rect2i(25,21,7,6)]
 
@@ -83,12 +84,15 @@ static func export_frames() -> bool:
 		frame.blend_rect(cloth,Rect2i(Vector2i.ZERO,cloth.get_size()),CLOTH_RECT.position)
 		for hand: Rect2i in HANDS:
 			frame.blit_rect(hardware,hand,hand.position)
+		# Ворот и ткань поверх перекладины остаются одним цельным рисунком.
+		# Отдельный атлас начинается ниже подмышек, без щели у плеч.
+		frame.blit_rect(hardware,Rect2i(0,0,32,26),Vector2i.ZERO)
 		if i == 0:
 			rest = frame.duplicate() as Image
 		if i == FRAMES-1:
 			frame = rest.duplicate() as Image
 		# Не даём сборке снова незаметно затронуть голову или опору.
-		for fixed: Rect2i in [HEAD_RECT,POST_RECT,HANDS[0],HANDS[1]]:
+		for fixed: Rect2i in [HEAD_RECT,SHOULDERS_RECT,POST_RECT,HANDS[0],HANDS[1]]:
 			if frame.get_region(fixed).get_data() != hardware.get_region(fixed).get_data():
 				push_error("Сдвиг неподвижной части пугала в кадре " + str(i))
 				return false
