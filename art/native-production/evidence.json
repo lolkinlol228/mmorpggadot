@@ -274,5 +274,16 @@
       "Independent connectivity scan of 3780 cells including none, no detached fragments over three pixels",
       "Thirty actual-town cases, 42 poses in three views each, 240 screenshots, no SCRIPT ERROR/ERROR"
     ]
+  },
+  {
+    "part": "Elf ear/head fitting templates",
+    "status": "native head detail source and human-body fitting verified; actual elf body/headwear/runtime pending",
+    "source": "art/native-production/elf-heads.json",
+    "checks": [
+      "Independent native ear views and three existing elf tones, exact Aseprite export",
+      "144 permitted hairstyle/tone/gender/direction head fittings, eyes/brows unchanged",
+      "756 human-reference body fitting cells, unrelated pixels unchanged and connected silhouettes",
+      "Three 42-frame actual-town tone previews in six views, 24 screenshots, no SCRIPT ERROR/ERROR"
+    ]
   }
 ]

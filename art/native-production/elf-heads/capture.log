@@ -1,0 +1,9 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 621.14 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 4070 Ti SUPER
+
+[host] игрок вошёл: Elf head fitting (peer 1), предметов: 1
+[client] в мире: игроков 1, врагов 0
+[art] Elf head fitting light: 42 poses in six views rendered at 640x360; eight key screenshots saved
+[art] Elf head fitting pale: 42 poses in six views rendered at 640x360; eight key screenshots saved
+[art] Elf head fitting mid: 42 poses in six views rendered at 640x360; eight key screenshots saved
+OK: all 3 elf head fitting previews rendered in actual Godot town

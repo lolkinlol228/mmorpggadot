@@ -319,6 +319,6 @@
     "scripts/gather_tools.gd",
     "scripts/work_anim.gd"
   ],
-  "current_next": "Proceed to race-specific native head/body anatomy and skin palettes, then fit existing hairstyles, beards/marks and headwear to those heads while preserving look restrictions. Human source foundation now includes three skin tones, 15 hair IDs/five colors, nine eye colors, twelve mark templates and five beard templates. Live baker, gear rarities, remaining weapons/tools, enemies/items and runtime/coop verification remain open.",
+  "current_next": "Continue actual race anatomy/body phases and remaining race heads; elf native ears/head fitting now has evidence on the human foundation, but slim/tall elf body and race-specific equipment/headwear are still pending. Preserve all look restrictions. Live baker, gear rarities, remaining weapons/tools, enemies/items and runtime/coop verification remain open.",
   "completed_evidence_file": "art/native-production/evidence.json"
 }

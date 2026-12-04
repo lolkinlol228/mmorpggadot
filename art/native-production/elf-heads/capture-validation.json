@@ -1,0 +1,10 @@
+{
+  "race": "elf",
+  "body": "human_reference_fitting_only",
+  "tones": 3,
+  "frames_per_tone": 42,
+  "views_per_frame": 6,
+  "key_screenshots": 24,
+  "script_errors": 0,
+  "race_body_pending": true
+}

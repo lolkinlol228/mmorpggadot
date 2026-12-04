@@ -1,0 +1,57 @@
+{
+  "race": "elf",
+  "tones": ["light", "pale", "mid"],
+  "pale_ramp": ["4b3c37", "7f665b", "b59b86", "dac4ae", "ead9c6", "f4e8d7"],
+  "hair": ["straight", "long", "slick", "tail", "braid", "bun", "bob", "short"],
+  "eyes": "green",
+  "ears": {
+    "down": [
+      {
+        "origin": [
+          15,
+          9
+        ],
+        "rows": ["o....", "os...", ".sSo.", "..sSo", "...oo"]
+      },
+      {
+        "origin": [
+          29,
+          9
+        ],
+        "rows": ["....o", "...so", "..oSs", ".oSs.", ".oo.."]
+      }
+    ],
+    "up": [
+      {
+        "origin": [
+          15,
+          10
+        ],
+        "rows": ["o....", "osso.", ".sSSo", "..ooo"]
+      },
+      {
+        "origin": [
+          29,
+          10
+        ],
+        "rows": ["....o", ".osso", "oSSs.", "ooo.."]
+      }
+    ],
+    "right": [
+      {
+        "origin": [
+          15,
+          8
+        ],
+        "rows": ["o.........", "osso......", ".sSSso....", "..sSHSso..", "...sSSSso.", ".....oooo."]
+      }
+    ]
+  },
+  "palette": {
+    "o": "704936",
+    "s": "bf8e72",
+    "S": "e4b192",
+    "H": "f3c6a6"
+  },
+  "note": "Independent native ear shapes in three directions, layered over hair at ear roots. Head templates on the human foundation only; slim/tall elf body, headwear and race fitting are pending."
+}
