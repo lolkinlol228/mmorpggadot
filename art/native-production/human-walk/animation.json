@@ -1,0 +1,27 @@
+{
+	"canvas": [
+		48,
+		48
+	],
+	"frame_ms": 100,
+	"frames": 8,
+	"inputs": [
+		"walk-down.json",
+		"walk-up.json",
+		"../walk-keyframes/walk.json"
+	],
+	"pivot": [
+		24,
+		38
+	],
+	"rows": [
+		"male-down",
+		"male-up",
+		"male-right",
+		"female-down",
+		"female-up",
+		"female-right"
+	],
+	"runtime_installed": false,
+	"source": "art/walk-keyframes/source/approved-base.png"
+}

@@ -36,7 +36,7 @@
     },
     {
       "part": "Sword inventory icon",
-      "status": "installed and verified through real inventory UI; held/action sprites pending",
+      "status": "inventory icon installed; two native held views bound to all human walk poses; action sprites pending",
       "source": "art/walk-keyframes/sword.json",
       "asset": "assets/custom/redesign/items/sword.png",
       "checks": [
@@ -51,10 +51,45 @@
       "status": "passed; does not certify completion of remaining artwork",
       "command": "Godot --headless --path . --script tests/test_art.gd -- --autotest",
       "result": "OK: 4462 checks, 12 enemies, 81 items, 7 races and both sexes"
+    },
+    {
+      "part": "Human walk in all existing views",
+      "status": "source and previews verified; runtime customizer integration pending",
+      "source": [
+        "art/native-production/walk-down.json",
+        "art/native-production/walk-up.json",
+        "art/walk-keyframes/walk.json"
+      ],
+      "output": "art/native-production/human-walk/walks.png",
+      "aseprite": [
+        "art/native-production/human-walk/male.aseprite",
+        "art/native-production/human-walk/female.aseprite"
+      ],
+      "checks": [
+        "48 individually composed native key drawings, eight per view",
+        "Male side walk remains pixel-identical to the preceding accepted-proportion cycle",
+        "Six original head views fixed across all phases",
+        "Thigh width, floor registration and silhouette connectivity checked",
+        "Six actors and all eight phases rendered in actual Godot town at 640x360",
+        "Both unarmed GIFs: eight frames, 0.8 seconds"
+      ]
+    },
+    {
+      "part": "Held sword during human walk",
+      "status": "native views and bindings verified in art harness; battle poses and runtime equipment layers pending",
+      "source": "art/native-production/held-sword.json",
+      "output": "art/native-production/human-walk/equipped-walks.png",
+      "checks": [
+        "Two independently drawn blade views; inventory icon not rotated or resized",
+        "48 grips land inside authored hand skin pixels",
+        "No opaque blade pixels clipped at cell boundaries",
+        "Original-position finger masks occlude the grip",
+        "All heads unchanged by equipment overlay",
+        "All six armed views rendered in actual Godot town at 640x360"
+      ]
     }
   ],
   "remaining": [
-    "Female walk and other directions with individually drawn phases",
     "Run, slash/chop/stab, use, hurt and block poses with real silhouette changes",
     "Race-specific bodies/heads and all existing appearance options",
     "Equipment layers and held weapon/action sprites, all current tiers and relic aliases",
@@ -321,5 +356,5 @@
     "art/redesign/production/enemies.json",
     "scripts/items.gd"
   ],
-  "current_next": "Author down/up walk key drawings and female variants from the accepted scale; then complete held sword poses and remaining actions without cutout motion."
+  "current_next": "Author six native sword-slash phases (windup, strike, follow-through, recovery) in three directions for both appearances. Keep original faces and accepted leg proportions. Then complete run/chop/stab/use/hurt/block and customization."
 }
