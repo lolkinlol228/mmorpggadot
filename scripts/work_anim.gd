@@ -5,6 +5,8 @@ extends RefCounted
 ## присылает хост (c_work, с тиром инструмента).
 
 const GatherTools := preload("res://scripts/gather_tools.gd")
+const HeroPose := preload("res://scripts/hero_pose.gd")
+const Baker := preload("res://scripts/char_baker.gd")
 const SHEET := preload("res://assets/custom/tools.png")
 ## инструмент, длина такта (с), цвет частиц, звук удара, стиль движения
 const KINDS := {
@@ -69,9 +71,9 @@ static func tick(v, delta: float) -> void:
 ## Кадр листа героя в такт: замах — удар — отдача (рыбалка: стоит с удочкой).
 static func frame(v) -> int:
 	if v.work_kind == "fish":
-		return 19
+		return 36
 	var ph := _phase(v)
-	return 13 if ph < STRIKE - 0.12 else (14 if ph < STRIKE + 0.1 else 15)
+	return 24 + clampi(int(ph * 6.0),0,5)
 
 
 ## Поворот инструмента: медленный замах, резкий удар, небольшая отдача.
@@ -95,8 +97,14 @@ static func draw(v) -> void:
 	var a := _angle(style, ph)
 	if style == "rod":
 		a += sin(v.work_t * 2.0) * 0.06
-	var hand := Vector2(4.0 * side, -12.0)
-	var region := Rect2(GatherTools.COLUMN[tool] * GatherTools.CELL, (clampi(v.work_tier, 1, 2) - 1) * GatherTools.CELL,
+	var pose := HeroPose.pose(2,frame(v),str(v.look.get("sex","m")))
+	var point: Vector2 = pose.hand
+	var race: Dictionary = Baker.meta.races.get(str(v.look.get("race","human")),Baker.meta.races.human)
+	var width := int(race.get("w",0))
+	point.x += (width/2 if point.x >= 24.0 else -width/2) if width > 0 else (width if point.x >= 24.0 else 0)
+	point.y += int(race.get("dy",0))
+	var hand := (point-Vector2(24,38))*Vector2(side,1)
+	var region := Rect2(GatherTools.COLUMN[tool] * GatherTools.CELL, (clampi(v.work_tier, 1, GatherTools.MAX_TIER) - 1) * GatherTools.CELL,
 		GatherTools.CELL, GatherTools.CELL)
 	# спрайт лежит по диагонали (рукоять снизу-слева): поворачиваем вокруг хвата, для взгляда влево — зеркалим
 	v.draw_set_transform(hand, a * side, Vector2(side, 1))

@@ -1,12 +1,12 @@
 extends RefCounted
-## Собирает спрайт-лист героя из слоёв (tools/art/character.py): раса + тело + надетые вещи.
+## Собирает героя из новых слоёв art/redesign/production: раса + тело + надетые вещи.
 ## Все слои нарисованы по одному скелету, поэтому броня «сидит» на теле в каждом кадре.
 ## Раса меняет голову (уши, клыки, глаза), добавляет бороду / кошачьи уши / хвост и рост:
 ## верх тела сдвигается вниз (дварф — ниже) или вверх (эльф — выше).
-## Столбцы: 0-1 стойка, 2-5 ходьба, 6-9 бег, 10-12 рубящий удар, 13-15 удар сверху,
-## 16-18 укол, 19 взаимодействие, 20 урон. Строки: вниз, вверх, бок (смотрит вправо).
+## Столбцы: 0–1 стойка, 2–9 ходьба, 10–17 бег, 18–23 рубящий, 24–29 сверху,
+## 30–35 укол, 36–37 работа, 38–39 урон, 40–41 блок. Строки: вниз, вверх, вправо.
 
-const DIR := "res://assets/custom/char/"
+const DIR := "res://assets/custom/char_v2/"
 const SLOT_FOR_LAYER := {"torso": "body", "arms_front": "body", "arms_back": "body", "skirt": "body",
 	"feet": "feet", "headgear": "head", "hat": "head", "weapon": "weapon", "weapon_back": "weapon"}
 const DEFAULT_LOOK := {"race": "human", "sex": "m", "skin": "light", "hair": "short", "hair_color": "brown",
@@ -17,7 +17,7 @@ const EYES := {"brown": Color8(110, 70, 42), "blue": Color8(70, 124, 214), "gree
 const SEX_SHARED := ["hair_", "beard_", "ears_", "tail_", "marks_"]   # эти листы общие для обоих полов
 const LOWER := ["legs", "feet"]                 # всё остальное — «верх», его сдвигает рост расы
 const CELL := 48
-const FRAMES := 21
+const FRAMES := 42
 const SHEET_SIZE := Vector2i(CELL * FRAMES, CELL * 3)
 const RACE_NAMES := {"human": "человек", "elf": "эльф", "dwarf": "дварф", "orc": "орк",
 	"undead": "нежить", "felin": "кошколюд", "goblin": "гоблин"}
@@ -48,7 +48,12 @@ static func _img(name: String) -> Image:
 static func _layer_source(layer: String, equip: Dictionary, look: Dictionary) -> String:
 	var slot: String = SLOT_FOR_LAYER.get(layer, "")
 	var it = equip.get(slot) if slot != "" else null
-	var art: String = str(Items.BASES.get(it.base, {}).get("art", it.base)) if it is Dictionary else ""
+	var items = Engine.get_main_loop().root.get_node_or_null("Items")
+	var art := ""
+	if it is Dictionary:
+		art = str(it.base)
+		if not meta.gear.has(art) and items != null:
+			art = str(items.BASES.get(art, {}).get("art", art))
 	if it is Dictionary and meta.gear.has(art) and layer in meta.gear[art]:
 		var r := 5 if art in ["dawn_crown", "abyss_blade"] else int(it.rarity)
 		return "%s_%s_%s_r%d" % [look.sex, art, layer, r]

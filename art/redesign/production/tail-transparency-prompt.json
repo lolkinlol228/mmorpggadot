@@ -1,0 +1,4 @@
+{
+  "prompt": "Background extraction for this game sprite atlas. Preserve the three brown pixel-art tail silhouettes exactly, in three equal cells and same order. Remove ALL white background, soft shadows, vignette and dark rectangular cell borders. Output true transparent alpha everywhere outside the three tails. Keep each tail's dark pixel outline intact. No labels, backdrop or grid. Do not change the drawings.",
+  "path": "C:\\Users\\isi08\\.codex\\generated_images\\01a21af1-a400-7b72-979b-7d01e00d8cd4\\exec-6574e43d-2c2f-4bba-b3ca-5dc3e9d76f0a.png"
+}

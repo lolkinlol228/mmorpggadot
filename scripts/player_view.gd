@@ -5,7 +5,7 @@ extends Node2D
 const CharBaker := preload("res://scripts/char_baker.gd")
 const C := 48             # клетка листа; ноги на y=38
 # стиль удара по оружию: первый кадр в листе и длительность
-const STYLES := {"slash": [10, 0.24], "chop": [13, 0.34], "stab": [16, 0.16], "bolt": [16, 0.22], "shot": [16, 0.22]}
+const STYLES := {"slash": [18, 0.24], "chop": [24, 0.34], "stab": [30, 0.16], "bolt": [30, 0.22], "shot": [30, 0.22]}
 const RUN_SPEED := 150.0   # быстрее — играем анимацию бега
 
 var pid := 0
@@ -214,17 +214,17 @@ func _frame_col() -> int:
 	if work_kind != "" and swing_t <= 0.0:
 		return WorkAnim.frame(self)
 	if swing_t > 0.0:
-		return STYLES[style][0] + mini(2, int((1.0 - swing_t / swing_len) * 3.0))
+		return STYLES[style][0] + mini(5, int((1.0 - swing_t / swing_len) * 6.0))
 	if parry_t > 0.0:
-		return 13                                   # первый кадр удара сверху — оружие поднято в блок
+		return 40                                   # отдельная поза блока
 	if hurt_t > 0.0:
-		return 20
+		return 38 + int(t * 12.0) % 2
 	if use_t > 0.0:
-		return 19
+		return 36 + int(t * 4.0) % 2
 	if dash_t > 0.0 or (moving and speed > RUN_SPEED):
-		return 6 + int(anim_t * 10.0) % 4
+		return 10 + int(anim_t * 20.0) % 8
 	if moving:
-		return 2 + int(anim_t * 8.0) % 4
+		return 2 + int(anim_t * 16.0) % 8
 	return int(t * 2.0) % 2
 
 
@@ -260,7 +260,7 @@ func _draw() -> void:
 	var dir := _dir_index()
 	var look := move_dir
 	var col := _frame_col()
-	if swing_t > 0.0:                       # удар: 3 кадра в сторону атаки
+	if swing_t > 0.0:                       # шесть фаз в сторону атаки
 		look = swing_dir
 		dir = 2 if absf(look.x) > absf(look.y) else (1 if look.y < 0 else 0)
 	elif work_kind != "":                   # добыча и ремесло — всегда боком, лицом к источнику

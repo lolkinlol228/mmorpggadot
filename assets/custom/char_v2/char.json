@@ -1,0 +1,427 @@
+{
+	"beards": [
+		"full",
+		"moustache",
+		"stubble",
+		"goatee",
+		"braided"
+	],
+	"cell": 48.0,
+	"eye_key": [
+		255.0,
+		0.0,
+		255.0
+	],
+	"frames": 42,
+	"gear": {
+		"abyss_blade": [
+			"weapon_back",
+			"weapon"
+		],
+		"acid_blade": [
+			"weapon_back",
+			"weapon"
+		],
+		"armor": [
+			"arms_back",
+			"torso",
+			"arms_front"
+		],
+		"axe": [
+			"weapon_back",
+			"weapon"
+		],
+		"bell_hammer": [
+			"weapon_back",
+			"weapon"
+		],
+		"boots": [
+			"feet"
+		],
+		"bow": [
+			"weapon_back",
+			"weapon"
+		],
+		"dagger": [
+			"weapon_back",
+			"weapon"
+		],
+		"dawn_crown": [
+			"hat"
+		],
+		"dawn_scepter": [
+			"weapon_back",
+			"weapon"
+		],
+		"hammer": [
+			"weapon_back",
+			"weapon"
+		],
+		"helm": [
+			"headgear"
+		],
+		"hood": [
+			"headgear"
+		],
+		"jerkin": [
+			"arms_back",
+			"torso",
+			"arms_front"
+		],
+		"moon_bow": [
+			"weapon_back",
+			"weapon"
+		],
+		"mountain_hammer": [
+			"weapon_back",
+			"weapon"
+		],
+		"robe": [
+			"arms_back",
+			"skirt",
+			"torso",
+			"arms_front"
+		],
+		"shadow_fang": [
+			"weapon_back",
+			"weapon"
+		],
+		"soul_lantern": [
+			"weapon_back",
+			"weapon"
+		],
+		"staff": [
+			"weapon_back",
+			"weapon"
+		],
+		"sword": [
+			"weapon_back",
+			"weapon"
+		],
+		"wand": [
+			"weapon_back",
+			"weapon"
+		]
+	},
+	"hair_colors": [
+		"brown",
+		"black",
+		"blond",
+		"red",
+		"white"
+	],
+	"hair_styles": [
+		"short",
+		"long",
+		"tail",
+		"spiky",
+		"braid",
+		"bob",
+		"bun",
+		"bald",
+		"mohawk",
+		"tufts",
+		"topknot",
+		"wisps",
+		"crop",
+		"slick",
+		"straight"
+	],
+	"layers": [
+		"hair_back",
+		"weapon_back",
+		"legs",
+		"feet",
+		"arms_back",
+		"hands_back",
+		"skirt",
+		"torso",
+		"tail",
+		"weapon",
+		"arms_front",
+		"hands",
+		"head",
+		"marks",
+		"beard",
+		"headgear",
+		"ears",
+		"hat"
+	],
+	"marks": [
+		"scar",
+		"freckles",
+		"warpaint",
+		"leafmark",
+		"soot",
+		"runes",
+		"tribal",
+		"stitches",
+		"bones",
+		"whiskers",
+		"stripes",
+		"earrings"
+	],
+	"races": {
+		"dwarf": {
+			"beards": [
+				"full",
+				"braided",
+				"moustache"
+			],
+			"dy": 2.0,
+			"eyes": [
+				"brown",
+				"blue",
+				"grey",
+				"amber",
+				"green"
+			],
+			"hair": [
+				"crop",
+				"short",
+				"braid",
+				"long",
+				"topknot",
+				"bald",
+				"bun"
+			],
+			"marks": [
+				"none",
+				"soot",
+				"runes",
+				"scar"
+			],
+			"tones": [
+				"light",
+				"mid",
+				"dark"
+			],
+			"w": 2.0
+		},
+		"elf": {
+			"beards": [
+				"none"
+			],
+			"dy": -1.0,
+			"eyes": [
+				"green",
+				"blue",
+				"violet",
+				"grey",
+				"amber"
+			],
+			"hair": [
+				"straight",
+				"long",
+				"slick",
+				"tail",
+				"braid",
+				"bun",
+				"bob",
+				"short"
+			],
+			"marks": [
+				"none",
+				"leafmark",
+				"freckles",
+				"scar"
+			],
+			"tones": [
+				"light",
+				"pale",
+				"mid"
+			],
+			"w": -1.0
+		},
+		"felin": {
+			"beards": [
+				"none"
+			],
+			"eyes": [
+				"amber",
+				"green",
+				"yellow",
+				"blue"
+			],
+			"hair": [
+				"short",
+				"crop",
+				"straight",
+				"spiky",
+				"long",
+				"tail",
+				"bob",
+				"bun",
+				"braid"
+			],
+			"marks": [
+				"none",
+				"whiskers",
+				"stripes",
+				"freckles"
+			],
+			"tones": [
+				"light",
+				"mid",
+				"dark"
+			]
+		},
+		"goblin": {
+			"beards": [
+				"none",
+				"goatee",
+				"moustache"
+			],
+			"dy": 3.0,
+			"eyes": [
+				"yellow",
+				"red",
+				"amber",
+				"green"
+			],
+			"hair": [
+				"tufts",
+				"bald",
+				"slick",
+				"mohawk",
+				"topknot",
+				"spiky",
+				"tail"
+			],
+			"marks": [
+				"none",
+				"earrings",
+				"warpaint",
+				"scar"
+			],
+			"tones": [
+				"lime",
+				"khaki",
+				"greygreen"
+			],
+			"w": -1.0
+		},
+		"human": {
+			"beards": [
+				"none",
+				"full",
+				"moustache",
+				"stubble",
+				"goatee"
+			],
+			"eyes": [
+				"brown",
+				"blue",
+				"green",
+				"grey",
+				"amber"
+			],
+			"hair": [
+				"short",
+				"crop",
+				"slick",
+				"straight",
+				"long",
+				"tail",
+				"spiky",
+				"braid",
+				"bob",
+				"bun",
+				"bald"
+			],
+			"marks": [
+				"none",
+				"scar",
+				"freckles",
+				"warpaint"
+			],
+			"tones": [
+				"light",
+				"mid",
+				"dark"
+			]
+		},
+		"orc": {
+			"beards": [
+				"none",
+				"goatee",
+				"stubble",
+				"moustache"
+			],
+			"eyes": [
+				"red",
+				"amber",
+				"yellow",
+				"brown"
+			],
+			"hair": [
+				"mohawk",
+				"topknot",
+				"crop",
+				"bald",
+				"tail",
+				"braid",
+				"spiky"
+			],
+			"marks": [
+				"none",
+				"warpaint",
+				"tribal",
+				"scar"
+			],
+			"tones": [
+				"green",
+				"olive",
+				"moss"
+			],
+			"w": 4.0
+		},
+		"undead": {
+			"beards": [
+				"none",
+				"stubble"
+			],
+			"eyes": [
+				"cyan",
+				"red",
+				"green",
+				"violet"
+			],
+			"hair": [
+				"wisps",
+				"bald",
+				"slick",
+				"straight",
+				"long",
+				"short",
+				"spiky"
+			],
+			"marks": [
+				"none",
+				"stitches",
+				"bones",
+				"scar"
+			],
+			"tones": [
+				"pale",
+				"ash",
+				"bluish"
+			],
+			"w": -1.0
+		}
+	},
+	"skins": [
+		"light",
+		"mid",
+		"dark",
+		"pale",
+		"green",
+		"olive",
+		"moss",
+		"ash",
+		"bluish",
+		"lime",
+		"khaki",
+		"greygreen"
+	]
+}

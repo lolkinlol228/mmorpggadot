@@ -1,0 +1,89 @@
+extends SceneTree
+## Проверяет совместимость новых рисунков с игровыми фазами и настройками героя.
+const Baker = preload("res://scripts/char_baker.gd")
+const Motion = preload("res://scripts/enemy_motion.gd")
+const Icons = preload("res://scripts/drawn_icons.gd")
+const Tools = preload("res://scripts/gather_tools.gd")
+var checks := 0
+func image_at(path: String) -> Image:
+	var image:=Image.new()
+	image.load_png_from_buffer(FileAccess.get_file_as_bytes(path))
+	return image
+func check(value: bool, message: String) -> void:
+	checks+=1
+	if not value:
+		push_error(message)
+		quit(1)
+		assert(value,message)
+func _initialize(): call_deferred("run")
+func run():
+	var items=root.get_node("Items")
+	var config: Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://art/redesign/production/enemies.json"))
+	for kind in Motion.KINDS:
+		var image:=image_at("res://assets/custom/actors/"+kind+".png")
+		var cell:=Vector2i(int(config[kind].w),int(config[kind].h))
+		check(image.get_size()==Vector2i(cell.x*8,cell.y*int(config[kind].rows)),"Размер врага "+kind)
+		for y in int(config[kind].rows):
+			for x in 8: check(image.get_region(Rect2i(Vector2i(x,y)*cell,cell)).get_used_rect().has_area(),"Пустая поза "+kind)
+		check(Motion.pose(kind,0,false,false,0,0.8,0.8,0,0)==Vector2i(0,1),"Начало замаха")
+		check(Motion.pose(kind,0,false,false,0,0,0.8,0.01,0)==Vector2i(7,1),"Завершение удара")
+		check(Motion.pose(kind,0,false,true,1.0,0,0,0,0)==Vector2i(7,2),"Последняя фаза смерти")
+	for kind in ["ringer","warden"]:
+		check(Motion.pose(kind,0,false,false,0,0,0,0,0,"ring",0.3)==Vector2i(3,3),"Звон должен иметь собственную позу")
+	check(Motion.pose("shell",0,false,false,0,0,0,0,0,"open",0.3)==Vector2i(2,3),"Открытый панцирь")
+	for base: String in items.BASES:
+		var item: Dictionary=items.make(base,2,"",false)
+		var icon=items.icon(item)
+		check(icon!=null and icon.get_size()==Vector2(32,32),"Иконка "+base)
+		if not base in items.WEAPON_ROWS and base!="coins":
+			check(Icons.get_icon(base)!=null,"Новый рисунок вместо алиаса "+base)
+	for tool: String in Tools.TOOLS:
+		var distinct: Dictionary={}
+		for tier in range(1,Tools.MAX_TIER+1):
+			var icon:=Tools.icon(tool,tier)
+			check(icon.region.position.y==(tier-1)*20,"Неверный рисунок тира инструмента")
+			distinct[hash(icon.get_image().get_data())]=true
+		check(distinct.size()==4,"Тиры инструмента должны различаться: "+tool)
+	Baker._load_meta()
+	for base: String in items.BASES:
+		if not items.BASES[base].get("relic",false) or items.BASES[base].slot!="weapon": continue
+		var look:=Baker.sanitize_look({})
+		var equip: Dictionary={"weapon":items.make(base,2,"",false)}
+		check(Baker._layer_source("weapon",equip,look)=="m_"+base+"_weapon_r2","Реликвия подменена обычным оружием: "+base)
+	for file in DirAccess.get_files_at(Baker.DIR):
+		if not file.ends_with(".png"): continue
+		var image:=image_at(Baker.DIR+file)
+		check(image.get_size()==Baker.SHEET_SIZE,"Размер слоя "+file)
+		if "_head_" in file:
+			var back:=image.get_region(Rect2i(0,48,48,48))
+			var iris:=false
+			for y in 48:
+				for x in 48:
+					var color:=back.get_pixel(x,y)
+					if color.a>0.5 and color.r>0.9 and color.b>0.9 and color.g<0.1: iris=true
+			check(not iris,"Глаза на затылке "+file)
+	for race: String in Baker.RACE_NAMES:
+		for sex in ["m","f"]:
+			var look:=Baker.sanitize_look({"race":race,"sex":sex,"eyes":"blue"})
+			var equip: Dictionary={"body":items.make("armor",2,"",false),"weapon":items.make("sword",2,"",false)}
+			var image:=Baker.bake(equip,look).get_image()
+			for d in 3:
+				for frame in Baker.FRAMES:
+					check(image.get_region(Rect2i(frame*48,d*48,48,48)).get_used_rect().size.y>=20,"Исчез герой "+race+sex)
+	var view=load("res://scripts/player_view.gd").new()
+	root.add_child(view)
+	view.set_process(false)
+	view.moving=true
+	view.speed=80.0
+	view.anim_t=0.4375
+	check(view._frame_col()==9,"Последний кадр ходьбы")
+	view.speed=200.0
+	view.anim_t=0.35
+	check(view._frame_col()==17,"Последний кадр бега")
+	view.swing_len=0.24
+	view.swing_t=0.01
+	view.style="slash"
+	check(view._frame_col()==23,"Шестая фаза удара")
+	view.queue_free()
+	print("OK: новый арт — ",checks," проверок, 12 врагов, 81 предмет, 7 рас и оба пола")
+	quit()
