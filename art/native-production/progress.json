@@ -131,6 +131,22 @@
         "Both free/armed sets rendered in Godot at 640x360; final logs without SCRIPT ERROR",
         "Controlled side-motion capture and toe-reference strip reviewed; actual controller cadence remains open"
       ]
+    },
+    {
+      "part": "Human heavy axe and dagger thrust",
+      "status": "native source and Godot review verified; runtime customizer integration pending",
+      "source": [
+        "art/native-production/chop-{down,up,right}.json",
+        "art/native-production/stab-{down,up,right}.json"
+      ],
+      "checks": [
+        "36 native poses per action; original heads preserved",
+        "Foot contact, leg thickness and connected silhouettes",
+        "Six distinct bodies in each view",
+        "Aseprite roundtrip max RGB difference 1/255",
+        "340ms chop and 160ms stab match existing visual durations",
+        "Actual town 640x360 captures; no SCRIPT ERROR"
+      ]
     }
   ],
   "remaining": [
