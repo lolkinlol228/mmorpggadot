@@ -101,11 +101,6 @@ func _animate_fire(s: Sprite2D) -> void:
 func _glow(offset: Vector2, radius: float, flicker: bool) -> Node2D:
 	var g := Node2D.new()
 	g.position = offset
-	g.z_index = 5
-	g.z_as_relative = false
-	var mat := CanvasItemMaterial.new()
-	mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
-	g.material = mat
 	g.set_script(load("res://scripts/glow.gd"))
 	g.set("radius", radius)
 	g.set("flicker", flicker)

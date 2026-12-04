@@ -1,5 +1,6 @@
 extends RefCounted
 const Parts := preload("res://art/redesign/production/atlas_parts.gd")
+const FaceLandmarks := preload("res://art/redesign/production/face_landmarks.gd")
 const ROOT := "res://art/redesign/production/source/characters/"
 const RACES := ["human","elf","dwarf","orc","undead","felin","goblin"]
 const STYLES := ["short","long","tail","spiky","braid","bob","bun","mohawk","tufts","topknot","wisps","crop","slick","straight","ears"]
@@ -73,23 +74,9 @@ func head(race: String, sex: String, tone: String, direction: int) -> Image:
 	if not cache.has(key):
 		var index := RACES.find(race)*6+(3 if sex == "f" else 0)+direction
 		var source: Image = sources.race_heads[index]
-		var image := skin(Parts.fit(source,Vector2i(12,13)),tone)
-		if direction != 1:
-			# Вниз/вбок радужка остаётся отдельным цветовым ключом настройки героя.
-			var points := [Vector2(-2,2),Vector2(2,2)] if direction == 0 else [Vector2(3,0)]
-			for point in points:
-				var expected: Vector2 = Vector2(image.get_size())*0.5+point
-				var best := Vector2i(-1,-1)
-				var distance := INF
-				for y in range(maxi(0,int(expected.y)-1),mini(image.get_height(),int(expected.y)+2)):
-					for x in range(maxi(0,int(expected.x)-1),mini(image.get_width(),int(expected.x)+2)):
-						var c := image.get_pixel(x,y)
-						if c.a < 0.5: continue
-						var d := Vector2(x,y).distance_squared_to(expected)+(c.r+c.g+c.b)*0.8
-						if d < distance:
-							distance = d
-							best = Vector2i(x,y)
-				if best.x >= 0: image.set_pixelv(best,Color(1,0,1))
+		# Масштаб задаёт высота черепа. Широкие уши эльфа/гоблина не уменьшают лицо.
+		var image := skin(Parts.fit(source,Vector2i(20,13)),tone)
+		image=FaceLandmarks.apply(image,race,SKIN.get(tone,SKIN.light),direction)
 		cache[key] = image
 	return cache[key]
 

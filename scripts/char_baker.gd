@@ -16,6 +16,7 @@ const EYES := {"brown": Color8(110, 70, 42), "blue": Color8(70, 124, 214), "gree
 	"red": Color8(214, 52, 40), "yellow": Color8(232, 206, 58), "cyan": Color8(110, 230, 255)}
 const SEX_SHARED := ["hair_", "beard_", "ears_", "tail_", "marks_"]   # эти листы общие для обоих полов
 const LOWER := ["legs", "feet"]                 # всё остальное — «верх», его сдвигает рост расы
+const FACE_LAYERS := ["head","headgear","hair_back","beard","marks","ears","hat"]
 const CELL := 48
 const FRAMES := 42
 const SHEET_SIZE := Vector2i(CELL * FRAMES, CELL * 3)
@@ -130,6 +131,8 @@ static func bake(equip: Dictionary, look: Dictionary = {}) -> Texture2D:
 		var src := _img(p[1])
 		if src == null:
 			continue
+		if w != 0 and not p[0] in FACE_LAYERS:
+			src = _reshape(src,w)                         # телосложение не растягивает глаза и нос
 		if p[0] in LOWER:
 			out.blend_rect(src, rect, Vector2i.ZERO)
 			if dy < 0 and p[0] == "legs":                 # эльф: ноги длиннее — без щели под туникой
@@ -137,8 +140,6 @@ static func bake(equip: Dictionary, look: Dictionary = {}) -> Texture2D:
 		else:
 			out.blend_rect(src, rect, Vector2i(0, dy))
 	_recolor_eyes(out, EYES[look.eyes])
-	if w != 0:
-		out = _reshape(out, w)
 	var tex := ImageTexture.create_from_image(out)
 	_cache[sig] = tex
 	return tex
@@ -146,7 +147,7 @@ static func bake(equip: Dictionary, look: Dictionary = {}) -> Texture2D:
 
 ## Телосложение расы: w > 0 раздвигает левую и правую половины кадра от оси (орк, дварф — шире,
 ## повторяя центральные столбцы), w < 0 вынимает столбец у оси (эльф, гоблин, нежить — уже).
-## Делается по готовому кадру, поэтому голова, волосы и броня меняются вместе с телом.
+## Применяется к слоям тела и экипировки; черты лица и волосы сохраняют исходный рисунок.
 static func _reshape(src: Image, w: int) -> Image:
 	var out := Image.create(src.get_width(), src.get_height(), false, Image.FORMAT_RGBA8)
 	var mid := CELL >> 1                                 # ось тела: между столбцами 23 и 24

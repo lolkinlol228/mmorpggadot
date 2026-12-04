@@ -3,6 +3,7 @@ extends Node2D
 ## оружие — в руке по точке из скелета. Легендарки дают ауру и искры.
 
 const CharBaker := preload("res://scripts/char_baker.gd")
+const ViewDirection := preload("res://scripts/view_direction.gd")
 const C := 48             # клетка листа; ноги на y=38
 # стиль удара по оружию: первый кадр в листе и длительность
 const STYLES := {"slash": [18, 0.24], "chop": [24, 0.34], "stab": [30, 0.16], "bolt": [30, 0.22], "shot": [30, 0.22]}
@@ -23,6 +24,8 @@ var t := 0.0
 var anim_t := 0.0
 var moving := false
 var move_dir := Vector2.DOWN
+var _view_row := 0
+var _swing_row := 2
 var swing_t := 0.0
 var swing_dir := Vector2.RIGHT
 var swing_len := 0.24
@@ -106,6 +109,7 @@ func work(kind: String, seconds: float, at: Vector2, tier: int = 1) -> void:
 
 func swing(dir: Vector2) -> void:
 	swing_dir = dir
+	_swing_row = ViewDirection.row(dir,_view_row)
 	style = style_for(equip)
 	swing_len = STYLES[style][1]
 	swing_t = swing_len
@@ -229,9 +233,8 @@ func _frame_col() -> int:
 
 
 func _dir_index() -> int:
-	if absf(move_dir.x) > absf(move_dir.y):
-		return 2
-	return 1 if move_dir.y < 0 else 0
+	_view_row = ViewDirection.row(move_dir,_view_row)
+	return _view_row
 
 
 func _draw() -> void:
@@ -262,7 +265,7 @@ func _draw() -> void:
 	var col := _frame_col()
 	if swing_t > 0.0:                       # шесть фаз в сторону атаки
 		look = swing_dir
-		dir = 2 if absf(look.x) > absf(look.y) else (1 if look.y < 0 else 0)
+		dir = _swing_row
 	elif work_kind != "":                   # добыча и ремесло — всегда боком, лицом к источнику
 		look = Vector2(work_side, 0.0)
 		dir = 2

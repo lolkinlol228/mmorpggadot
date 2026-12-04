@@ -4,6 +4,8 @@ const Baker = preload("res://scripts/char_baker.gd")
 const Motion = preload("res://scripts/enemy_motion.gd")
 const Icons = preload("res://scripts/drawn_icons.gd")
 const Tools = preload("res://scripts/gather_tools.gd")
+const Direction = preload("res://scripts/view_direction.gd")
+const Glow = preload("res://scripts/glow.gd")
 var checks := 0
 func image_at(path: String) -> Image:
 	var image:=Image.new()
@@ -55,6 +57,15 @@ func run():
 		var image:=image_at(Baker.DIR+file)
 		check(image.get_size()==Baker.SHEET_SIZE,"Размер слоя "+file)
 		if "_head_" in file:
+			var face:=image.get_region(Rect2i(0,0,48,48))
+			check(face.get_used_rect().size.y==13,"Уши уменьшили голову: "+file)
+			for direction in 3:
+				var keys:=0
+				for y in range(direction*48,(direction+1)*48):
+					for x in 48:
+						var c:=image.get_pixel(x,y)
+						if c.a>0.5 and c.r>0.9 and c.b>0.9 and c.g<0.1: keys+=1
+				check(keys==[2,0,1][direction],"Неправильные глаза: "+file+" / "+str(direction))
 			var back:=image.get_region(Rect2i(0,48,48,48))
 			var iris:=false
 			for y in 48:
@@ -73,6 +84,48 @@ func run():
 	var view=load("res://scripts/player_view.gd").new()
 	root.add_child(view)
 	view.set_process(false)
+	view.is_me=true
+	for sx in [-1,1]:
+		for sy in [-1,1]:
+			var row:=0
+			for frame in 120:
+				var jitter:=0.003 if frame%2 else -0.003
+				var delta:=Vector2(sx*(1.0+jitter),sy*(1.0-jitter)).normalized()*1.8
+				row=Direction.row(delta,row)
+				check(row==2,"Дребезг диагонального направления")
+				view.position+=delta
+				view._process(1.0/60.0)
+				check(view._dir_index()==2,"Диагональная ходьба переключила строку PlayerView")
+	for pair in [[Vector2.UP,1],[Vector2.DOWN,0],[Vector2.LEFT,2],[Vector2.RIGHT,2]]:
+		check(Direction.row(pair[0],2)==pair[1],"Поворот к основной оси")
+	view.is_me=false
+	for sx in [-1,1]:
+		for sy in [-1,1]:
+			view.target=view.position
+			for frame in 60:
+				var jitter:=0.003 if frame%2 else -0.003
+				view.target+=Vector2(sx*(1.0+jitter),sy*(1.0-jitter)).normalized()*1.8
+				view._process(1.0/60.0)
+				check(view._dir_index()==2,"Удалённый герой переключил строку по диагонали")
+	var glow:=Glow.new()
+	root.add_child(glow)
+	check(glow.light!=null and glow.material==null,"Свет не должен быть аддитивной картинкой поверх сцены")
+	check(glow.light.range_z_max==0,"Свет не должен освещать подписи")
+	var world=root.get_node("World")
+	var old_night: float=world.night
+	world.night=0.0
+	glow._process(0.0)
+	var day_energy:=glow.light.energy
+	world.night=1.0
+	glow._process(0.0)
+	check(glow.light.energy>day_energy and glow.light.energy<1.0,"Ночной свет слишком яркий")
+	world.night=old_night
+	glow.queue_free()
+	view.swing_t=0.0
+	view.dash_t=0.0
+	view.hurt_t=0.0
+	view.parry_t=0.0
+	view.use_t=0.0
 	view.moving=true
 	view.speed=80.0
 	view.anim_t=0.4375
