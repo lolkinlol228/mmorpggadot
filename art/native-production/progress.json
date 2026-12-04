@@ -108,14 +108,38 @@
         "All six views rendered in actual Godot town at 640x360, final logs without SCRIPT ERROR",
         "GIF: six attack drawings plus explicitly documented 500ms rest frame, total 740ms"
       ]
+    },
+    {
+      "part": "Human baseline run",
+      "status": "native free/armed source timelines and previews verified; controller cadence and runtime customizer integration pending",
+      "source": [
+        "art/native-production/run-down.json",
+        "art/native-production/run-up.json",
+        "art/native-production/run-right.json"
+      ],
+      "output": [
+        "art/native-production/human-run/run.png",
+        "art/native-production/human-run/equipped-run.png"
+      ],
+      "checks": [
+        "Eight native phases in six views; separate carrying-arm drawings, not a sped-up walk",
+        "Two flight phases with both feet clear; support/heel/toe sequence and thigh mass checked",
+        "Original six heads retain exact RGB/alpha and positions",
+        "Side push-off redrawn behind pelvis; toe remains fixed at authored 6px/phase reference displacement",
+        "Grips land on authored skin; full rigid sword views retained; no head bleed",
+        "All four Aseprite source round trips match PNG visible pixels exactly; eight 60ms frames",
+        "Both free/armed sets rendered in Godot at 640x360; final logs without SCRIPT ERROR",
+        "Controlled side-motion capture and toe-reference strip reviewed; actual controller cadence remains open"
+      ]
     }
   ],
   "remaining": [
-    "Run, chop/stab, use, hurt and block baseline poses; extend all actions through race/cosmetic/equipment layers",
+    "Idle, chop/stab, use, hurt and block baseline poses; extend all actions through race/cosmetic/equipment layers",
     "Race-specific bodies/heads and all existing appearance options",
     "Equipment layers and held weapon/action sprites, all current tiers and relic aliases",
     "All existing enemies with hand-drawn action phases, including mine shell/ringer/warden",
     "Remaining existing item icons using the established material/volume treatment",
+    "Existing profession tools: axe/pick/knife/rod/sickle/craft hammer, four material tiers; inventory and work views",
     "Runtime integration preserving character customization, direction handling and item identity",
     "Preview, Godot runtime, relevant regression tests and final requirement audit"
   ],
@@ -364,7 +388,36 @@
       "soul_lantern",
       "shadow_fang",
       "dawn_scepter"
-    ]
+    ],
+    "profession_tools": {
+      "config": "scripts/gather_tools.gd",
+      "world_animation": "scripts/work_anim.gd",
+      "columns": [
+        "axe",
+        "pick",
+        "knife",
+        "rod",
+        "sickle",
+        "hammer"
+      ],
+      "tiers": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "cell": 20,
+      "work_kinds": [
+        "wood",
+        "ore",
+        "coal",
+        "hide",
+        "fish",
+        "cloth",
+        "herb",
+        "craft"
+      ]
+    }
   },
   "not_evidence_of_completion": [
     "Old art test counts or old redraw reports",
@@ -375,7 +428,9 @@
   "runtime_config_references": [
     "assets/custom/char_v2/char.json",
     "art/redesign/production/enemies.json",
-    "scripts/items.gd"
+    "scripts/items.gd",
+    "scripts/gather_tools.gd",
+    "scripts/work_anim.gd"
   ],
-  "current_next": "Author eight native run phases in three directions for both human appearances; preserve leg mass and original faces. Then chop/stab/use/hurt/block, race/cosmetic/equipment layers, enemies/items and runtime integration."
+  "current_next": "Author overhead/chop and thrust/stab keys, plus idle/use/hurt/block. Assemble the complete 42-frame human baseline into layered material/gear sources, then begin runtime integration while preserving all race/look/equipment options; continue enemies/items/tools."
 }
