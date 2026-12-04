@@ -1,20 +1,20 @@
 extends Node2D
-## Враг: спрайты из tools/art (assets/custom). Позицию присылает хост, здесь — плавность и анимация.
+## Новые листы из art/redesign/production. Позицию присылает хост, здесь — плавность и анимация.
 
 const Motion := preload("res://scripts/enemy_motion.gd")
 const SPRITES := {
-	"slime": {"tex": preload("res://assets/custom/actors/slime.png"), "w": 30, "h": 26, "frames": 8, "fps": 10.0},
+	"slime": {"tex": preload("res://assets/custom/actors/slime.png"), "w": 30, "h": 26, "frames": 8, "fps": 8.0},
 	"wolf": {"tex": preload("res://assets/custom/actors/wolf.png"), "w": 40, "h": 26, "frames": 8, "fps": 12.0},
-	"golem": {"tex": preload("res://assets/custom/golem.png"), "w": 58, "h": 58, "frames": 2, "fps": 1.5},
-	"shell": {"tex": preload("res://assets/custom/shell.png"), "w": 42, "h": 32, "frames": 2, "fps": 3.0},
-	"ringer": {"tex": preload("res://assets/custom/ringer.png"), "w": 34, "h": 38, "frames": 2, "fps": 2.0},
-	"warden": {"tex": preload("res://assets/custom/warden.png"), "w": 62, "h": 64, "frames": 2, "fps": 1.5},
-	"undead": {"tex": preload("res://assets/custom/undead.png"), "w": 32, "h": 38, "frames": 2, "fps": 2.5},
-	"boar": {"tex": preload("res://assets/custom/boar.png"), "w": 42, "h": 28, "frames": 4, "fps": 10.0},
-	"spider": {"tex": preload("res://assets/custom/spider.png"), "w": 40, "h": 28, "frames": 2, "fps": 8.0},
-	"wasp": {"tex": preload("res://assets/custom/wasp.png"), "w": 28, "h": 26, "frames": 2, "fps": 18.0},
-	"bear": {"tex": preload("res://assets/custom/bear.png"), "w": 52, "h": 40, "frames": 4, "fps": 7.0},
-	"bat": {"tex": preload("res://assets/custom/bat.png"), "w": 36, "h": 26, "frames": 2, "fps": 10.0},
+	"golem": {"tex": preload("res://assets/custom/actors/golem.png"), "w": 58, "h": 58, "frames": 8, "fps": 5.0},
+	"shell": {"tex": preload("res://assets/custom/actors/shell.png"), "w": 42, "h": 32, "frames": 8, "fps": 6.0},
+	"ringer": {"tex": preload("res://assets/custom/actors/ringer.png"), "w": 34, "h": 38, "frames": 8, "fps": 8.0},
+	"warden": {"tex": preload("res://assets/custom/actors/warden.png"), "w": 62, "h": 64, "frames": 8, "fps": 5.0},
+	"undead": {"tex": preload("res://assets/custom/actors/undead.png"), "w": 32, "h": 38, "frames": 8, "fps": 8.0},
+	"boar": {"tex": preload("res://assets/custom/actors/boar.png"), "w": 42, "h": 28, "frames": 8, "fps": 10.0},
+	"spider": {"tex": preload("res://assets/custom/actors/spider.png"), "w": 40, "h": 28, "frames": 8, "fps": 10.0},
+	"wasp": {"tex": preload("res://assets/custom/actors/wasp.png"), "w": 28, "h": 26, "frames": 8, "fps": 16.0},
+	"bear": {"tex": preload("res://assets/custom/actors/bear.png"), "w": 52, "h": 40, "frames": 8, "fps": 8.0},
+	"bat": {"tex": preload("res://assets/custom/actors/bat.png"), "w": 36, "h": 26, "frames": 8, "fps": 12.0},
 }
 
 const MINE_KINDS := ["shell", "ringer", "warden"]
@@ -23,7 +23,17 @@ const POSED := ["slime", "wolf", "boar", "bear", "spider", "wasp", "bat", "undea
 const DEATH_TIME := 1.4          # падение, полежать, раствориться
 const FACES_LEFT := ["wolf", "shell", "ringer", "warden", "undead", "boar", "spider", "wasp", "bear"]
 const FLYERS := ["wasp", "bat"]                                  # парят над землёй: тень меньше, спрайт покачивается   # в листах эти враги смотрят влево
-var phase := ""
+var phase_elapsed := 0.0
+var phase := "":
+	set(value):
+		if phase != value:
+			phase_elapsed = 0.0
+			if value == "windup":
+				windup(0.8,position+heading*(float(data.get("radius",12))+14.0))
+			elif phase == "windup":
+				windup_t = 0.0
+				if value == "open": lunge()
+		phase = value
 var heading := Vector2.LEFT
 var elite := false
 var kind := "slime"
@@ -139,6 +149,7 @@ func flash() -> void:
 
 func _process(delta: float) -> void:
 	t += delta
+	phase_elapsed += delta
 	if dying:
 		death_t += delta
 		if death_t >= DEATH_TIME:
@@ -176,7 +187,7 @@ func _draw() -> void:
 	var frame := int(t * fps) % int(s.frames)
 	var row := 0
 	if kind in Motion.KINDS:
-		var pose := Motion.pose(kind,t,moving,dying,death_t,windup_t,windup_dur,lunge_t,maxf(hit_t,evade_t))
+		var pose := Motion.pose(kind,t,moving,dying,death_t,windup_t,windup_dur,lunge_t,maxf(hit_t,evade_t),phase,phase_elapsed)
 		frame = pose.x
 		row = pose.y
 	elif kind in POSED:                                    # боевые кадры важнее ходьбы
@@ -205,8 +216,11 @@ func _draw() -> void:
 	var squash := Vector2.ONE
 	if windup_t > 0.0:                                   # замах: присел, дрожит, наливается красным
 		var k := 1.0 - windup_t / windup_dur
-		squash = Vector2(1.0 + 0.04 * k, 1.0 - 0.04 * k) if kind in POSED else Vector2(1.0 + 0.12 * k, 1.0 - 0.12 * k)
-		off = Vector2(sin(t * 60.0) * k * 1.2, 0) - lunge_dir * 3.0 * k
+		if kind in Motion.KINDS:
+			off = -lunge_dir*1.5*k
+		else:
+			squash = Vector2(1.0+0.12*k,1.0-0.12*k)
+			off = Vector2(sin(t*60.0)*k*1.2,0)-lunge_dir*3.0*k
 		tint = tint.lerp(Color(1.0, 0.5, 0.3), 0.6 * k)
 		_draw_warning(k)
 	if lunge_t > 0.0:
