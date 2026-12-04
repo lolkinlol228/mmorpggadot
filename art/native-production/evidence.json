@@ -248,5 +248,19 @@
       "Six Aseprite roundtrips and 42 clip timings; max RGB difference 1/255",
       "Three final actual-town 42-frame captures in six views, no SCRIPT ERROR/ERROR; logs and validation JSON retained"
     ]
+  },
+  {
+    "part": "Eye colors and existing face mark templates",
+    "status": "human-source templates and review verified; race adaptation and live customization pending",
+    "source": [
+      "art/native-production/eye-colors.json",
+      "art/native-production/face-marks.json"
+    ],
+    "checks": [
+      "All nine existing eye colors and twelve existing mark IDs",
+      "Iris-only change, original brown/pupils/sclera/brows preserved",
+      "Two exact Aseprite roundtrips; 5292 full pose cells preserve silhouette and unrelated pixels",
+      "21 cases rendered across all 42 poses in six actual-town views, 168 key screenshots, no SCRIPT ERROR/ERROR"
+    ]
   }
 ]

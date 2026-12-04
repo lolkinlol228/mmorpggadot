@@ -1,0 +1,107 @@
+[
+	{
+		"eye": "brown",
+		"id": "eye-brown",
+		"mark": "none"
+	},
+	{
+		"eye": "blue",
+		"id": "eye-blue",
+		"mark": "none"
+	},
+	{
+		"eye": "green",
+		"id": "eye-green",
+		"mark": "none"
+	},
+	{
+		"eye": "grey",
+		"id": "eye-grey",
+		"mark": "none"
+	},
+	{
+		"eye": "amber",
+		"id": "eye-amber",
+		"mark": "none"
+	},
+	{
+		"eye": "violet",
+		"id": "eye-violet",
+		"mark": "none"
+	},
+	{
+		"eye": "red",
+		"id": "eye-red",
+		"mark": "none"
+	},
+	{
+		"eye": "yellow",
+		"id": "eye-yellow",
+		"mark": "none"
+	},
+	{
+		"eye": "cyan",
+		"id": "eye-cyan",
+		"mark": "none"
+	},
+	{
+		"eye": "brown",
+		"id": "mark-scar",
+		"mark": "scar"
+	},
+	{
+		"eye": "brown",
+		"id": "mark-freckles",
+		"mark": "freckles"
+	},
+	{
+		"eye": "brown",
+		"id": "mark-warpaint",
+		"mark": "warpaint"
+	},
+	{
+		"eye": "brown",
+		"id": "mark-leafmark",
+		"mark": "leafmark"
+	},
+	{
+		"eye": "brown",
+		"id": "mark-soot",
+		"mark": "soot"
+	},
+	{
+		"eye": "brown",
+		"id": "mark-runes",
+		"mark": "runes"
+	},
+	{
+		"eye": "brown",
+		"id": "mark-tribal",
+		"mark": "tribal"
+	},
+	{
+		"eye": "brown",
+		"id": "mark-stitches",
+		"mark": "stitches"
+	},
+	{
+		"eye": "brown",
+		"id": "mark-bones",
+		"mark": "bones"
+	},
+	{
+		"eye": "brown",
+		"id": "mark-whiskers",
+		"mark": "whiskers"
+	},
+	{
+		"eye": "brown",
+		"id": "mark-stripes",
+		"mark": "stripes"
+	},
+	{
+		"eye": "brown",
+		"id": "mark-earrings",
+		"mark": "earrings"
+	}
+]

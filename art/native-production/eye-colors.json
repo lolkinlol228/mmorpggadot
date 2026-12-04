@@ -1,0 +1,54 @@
+{
+  "colors": {
+    "brown": null,
+    "blue": "527993",
+    "green": "5b7e63",
+    "grey": "818780",
+    "amber": "ad8b4c",
+    "violet": "806a9b",
+    "red": "9d514c",
+    "yellow": "b8a854",
+    "cyan": "6aa0a6"
+  },
+  "iris": {
+    "male": {
+      "down": [
+        [
+          30,
+          19
+        ],
+        [
+          34,
+          19
+        ]
+      ],
+      "up": [],
+      "right": [
+        [
+          36,
+          18
+        ]
+      ]
+    },
+    "female": {
+      "down": [
+        [
+          31,
+          20
+        ],
+        [
+          35,
+          20
+        ]
+      ],
+      "up": [],
+      "right": [
+        [
+          36,
+          18
+        ]
+      ]
+    }
+  },
+  "note": "Only the upper iris pixel changes. Original brown/reference, pupil, sclera, brow geometry and alpha are preserved. Race restrictions are supplied by the existing look metadata."
+}
