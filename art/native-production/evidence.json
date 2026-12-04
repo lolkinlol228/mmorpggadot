@@ -188,5 +188,16 @@
       "No detached silhouette fragments over 3 pixels",
       "Both 42-frame sets rendered in actual town without SCRIPT ERROR"
     ]
+  },
+  {
+    "part": "Native open helmet, hood and dawn crown",
+    "status": "nine source views and 756 equipped cells verified; race/hair adaptation and runtime pending",
+    "source": "art/native-production/headwear.json",
+    "checks": [
+      "Three independent static native drawings per item, layered Aseprite editable source",
+      "Exact RGBA Aseprite roundtrip",
+      "All protected face and uncovered body pixels unchanged across 756 equipped cells",
+      "Three actual Godot town captures, each showing all 42 frames without SCRIPT ERROR"
+    ]
   }
 ]

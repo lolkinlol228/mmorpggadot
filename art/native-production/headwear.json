@@ -1,0 +1,109 @@
+{
+  "canvas": [
+    64,
+    64
+  ],
+  "palette": {
+    "o": "292d30",
+    "s": "353e45",
+    "S": "56636a",
+    "A": "7c898e",
+    "M": "a4aeaf",
+    "H": "c9ccc2",
+    "r": "373746",
+    "R": "535367",
+    "h": "77768a",
+    "g": "685039",
+    "G": "ab8850",
+    "L": "c9ae70",
+    "I": "e3d29c",
+    "j": "477c7b"
+  },
+  "items": {
+    "helm": {
+      "down": {
+        "origin": [
+          16,
+          1
+        ],
+        "rows": [".....oooooo.....", "...osHHHHHso....", "..osHMMMMMAso...", ".osHMMAAAMMAso..", ".sHMMAsSAMMAso..", "osHMMAssAMMMAsso", "osMMAsSsSAMMAsso", ".sAAAssssAAAso..", ".sAo..........o.", ".sAo..........o.", ".sAo..........o.", ".sAo..........o.", "..so..........o.", "...o............"]
+      },
+      "up": {
+        "origin": [
+          16,
+          1
+        ],
+        "rows": [".....oooooo.....", "...osHHHHHso....", "..osHMMMMMAso...", ".osHMMAAAMMAso..", ".sHMMAsSAMMAso..", "osHMMAssAMMMAsso", "osMMAsSsSAMMAsso", ".sAAAssssAAAso..", ".sAAMAsssAAAso..", ".sAAMAsssAAAso..", ".sAAMAsssAAAso..", "..sAAAsssAAso...", "...sAAsAAso.....", "....oooooo......"]
+      },
+      "right": {
+        "origin": [
+          16,
+          1
+        ],
+        "rows": [".....ooooo......", "...osHHHHso.....", "..osHMMMMAso....", ".osHMMAAAAsso...", ".sHMMAsSAAAso...", "osMMAsSsAAAso...", "osAAAsssAAso....", ".sAAo...........", ".sAAo...........", ".sAAo...........", ".sAAo...........", "..sAo...........", "...o............"]
+      }
+    },
+    "hood": {
+      "down": {
+        "origin": [
+          15,
+          0
+        ],
+        "rows": [".......oooo.......", "......orhhro......", ".....orhRRhro.....", "....orhRRRRhro....", "...orhRRRRRRhro...", "..orhRRRrrRRRhro..", "..rhRRrr..rrRRhr..", ".orRRr......rRRro.", ".orRr........rRro.", ".orRr..........ro.", ".orRr..........ro.", ".orRr..........ro.", "..rRr..........r..", "..rRr..........r..", "...rr..........r..", "....rrrrrrrrrr...."]
+      },
+      "up": {
+        "origin": [
+          15,
+          0
+        ],
+        "rows": [".......oooo.......", "......orhhro......", ".....orhRRhro.....", "....orhRRRRhro....", "...orhRRRRRRhro...", "..orhRRRRRRRRhro..", "..rhRRRRhRRRRRhr..", ".orRRRRRhRRRRRRro.", ".orRRRRRhRRRRRRro.", ".orRRRRRhRRRRRRro.", ".orRRRRRhRRRRRRro.", ".orRRRRrhRRRRRRro.", "..rRRRrRRrRRRRRr..", "..rRRrRRRRrRRRRr..", "...rRRRRRRRRRRr...", "....rrrrrrrrrr...."]
+      },
+      "right": {
+        "origin": [
+          15,
+          0
+        ],
+        "rows": [".......oooo.......", "......orhhro......", ".....orhRRhro.....", "....orhRRRRhro....", "...orhRRRRRRhro...", "..orhRRRRrrRRro...", "..rhRRRrr..rrro...", ".orRRRr...........", ".orRRRr...........", ".orRRRr...........", ".orRRRr...........", ".orRRRr...........", "..rRRRr...........", "..rRRRr...........", "...rRRRr..........", "....rrrrrr........"]
+      }
+    },
+    "dawn_crown": {
+      "down": {
+        "origin": [
+          17,
+          0
+        ],
+        "rows": ["......g.......", "..g..gGg..g...", "..gG.gIG.gG...", "..gGGGIGGGG...", "..gGLGGGLGg...", "..gGGGjGGGg...", "...ggggggg...."]
+      },
+      "up": {
+        "origin": [
+          17,
+          0
+        ],
+        "rows": ["......g.......", "..g..gGg..g...", "..gG.gLG.gG...", "..gGGGLGGGg...", "..gGLGGGLGg...", "..gGGGGGGGg...", "...ggggggg...."]
+      },
+      "right": {
+        "origin": [
+          17,
+          0
+        ],
+        "rows": [".......g......", "...g..gGg.....", "...gG.gIG.....", "...gGGGIGg....", "...gGLGGLg....", "...gGGjGGg....", "....ggggg....."]
+      }
+    }
+  },
+  "protected_faces": {
+    "down": [
+      28,
+      17,
+      10,
+      6
+    ],
+    "up": null,
+    "right": [
+      34,
+      16,
+      5,
+      7
+    ]
+  },
+  "note": "Static headwear follows the unchanged accepted head; no bobbing or raster transformations. Rarity and race adaptations pending."
+}
