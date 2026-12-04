@@ -87,10 +87,31 @@
         "All heads unchanged by equipment overlay",
         "All six armed views rendered in actual Godot town at 640x360"
       ]
+    },
+    {
+      "part": "Human baseline sword slash",
+      "status": "native action sources and previews verified; full runtime customizer/action integration pending",
+      "source": [
+        "art/native-production/slash-down.json",
+        "art/native-production/slash-up.json",
+        "art/native-production/slash-right.json",
+        "art/native-production/sword-views.json"
+      ],
+      "output": "art/native-production/human-slash/slash.png",
+      "checks": [
+        "Six authored body keys per view, 36 poses across both appearances",
+        "Original head RGB/alpha and positions retained; no bright-blade bleed through scalp",
+        "240ms clip duration matches PlayerView slash style",
+        "Every grip lands on skin and leather hilt; full blade fits 64px canvas",
+        "Foot contact, thigh thickness and body connectivity checked",
+        "Aseprite source: six frames, exact timing; flattened visible pixels within one byte of PNG",
+        "All six views rendered in actual Godot town at 640x360, final logs without SCRIPT ERROR",
+        "GIF: six attack drawings plus explicitly documented 500ms rest frame, total 740ms"
+      ]
     }
   ],
   "remaining": [
-    "Run, slash/chop/stab, use, hurt and block poses with real silhouette changes",
+    "Run, chop/stab, use, hurt and block baseline poses; extend all actions through race/cosmetic/equipment layers",
     "Race-specific bodies/heads and all existing appearance options",
     "Equipment layers and held weapon/action sprites, all current tiers and relic aliases",
     "All existing enemies with hand-drawn action phases, including mine shell/ringer/warden",
@@ -356,5 +377,5 @@
     "art/redesign/production/enemies.json",
     "scripts/items.gd"
   ],
-  "current_next": "Author six native sword-slash phases (windup, strike, follow-through, recovery) in three directions for both appearances. Keep original faces and accepted leg proportions. Then complete run/chop/stab/use/hurt/block and customization."
+  "current_next": "Author eight native run phases in three directions for both human appearances; preserve leg mass and original faces. Then chop/stab/use/hurt/block, race/cosmetic/equipment layers, enemies/items and runtime integration."
 }
