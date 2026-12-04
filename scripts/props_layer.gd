@@ -5,7 +5,6 @@ extends Node
 const DIR := "res://assets/custom/props/"
 const PAD := 3                       # прозрачный запас по краям спрайта (tools/art/shade.py)
 const NO_PAD := ["wall_h", "wall_v"]
-const Wind := preload("res://scripts/prop_wind.gd")
 const LIGHTS := {"lamp": [Vector2(0, -29), 28.0], "campfire0": [Vector2(0, -10), 42.0]}
 
 var _tex := {}
@@ -27,7 +26,6 @@ func populate(sorted_parent: Node2D, shadow_parent: Node2D) -> void:
 		var pad := 0 if kind in NO_PAD or kind.begins_with("mine_wall") else PAD   # перемычки шахты — без запаса снизу
 		s.offset = Vector2(-tex.get_width() / 2.0, -tex.get_height() + pad)
 		s.position = Vector2(p.x, p.y)
-		Wind.apply_to(s,kind)
 		sorted_parent.add_child(s)
 		if _shadows.has(kind):
 			var sh := Sprite2D.new()
@@ -74,10 +72,10 @@ func _texture(kind: String) -> Texture2D:
 
 func _animate_fire(s: Sprite2D) -> void:
 	s.texture = _texture("campfire_anim")
-	s.hframes = 9
+	s.hframes = 60
 	s.frame = randi() % s.hframes
 	var timer := Timer.new()
-	timer.wait_time = 0.1
+	timer.wait_time = 1.0 / 20.0
 	timer.autostart = true
 	timer.timeout.connect(func():
 		s.frame = (s.frame + 1) % s.hframes)
