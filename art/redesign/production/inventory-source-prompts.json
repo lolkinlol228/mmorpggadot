@@ -1,0 +1,63 @@
+[
+  {
+    "key": "beard_masters",
+    "dest": "characters/beard_masters.png",
+    "refs": [
+      "C:/Users/isi08/Desktop/coop-rpg/art/redesign/source/hero_turnaround.png"
+    ],
+    "prompt": "Production pixel art BEARD ONLY atlas with exactly3columns by5rows15equal cells, true transparent background. Columns front DOWN, back UP, right side view. Five styles rows full short beard, simple moustache, light stubble, pointed goatee, long braided dwarf beard. UP/back cells should be empty because beard is hidden behind skull. No heads faces skin hair neck body eyes or clothing, only chestnut-brown facialhair in3flat tones. Front beard curves around mouth opening which stays transparent, side beard attaches to jaw and hangs slightly forward. Target full beard14x10logicalpixels, moustache8x3, stubble9x5, goatee5x7, braid10x18. All chin anchors same in cells, varying lengths extend downward. Large coherent pixel clusters, no hair-strand noise, no gradients or glow. Match reference game's hand-drawn material style, selective colored outline, no labels grid or shadow."
+  },
+  {
+    "key": "tail_masters",
+    "dest": "characters/tail_masters.png",
+    "refs": [
+      "C:/Users/isi08/Desktop/coop-rpg/art/redesign/source/hero_turnaround.png"
+    ],
+    "prompt": "Production original pixel-art paper-doll CAT TAILS only, exactly3equal square cells in horizontal row on true transparent background. First tail view character DOWN/front, second UP/back, third RIGHT. No body face head clothing or feet, just one chestnut brown short-haired cat tail per cell. Tail root fixed at bottom center of each cell, arc curves outward and upward with clear thickness3logicalpixels nearroot tapering to1pixel tip. Native cutout fits16x18logicalpixels, only3flatbrown tones and selective1pixel colored edge, no fuzzy fur noise. Same tail proportions and body attachment point across3views, no movement frames, no text labels shadows backdrop or glow. Matches provided game's simple volumetric character style."
+  },
+  {
+    "key": "materials_a",
+    "dest": "items/materials_a.png",
+    "refs": [
+      "C:/Users/isi08/Desktop/coop-rpg/art/redesign/source/sword_family.png",
+      "C:/Users/isi08/Desktop/coop-rpg/art/redesign/source/potion.png"
+    ],
+    "prompt": "Production source atlas of ORIGINAL RPG item icons matching reference materials and pixel density. EXACTLY4COLUMNS by4ROWS equal square cells on TRUE TRANSPARENT alpha. Native32x32icons, actual object20-26pixels, consistent centered scale, large crisp clusters and3flat tones per material, selective1pixel colored outline, top-left light. Practical believable objects, not glossy high detail mobile-game jewels. No text, letters, labels, borders, ground, shadows, outer glow, blur, noise, particles or arbitrary extra items. Read LEFT-TO-RIGHT then TOP-TO-BOTTOM. Every cell distinct specified item, do not repeat one image. Contents: CELL1: three rough gray iron-ore nodules with warm rusty iron flecks; CELL2: three solid angular matte black coal lumps; CELL3: heavy dark gray iron ingot with bevel top; CELL4: pale cool silver ingot with three clear planes; CELL5: bundle of cut birch logs with WHITE bark and dark small marks; CELL6: tied bundle of pale flax fibers; CELL7: small thin tan animal pelt spread flat; CELL8: small silvery trout with muted red fin; CELL9: simple green medicinal sprig with pointed leaves; CELL10: gray silver-ore rock with a pale silver vein; CELL11: two dense dark oak split logs with rough bark; CELL12: resinous pine logs with warm amber cut rings; CELL13: small neatly folded cream silk cloth; CELL14: rolled thick dark brown leather pelt; CELL15: large broad green-gold carp; CELL16: rare leafy medicinal sprig with muted violet buds.  Keep herb petals cream white with warm centers, metal gray with small bronze accents, wood natural brown, cloth restrained tones. Each whole object isolated within own cell."
+  },
+  {
+    "key": "materials_b",
+    "dest": "items/materials_b.png",
+    "refs": [
+      "C:/Users/isi08/Desktop/coop-rpg/art/redesign/source/sword_family.png",
+      "C:/Users/isi08/Desktop/coop-rpg/art/redesign/source/potion.png"
+    ],
+    "prompt": "Production source atlas of ORIGINAL RPG item icons matching reference materials and pixel density. EXACTLY4COLUMNS by3ROWS equal square cells on TRUE TRANSPARENT alpha. Native32x32icons, actual object20-26pixels, consistent centered scale, large crisp clusters and3flat tones per material, selective1pixel colored outline, top-left light. Practical believable objects, not glossy high detail mobile-game jewels. No text, letters, labels, borders, ground, shadows, outer glow, blur, noise, particles or arbitrary extra items. Read LEFT-TO-RIGHT then TOP-TO-BOTTOM. Every cell distinct specified item, do not repeat one image. Contents: CELL1: single small faceted muted violet mineral gem; CELL2: twisted old gray wood with clear knot and pale cut end; CELL3: folded pale silver-blue silk with subtle crescent fold; CELL4: large clean pale cream fur pelt with brown rim; CELL5: dark blue-gray ore chunk with tiny pale star-shaped metallic flecks; CELL6: earthy gray stone with a clear matte cobalt-blue vein; CELL7: very dense reddish-brown ironwood log with dark bark and tight rings; CELL8: broad pale icy blue-green frostleaf herb; CELL9: cream-white moonflower blossom with warm gold center on green stem; CELL10: heavy rough brown bear hide with short dense fur. Allremaining2cells at end EMPTY transparency. Keep herb petals cream white with warm centers, metal gray with small bronze accents, wood natural brown, cloth restrained tones. Each whole object isolated within own cell."
+  },
+  {
+    "key": "trophies",
+    "dest": "items/trophies.png",
+    "refs": [
+      "C:/Users/isi08/Desktop/coop-rpg/art/redesign/source/sword_family.png",
+      "C:/Users/isi08/Desktop/coop-rpg/art/redesign/source/potion.png"
+    ],
+    "prompt": "Production source atlas of ORIGINAL RPG item icons matching reference materials and pixel density. EXACTLY4COLUMNS by3ROWS equal square cells on TRUE TRANSPARENT alpha. Native32x32icons, actual object20-26pixels, consistent centered scale, large crisp clusters and3flat tones per material, selective1pixel colored outline, top-left light. Practical believable objects, not glossy high detail mobile-game jewels. No text, letters, labels, borders, ground, shadows, outer glow, blur, noise, particles or arbitrary extra items. Read LEFT-TO-RIGHT then TOP-TO-BOTTOM. Every cell distinct specified item, do not repeat one image. Contents: CELL1: small coherent moss-turquoise lump of slime gel; CELL2: one curved ivory wolf canine tooth; CELL3: fractured granite core shard with a small green mineral seam; CELL4: bronze bell clapper, heavy pear-shaped metal weight with a mounting hole; CELL5: tiny open blue-gray cloth pouch with pale dust inside, no floating cloud; CELL6: small worn copper badge with a simple notch; CELL7: short sealed glass vial of muted green acid; CELL8: two wolf teeth bound with dark leather cord; CELL9: heavy round dark stone core with a small carved green rune; CELL10: tiny old iron lantern enclosing pale blue soul light, no outer glow; CELL11: round iron medallion with modest gold crescent; CELL12: torn cream parchment corner with a tiny black tool diagram.  Keep herb petals cream white with warm centers, metal gray with small bronze accents, wood natural brown, cloth restrained tones. Each whole object isolated within own cell."
+  },
+  {
+    "key": "supplies",
+    "dest": "items/supplies.png",
+    "refs": [
+      "C:/Users/isi08/Desktop/coop-rpg/art/redesign/source/sword_family.png",
+      "C:/Users/isi08/Desktop/coop-rpg/art/redesign/source/potion.png"
+    ],
+    "prompt": "Production source atlas of ORIGINAL RPG item icons matching reference materials and pixel density. EXACTLY5COLUMNS by4ROWS equal square cells on TRUE TRANSPARENT alpha. Native32x32icons, actual object20-26pixels, consistent centered scale, large crisp clusters and3flat tones per material, selective1pixel colored outline, top-left light. Practical believable objects, not glossy high detail mobile-game jewels. No text, letters, labels, borders, ground, shadows, outer glow, blur, noise, particles or arbitrary extra items. Read LEFT-TO-RIGHT then TOP-TO-BOTTOM. Every cell distinct specified item, do not repeat one image. Contents: CELL1: small dark bowl of fish stew with spoon; CELL2: cream parchment scroll tied with red-brown cord; CELL3: closed dark leather-bound combat book with bronze clasp; CELL4: squat thick-glass ruby-red health potion with cork and twine; CELL5: short thick-glass pale blue-green medicinal potion with cork and frostleaf tag; CELL6: round thick-glass muted violet medicinal potion with cork and a cream flower tag; CELL7: rolled recipe parchment with tiny bronze bell-hammer diagram; CELL8: folded parchment map with green meadow path diagram, no lettering; CELL9: rolled parchment map with three tiny dark tree symbols, no letters; CELL10: folded parchment map with dark cave tunnel diagram; CELL11: folded parchment map with three slate mountain symbols; CELL12: folded parchment map with angular mine tunnels and a tiny pickaxe symbol; CELL13: folded parchment map with a simple circular arena diagram; CELL14: recipe parchment with tiny steel blade and green drop diagram; CELL15: recipe parchment with small bow and crescent diagram; CELL16: recipe parchment with small stone hammer diagram; CELL17: recipe parchment with small hanging lantern diagram; CELL18: recipe parchment with small dark dagger diagram; CELL19: recipe parchment with small amber-tipped scepter diagram. Allremaining1cells at end EMPTY transparency. Keep herb petals cream white with warm centers, metal gray with small bronze accents, wood natural brown, cloth restrained tones. Each whole object isolated within own cell."
+  },
+  {
+    "key": "gear_relics",
+    "dest": "items/gear_relics.png",
+    "refs": [
+      "C:/Users/isi08/Desktop/coop-rpg/art/redesign/source/sword_family.png",
+      "C:/Users/isi08/Desktop/coop-rpg/art/redesign/source/potion.png"
+    ],
+    "prompt": "Production source atlas of ORIGINAL RPG item icons matching reference materials and pixel density. EXACTLY4COLUMNS by4ROWS equal square cells on TRUE TRANSPARENT alpha. Native32x32icons, actual object20-26pixels, consistent centered scale, large crisp clusters and3flat tones per material, selective1pixel colored outline, top-left light. Practical believable objects, not glossy high detail mobile-game jewels. No text, letters, labels, borders, ground, shadows, outer glow, blur, noise, particles or arbitrary extra items. Read LEFT-TO-RIGHT then TOP-TO-BOTTOM. Every cell distinct specified item, do not repeat one image. Contents: CELL1: round wood-and-steel strapped shield; CELL2: open-faced natural steel helmet, no head inside; CELL3: empty dusty russet cloth hood with open face cavity; CELL4: slate steel cuirass with simple bronze rivets; CELL5: worn brown leather jerkin with short sleeves; CELL6: folded muted plum cloth robe with sleeves; CELL7: pair of brown leather ankle boots with tiny buckles; CELL8: small bronze three-point crown with amber inset; CELL9: small tidy pile of gold coins with readable rims; CELL10: heavy bronze war hammer with a compact rigid bell-shaped head, handle lowerLEFT and head upperRIGHT; CELL11: natural steel sword with a narrow muted green acid groove and dark leather grip, tip upperRIGHT grip lowerLEFT; CELL12: upright ashwood recurved bow with pale bone crescent inlay, blue grip atcenter and string onleft; CELL13: heavy granite-headed hammer on ironwood haft, handle lowerLEFT head upperRIGHT; CELL14: long dark casting staff with tiny iron soul lantern securely hung at tip, grip lowerLEFT tip upperRIGHT; CELL15: short curved dark steel dagger with pale edge and small muted green inset, grip lowerLEFT tip upperRIGHT; CELL16: short ivory-and-bronze scepter with small amber crown head, grip lowerLEFT tip upperRIGHT.  Keep herb petals cream white with warm centers, metal gray with small bronze accents, wood natural brown, cloth restrained tones. Each whole object isolated within own cell."
+  }
+]

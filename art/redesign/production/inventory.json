@@ -1,0 +1,631 @@
+[
+  {
+    "key": "materials_a",
+    "grid": [
+      4,
+      4
+    ],
+    "items": [
+      {
+        "art": "ore",
+        "base": "ore",
+        "name": "Железная руда",
+        "relic": false,
+        "slot": "material",
+        "unique": false
+      },
+      {
+        "art": "coal",
+        "base": "coal",
+        "name": "Уголь",
+        "relic": false,
+        "slot": "material",
+        "unique": false
+      },
+      {
+        "art": "ingot",
+        "base": "ingot",
+        "name": "Железный слиток",
+        "relic": false,
+        "slot": "material",
+        "unique": false
+      },
+      {
+        "art": "silver",
+        "base": "silver",
+        "name": "Серебряный слиток",
+        "relic": false,
+        "slot": "material",
+        "unique": false
+      },
+      {
+        "art": "wood",
+        "base": "wood",
+        "name": "Берёзовая древесина",
+        "relic": false,
+        "slot": "material",
+        "unique": false
+      },
+      {
+        "art": "cloth",
+        "base": "cloth",
+        "name": "Льняное волокно",
+        "relic": false,
+        "slot": "material",
+        "unique": false
+      },
+      {
+        "art": "hide",
+        "base": "hide",
+        "name": "Шкура",
+        "relic": false,
+        "slot": "material",
+        "unique": false
+      },
+      {
+        "art": "fish",
+        "base": "fish",
+        "name": "Рыба",
+        "relic": false,
+        "slot": "material",
+        "unique": false
+      },
+      {
+        "art": "herb",
+        "base": "herb",
+        "name": "Травы",
+        "relic": false,
+        "slot": "material",
+        "unique": false
+      },
+      {
+        "art": "rich_ore",
+        "base": "rich_ore",
+        "name": "Серебряная руда",
+        "relic": false,
+        "slot": "material",
+        "unique": false
+      },
+      {
+        "art": "oak",
+        "base": "oak",
+        "name": "Дубовая древесина",
+        "relic": false,
+        "slot": "material",
+        "unique": false
+      },
+      {
+        "art": "rich_wood",
+        "base": "rich_wood",
+        "name": "Сосновая древесина",
+        "relic": false,
+        "slot": "material",
+        "unique": false
+      },
+      {
+        "art": "rich_cloth",
+        "base": "rich_cloth",
+        "name": "Тонкий шёлк",
+        "relic": false,
+        "slot": "material",
+        "unique": false
+      },
+      {
+        "art": "rich_hide",
+        "base": "rich_hide",
+        "name": "Крепкая шкура",
+        "relic": false,
+        "slot": "material",
+        "unique": false
+      },
+      {
+        "art": "rich_fish",
+        "base": "rich_fish",
+        "name": "Крупная рыба",
+        "relic": false,
+        "slot": "material",
+        "unique": false
+      },
+      {
+        "art": "rich_herb",
+        "base": "rich_herb",
+        "name": "Редкие травы",
+        "relic": false,
+        "slot": "material",
+        "unique": false
+      }
+    ]
+  },
+  {
+    "key": "materials_b",
+    "grid": [
+      4,
+      3
+    ],
+    "items": [
+      {
+        "art": "gem",
+        "base": "gem",
+        "name": "Самоцвет",
+        "relic": false,
+        "slot": "material",
+        "unique": false
+      },
+      {
+        "art": "ancient_wood",
+        "base": "ancient_wood",
+        "name": "Древняя древесина",
+        "relic": false,
+        "slot": "material",
+        "unique": false
+      },
+      {
+        "art": "moon_silk",
+        "base": "moon_silk",
+        "name": "Лунный шёлк",
+        "relic": false,
+        "slot": "material",
+        "unique": false
+      },
+      {
+        "art": "prime_hide",
+        "base": "prime_hide",
+        "name": "Отборная шкура",
+        "relic": false,
+        "slot": "material",
+        "unique": false
+      },
+      {
+        "art": "star_iron",
+        "base": "star_iron",
+        "name": "Звёздное железо",
+        "relic": false,
+        "slot": "material",
+        "unique": false
+      },
+      {
+        "art": "cobalt_ore",
+        "base": "cobalt_ore",
+        "name": "Кобальтовая руда",
+        "relic": false,
+        "slot": "material",
+        "unique": false
+      },
+      {
+        "art": "ironwood",
+        "base": "ironwood",
+        "name": "Железная древесина",
+        "relic": false,
+        "slot": "material",
+        "unique": false
+      },
+      {
+        "art": "frostleaf",
+        "base": "frostleaf",
+        "name": "Морозник",
+        "relic": false,
+        "slot": "material",
+        "unique": false
+      },
+      {
+        "art": "moonflower",
+        "base": "moonflower",
+        "name": "Луноцвет",
+        "relic": false,
+        "slot": "material",
+        "unique": false
+      },
+      {
+        "art": "thick_hide",
+        "base": "thick_hide",
+        "name": "Толстая медвежья шкура",
+        "relic": false,
+        "slot": "material",
+        "unique": false
+      }
+    ]
+  },
+  {
+    "key": "trophies",
+    "grid": [
+      4,
+      3
+    ],
+    "items": [
+      {
+        "art": "slime_gel",
+        "base": "slime_gel",
+        "name": "Сгусток слизи",
+        "relic": false,
+        "slot": "trophy",
+        "unique": false
+      },
+      {
+        "art": "wolf_fang",
+        "base": "wolf_fang",
+        "name": "Клык вожака",
+        "relic": false,
+        "slot": "trophy",
+        "unique": false
+      },
+      {
+        "art": "golem_shard",
+        "base": "golem_shard",
+        "name": "Осколок ядра голема",
+        "relic": false,
+        "slot": "trophy",
+        "unique": false
+      },
+      {
+        "art": "bell_tongue",
+        "base": "bell_tongue",
+        "name": "Язык колокола",
+        "relic": false,
+        "slot": "trophy",
+        "unique": false
+      },
+      {
+        "art": "echo_dust",
+        "base": "echo_dust",
+        "name": "Прах эха",
+        "relic": false,
+        "slot": "trophy",
+        "unique": false
+      },
+      {
+        "art": "elite_mark",
+        "base": "elite_mark",
+        "name": "Метка чемпиона",
+        "relic": false,
+        "slot": "trophy",
+        "unique": false
+      },
+      {
+        "art": "acid_essence",
+        "base": "acid_essence",
+        "name": "Кислотная эссенция",
+        "relic": false,
+        "slot": "trophy",
+        "unique": false
+      },
+      {
+        "art": "pack_charm",
+        "base": "pack_charm",
+        "name": "Оберег стаи",
+        "relic": false,
+        "slot": "trophy",
+        "unique": false
+      },
+      {
+        "art": "golem_heart",
+        "base": "golem_heart",
+        "name": "Сердце голема",
+        "relic": false,
+        "slot": "trophy",
+        "unique": false
+      },
+      {
+        "art": "lantern_soul",
+        "base": "lantern_soul",
+        "name": "Душа фонаря",
+        "relic": false,
+        "slot": "trophy",
+        "unique": false
+      },
+      {
+        "art": "champion_seal",
+        "base": "champion_seal",
+        "name": "Печать чемпиона",
+        "relic": false,
+        "slot": "trophy",
+        "unique": false
+      },
+      {
+        "art": "recipe_scrap",
+        "base": "recipe_scrap",
+        "name": "Обрывок рецепта",
+        "relic": false,
+        "slot": "trophy",
+        "unique": false
+      }
+    ]
+  },
+  {
+    "key": "supplies",
+    "grid": [
+      5,
+      4
+    ],
+    "items": [
+      {
+        "art": "meal",
+        "base": "meal",
+        "name": "Рыбное рагу",
+        "relic": false,
+        "slot": "use",
+        "unique": false
+      },
+      {
+        "art": "scroll",
+        "base": "scroll",
+        "name": "Свиток силы",
+        "relic": false,
+        "slot": "use",
+        "unique": false
+      },
+      {
+        "art": "book",
+        "base": "book",
+        "name": "Книга боя",
+        "relic": false,
+        "slot": "use",
+        "unique": false
+      },
+      {
+        "art": "potion",
+        "base": "potion",
+        "name": "Зелье лечения",
+        "relic": false,
+        "slot": "use",
+        "unique": false
+      },
+      {
+        "art": "frost_potion",
+        "base": "frost_potion",
+        "name": "Настой морозника",
+        "relic": false,
+        "slot": "use",
+        "unique": false
+      },
+      {
+        "art": "moon_potion",
+        "base": "moon_potion",
+        "name": "Настой луноцвета",
+        "relic": false,
+        "slot": "use",
+        "unique": false
+      },
+      {
+        "art": "recipe_bell_hammer",
+        "base": "recipe_bell_hammer",
+        "name": "Рецепт: Молот глубин",
+        "relic": false,
+        "slot": "use",
+        "unique": false
+      },
+      {
+        "art": "map_meadow",
+        "base": "map_meadow",
+        "name": "Карта: Тихие луга",
+        "relic": false,
+        "slot": "use",
+        "unique": false
+      },
+      {
+        "art": "map_forest",
+        "base": "map_forest",
+        "name": "Карта: Волчий лес",
+        "relic": false,
+        "slot": "use",
+        "unique": false
+      },
+      {
+        "art": "map_cave",
+        "base": "map_cave",
+        "name": "Карта: Пещера эха",
+        "relic": false,
+        "slot": "use",
+        "unique": false
+      },
+      {
+        "art": "map_highlands",
+        "base": "map_highlands",
+        "name": "Карта: Северный перевал",
+        "relic": false,
+        "slot": "use",
+        "unique": false
+      },
+      {
+        "art": "map_mine",
+        "base": "map_mine",
+        "name": "Карта: Затопленная шахта",
+        "relic": false,
+        "slot": "use",
+        "unique": false
+      },
+      {
+        "art": "map_arena",
+        "base": "map_arena",
+        "name": "Карта: Круг Голема",
+        "relic": false,
+        "slot": "use",
+        "unique": false
+      },
+      {
+        "art": "recipe_acid_blade",
+        "base": "recipe_acid_blade",
+        "name": "Рецепт: Разъедающий клинок",
+        "relic": false,
+        "slot": "use",
+        "unique": false
+      },
+      {
+        "art": "recipe_moon_bow",
+        "base": "recipe_moon_bow",
+        "name": "Рецепт: Лук Лунной стаи",
+        "relic": false,
+        "slot": "use",
+        "unique": false
+      },
+      {
+        "art": "recipe_mountain_hammer",
+        "base": "recipe_mountain_hammer",
+        "name": "Рецепт: Молот Каменной Горы",
+        "relic": false,
+        "slot": "use",
+        "unique": false
+      },
+      {
+        "art": "recipe_soul_lantern",
+        "base": "recipe_soul_lantern",
+        "name": "Рецепт: Фонарь душ",
+        "relic": false,
+        "slot": "use",
+        "unique": false
+      },
+      {
+        "art": "recipe_shadow_fang",
+        "base": "recipe_shadow_fang",
+        "name": "Рецепт: Клык тени",
+        "relic": false,
+        "slot": "use",
+        "unique": false
+      },
+      {
+        "art": "recipe_dawn_scepter",
+        "base": "recipe_dawn_scepter",
+        "name": "Рецепт: Скипетр Рассвета",
+        "relic": false,
+        "slot": "use",
+        "unique": false
+      }
+    ]
+  },
+  {
+    "key": "gear_relics",
+    "grid": [
+      4,
+      4
+    ],
+    "items": [
+      {
+        "art": "shield",
+        "base": "shield",
+        "name": "Щит",
+        "relic": false,
+        "slot": "offhand",
+        "unique": false
+      },
+      {
+        "art": "helm",
+        "base": "helm",
+        "name": "Шлем",
+        "relic": false,
+        "slot": "head",
+        "unique": false
+      },
+      {
+        "art": "hood",
+        "base": "hood",
+        "name": "Капюшон",
+        "relic": false,
+        "slot": "head",
+        "unique": false
+      },
+      {
+        "art": "armor",
+        "base": "armor",
+        "name": "Кираса",
+        "relic": false,
+        "slot": "body",
+        "unique": false
+      },
+      {
+        "art": "jerkin",
+        "base": "jerkin",
+        "name": "Кожаная куртка",
+        "relic": false,
+        "slot": "body",
+        "unique": false
+      },
+      {
+        "art": "robe",
+        "base": "robe",
+        "name": "Мантия",
+        "relic": false,
+        "slot": "body",
+        "unique": false
+      },
+      {
+        "art": "boots",
+        "base": "boots",
+        "name": "Сапоги",
+        "relic": false,
+        "slot": "feet",
+        "unique": false
+      },
+      {
+        "art": "dawn_crown",
+        "base": "dawn_crown",
+        "name": "Корона Рассвета",
+        "relic": false,
+        "slot": "head",
+        "unique": true
+      },
+      {
+        "art": "coins",
+        "base": "coins",
+        "name": "Монеты",
+        "relic": false,
+        "slot": "currency",
+        "unique": false
+      },
+      {
+        "art": "hammer",
+        "base": "bell_hammer",
+        "name": "Молот глубин",
+        "relic": true,
+        "slot": "weapon",
+        "unique": false
+      },
+      {
+        "art": "sword",
+        "base": "acid_blade",
+        "name": "Разъедающий клинок",
+        "relic": true,
+        "slot": "weapon",
+        "unique": false
+      },
+      {
+        "art": "bow",
+        "base": "moon_bow",
+        "name": "Лук Лунной стаи",
+        "relic": true,
+        "slot": "weapon",
+        "unique": false
+      },
+      {
+        "art": "hammer",
+        "base": "mountain_hammer",
+        "name": "Молот Каменной Горы",
+        "relic": true,
+        "slot": "weapon",
+        "unique": false
+      },
+      {
+        "art": "staff",
+        "base": "soul_lantern",
+        "name": "Фонарь душ",
+        "relic": true,
+        "slot": "weapon",
+        "unique": false
+      },
+      {
+        "art": "dagger",
+        "base": "shadow_fang",
+        "name": "Клык тени",
+        "relic": true,
+        "slot": "weapon",
+        "unique": false
+      },
+      {
+        "art": "wand",
+        "base": "dawn_scepter",
+        "name": "Скипетр Рассвета",
+        "relic": true,
+        "slot": "weapon",
+        "unique": false
+      }
+    ]
+  }
+]

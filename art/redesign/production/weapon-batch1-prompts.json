@@ -1,0 +1,34 @@
+[
+  {
+    "key": "race_heads_backfix",
+    "dest": "characters/race_heads.png",
+    "refs": [
+      "C:/Users/isi08/Desktop/coop-rpg/art/redesign/production/source/characters/race_heads.png"
+    ],
+    "prompt": "Precise edit of this6column7row head atlas. Change ONLY columns TWO and FIVE in every row into the BACK OF THE BALD HEAD, facing directly AWAY from viewer. These14heads MUST have ZERO visible face features: absolutely no eyes, iris, eyebrows, nose, lips, mouth, cheekface or tusks on the back of a head. Draw only round skull back, nape shadow and side ears. Preserve each row's race silhouette and original skin color: row1human,2elf pointedears,3dwarf broadskull,4orc greenskin,5undead palegray,6felin,7goblin longpointedears. Keep ALL other28heads in columns1,3,4,6 pixel-for-pixel as they are. Same6columns7rows exact same positions, scale, transparency, palette. Background genuine transparent alpha. Do not move columns or add labels. Columns TWO and FIVE must face UP AWAY FROM CAMERA, do not draw a front-facing face in those columns."
+  },
+  {
+    "key": "axe",
+    "dest": "weapons/axe.png",
+    "refs": [
+      "C:/Users/isi08/Desktop/coop-rpg/art/redesign/source/sword_family.png"
+    ],
+    "prompt": "ORIGINAL small hand-drawn RPG pixel-art inventory source atlas, matching provided SWORD family in scale, simple3tone material planes, practical construction, selective colored one-pixel contour and restrained accents. TRUE transparent background. Exactly3COLUMNS x2ROWS six tiers, same item oriented diagonally tip upperRIGHT and grip bottomLEFT with fixed grip coordinates everycell. Native32x32icons, usable item about26pixels, no text grids ground shadows glow noise blur or gradients. Natural steel and wood across tiers, never paint the entire item a neon rarity color. Tiers1plain iron/leather,2clean steel/bronze rivet,3muted blue grip,4small violet inset/forged guard,5bronze/gold trim and amber inset,6dark iron fittings tiny red stone pale steel edge. Subject six one-handed BATTLE AXES. Straight leather-bound wooden haft with a single broad practical steel axe head and slightly curved cutting edge; small rear poll not huge doubleblade. Blade direction upperRIGHT, hand grip lowerLEFT. Tiers add head reinforcements and sparse bronze fittings, preserve recognizable same axe family, weight clear in3planes."
+  },
+  {
+    "key": "dagger",
+    "dest": "weapons/dagger.png",
+    "refs": [
+      "C:/Users/isi08/Desktop/coop-rpg/art/redesign/source/sword_family.png"
+    ],
+    "prompt": "ORIGINAL small hand-drawn RPG pixel-art inventory source atlas, matching provided SWORD family in scale, simple3tone material planes, practical construction, selective colored one-pixel contour and restrained accents. TRUE transparent background. Exactly3COLUMNS x2ROWS six tiers, same item oriented diagonally tip upperRIGHT and grip bottomLEFT with fixed grip coordinates everycell. Native32x32icons, usable item about26pixels, no text grids ground shadows glow noise blur or gradients. Natural steel and wood across tiers, never paint the entire item a neon rarity color. Tiers1plain iron/leather,2clean steel/bronze rivet,3muted blue grip,4small violet inset/forged guard,5bronze/gold trim and amber inset,6dark iron fittings tiny red stone pale steel edge. Subject six short DAGGERS. Compact steel leaf blade, small crossguard, dark leather grip. Dagger must be visibly shorter than a sword, about20logical pixels total within same32cell. Grip fixed lowerLEFT, tip upperRIGHT. Differentiate higher tiers by small fuller, neat guard and inset, avoid serrations or giant spikes."
+  },
+  {
+    "key": "staff",
+    "dest": "weapons/staff.png",
+    "refs": [
+      "C:/Users/isi08/Desktop/coop-rpg/art/redesign/source/sword_family.png"
+    ],
+    "prompt": "ORIGINAL small hand-drawn RPG pixel-art inventory source atlas, matching provided SWORD family in scale, simple3tone material planes, practical construction, selective colored one-pixel contour and restrained accents. TRUE transparent background. Exactly3COLUMNS x2ROWS six tiers, same item oriented diagonally tip upperRIGHT and grip bottomLEFT with fixed grip coordinates everycell. Native32x32icons, usable item about26pixels, no text grids ground shadows glow noise blur or gradients. Natural steel and wood across tiers, never paint the entire item a neon rarity color. Tiers1plain iron/leather,2clean steel/bronze rivet,3muted blue grip,4small violet inset/forged guard,5bronze/gold trim and amber inset,6dark iron fittings tiny red stone pale steel edge. Subject six wooden MAGE STAVES. Long dark weathered ashwood shaft, simple forked bronze clasp at upperRIGHT holds a small opaque mineral crystal, never glowing. Small hand-wrap grip in lowerLEFT. Tier crystals earthygreen,cleargray,mutedblue,mutedviolet,amber,deepred; most of item remains dark wood. No huge magical ornamental sphere, no loose disconnected floating crystals. Whole staff coherent, thin shaft2logicalpixels, crystal4pixels."
+  }
+]

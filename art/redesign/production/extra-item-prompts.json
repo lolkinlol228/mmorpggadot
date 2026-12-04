@@ -1,0 +1,10 @@
+[
+  {
+    "key": "coins",
+    "prompt": "Original simple hand-drawn pixel art game currency atlas. Exactly FOUR columns ONE row of four equal square transparent cells. One small stack of 3 coins per cell, left to right copper warm reddish brown, silver pale cool gray, gold warm ochre, platinum pale gray blue. Identical scale 24 logical pixels in 32x32 cell, crisp large pixel clusters, three flat tones per metal, selective dark colored outline, top-left light. Each metal recognizable from material and simple stamped rim. No currency text letters numbers labels grid shadow glow backdrop or gradients. True transparent alpha background."
+  },
+  {
+    "key": "tools",
+    "prompt": "Original hand-drawn practical RPG gathering tool sprite atlas, EXACTLY SIX columns FOUR rows equal square transparent cells. Columns always woodcutting AXE, mining PICKAXE, small skinning KNIFE, fishing ROD, harvesting SICKLE, blacksmith HAMMER. Four material tiers rows: basic weathered wood and stone/iron; forged iron with brown leather; pale silver steel on dark oak haft; matte cobalt-blue steel on dense reddish ironwood. Not weapons for fighting; workshop tools. Native20x20 logical pixel cells, full object16pixels, large crisp pixel clusters,3flat tones per material, colored dark selective outline, overhead game icon view. Tool handles point lowerLEFT and business end upperRIGHT, all grips at same point near lower left. Each entire tool isolated with generous margin, fishing rod no huge length or loose lines, clear curved sickle. True transparent alpha, no text grid labels floor backdrop glow shadows blur noise gradients. Tiny bronze rivets only, natural materials. Distinct four tiers, no neon."
+  }
+]

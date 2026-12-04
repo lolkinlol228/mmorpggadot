@@ -3,6 +3,7 @@ extends Node
 ## Все шансы собраны здесь — крути их, чтобы настроить "радость от дропа".
 
 const Gifts := preload("res://scripts/gifts.gd")
+const DrawnIcons := preload("res://scripts/drawn_icons.gd")
 
 const MAX_INV := 24
 const MAX_BANK := 48
@@ -266,6 +267,9 @@ func icon(it: Dictionary) -> AtlasTexture:
 			if s[i] > 0:
 				return coin_icon(i)
 		return coin_icon(3)
+	var drawn := DrawnIcons.get_icon(str(it.base))
+	if drawn != null:
+		return drawn
 	var row := WEAPON_ROWS.find(art_base(it.base))
 	if row >= 0:
 		var key := "w%d_%d" % [row, int(it.rarity)]

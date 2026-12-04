@@ -1,7 +1,7 @@
 extends RefCounted
 ## Инструменты добычи. У героя пять своих инструментов (tools.axe/pick/knife/rod/sickle, тир 1–3)
 ## и износ у каждого свой (tools.wear_<инструмент>): сломанный нож не мешает рубить и косить. Тир 2 выковывается у Горна и открывает редкие источники.
-## Спрайты — assets/custom/tools.png (tools/art/tools_art.py): столбец = COLUMN, строка = тир - 1.
+## Спрайты — assets/custom/tools.png (art/redesign/production): столбец = COLUMN, строка = тир - 1.
 
 const SHEET := preload("res://assets/custom/tools.png")
 const CELL := 20
@@ -71,11 +71,11 @@ static func forge_cost(p: Dictionary, tool: String) -> Dictionary:
 	return {}
 
 
-## Иконка инструмента (тир 1 — простой, 2 — выкованный).
+## У каждого из четырёх тиров собственный материал и рисунок.
 static func icon(tool: String, t: int) -> AtlasTexture:
 	var a := AtlasTexture.new()
 	a.atlas = SHEET
-	a.region = Rect2(COLUMN.get(tool, 0) * CELL, (clampi(t, 1, 2) - 1) * CELL, CELL, CELL)
+	a.region = Rect2(COLUMN.get(tool, 0) * CELL, (clampi(t, 1, MAX_TIER) - 1) * CELL, CELL, CELL)
 	return a
 
 
