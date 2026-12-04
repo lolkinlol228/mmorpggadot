@@ -4,12 +4,18 @@ const KINDS := ["laundry", "scarecrow", "planter", "planter2"]
 const COLUMNS := 6
 const ROWS := 4
 const FRAMES := COLUMNS * ROWS
+const ScarecrowArt := preload("res://art/production/scarecrow_art.gd")
 
 func _initialize() -> void:
 	if not OS.get_cmdline_user_args().has("--autotest"):
 		quit(1)
 		return
 	for kind: String in KINDS:
+		if kind == "scarecrow":
+			if not ScarecrowArt.export_frames():
+				quit(1)
+				return
+			continue
 		var source := "res://art/production/source/" + ("planter" if kind == "planter2" else kind) + "-gust.png"
 		if not FileAccess.file_exists(source) or not _export(kind,source):
 			quit(1)
@@ -26,7 +32,6 @@ func _moving(kind: String, point: Vector2i, old_size: Vector2i, extra: int) -> b
 	var uv := Vector2(point-Vector2i(0,extra))/Vector2(old_size)
 	match kind:
 		"laundry": return uv.x > 0.20 and uv.x < 0.80 and uv.y > 0.30 and uv.y < 0.86
-		"scarecrow": return point.y >= 15 and point.y < 36
 		_: return uv.y < 0.57
 
 func _export(kind: String, path: String) -> bool:
