@@ -12,7 +12,7 @@ func _initialize():
 	for i in 6:
 		var sprite:=Parts.fit(original[i],Vector2i(26,36))
 		Parts.blit(expected,sprite,Vector2((i%3)*48+(48-sprite.get_width())/2.0,(i/3)*48+38-sprite.get_height()))
-	var regions: Array[Rect2i]=[Rect2i(21,11,2,2),Rect2i(25,11,2,2),Rect2i(123,10,2,2),Rect2i(22,60,2,2),Rect2i(26,60,2,2),Rect2i(125,58,2,2)]
+	var regions: Array[Rect2i]=[Rect2i(21,11,2,2),Rect2i(25,11,2,2),Rect2i(122,10,2,2),Rect2i(22,60,2,2),Rect2i(26,60,2,2),Rect2i(123,58,3,2)]
 	var changed:=0
 	for y in 96:
 		for x in 144:
@@ -29,13 +29,32 @@ func _initialize():
 				printerr("Вне глаз ",Vector2i(x,y)," ",before," -> ",after)
 				quit(1)
 				return
-	assert(changed>0 and changed<=24)
-	var review:=Image.create(96,96,false,Image.FORMAT_RGBA8)
+	assert(changed>0 and changed<=25)
+	# Зрачки лежат внутри непрозрачной части лица и читаются без полупрозрачного края.
+	for point in [Vector2i(22,11),Vector2i(26,11),Vector2i(123,10),Vector2i(23,60),Vector2i(27,60),Vector2i(124,58)]:
+		for dy in 2:
+			var color:=image.get_pixelv(point+Vector2i(0,dy))
+			if color.a<0.95 or color.get_luminance()>0.2:
+				printerr("Пропал зрачок ",point+Vector2i(0,dy)," ",color)
+				quit(1)
+				return
+	var review:=Image.create(192,96,false,Image.FORMAT_RGBA8)
 	review.fill(Color("#30473b"))
+	for sex in 2:
+		for direction in 4:
+			var cell: int=[0,2,2,1][direction]+sex*3
+			var frame:=image.get_region(Rect2i((cell%3)*48,(cell/3)*48,48,48))
+			if direction==2: frame.flip_x()
+			review.blend_rect(frame,Rect2i(0,0,48,48),Vector2i(direction*48,sex*48))
+	review.resize(1152,576,Image.INTERPOLATE_NEAREST)
+	review.save_png("res://art/redesign/rethink/review/grounded-eyes.png")
+	review.save_png("res://art/redesign/rethink/review/grounded-eyes-v2.png")
+	var detail:=Image.create(32,24,false,Image.FORMAT_RGBA8)
+	detail.fill(Color("#30473b"))
 	for i in 4:
 		var cell: int=[0,2,3,5][i]
-		review.blend_rect(image,Rect2i((cell%3)*48,(cell/3)*48,48,48),Vector2i((i%2)*48,(i/2)*48))
-	review.resize(576,576,Image.INTERPOLATE_NEAREST)
-	review.save_png("res://art/redesign/rethink/review/grounded-eyes.png")
+		detail.blend_rect(image,Rect2i((cell%3)*48+16,(cell/3)*48+6,16,12),Vector2i((i%2)*16,(i/2)*12))
+	detail.resize(512,384,Image.INTERPOLATE_NEAREST)
+	detail.save_png("res://art/redesign/rethink/review/grounded-eye-detail-v2.png")
 	print("OK: глаза варианта B — ",changed," пикселей, силуэт/броня/волосы/спина не изменены")
 	quit()
