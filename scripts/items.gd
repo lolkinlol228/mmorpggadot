@@ -267,7 +267,7 @@ func icon(it: Dictionary) -> AtlasTexture:
 			if s[i] > 0:
 				return coin_icon(i)
 		return coin_icon(3)
-	var drawn := DrawnIcons.get_icon(str(it.base))
+	var drawn := DrawnIcons.get_icon(str(it.base), int(it.get("rarity", 0)))
 	if drawn != null:
 		return drawn
 	var row := WEAPON_ROWS.find(art_base(it.base))

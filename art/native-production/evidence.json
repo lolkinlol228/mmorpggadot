@@ -199,5 +199,17 @@
       "All protected face and uncovered body pixels unchanged across 756 equipped cells",
       "Three actual Godot town captures, each showing all 42 frames without SCRIPT ERROR"
     ]
+  },
+  {
+    "part": "Native footwear and live inventory icons",
+    "status": "six footwear material variants verified; inventory icons installed; new body baker integration pending",
+    "source": "art/native-production/boots.json",
+    "checks": [
+      "1512 cells preserve alpha silhouette, soles and all non-footwear pixels",
+      "Twelve exact Aseprite footwear roundtrips plus exact icon roundtrip",
+      "test_native_boots passes six imported live icons, cache switching and fallback",
+      "test_art passes 4462 compatibility checks",
+      "Six actual-town 42-frame captures and live inventory screenshot without SCRIPT ERROR"
+    ]
   }
 ]

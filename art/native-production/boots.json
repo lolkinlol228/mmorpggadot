@@ -1,0 +1,54 @@
+{
+  "cell": 64,
+  "frames": 42,
+  "rarities": [
+    {
+      "name": "common",
+      "near": ["503b2d", "78573b", "a17a50"],
+      "far": ["382d26", "554232", "745a41"],
+      "trim": ["735d44", "a1885c"],
+      "detail": "plain"
+    },
+    {
+      "name": "uncommon",
+      "near": ["44382d", "6b5b41", "97815a"],
+      "far": ["302d27", "4d4937", "716a4b"],
+      "trim": ["6d7354", "9a9c6e"],
+      "detail": "stitch"
+    },
+    {
+      "name": "rare",
+      "near": ["3a3330", "625347", "91785b"],
+      "far": ["29292a", "48433d", "6c6050"],
+      "trim": ["647b87", "9aadb2"],
+      "detail": "buckle"
+    },
+    {
+      "name": "epic",
+      "near": ["383039", "594854", "846776"],
+      "far": ["29262e", "413641", "64515d"],
+      "trim": ["716383", "a08bb0"],
+      "detail": "buckle"
+    },
+    {
+      "name": "legendary",
+      "near": ["3e332d", "68513b", "96704b"],
+      "far": ["2d2925", "4b3e30", "70593e"],
+      "trim": ["9a7a44", "ccb474"],
+      "detail": "buckle"
+    },
+    {
+      "name": "mythic",
+      "near": ["302e32", "4f4850", "786979"],
+      "far": ["25252a", "3a363f", "5c505f"],
+      "trim": ["a18453", "d7bf83"],
+      "detail": "buckle"
+    }
+  ],
+  "icon_origin": [
+    2,
+    2
+  ],
+  "icon_rows": ["......oooooo..............", ".....otsssstoo............", "....otssSSsstto...........", "....otSSTTSStto...........", "....otTTBBTTtto...........", "...ootTBBBBTtto...........", "..otdotTBBBBTto...........", ".otddotTBBBBTto...........", ".otDDotTBBLBTto...........", ".otDDotTBBLBTto...........", ".otDDotTBBBBTto...........", ".otDDotTBBBBTto...........", ".otDDotTBBBBTto...........", ".otDDotTBBBBTto...........", ".otDDotTBBBBTto...........", ".otDDotTBBBBTto...........", ".otDDotTBBBBTtoo..........", ".otDDotTBBBBTtTtoo........", ".otDDotTBBBBTTBBTtoo......", ".otDDotTBBBBBBBBBBTto.....", ".otDDotTBBBBBLLBBBBTto....", ".otDDotTBBBBBLLLBBBBTto...", ".otDDootTBBBBBBBBBBBTto...", ".otDDdtootTTBBBBBBTTto....", "..otdddtoootTTTTTTtto.....", "...oooooo..ottttttto......", "............ooooooo......."],
+  "note": "Existing independently drawn boot poses retain their complete silhouette and sole registration. Material palettes and tiny shin details vary by existing rarity, not geometry."
+}
