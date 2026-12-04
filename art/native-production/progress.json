@@ -319,6 +319,6 @@
     "scripts/gather_tools.gd",
     "scripts/work_anim.gd"
   ],
-  "current_next": "Finish the five existing beard styles/colors, then race-specific native head/body anatomy and skin palettes. Human three-tone skin, all 15 hair IDs/five colors, nine eye colors and human-based templates for twelve mark IDs have source evidence; race adaptation/headwear compatibility and live baker are still pending. Continue native gear rarities, remaining weapons/tools, enemies/items and actual runtime/coop verification.",
+  "current_next": "Proceed to race-specific native head/body anatomy and skin palettes, then fit existing hairstyles, beards/marks and headwear to those heads while preserving look restrictions. Human source foundation now includes three skin tones, 15 hair IDs/five colors, nine eye colors, twelve mark templates and five beard templates. Live baker, gear rarities, remaining weapons/tools, enemies/items and runtime/coop verification remain open.",
   "completed_evidence_file": "art/native-production/evidence.json"
 }

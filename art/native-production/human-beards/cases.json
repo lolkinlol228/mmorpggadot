@@ -1,0 +1,152 @@
+[
+	{
+		"color": "brown",
+		"id": "none-brown",
+		"style": "none"
+	},
+	{
+		"color": "brown",
+		"id": "full-brown",
+		"style": "full"
+	},
+	{
+		"color": "brown",
+		"id": "moustache-brown",
+		"style": "moustache"
+	},
+	{
+		"color": "brown",
+		"id": "stubble-brown",
+		"style": "stubble"
+	},
+	{
+		"color": "brown",
+		"id": "goatee-brown",
+		"style": "goatee"
+	},
+	{
+		"color": "brown",
+		"id": "braided-brown",
+		"style": "braided"
+	},
+	{
+		"color": "black",
+		"id": "none-black",
+		"style": "none"
+	},
+	{
+		"color": "black",
+		"id": "full-black",
+		"style": "full"
+	},
+	{
+		"color": "black",
+		"id": "moustache-black",
+		"style": "moustache"
+	},
+	{
+		"color": "black",
+		"id": "stubble-black",
+		"style": "stubble"
+	},
+	{
+		"color": "black",
+		"id": "goatee-black",
+		"style": "goatee"
+	},
+	{
+		"color": "black",
+		"id": "braided-black",
+		"style": "braided"
+	},
+	{
+		"color": "blond",
+		"id": "none-blond",
+		"style": "none"
+	},
+	{
+		"color": "blond",
+		"id": "full-blond",
+		"style": "full"
+	},
+	{
+		"color": "blond",
+		"id": "moustache-blond",
+		"style": "moustache"
+	},
+	{
+		"color": "blond",
+		"id": "stubble-blond",
+		"style": "stubble"
+	},
+	{
+		"color": "blond",
+		"id": "goatee-blond",
+		"style": "goatee"
+	},
+	{
+		"color": "blond",
+		"id": "braided-blond",
+		"style": "braided"
+	},
+	{
+		"color": "red",
+		"id": "none-red",
+		"style": "none"
+	},
+	{
+		"color": "red",
+		"id": "full-red",
+		"style": "full"
+	},
+	{
+		"color": "red",
+		"id": "moustache-red",
+		"style": "moustache"
+	},
+	{
+		"color": "red",
+		"id": "stubble-red",
+		"style": "stubble"
+	},
+	{
+		"color": "red",
+		"id": "goatee-red",
+		"style": "goatee"
+	},
+	{
+		"color": "red",
+		"id": "braided-red",
+		"style": "braided"
+	},
+	{
+		"color": "white",
+		"id": "none-white",
+		"style": "none"
+	},
+	{
+		"color": "white",
+		"id": "full-white",
+		"style": "full"
+	},
+	{
+		"color": "white",
+		"id": "moustache-white",
+		"style": "moustache"
+	},
+	{
+		"color": "white",
+		"id": "stubble-white",
+		"style": "stubble"
+	},
+	{
+		"color": "white",
+		"id": "goatee-white",
+		"style": "goatee"
+	},
+	{
+		"color": "white",
+		"id": "braided-white",
+		"style": "braided"
+	}
+]

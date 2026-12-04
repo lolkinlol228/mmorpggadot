@@ -1,0 +1,91 @@
+{
+  "styles": {
+    "full": {
+      "down": {
+        "origin": [
+          19,
+          13
+        ],
+        "rows": [".od....do.", ".dmm..mmdo", ".dmLmmLmdo", "..dmLLmdo.", "..dmmmdo..", "...dmdo...", "....o....."]
+      },
+      "up": null,
+      "right": {
+        "origin": [
+          23,
+          12
+        ],
+        "rows": ["..od....", "..dmmdo.", "..dmLmdo", "...dLmdo", "...dmLdo", "...dmdo.", "....do..", "....o..."]
+      }
+    },
+    "moustache": {
+      "down": {
+        "origin": [
+          20,
+          13
+        ],
+        "rows": ["odm..mdo", ".oo..oo."]
+      },
+      "up": null,
+      "right": {
+        "origin": [
+          26,
+          13
+        ],
+        "rows": [".oddo", "odmdo", ".ooo."]
+      }
+    },
+    "stubble": {
+      "down": {
+        "origin": [
+          20,
+          13
+        ],
+        "rows": ["d.....d.", ".d.ddd.."]
+      },
+      "up": null,
+      "right": {
+        "origin": [
+          25,
+          12
+        ],
+        "rows": ["d.d..", ".ddd."]
+      }
+    },
+    "goatee": {
+      "down": {
+        "origin": [
+          21,
+          14
+        ],
+        "rows": ["..dd..", ".dmLdo", "..dmdo", "...do.", "...o.."]
+      },
+      "up": null,
+      "right": {
+        "origin": [
+          26,
+          14
+        ],
+        "rows": [".dd.", ".mdo", ".Ldo", "..do", "..o."]
+      }
+    },
+    "braided": {
+      "down": {
+        "origin": [
+          19,
+          13
+        ],
+        "rows": [".od....do.", ".dmm..mmdo", ".dmLmmLmdo", "..dmLLmdo.", "...dLmdo..", "....dLmdo.", "...dLmdo..", "....dLmdo.", "....otto..", ".....oo..."]
+      },
+      "up": null,
+      "right": {
+        "origin": [
+          23,
+          12
+        ],
+        "rows": ["..od....", "..dmmdo.", "..dmLmdo", "...dLmdo", "....dLdo", "...dLmdo", "....dLdo", "....otto", ".....oo."]
+      }
+    }
+  },
+  "palette_source": "hairstyles.json",
+  "note": "Five existing beard IDs, male human foundation only. Braided is a dwarf option in existing metadata; race-specific fitting pending. No female beard option is introduced."
+}

@@ -262,5 +262,17 @@
       "Two exact Aseprite roundtrips; 5292 full pose cells preserve silhouette and unrelated pixels",
       "21 cases rendered across all 42 poses in six actual-town views, 168 key screenshots, no SCRIPT ERROR/ERROR"
     ]
+  },
+  {
+    "part": "Five existing native beard styles and shared hair colors",
+    "status": "male human-foundation templates and review verified; race fitting and live customization pending",
+    "source": "art/native-production/beards.json",
+    "checks": [
+      "Five existing IDs/five shared hair colors, matching hair and beard coloring",
+      "Five exact Aseprite roundtrips; 3150 bearded cells preserve unrelated pixels and original eyes/brows",
+      "Original none-brown exact; existing female/human braided restrictions unchanged",
+      "Independent connectivity scan of 3780 cells including none, no detached fragments over three pixels",
+      "Thirty actual-town cases, 42 poses in three views each, 240 screenshots, no SCRIPT ERROR/ERROR"
+    ]
   }
 ]
