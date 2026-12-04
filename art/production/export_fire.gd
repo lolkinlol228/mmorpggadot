@@ -26,7 +26,6 @@ func _initialize() -> void:
 	var flames: Array[Image] = []
 	var bounds: Array[Rect2i] = []
 	var height := 1
-	var common := Rect2i()
 	for i in COUNT:
 		var flame := atlas.get_region(Rect2i(Vector2i((i%GRID.x)*size.x,(i/GRID.x)*size.y),size))
 		for y in size.y:
@@ -48,23 +47,35 @@ func _initialize() -> void:
 			quit(1)
 			return
 		height = maxi(height,rect.size.y)
-		common = rect if i == 0 else common.merge(rect)
 		flames.append(flame)
 		bounds.append(rect)
 	var sheet := Image.create(base.get_width()*COUNT,base.get_height(),false,Image.FORMAT_RGBA8)
 	var distinct := {}
+	var hot_core: Image
+	var minimum_area := 1000000
 	for i in COUNT:
 		var frame := base.duplicate() as Image
-		var region := Rect2i(common.position.x,bounds[i].position.y,common.size.x,bounds[i].size.y)
-		var flame := flames[i].get_region(region)
-		var scale := minf(15.0/height,18.0/common.size.x)
-		flame.resize(maxi(1,roundi(flame.get_width()*scale)),maxi(1,roundi(flame.get_height()*scale)),Image.INTERPOLATE_NEAREST)
+		var flame := flames[i].get_region(bounds[i])
+		# Исходник менял силу огня от маленькой вспышки до большого пламени.
+		# Костёр уже разгорелся: сохраняем полную ширину и высоту на всём цикле.
+		var target_height := 15 if bounds[i].size.y > height*0.8 else 14
+		flame.resize(12,target_height,Image.INTERPOLATE_NEAREST)
 		var at := Vector2i((base.get_width()-flame.get_width())/2,18-flame.get_height())
 		frame.blend_rect(flame,Rect2i(Vector2i.ZERO,flame.get_size()),at)
+		if i == 0:
+			hot_core = frame.get_region(Rect2i(12,15,6,3))
+		# Раскалённое основание не пропадает, пока языки меняют форму.
+		frame.blend_rect(hot_core,Rect2i(0,0,6,3),Vector2i(12,15))
+		var area := 0
+		for y in flame.get_height():
+			for x in flame.get_width():
+				if flame.get_pixel(x,y).a > 0.5:
+					area += 1
+		minimum_area = mini(minimum_area,area)
 		distinct[hash(frame.get_data())] = true
 		sheet.blit_rect(frame,Rect2i(Vector2i.ZERO,frame.get_size()),Vector2i(i*base.get_width(),0))
 		if i < 2:
 			frame.save_png("res://assets/custom/props/campfire%d.png" % i)
 	var result := sheet.save_png("res://assets/custom/props/campfire_anim.png")
-	print("[art] Огонь · 60 кадров, уникальных рисунков: ",distinct.size(),", камни и поленья неподвижны")
+	print("[art] Постоянный огонь · 60 кадров, уникальных: ",distinct.size(),", высота 14–15, минимум площади: ",minimum_area,", основание не гаснет")
 	quit(int(result != OK))
