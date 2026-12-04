@@ -1,0 +1,193 @@
+{
+  "canvas": [
+    64,
+    64
+  ],
+  "hair_spans": {
+    "male": {
+      "down": [
+        [10, 25, 38],
+        [11, 25, 38],
+        [12, 25, 38],
+        [13, 25, 38],
+        [14, 25, 38],
+        [15, 25, 38],
+        [16, 25, 38],
+        [17, 25, 33],
+        [17, 35, 37],
+        [18, 26, 29],
+        [18, 31, 32],
+        [18, 36, 37],
+        [19, 27, 28],
+        [19, 36, 36],
+        [20, 27, 27]
+      ],
+      "up": [
+        [10, 25, 38],
+        [11, 25, 38],
+        [12, 25, 38],
+        [13, 25, 38],
+        [14, 25, 38],
+        [15, 25, 38],
+        [16, 25, 38],
+        [17, 25, 38],
+        [18, 25, 38],
+        [19, 27, 36],
+        [20, 27, 36],
+        [21, 27, 29],
+        [21, 35, 36]
+      ],
+      "right": [
+        [10, 25, 38],
+        [11, 25, 38],
+        [12, 25, 38],
+        [13, 25, 38],
+        [14, 25, 38],
+        [15, 25, 38],
+        [16, 25, 35],
+        [17, 25, 34],
+        [18, 26, 30],
+        [18, 32, 33],
+        [19, 26, 29],
+        [20, 27, 29],
+        [21, 28, 30]
+      ]
+    },
+    "female": {
+      "down": [
+        [10, 25, 38],
+        [11, 25, 38],
+        [12, 25, 38],
+        [13, 25, 38],
+        [14, 25, 38],
+        [15, 25, 38],
+        [16, 25, 38],
+        [17, 26, 33],
+        [17, 36, 38],
+        [18, 26, 32],
+        [18, 37, 38],
+        [19, 26, 30],
+        [19, 37, 37],
+        [20, 27, 28],
+        [21, 28, 28]
+      ],
+      "up": [
+        [10, 25, 38],
+        [11, 25, 38],
+        [12, 25, 38],
+        [13, 25, 38],
+        [14, 25, 38],
+        [15, 25, 38],
+        [16, 25, 38],
+        [17, 25, 38],
+        [18, 25, 38],
+        [19, 26, 36],
+        [20, 27, 36],
+        [21, 28, 30],
+        [21, 34, 35]
+      ],
+      "right": [
+        [10, 25, 38],
+        [11, 25, 38],
+        [12, 25, 38],
+        [13, 25, 38],
+        [14, 25, 38],
+        [15, 25, 35],
+        [16, 25, 35],
+        [17, 25, 35],
+        [18, 25, 34],
+        [19, 25, 31],
+        [19, 33, 33],
+        [20, 25, 31],
+        [21, 25, 32],
+        [22, 25, 28],
+        [23, 25, 28],
+        [24, 25, 28]
+      ]
+    }
+  },
+  "eye_spans": {
+    "male": {
+      "down": [
+        [19, 29, 30],
+        [19, 33, 35],
+        [20, 29, 30],
+        [20, 33, 34]
+      ],
+      "up": [],
+      "right": [
+        [17, 36, 36],
+        [18, 36, 36],
+        [19, 36, 36]
+      ]
+    },
+    "female": {
+      "down": [
+        [20, 30, 31],
+        [20, 34, 35],
+        [21, 30, 31],
+        [21, 34, 35]
+      ],
+      "up": [],
+      "right": [
+        [18, 36, 36],
+        [19, 36, 36]
+      ]
+    }
+  },
+  "scalp": {
+    "male": {
+      "down": {
+        "origin": [
+          19,
+          4
+        ],
+        "rows": ["..........", "..oSSSSo..", ".oSHHHHSo.", ".sSHHHHSSo", ".sSSHHHSSo", ".sSSHHHSSo", ".sSSHHHSSo", ".sSSHHHSSo", ".sSSHHSSso", "..sSHHSso.", "...ssss..."]
+      },
+      "up": {
+        "origin": [
+          19,
+          4
+        ],
+        "rows": ["..........", "..osSSso..", ".osSHHSso.", ".sSSHHSSso", ".sSSHHSSso", ".sSSHHSSso", ".sSSHHSSso", ".sSSHHSSso", ".sSSSSSSso", "..sSSSSso.", "...ssss..."]
+      },
+      "right": {
+        "origin": [
+          19,
+          4
+        ],
+        "rows": ["...........", "..oSSSSo...", ".oSHHHHSo..", ".sSHHHHSSo.", ".sSSHHHSSso", ".sSSHHHSSso", ".sSSHHHSSso", ".sSSHHSSsso", ".sSSHHSSso.", "..sSHHSso..", "...ssss...."]
+      }
+    },
+    "female": {
+      "down": {
+        "origin": [
+          19,
+          4
+        ],
+        "rows": ["..........", "..oSSSSo..", ".oSHHHHSo.", ".sSHHHHSSo", ".sSSHHHSSo", ".sSSHHHSSo", ".sSSHHHSSo", ".sSSHHHSSo", ".sSSHHSSso", "..sSHHSso.", "...ssss..."]
+      },
+      "up": {
+        "origin": [
+          19,
+          4
+        ],
+        "rows": ["..........", "..osSSso..", ".osSHHSso.", ".sSSHHSSso", ".sSSHHSSso", ".sSSHHSSso", ".sSSHHSSso", ".sSSHHSSso", ".sSSSSSSso", "..sSSSSso.", "...ssss..."]
+      },
+      "right": {
+        "origin": [
+          19,
+          4
+        ],
+        "rows": ["...........", "..oSSSSo...", ".oSHHHHSo..", ".sSHHHHSSo.", ".sSSHHHSSso", ".sSSHHHSSso", ".sSSHHHSSso", ".sSSHHSSsso", ".sSSHHSSso.", "...SHHSso..", "....sss...."]
+      }
+    }
+  },
+  "palette": {
+    "o": "704936",
+    "s": "bf8e72",
+    "S": "e4b192",
+    "H": "f3c6a6"
+  },
+  "note": "Manual semantic separation of the accepted reference. Hidden scalp is a new native grid. Literal priority composition preserves reference RGBA; ordinary alpha blending would alter the original 253-alpha pixels."
+}

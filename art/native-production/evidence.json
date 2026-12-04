@@ -211,5 +211,16 @@
       "test_art passes 4462 compatibility checks",
       "Six actual-town 42-frame captures and live inventory screenshot without SCRIPT ERROR"
     ]
+  },
+  {
+    "part": "Accepted head separated for appearance customization",
+    "status": "reference layers and hidden scalp source verified; hairstyle/race/color variants and runtime pending",
+    "source": "art/native-production/head-layers.json",
+    "checks": [
+      "Manual hair/eye spans; 867 accepted reference pixels reconstruct literally",
+      "Exact default Aseprite roundtrip",
+      "504 full pose cells; all default cells match master, original eyes/brows unchanged when hair disabled",
+      "Two full 42-frame actual-town captures without SCRIPT ERROR"
+    ]
   }
 ]

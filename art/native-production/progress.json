@@ -319,6 +319,6 @@
     "scripts/gather_tools.gd",
     "scripts/work_anim.gd"
   ],
-  "current_next": "Continue clothing/gear separation, face/hair customization and race variants on the native 42-frame baseline. Prepare complete native gear assets and authored weapon/tool grips before replacing the live baker; preserve all existing look options, item IDs and network states. Material partition and starter tunic sources are ready; full runtime integration remains open.",
+  "current_next": "Author remaining existing hairstyle and color variants using the newly separated head foundation; preserve original eye/brow features. Then complete skin/race/headwear compatibility, clothing rarity variants and native weapons/tools, and integrate the complete 64px baker with actual movement/combat/network states. Do not treat isolated source previews as runtime completion.",
   "completed_evidence_file": "art/native-production/evidence.json"
 }
