@@ -1,0 +1,4 @@
+{
+  "prompt": "Use case: background-extraction. Edit target is the supplied six-character pixel-art turnaround atlas. Remove every white/gray background pixel and all ground/contact shadows, output TRUE TRANSPARENT ALPHA outside the six complete characters. Keep the characters, colors, exact silhouettes, pixel artwork, positions and six-cell3columns2rows layout unchanged. No white squares or backdrop in output. No extra text or border. This is an atlas of game sprites intended to overlay a game map.",
+  "path": "C:\\Users\\isi08\\.codex\\generated_images\\01a21af1-a400-7b72-979b-7d01e00d8cd4\\exec-341ba6fc-0532-47bc-bda6-964861c5e73a.png"
+}
