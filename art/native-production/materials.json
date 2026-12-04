@@ -1,0 +1,53 @@
+{
+  "cell": 64,
+  "frames": 42,
+  "rows": 3,
+  "pivot": [
+    32,
+    46
+  ],
+  "parts": [
+    "off_arm",
+    "far_leg",
+    "torso",
+    "near_leg",
+    "main_arm",
+    "head"
+  ],
+  "skin": [
+    "bf8e72",
+    "e4b192",
+    "f3c6a6",
+    "986d55",
+    "bd9071",
+    "d7aa85"
+  ],
+  "trousers": [
+    "33363a",
+    "515356",
+    "272d32",
+    "3c4448"
+  ],
+  "boots": [
+    "563d2d",
+    "7b573b",
+    "a37b53",
+    "3e322c",
+    "594633",
+    "796248"
+  ],
+  "outlines": [
+    "29272a",
+    "25272b"
+  ],
+  "groups": [
+    "body",
+    "hands",
+    "trousers",
+    "boots",
+    "belt",
+    "head"
+  ],
+  "head_policy": "Preserve accepted source literally; hair/face separation pending",
+  "torso_policy": "Fixed reference: warm neck at y<27 is skin; y>=32 is belt. Native torso uses explicit leather palette below neck."
+}

@@ -1,0 +1,23 @@
+{
+	"cell": 64,
+	"frames": 42,
+	"groups": [
+		"body",
+		"hands",
+		"trousers",
+		"boots",
+		"belt",
+		"head"
+	],
+	"layer_files": 24,
+	"parts": [
+		"off_arm",
+		"far_leg",
+		"torso",
+		"near_leg",
+		"main_arm",
+		"head"
+	],
+	"pixel_count": 123491,
+	"runtime_installed": false
+}

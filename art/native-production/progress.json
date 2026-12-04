@@ -319,6 +319,6 @@
     "scripts/gather_tools.gd",
     "scripts/work_anim.gd"
   ],
-  "current_next": "Create material-separated human body and equipment layers from the complete native master; integrate 64px cells and authored hand anchors with customization and tools preserved. Continue race/appearance variants, enemies and items. WorkAnim currently selects chop for most kinds: replace with matching native style at integration, not gameplay changes.",
+  "current_next": "Continue clothing/gear separation, face/hair customization and race variants on the native 42-frame baseline. Prepare complete native gear assets and authored weapon/tool grips before replacing the live baker; preserve all existing look options, item IDs and network states. Material partition and starter tunic sources are ready; full runtime integration remains open.",
   "completed_evidence_file": "art/native-production/evidence.json"
 }

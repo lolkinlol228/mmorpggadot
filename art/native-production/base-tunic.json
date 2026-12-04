@@ -1,0 +1,79 @@
+{
+  "palette": {
+    "o": "292d30",
+    "c": "35434a",
+    "C": "495e65",
+    "h": "687b7d",
+    "b": "543f31",
+    "B": "77563c",
+    "l": "a18055",
+    "n": "b98b6d"
+  },
+  "poses": {
+    "down": [
+      {
+        "origin": [
+          20,
+          15
+        ],
+        "rows": ["..onnno..", ".chcCcho.", "ochCCCcho", "ocChCCcoo", "ocChCCcco", "ocCchCCco", "ocCcCCCco", ".cCcCCco.", ".ocCCCco.", ".bBBBBbo.", ".bBlBBbo.", ".cCccCco.", "..ooooo.."]
+      },
+      {
+        "origin": [
+          19,
+          15
+        ],
+        "rows": ["...onnno...", "..chcCchco.", ".chCCChCcho", "ocChCCCccco", "ocCCchCCcco", ".cCCCchCco.", "..cCCccco..", "..ocCCCco..", "..ocCCco...", "..bBBBBbo..", "..bBlBBbo..", "..cCccCco..", "...ooooo..."]
+      }
+    ],
+    "up": [
+      {
+        "origin": [
+          20,
+          15
+        ],
+        "rows": ["..onnno..", ".chhhhco.", "ochCCCcho", "ocCCCCcco", "ocChCCcco", "ocChCCcco", "ocCcCCcco", ".cCCCCco.", ".ocCCCco.", ".bBBBBbo.", ".bBBBBbo.", ".cCccCco.", "..ooooo.."]
+      },
+      {
+        "origin": [
+          19,
+          15
+        ],
+        "rows": ["...onnno...", "..chhhhcco.", ".chCCCCccho", "ocCCChCCCco", "ocCChCCCcco", ".cChCCCcco.", "..cCCccco..", "..ocCCCco..", "..ocCCco...", "..bBBBBbo..", "..bBBBBbo..", "..cCccCco..", "...ooooo..."]
+      }
+    ],
+    "right": [
+      {
+        "origin": [
+          20,
+          15
+        ],
+        "rows": [".onnno..", "ocChhco.", "ocChCCco", "ocChCCco", "ocCCchco", "ocCCcCco", ".cCccCco", ".ocCCco.", ".ocCCco.", ".bBBBBbo", ".bBlBBbo", ".cCccCco", "..ooooo."]
+      },
+      {
+        "origin": [
+          21,
+          15
+        ],
+        "rows": [".onnno...", "ocChhco..", "ocChCCco.", "ocChCCco.", "ocCCchcco", "ocCCcCcco", ".cCccCco.", ".ocCCco..", ".ocCCco..", ".bBBBBbo.", ".bBlBBbo.", ".cCccCco.", "..ooooo.."]
+      }
+    ]
+  },
+  "sleeve_ramp": {
+    "34383d": "35434a",
+    "4f565e": "495e65",
+    "7c8389": "536a70",
+    "9a9da0": "5f7579",
+    "c4c2ba": "687b7d",
+    "50616c": "495e65",
+    "35454f": "35434a",
+    "2c3238": "2c363a",
+    "3a454d": "35434a",
+    "56646c": "3e5056",
+    "748087": "495e65",
+    "969f9f": "536367",
+    "3d4e58": "35434a",
+    "2b3942": "2c363a"
+  },
+  "note": "Native torso drawings; existing authored sleeve silhouettes use an explicit matte cloth palette variant. Not a new unarmoured body anatomy pass."
+}

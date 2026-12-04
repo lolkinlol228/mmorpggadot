@@ -157,5 +157,21 @@
       "Both Aseprite roundtrips and clip timings, RGB max 1/255",
       "All 42 frames in actual Godot town, no SCRIPT ERROR"
     ]
+  },
+  {
+    "part": "Material partition and base clothing",
+    "status": "source and Godot review verified; main customizer integration pending",
+    "source": [
+      "art/native-production/materials.json",
+      "art/native-production/base-tunic.json"
+    ],
+    "output": "art/native-production/human-materials/",
+    "checks": [
+      "123491 original pixels partitioned into 24 layers, exact RGBA reconstruction without overlap",
+      "252 base-clothing cells; original heads unchanged",
+      "42-frame Aseprite roundtrips, zero visible RGB difference",
+      "Independent silhouette connectivity check, no detached fragments over 3 pixels",
+      "All frames rendered in actual town without SCRIPT ERROR"
+    ]
   }
 ]
