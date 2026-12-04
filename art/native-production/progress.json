@@ -319,6 +319,6 @@
     "scripts/gather_tools.gd",
     "scripts/work_anim.gd"
   ],
-  "current_next": "Finish elf down/up walk and run/action/body/equipment phases using native drawings. The elf side walk now has a slim native torso/hips/knees and fixed taller head anchor with shared native armour arms; other elf states and actual movement-speed/cadence integration remain pending. Continue remaining race anatomy, live baker, gear rarities, weapons/tools, enemies/items and coop verification.",
+  "current_next": "Author elf run/action/idle/use/hurt/block body states using native phases. Elf walk sources now cover all three directions/both appearances, but actual speed/cadence, front/up world foot contact and diagonal runtime transitions remain pending. Continue native gear/look variants, other race anatomy, remaining weapons/tools, enemies/items and live/coop verification.",
   "completed_evidence_file": "art/native-production/evidence.json"
 }

@@ -296,5 +296,21 @@
       "Both layered Aseprite roundtrips exact; both GIFs eight frames/800ms",
       "Independent connected-silhouette scan; actual Godot town controlled movement review without SCRIPT ERROR/ERROR"
     ]
+  },
+  {
+    "part": "Native elf walk in all three views",
+    "status": "source and review verified for both appearances; remaining states/looks/gear/runtime pending",
+    "source": [
+      "art/native-production/elf-walk-down.json",
+      "art/native-production/elf-walk-up.json",
+      "art/native-production/elf-walk-right.json"
+    ],
+    "checks": [
+      "48 cells, eight unique phases per view/appearance, 4-5px thighs and a ground-contact foot",
+      "Faces and view-specific boots preserved; previous side cycle exactly unchanged",
+      "Both layered Aseprite roundtrips exact; both GIFs eight frames/800ms",
+      "Independent connected-silhouette scan; six-view actual Godot town review without SCRIPT ERROR/ERROR",
+      "Front/up world-motion foot locking and live controller cadence explicitly not verified yet"
+    ]
   }
 ]
