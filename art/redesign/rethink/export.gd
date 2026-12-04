@@ -1,6 +1,7 @@
 extends SceneTree
 const Parts=preload("res://art/redesign/production/atlas_parts.gd")
 const EyeGrid=preload("res://art/redesign/rethink/eye_grid.gd")
+const ProfileHeads=preload("res://art/redesign/rethink/profile_heads.gd")
 func _initialize():
 	if not OS.get_cmdline_user_args().has("--autotest"):
 		quit(1)
@@ -13,7 +14,9 @@ func _initialize():
 		for i in 6:
 			var sprite:=Parts.fit(frames[i],Vector2i(26,36))
 			Parts.blit(sheet,sprite,Vector2((i%3)*48+(48-sprite.get_width())/2.0,(i/3)*48+38-sprite.get_height()))
-		if key=="grounded": EyeGrid.apply(sheet)
+		if key=="grounded":
+			EyeGrid.apply(sheet)
+			ProfileHeads.apply(sheet)
 		sheet.save_png("res://art/redesign/rethink/native/"+key+".png")
 		print("[art] Проба ",key,": 36 px, оба пола и три поворота")
 	quit()
