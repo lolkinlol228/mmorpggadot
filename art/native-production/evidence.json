@@ -237,5 +237,16 @@
       "3780 brown-hair full pose cells connected after fixing old shoulder-cutout fragments",
       "15 final Godot town captures, each rendering all 42 frames in six views, no SCRIPT ERROR; logs retained"
     ]
+  },
+  {
+    "part": "Human light/mid/dark skin layers",
+    "status": "three human tone sources and Godot review verified; live customization and other race anatomy pending",
+    "source": "art/native-production/human-skin-tones.json",
+    "checks": [
+      "756 cells; light variant exact; original silhouette, eyes/brows and profile eye white preserved",
+      "Clothing and all pixels outside body skin masks unchanged",
+      "Six Aseprite roundtrips and 42 clip timings; max RGB difference 1/255",
+      "Three final actual-town 42-frame captures in six views, no SCRIPT ERROR/ERROR; logs and validation JSON retained"
+    ]
   }
 ]

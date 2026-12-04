@@ -1,0 +1,92 @@
+{
+  "tones": {
+    "light": {
+      "preserve_reference": true
+    },
+    "mid": {
+      "ramp": [
+        "3e2b28",
+        "664332",
+        "8e5d42",
+        "b47c55",
+        "cf9a6c",
+        "e1b487"
+      ]
+    },
+    "dark": {
+      "ramp": [
+        "261f24",
+        "3c2d2a",
+        "533a2f",
+        "704b38",
+        "8b6248",
+        "a27c57"
+      ]
+    }
+  },
+  "luma_thresholds": [
+    35,
+    80,
+    125,
+    165,
+    195
+  ],
+  "neutral_face_spans": {
+    "male": {
+      "down": [
+        [
+          22,
+          25,
+          28
+        ],
+        [
+          22,
+          37,
+          38
+        ]
+      ],
+      "right": [
+        [
+          22,
+          29,
+          30
+        ],
+        [
+          19,
+          35,
+          35
+        ]
+      ]
+    },
+    "female": {
+      "down": [
+        [
+          22,
+          26,
+          28
+        ],
+        [
+          22,
+          36,
+          38
+        ]
+      ],
+      "right": [
+        [
+          22,
+          31,
+          31
+        ]
+      ]
+    }
+  },
+  "arm_skin_colors": [
+    "bf8e72",
+    "e4b192",
+    "f3c6a6",
+    "986d55",
+    "bd9071",
+    "d7aa85"
+  ],
+  "note": "Human light/mid/dark only. Preserve geometry, original alpha, hair, eye/brow clusters, the pale profile sclera pixel and clothing. Other races need independent anatomy."
+}

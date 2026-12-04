@@ -1,0 +1,23 @@
+[
+  {
+    "tone": "light",
+    "frames": 42,
+    "views": 6,
+    "script_errors": 0,
+    "all_saved_frames_present": true
+  },
+  {
+    "tone": "mid",
+    "frames": 42,
+    "views": 6,
+    "script_errors": 0,
+    "all_saved_frames_present": true
+  },
+  {
+    "tone": "dark",
+    "frames": 42,
+    "views": 6,
+    "script_errors": 0,
+    "all_saved_frames_present": true
+  }
+]
