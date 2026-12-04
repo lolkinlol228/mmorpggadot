@@ -1,0 +1,31 @@
+{
+	"arms": "shared native human walk armour arms, in place",
+	"cell": 64,
+	"direction": "right",
+	"frame_ms": [
+		100.0,
+		100.0,
+		100.0,
+		100.0,
+		100.0,
+		100.0,
+		100.0,
+		100.0
+	],
+	"frames": 8,
+	"head_origin": [
+		0.0,
+		-1.0
+	],
+	"pivot": [
+		32,
+		46
+	],
+	"race": "elf",
+	"rows": [
+		"male",
+		"female"
+	],
+	"runtime_frame_start": 2,
+	"runtime_installed": false
+}

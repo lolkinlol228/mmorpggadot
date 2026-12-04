@@ -285,5 +285,16 @@
       "756 human-reference body fitting cells, unrelated pixels unchanged and connected silhouettes",
       "Three 42-frame actual-town tone previews in six views, 24 screenshots, no SCRIPT ERROR/ERROR"
     ]
+  },
+  {
+    "part": "Native elf right walk body baseline",
+    "status": "eight native leg keys/new torso verified for both appearances; shared native human arms, other directions/states and runtime pending",
+    "source": "art/native-production/elf-walk-right.json",
+    "checks": [
+      "16 unique-view pose cells; 4-5px thighs; original face fixed at one higher race anchor",
+      "Ground contact and native heel roll, accepted stride; controlled 14px/cycle toe drift <=1px including loop seam",
+      "Both layered Aseprite roundtrips exact; both GIFs eight frames/800ms",
+      "Independent connected-silhouette scan; actual Godot town controlled movement review without SCRIPT ERROR/ERROR"
+    ]
   }
 ]

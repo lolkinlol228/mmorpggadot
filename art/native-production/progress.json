@@ -319,6 +319,6 @@
     "scripts/gather_tools.gd",
     "scripts/work_anim.gd"
   ],
-  "current_next": "Continue actual race anatomy/body phases and remaining race heads; elf native ears/head fitting now has evidence on the human foundation, but slim/tall elf body and race-specific equipment/headwear are still pending. Preserve all look restrictions. Live baker, gear rarities, remaining weapons/tools, enemies/items and runtime/coop verification remain open.",
+  "current_next": "Finish elf down/up walk and run/action/body/equipment phases using native drawings. The elf side walk now has a slim native torso/hips/knees and fixed taller head anchor with shared native armour arms; other elf states and actual movement-speed/cadence integration remain pending. Continue remaining race anatomy, live baker, gear rarities, weapons/tools, enemies/items and coop verification.",
   "completed_evidence_file": "art/native-production/evidence.json"
 }
