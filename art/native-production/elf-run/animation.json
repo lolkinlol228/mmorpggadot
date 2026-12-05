@@ -1,0 +1,34 @@
+{
+	"arms": "shared native direction-specific human run armour arms in place",
+	"cell": 64,
+	"frame_ms": [
+		60,
+		60,
+		60,
+		60,
+		60,
+		60,
+		60,
+		60
+	],
+	"frames": 8,
+	"head_origin": [
+		0,
+		-1
+	],
+	"pivot": [
+		32,
+		46
+	],
+	"race": "elf",
+	"rows": [
+		"male-down",
+		"male-up",
+		"male-right",
+		"female-down",
+		"female-up",
+		"female-right"
+	],
+	"runtime_frame_start": 10,
+	"runtime_installed": false
+}

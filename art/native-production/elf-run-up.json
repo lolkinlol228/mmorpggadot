@@ -1,0 +1,161 @@
+{
+  "race": "elf",
+  "direction": "up",
+  "canvas": [64, 64],
+  "pivot": [32, 46],
+  "head_origin": [0, -1],
+  "frame_ms": [60, 60, 60, 60, 60, 60, 60, 60],
+  "runtime_frame_start": 10,
+  "palette": {
+    "o": "29272a",
+    "p": "33363a",
+    "P": "515356",
+    "T": "563d2d",
+    "B": "7b573b",
+    "L": "f3c6a6",
+    "t": "352a24",
+    "s": "34383d",
+    "S": "4f565e",
+    "A": "7c8389",
+    "M": "9a9da0",
+    "H": "c4c2ba",
+    "C": "50616c",
+    "c": "35454f",
+    "F": "bf8e72",
+    "f": "e4b192",
+    "K": "a37b53",
+    "q": "25272b",
+    "u": "272d32",
+    "v": "3c4448",
+    "d": "3e322c",
+    "D": "594633",
+    "E": "796248",
+    "j": "2c3238",
+    "k": "3a454d",
+    "a": "56646c",
+    "m": "748087",
+    "h": "969f9f",
+    "g": "3d4e58",
+    "z": "2b3942",
+    "r": "986d55",
+    "b": "bd9071",
+    "l": "d7aa85",
+    "G": "ab9d78"
+  },
+  "phases": [
+    {
+      "near_leg": {
+        "origin": [18, 25],
+        "rows": [".opPo..", ".pPpPo.", ".pPpo..", ".pPpo..", ".opPo..", ".opPo..", ".oTTTo.", ".TKBTo.", ".TKBTo.", ".TKBTo.", ".TBBTo.", "oTBBTo.", ".oooo.."]
+      },
+      "far_leg": {
+        "origin": [25, 25],
+        "rows": [".quvq..", ".uvuvq.", ".uvuq..", ".uvuq..", ".uvuq..", ".quvq..", ".qdddq.", ".qdEdq.", ".qdDdq.", "qdDDdq.", ".qqqq..", ".......", "......."]
+      },
+      "torso": {
+        "origin": [20, 14],
+        "rows": ["..Fffo...", ".sHHHHso.", ".sMAMMMso", ".sAASAMso", ".sAASAMso", ".sAASAMso", ".sAASAMso", "..sASAMso", "..sCCccso", "..tBBBBto", "..tBBBBto", "..oTTTToo", "..opPpPoo", "...oooo.."]
+      }
+    },
+    {
+      "near_leg": {
+        "origin": [18, 25],
+        "rows": [".opPo..", ".pPpPo.", ".opPpo.", "..pPpo.", "..pPpo.", "..opPo.", "..oTTTo", "..TKBTo", ".oTBTo.", ".oTBTo.", ".oTBTo.", "oTBBTo.", ".oooo.."]
+      },
+      "far_leg": {
+        "origin": [25, 25],
+        "rows": [".quvq..", ".uvuvq.", ".quvuq.", "..uvuq.", "..uvuq.", "..quvq.", "..qdddq", ".qdEDdq", "qdDDdq.", ".qqqq..", ".......", ".......", "......."]
+      },
+      "torso": {
+        "origin": [20, 14],
+        "rows": ["..Fffo...", ".sHHHHso.", ".sMAMMMso", ".sAASAMso", ".sAASAMso", ".sAASAMso", ".sAASAMso", "..sASAMso", "..sCCccso", "..tBBBBto", "..tBBBBto", "..opPPPoo", "..opPPPoo", "...oooo.."]
+      }
+    },
+    {
+      "near_leg": {
+        "origin": [18, 25],
+        "rows": [".opPo..", ".pPpPo.", ".pPpo..", ".pPpo..", ".pPpo..", ".opPo..", ".oTTTo.", ".oTKTo.", ".oTBTo.", ".oTBTo.", "..oTTo.", "..oTTo.", "..ooo.."]
+      },
+      "far_leg": {
+        "origin": [25, 25],
+        "rows": [".quvq..", ".uvuvq.", ".uvuq..", ".uvuq..", ".uvuq..", ".quvq..", "qdddddq", "qdEDddq", "qdDDdq.", ".qqqq..", ".......", ".......", "......."]
+      },
+      "torso": {
+        "origin": [20, 14],
+        "rows": ["..Fffo...", ".sHHHHso.", ".sMAMMMso", ".sAASAMso", ".sAASAMso", ".sAASAMso", ".sAASAMso", "..sASAMso", "..sCCccso", "..tBBBBto", "..tBBBBto", "..oTTTToo", "..opPpPoo", "...oooo.."]
+      }
+    },
+    {
+      "near_leg": {
+        "origin": [18, 25],
+        "rows": [".opPo..", ".pPpPo.", ".pPpo..", ".opPpo.", "..pPpo.", "..opPo.", ".oTTTTo", "oTKBTTo", "oTBBTo.", ".oooo..", ".......", ".......", "......."]
+      },
+      "far_leg": {
+        "origin": [25, 25],
+        "rows": [".quvq..", ".uvuvq.", ".uvuq..", ".uvuq..", ".uvuq..", ".quvq..", ".qdddq.", ".dEDdq.", ".dEDdq.", ".dEDdq.", "qdDDdq.", ".qqqq..", "......."]
+      },
+      "torso": {
+        "origin": [20, 14],
+        "rows": ["..Fffo...", ".sHHHHso.", ".sMAMMMso", ".sAASAMso", ".sAASAMso", ".sAASAMso", ".sAASAMso", "..sASAMso", "..sCCccso", "..tBBBBto", "..tBBKBto", "..opPPPoo", "..opPpPoo", "...oooo.."]
+      }
+    },
+    {
+      "near_leg": {
+        "origin": [18, 25],
+        "rows": [".opPo..", ".pPpPo.", ".pPpo..", ".pPpo..", ".pPpo..", ".opPo..", ".oTTTo.", ".oTKTo.", ".oTBTo.", "oTBBTo.", ".oooo..", ".......", "......."]
+      },
+      "far_leg": {
+        "origin": [25, 25],
+        "rows": [".quvq..", ".uvuvq.", ".uvuq..", ".uvuq..", ".quvq..", ".quvq..", ".qdddq.", ".dEDdq.", ".dEDdq.", ".dEDdq.", ".dDDdq.", "qdDDdq.", ".qqqq.."]
+      },
+      "torso": {
+        "origin": [20, 14],
+        "rows": ["..Fffo...", ".sHHHHso.", ".sMAMMMso", ".sAASAMso", ".sAASAMso", ".sAASAMso", ".sAASAMso", "..sASAMso", "..sCCccso", "..tBBBBto", "..tBBBBto", "..oTTTToo", "..opPpPoo", "...oooo.."]
+      }
+    },
+    {
+      "near_leg": {
+        "origin": [18, 25],
+        "rows": [".opPo..", ".pPpPo.", ".pPpo..", ".opPpo.", "..pPpo.", "..opPo.", "..oTTTo", ".oTKBTo", "oTBBTo.", ".oooo..", ".......", ".......", "......."]
+      },
+      "far_leg": {
+        "origin": [25, 25],
+        "rows": [".quvq..", ".uvuvq.", ".quvuq.", "..uvuq.", "..uvuq.", "..quvq.", "..qdddq", "..dEDdq", ".qdDdq.", ".qdDdq.", ".qdDdq.", "qdDDdq.", ".qqqq.."]
+      },
+      "torso": {
+        "origin": [20, 14],
+        "rows": ["..Fffo...", ".sHHHHso.", ".sMAMMMso", ".sAASAMso", ".sAASAMso", ".sAASAMso", ".sAASAMso", "..sASAMso", "..sCCccso", "..tBBBBto", "..tBBBBto", "..opPPPoo", "..opPPPoo", "...oooo.."]
+      }
+    },
+    {
+      "near_leg": {
+        "origin": [18, 25],
+        "rows": [".opPo..", ".pPpPo.", ".pPpo..", ".pPpo..", ".pPpo..", ".opPo..", "oTTTTTo", "oTKBTTo", "oTBBTo.", ".oooo..", ".......", ".......", "......."]
+      },
+      "far_leg": {
+        "origin": [25, 25],
+        "rows": [".quvq..", ".uvuvq.", ".uvuq..", ".uvuq..", ".uvuq..", ".quvq..", ".qdddq.", ".qdEdq.", ".qdDdq.", ".qdDdq.", "..qddq.", "..qddq.", "..qqq.."]
+      },
+      "torso": {
+        "origin": [20, 14],
+        "rows": ["..Fffo...", ".sHHHHso.", ".sMAMMMso", ".sAASAMso", ".sAASAMso", ".sAASAMso", ".sAASAMso", "..sASAMso", "..sCCccso", "..tBBBBto", "..tBBBBto", "..oTTTToo", "..opPpPoo", "...oooo.."]
+      }
+    },
+    {
+      "near_leg": {
+        "origin": [18, 25],
+        "rows": [".opPo..", ".pPpPo.", ".pPpo..", ".pPpo..", ".pPpo..", ".opPo..", ".oTTTo.", ".TKBTo.", ".TKBTo.", ".TKBTo.", "oTBBTo.", ".oooo..", "......."]
+      },
+      "far_leg": {
+        "origin": [25, 25],
+        "rows": [".quvq..", ".uvuvq.", ".uvuq..", ".quvuq.", "..uvuq.", "..quvq.", ".qddddq", "qdEDddq", "qdDDdq.", ".qqqq..", ".......", ".......", "......."]
+      },
+      "torso": {
+        "origin": [20, 14],
+        "rows": ["..Fffo...", ".sHHHHso.", ".sMAMMMso", ".sAASAMso", ".sAASAMso", ".sAASAMso", ".sAASAMso", "..sASAMso", "..sCCccso", "..tBBBBto", "..tBBKBto", "..opPPPoo", "..opPpPoo", "...oooo.."]
+      }
+    }
+  ],
+  "flight_phases": [3, 7],
+  "construction": "Native hip/knee grids, taller/slimmer torso; existing independently drawn run boots retain landing/push-off/flight coordinates. Native human run arm drawings are shared in place. No limb raster shifts, rotations or tweening."
+}

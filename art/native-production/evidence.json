@@ -312,5 +312,21 @@
       "Independent connected-silhouette scan; six-view actual Godot town review without SCRIPT ERROR/ERROR",
       "Front/up world-motion foot locking and live controller cadence explicitly not verified yet"
     ]
+  },
+  {
+    "part": "Native elf run, free and sword carry",
+    "status": "source/pose review verified; remaining states, customization, controller and coop pending",
+    "source": [
+      "art/native-production/elf-run-down.json",
+      "art/native-production/elf-run-up.json",
+      "art/native-production/elf-run-right.json"
+    ],
+    "checks": [
+      "96 cells, 4-5px thighs, original face, unchanged boot coordinates, two airborne phases",
+      "Controlled side stance toe stays fixed at 48px/cycle keyframes",
+      "Four exact layered Aseprite roundtrips; four GIFs eight frames/480ms",
+      "96 body-only connected silhouettes; two actual-town reviews without SCRIPT ERROR/ERROR",
+      "Full movement cadence, front/up world contact and network behavior not yet verified"
+    ]
   }
 ]

@@ -1,0 +1,10 @@
+{
+  "cells": 96,
+  "modes": [
+    "free",
+    "armed-body without weapon"
+  ],
+  "method": "independent Pillow four-connected silhouette scan, alpha>=128",
+  "maximum_allowed_detached_pixels": 3,
+  "failures": []
+}

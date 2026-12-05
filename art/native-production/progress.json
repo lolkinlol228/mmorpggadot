@@ -319,6 +319,6 @@
     "scripts/gather_tools.gd",
     "scripts/work_anim.gd"
   ],
-  "current_next": "Author elf run/action/idle/use/hurt/block body states using native phases. Elf walk sources now cover all three directions/both appearances, but actual speed/cadence, front/up world foot contact and diagonal runtime transitions remain pending. Continue native gear/look variants, other race anatomy, remaining weapons/tools, enemies/items and live/coop verification.",
+  "current_next": "Finish elf attack/idle/use/hurt/block states and native material/gear variants, then assemble its complete 42-frame baseline. Elf walk and run sources now cover all three views/both appearances, with a native sword-carry run preview. Actual speed/cadence, front/up world foot contact, diagonal/coop runtime transitions and live baker remain pending. Continue other races, remaining weapons/tools and enemies/items.",
   "completed_evidence_file": "art/native-production/evidence.json"
 }
