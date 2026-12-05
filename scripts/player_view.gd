@@ -222,7 +222,7 @@ func _frame_col() -> int:
 		return WorkAnim.frame(self)
 	if swing_t > 0.0:
 		var progress := 1.0 - swing_t / swing_len
-		return STYLES[style][0] + (NativePose.attack(style, progress) if NativePose.authored(sheet) else mini(5, int(progress * 6.0)))
+		return STYLES[style][0] + (NativePose.attack(style, progress, str(look.get("race","human"))) if NativePose.authored(sheet) else mini(5, int(progress * 6.0)))
 	if parry_t > 0.0:
 		return 40 + (NativePose.key_at([120,120], 1.0-parry_t/Rules.PARRY.window) if NativePose.authored(sheet) else 0)
 	if hurt_t > 0.0:

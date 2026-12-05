@@ -17,21 +17,22 @@ func run():
  assert(Pose.portrait_region(legacy)==Rect2(16,9,16,16))
  assert(Pose.portrait_region(atlas)==Rect2(24,17,16,16))
  view.sheet=atlas
+ view.look={"race":"elf"}
  for style in ["slash","chop","stab"]:
   view.equip={"weapon":root.get_node("Items").make({"slash":"sword","chop":"axe","stab":"dagger"}[style],0,"test",false)}
   view.swing(Vector2(1,-1).normalized())
   assert(view.style==style)
   var start=int(view.STYLES[style][0]);var elapsed=0.0
   var duration=0.0
-  for ms in Pose.ATTACKS[style]:duration+=float(ms)
+  for ms in Pose.timings(style,"elf"):duration+=float(ms)
   for f in 6:
-   var middle=(elapsed+float(Pose.ATTACKS[style][f])*0.5)/duration
+   var middle=(elapsed+float(Pose.timings(style,"elf")[f])*0.5)/duration
    view.swing_t=view.swing_len*(1.0-middle)
    assert(view._frame_col()==start+f,"Native strike timing not used by PlayerView")
    var locked=view._swing_row
    view.move_dir=Vector2(-1,1).normalized();view._dir_index()
    assert(view._swing_row==locked,"Movement changed attack row")
-   elapsed+=float(Pose.ATTACKS[style][f])
+   elapsed+=float(Pose.timings(style,"elf")[f])
  for direction in [Vector2(1,-1),Vector2(-1,-1),Vector2(-1,1),Vector2(1,1)]:
   view.move_dir=direction.normalized();view._view_row=0
   assert(view._dir_index()==2)

@@ -83,4 +83,9 @@ func run():
    elapsed+=float(timing[f]);total+=1
  print("[art] PlayerView rendered ",total," authored keys x six elf views in actual Godot town; frame selection asserted")
  print("[art] QA injects reviewed sheets; production customization/equipment baker is still pending")
+ root.get_node("Net").leave()
+ actors.clear();sheets.clear()
+ game.queue_free()
+ await process_frame
+ await create_timer(0.15).timeout
  quit()

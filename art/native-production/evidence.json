@@ -367,5 +367,16 @@
       "One-option-at-a-time matrix plus mixed case, not all 4800 combinations",
       "No helmets, cloth outfits, rarity variants or held-weapon fitting included in this appearance pass"
     ]
+  },
+  {
+    "part": "Elf slash windmill correction",
+    "scope": "elf native source and reviewed controller path only; human slash and production equipment baker still pending",
+    "checks": [
+      "All three views confined to a 90-degree sector, one forward cut then recovery",
+      "Explicit arm grids, new brace folds, skin grip and unclipped sword; fixed head and boots",
+      "240ms total retained, elf-only authored timing profile",
+      "Aseprite exact roundtrips; 5544 appearance cells and four-neighbour connectivity",
+      "Actual PlayerView: base/mixed captures all 42 keys x six views; clean capture teardown"
+    ]
   }
 ]

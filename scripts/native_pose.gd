@@ -17,9 +17,11 @@ static func key_at(durations: Array,progress: float)->int:
   elapsed+=float(durations[f])
   if at<elapsed:return f
  return durations.size()-1
-static func attack(style: String,progress: float)->int:
+static func timings(style: String,race: String="human")->Array:
+ return [20,80,20,40,40,40] if style=="slash" and race=="elf" else ATTACKS.get(style,ATTACKS.stab)
+static func attack(style: String,progress: float,race: String="human")->int:
  # Existing ranged actions use the authored thrust body until their own sheets are ready.
- return key_at(ATTACKS.get(style,ATTACKS.stab),progress)
+ return key_at(timings(style,race),progress)
 static func body_rect(cell: int)->Rect2:
  return Rect2(-cell/2.0,-cell/2.0-14.0,cell,cell)
 static func portrait_region(sheet: Texture2D)->Rect2:

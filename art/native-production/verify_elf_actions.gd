@@ -22,6 +22,14 @@ func _initialize():
     for f in clip[2]:
      var index=clip[1]+f
      var cell=master.get_region(Rect2i(index*64,direction*64,64,64))
+     if clip[0]=="slash":
+      var angles={"up_left":-135,"up":-90,"up_right":-45,"right":0,"down_right":45}
+      var arc=[]
+      for phase in elf.phases:
+       assert(angles.has(phase.weapon),"Sword left its authored cut sector")
+       arc.append(angles[phase.weapon])
+      assert(arc.max()-arc.min()<=90,"Sword makes a windmill arc")
+      assert(arc[1]<arc[2] and arc[2]<arc[3],"Strike must sweep once, then recover")
      var duration=elf.get("frame_ms",elf.get("duration_ms",[]))[f]
      assert(metadata.frames[index].duration==duration)
      for y in 64:

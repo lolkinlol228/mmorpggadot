@@ -14,12 +14,12 @@
     -1
   ],
   "frame_ms": [
-    50,
-    40,
     20,
-    30,
+    80,
+    20,
     40,
-    60
+    40,
+    40
   ],
   "palette": {
     "o": "29272a",
@@ -59,156 +59,6 @@
   },
   "phases": [
     {
-      "name": "windup",
-      "near_leg": {
-        "origin": [
-          18,
-          25
-        ],
-        "rows": [".opPo..", ".opPo..", ".pPPo..", ".pPPo..", ".pPPo..", ".opPo..", ".oTTTo.", ".TKBTo.", ".TKBTo.", ".TKBTo.", ".TBBTo.", "oTBBTo.", ".oooo.."]
-      },
-      "far_leg": {
-        "origin": [
-          25,
-          25
-        ],
-        "rows": [".quvq..", ".quvq..", ".uvvq..", ".uvvq..", ".uvvq..", ".quvq..", ".qdddq.", ".dEDdq.", ".dEDdq.", ".dEDdq.", ".dDDdq.", "qdDDdq.", ".qqqq.."]
-      },
-      "torso": {
-        "origin": [
-          20,
-          14
-        ],
-        "rows": ["..Fffo...", ".sHHHHso.", ".sMAAMMso", ".sMAAMMso", ".sSAAMMso", ".sSAAMMso", ".sSAAAMso", "..sSAAMso", "..sCCccso", "..tBBBBto", "..tBKBtto", "..oTTTToo", "..opPPPoo", "...oooo.."]
-      },
-      "arms_from": "human-slash/layers/",
-      "grip": [
-        36,
-        20
-      ],
-      "weapon": "up_right"
-    },
-    {
-      "name": "raised windup",
-      "near_leg": {
-        "origin": [
-          18,
-          25
-        ],
-        "rows": [".opPo..", ".opPo..", ".pPPo..", ".pPPo..", ".pPPPo.", "..pPPo.", "..oTTTo", "..TKBTo", "..TKBTo", ".oTBTo.", ".oTBTo.", "oTBBTo.", ".oooo.."]
-      },
-      "far_leg": {
-        "origin": [
-          25,
-          25
-        ],
-        "rows": [".quvq..", ".quvq..", ".uvvq..", ".uvvq..", ".uvvq..", ".quvq..", ".qdddq.", ".dEDdq.", ".dEDdq.", ".dEDdq.", ".dDDdq.", "qdDDdq.", ".qqqq.."]
-      },
-      "torso": {
-        "origin": [
-          20,
-          14
-        ],
-        "rows": ["..Fffo...", ".sHHHHso.", ".sMAAMMso", ".sMAAMMso", ".sSAAMMso", ".sSAAMMso", ".sSAAAMso", "..sSAAMso", "..sCCccso", "..tBBBBto", "..tBKBtto", "..oTTTToo", "..opPPPoo", "...oooo.."]
-      },
-      "arms_from": "human-slash/layers/",
-      "grip": [
-        31,
-        17
-      ],
-      "weapon": "up"
-    },
-    {
-      "name": "strike",
-      "near_leg": {
-        "origin": [
-          18,
-          25
-        ],
-        "rows": [".opPo..", ".opPo..", ".pPPo..", ".pPPo..", ".pPPo..", ".opPo..", ".oTTTo.", ".TKBTo.", ".TKBTo.", ".TKBTo.", ".TBBTo.", "oTBBTo.", ".oooo.."]
-      },
-      "far_leg": {
-        "origin": [
-          25,
-          25
-        ],
-        "rows": [".quvq..", ".quvq..", ".uvvq..", ".uvvq..", ".uvvq..", ".quvq..", ".qdddq.", ".dEDdq.", ".dEDdq.", ".dEDdq.", "..qdDq.", "...qDq.", "...qqq."]
-      },
-      "torso": {
-        "origin": [
-          20,
-          14
-        ],
-        "rows": ["..Fffo...", ".sHHHHso.", ".sMAAMMso", ".sMAAMMso", ".sSAAMMso", ".sSAAMso.", ".sSAAAMso", "..sSSAMso", "..sCCccso", "..tBBBBto", "..tBKBtto", "..oTTTToo", "..opPPPoo", "...oooo.."]
-      },
-      "arms_from": "human-slash/layers/",
-      "grip": [
-        27,
-        26
-      ],
-      "weapon": "left"
-    },
-    {
-      "name": "follow-through",
-      "near_leg": {
-        "origin": [
-          18,
-          25
-        ],
-        "rows": [".opPo..", ".opPo..", ".pPPo..", ".pPPo..", ".pPPPo.", "..pPPo.", "..oTTTo", "..TKBTo", "..TKBTo", ".oTBTo.", ".oTBTo.", "oTBBTo.", ".oooo.."]
-      },
-      "far_leg": {
-        "origin": [
-          25,
-          25
-        ],
-        "rows": [".quvq..", ".quvq..", ".uvvq..", ".uvvq..", ".uvvq..", ".quvq..", ".qdddq.", ".dEDdq.", ".dEDdq.", ".dEDdq.", "..qdDq.", "...qDq.", "...qqq."]
-      },
-      "torso": {
-        "origin": [
-          20,
-          14
-        ],
-        "rows": ["..Fffo...", ".sHHHHso.", ".sMAAMMso", ".sMAAMMso", ".sSAAMMso", ".sSAAMso.", ".sSAAAMso", "..sSSAMso", "..sCCccso", "..tBBBBto", "..tBKBtto", "..oTTTToo", "..opPPPoo", "...oooo.."]
-      },
-      "arms_from": "human-slash/layers/",
-      "grip": [
-        22,
-        24
-      ],
-      "weapon": "down_left"
-    },
-    {
-      "name": "recovery",
-      "near_leg": {
-        "origin": [
-          18,
-          25
-        ],
-        "rows": [".opPo..", ".opPo..", ".pPPo..", ".pPPo..", ".pPPPo.", "..pPPo.", "..oTTTo", "..TKBTo", "..TKBTo", ".oTBTo.", ".oTBTo.", "oTBBTo.", ".oooo.."]
-      },
-      "far_leg": {
-        "origin": [
-          25,
-          25
-        ],
-        "rows": [".quvq..", ".quvq..", ".uvvq..", ".uvvq..", ".uvvq..", ".quvq..", ".qdddq.", ".dEDdq.", ".dEDdq.", ".dEDdq.", ".dDDdq.", "qdDDdq.", ".qqqq.."]
-      },
-      "torso": {
-        "origin": [
-          20,
-          14
-        ],
-        "rows": ["..Fffo...", ".sHHHHso.", ".sMAAMMso", ".sMAAMMso", ".sSAAMMso", ".sSAAMMso", ".sSAAAMso", "..sSAAMso", "..sCCccso", "..tBBBBto", "..tBKBtto", "..oTTTToo", "..opPPPoo", "...oooo.."]
-      },
-      "arms_from": "human-slash/layers/",
-      "grip": [
-        26,
-        24
-      ],
-      "weapon": "down_right"
-    },
-    {
       "name": "ready",
       "near_leg": {
         "origin": [
@@ -231,13 +81,241 @@
         ],
         "rows": ["..Fffo...", ".sHHHHso.", ".sMAAMMso", ".sMAAMMso", ".sSAAMMso", ".sSAAMMso", ".sSAAAMso", "..sSAAMso", "..sCCccso", "..tBBBBto", "..tBKBtto", "..oTTTToo", "..opPPPoo", "...oooo.."]
       },
-      "arms_from": "human-slash/layers/",
       "grip": [
         30,
         23
       ],
-      "weapon": "down_right"
+      "weapon": "down_right",
+      "main_arm": {
+        "origin": [
+          27,
+          15
+        ],
+        "rows": [".sHHs..", "sHMAAs.", "sSAMHAs", "ossAMAs", ".sCCco.", ".sCcco.", ".sCcco.", ".sCcco.", ".oFffo.", ".oLffo.", "..fsso.", "...oo.."]
+      },
+      "off_arm": {
+        "origin": [
+          15,
+          15
+        ],
+        "rows": ["..sHHs.", ".sHMAAs", "sHMASSo", "sMAASso", ".sCCco.", ".sCcco.", ".sCcco.", "..oFfo.", "..oLffo", "...fsso", "....oo.", "......."]
+      }
+    },
+    {
+      "name": "windup",
+      "near_leg": {
+        "origin": [
+          18,
+          25
+        ],
+        "rows": [".opPo..", ".opPo..", ".pPPo..", ".pPPo..", ".pPPPo.", "..pPPo.", "..oTTTo", "..TKBTo", "..TKBTo", ".oTBTo.", ".oTBTo.", "oTBBTo.", ".oooo.."]
+      },
+      "far_leg": {
+        "origin": [
+          25,
+          25
+        ],
+        "rows": [".quvq..", ".quvq..", ".uvvq..", ".uvvq..", ".uvvq..", ".quvq..", ".qdddq.", ".dEDdq.", ".dEDdq.", ".dEDdq.", ".dDDdq.", "qdDDdq.", ".qqqq.."]
+      },
+      "torso": {
+        "origin": [
+          20,
+          14
+        ],
+        "rows": ["..Fffo...", ".sHHHHso.", ".sMAAMMso", ".sMAAMMso", ".sSAAMMso", ".sSAAMMso", ".sSAAAMso", "..sSAAMso", "..sCCccso", "..tBBBBto", "..tBKBtto", "..oTTTToo", "..opPPPoo", "...oooo.."]
+      },
+      "grip": [
+        36,
+        20
+      ],
+      "weapon": "up_right",
+      "main_arm": {
+        "origin": [
+          27,
+          15
+        ],
+        "rows": [".sHHs.......", "sHMAAso.....", ".sHMAASso...", "..sAASSCco..", "...sCcoFffo.", "....sCcoLffo", ".......fsso.", "........oo.."]
+      },
+      "off_arm": {
+        "origin": [
+          15,
+          15
+        ],
+        "rows": ["..sHHs.", ".sHMAAs", "sHMASSo", "sMAASso", ".sCCco.", ".sCcco.", ".sCcco.", ".sCcso.", ".oFffo.", "..Lffo.", "..fsso.", "...oo.."]
+      }
+    },
+    {
+      "name": "cut",
+      "near_leg": {
+        "origin": [
+          18,
+          25
+        ],
+        "rows": [".opPo..", ".opPo..", ".pPPo..", ".pPPo..", ".pPPo..", ".opPo..", ".oTTTo.", ".TKBTo.", ".TKBTo.", ".TKBTo.", ".TBBTo.", "oTBBTo.", ".oooo.."]
+      },
+      "far_leg": {
+        "origin": [
+          25,
+          25
+        ],
+        "rows": [".quvq..", ".quvq..", ".uvvq..", ".uvvq..", ".uvvq..", ".quvq..", ".qdddq.", ".dEDdq.", ".dEDdq.", ".dEDdq.", "..qdDq.", "...qDq.", "...qqq."]
+      },
+      "torso": {
+        "origin": [
+          20,
+          14
+        ],
+        "rows": ["..Fffo...", ".sHHHHso.", ".sMAMMso.", ".sAAMMso.", ".sSAAMMso", ".sSSAMMso", "..sSAAMso", "..sSSAMso", "..sCCccso", "..tBBBBto", "..tBKBtto", "..oTTTToo", "..opPPPoo", "...oooo.."]
+      },
+      "grip": [
+        26,
+        24
+      ],
+      "weapon": "right",
+      "main_arm": {
+        "origin": [
+          24,
+          15
+        ],
+        "rows": ["....sHHs..", "...sHMAAso", "...sHMAASo", "...sMAASso", "...sCCccso", "..sCccso..", ".sCCcso...", "sCcco.....", "oFffo.....", "oLffo.....", ".fsso.....", "..oo......"]
+      },
+      "off_arm": {
+        "origin": [
+          15,
+          15
+        ],
+        "rows": ["..sHHs.", ".sHMAAs", "sHMASSo", "sMAASso", ".sCCco.", ".sCcco.", ".sCcco.", ".sCcso.", ".oFffo.", "..Lffo.", "..fsso.", "...oo.."]
+      }
+    },
+    {
+      "name": "follow-through",
+      "near_leg": {
+        "origin": [
+          18,
+          25
+        ],
+        "rows": [".opPo..", ".opPo..", ".pPPo..", ".pPPo..", ".pPPPo.", "..pPPo.", "..oTTTo", "..TKBTo", "..TKBTo", ".oTBTo.", ".oTBTo.", "oTBBTo.", ".oooo.."]
+      },
+      "far_leg": {
+        "origin": [
+          25,
+          25
+        ],
+        "rows": [".quvq..", ".quvq..", ".uvvq..", ".uvvq..", ".uvvq..", ".quvq..", ".qdddq.", ".dEDdq.", ".dEDdq.", ".dEDdq.", "..qdDq.", "...qDq.", "...qqq."]
+      },
+      "torso": {
+        "origin": [
+          20,
+          14
+        ],
+        "rows": ["..Fffo...", ".sHHHHso.", ".sMAMMso.", ".sAAMMso.", ".sSAAMMso", ".sSSAMMso", "..sSAAMso", "..sSSAMso", "..sCCccso", "..tBBBBto", "..tBKBtto", "..oTTTToo", "..opPPPoo", "...oooo.."]
+      },
+      "grip": [
+        22,
+        24
+      ],
+      "weapon": "down_right",
+      "main_arm": {
+        "origin": [
+          20,
+          15
+        ],
+        "rows": ["........sHHs..", ".......sHMAAso", ".......sHMAASo", "......sMAASso.", ".....sCCccso..", "....sCccso....", "...sCCcso.....", "..sCcco.......", "oFffo.........", "oLffo.........", ".fsso.........", "..oo.........."]
+      },
+      "off_arm": {
+        "origin": [
+          15,
+          15
+        ],
+        "rows": ["..sHHs.", ".sHMAAs", "sHMASSo", "sMAASso", ".sCCco.", ".sCcco.", ".sCcco.", ".sCcco.", ".oFffo.", ".oLffo.", "..fsso.", "...oo.."]
+      }
+    },
+    {
+      "name": "return",
+      "near_leg": {
+        "origin": [
+          18,
+          25
+        ],
+        "rows": [".opPo..", ".opPo..", ".pPPo..", ".pPPo..", ".pPPPo.", "..pPPo.", "..oTTTo", "..TKBTo", "..TKBTo", ".oTBTo.", ".oTBTo.", "oTBBTo.", ".oooo.."]
+      },
+      "far_leg": {
+        "origin": [
+          25,
+          25
+        ],
+        "rows": [".quvq..", ".quvq..", ".uvvq..", ".uvvq..", ".uvvq..", ".quvq..", ".qdddq.", ".dEDdq.", ".dEDdq.", ".dEDdq.", ".dDDdq.", "qdDDdq.", ".qqqq.."]
+      },
+      "torso": {
+        "origin": [
+          20,
+          14
+        ],
+        "rows": ["..Fffo...", ".sHHHHso.", ".sMAAMMso", ".sMAAMMso", ".sSAAMMso", ".sSAAMMso", ".sSAAAMso", "..sSAAMso", "..sCCccso", "..tBBBBto", "..tBKBtto", "..oTTTToo", "..opPPPoo", "...oooo.."]
+      },
+      "grip": [
+        26,
+        24
+      ],
+      "weapon": "down_right",
+      "main_arm": {
+        "origin": [
+          24,
+          15
+        ],
+        "rows": ["....sHHs..", "...sHMAAso", "...sHMAASo", "...sMAASso", "...sCCccso", "..sCccso..", ".sCCcso...", "sCcco.....", "oFffo.....", "oLffo.....", ".fsso.....", "..oo......"]
+      },
+      "off_arm": {
+        "origin": [
+          15,
+          15
+        ],
+        "rows": ["..sHHs.", ".sHMAAs", "sHMASSo", "sMAASso", ".sCCco.", ".sCcco.", ".sCcco.", ".sCcso.", ".oFffo.", "..Lffo.", "..fsso.", "...oo.."]
+      }
+    },
+    {
+      "name": "settle",
+      "near_leg": {
+        "origin": [
+          18,
+          25
+        ],
+        "rows": [".opPo..", ".opPo..", ".pPPo..", ".pPPo..", ".pPPo..", ".opPo..", ".oTTTo.", ".TKBTo.", ".TKBTo.", ".TKBTo.", ".TBBTo.", "oTBBTo.", ".oooo.."]
+      },
+      "far_leg": {
+        "origin": [
+          25,
+          25
+        ],
+        "rows": [".quvq..", ".quvq..", ".uvvq..", ".uvvq..", ".uvvq..", ".quvq..", ".qdddq.", ".dEDdq.", ".dEDdq.", ".dEDdq.", ".dDDdq.", "qdDDdq.", ".qqqq.."]
+      },
+      "torso": {
+        "origin": [
+          20,
+          14
+        ],
+        "rows": ["..Fffo...", ".sHHHHso.", ".sMAAMMso", ".sMAAMMso", ".sSAAMMso", ".sSAAMMso", ".sSAAAMso", "..sSAAMso", "..sCCccso", "..tBBBBto", "..tBKBtto", "..oTTTToo", "..opPPPoo", "...oooo.."]
+      },
+      "grip": [
+        30,
+        23
+      ],
+      "weapon": "down_right",
+      "main_arm": {
+        "origin": [
+          27,
+          15
+        ],
+        "rows": [".sHHs..", "sHMAAs.", "sSAMHAs", "ossAMAs", ".sCCco.", ".sCcco.", ".sCcco.", ".sCcco.", ".oFffo.", ".oLffo.", "..fsso.", "...oo.."]
+      },
+      "off_arm": {
+        "origin": [
+          15,
+          15
+        ],
+        "rows": ["..sHHs.", ".sHMAAs", "sHMASSo", "sMAASso", ".sCCco.", ".sCcco.", ".sCcco.", "..oFfo.", "..oLffo", "...fsso", "....oo.", "......."]
+      }
     }
   ],
-  "construction": "Explicit native thigh grids and taller torso. Original native action arm poses and weapon attachments shared in place. Boots retain authored coordinates. Fixed head anchor across the clip; no raster limb transform."
+  "construction": "A single 90-degree cut, then return along the same sector. Explicit arm grids and grip per key; fixed head and original boot coordinates. Shared native sword views are attached rigidly, never rotated from a flat icon."
 }

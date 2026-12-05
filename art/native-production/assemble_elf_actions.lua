@@ -1,5 +1,5 @@
 local root='art/native-production/'
-local clips={{'slash',{50,40,20,30,40,60}},{'chop',{80,70,30,50,50,60}},{'stab',{30,20,20,20,30,40}},{'idle',{500,500}},{'use',{180,180}},{'hurt',{90,110}},{'block',{120,120}}}
+local clips={{'slash',{20,80,20,40,40,40}},{'chop',{80,70,30,50,50,60}},{'stab',{30,20,20,20,30,40}},{'idle',{500,500}},{'use',{180,180}},{'hurt',{90,110}},{'block',{120,120}}}
 for _,clip in ipairs(clips) do
  for sex=0,1 do
   local folder=root..'elf-'..clip[1]..'/'

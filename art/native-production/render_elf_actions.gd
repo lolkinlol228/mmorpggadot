@@ -39,15 +39,35 @@ func _initialize():
     var prefix=ROOT+"human-"+action+"/layers/r%d-f%d-"%[row,f]
     var phase: Dictionary=data.phases[f]
     var parts={"head":head,"torso":grid(phase.torso),"near_leg":grid(phase.near_leg),"far_leg":grid(phase.far_leg)}
-    for part in ["off_arm","main_arm"]:parts[part]=pixels(prefix+part+".png")
+    for part in ["off_arm","main_arm"]:parts[part]=grid(phase[part]) if phase.has(part) else pixels(prefix+part+".png")
     var body=blank()
     for part in PARTS:
      if part!="head":body.blend_rect(parts[part],Rect2i(0,0,64,64),Vector2i.ZERO)
     var armed=body.duplicate()
     if FileAccess.file_exists(prefix+"weapon.png"):
-     for part in ["weapon","fingers"]:
-      parts[part]=pixels(prefix+part+".png")
-      armed.blend_rect(parts[part],Rect2i(0,0,64,64),Vector2i.ZERO)
+     if action=="slash":
+      var spec=JSON.parse_string(FileAccess.get_file_as_string(ROOT+"sword-views.json"))
+      var view: Dictionary=spec.views[phase.weapon]
+      var native=pixels(ROOT+"human-slash/weapons/"+phase.weapon+".png")
+      var weapon=blank()
+      var grip=Vector2i(int(phase.grip[0])+8,int(phase.grip[1])+8)
+      assert(parts.main_arm.get_pixelv(grip).to_html(false) in ["bf8e72","e4b192","f3c6a6"],"Grip outside drawn hand")
+      weapon.blit_rect(native,Rect2i(Vector2i.ZERO,native.get_size()),grip-Vector2i(view.grip[0],view.grip[1]))
+      var source_pixels=0;var held_pixels=0
+      for y in native.get_height():
+       for x in native.get_width():source_pixels+=int(native.get_pixel(x,y).a>0)
+      for y in 64:
+       for x in 64:held_pixels+=int(weapon.get_pixel(x,y).a>0)
+      assert(source_pixels==held_pixels,"Native sword clipped")
+      var fingers=blank()
+      for y in 64:
+       for x in 64:
+        var c=parts.main_arm.get_pixel(x,y)
+        if c.to_html(false) in ["bf8e72","e4b192","f3c6a6"] and c.a>0:fingers.set_pixel(x,y,c)
+      parts.weapon=weapon;parts.fingers=fingers
+     else:
+      for part in ["weapon","fingers"]:parts[part]=pixels(prefix+part+".png")
+     for part in ["weapon","fingers"]:armed.blend_rect(parts[part],Rect2i(0,0,64,64),Vector2i.ZERO)
     stamp(body,head);stamp(armed,head)
     atlas.blit_rect(body,Rect2i(0,0,64,64),Vector2i(f*64,row*64))
     equipped.blit_rect(armed,Rect2i(0,0,64,64),Vector2i(f*64,row*64))

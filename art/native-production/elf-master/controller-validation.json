@@ -9,5 +9,18 @@
     "test_art: 4462 compatibility checks",
     "ordinary host/guest: connected, rare drop and trade; legacy production baker"
   ],
-  "scope_limit": "Reviewed atlas injected by QA; production customization/equipment baker, native network movement and front/back world foot locking not verified"
+  "scope_limit": "Reviewed atlas injected by QA; production customization/equipment baker, native network movement and front/back world foot locking not verified",
+  "elf_slash_revision": {
+    "sector_degrees": 90,
+    "frame_ms": [
+      20,
+      80,
+      20,
+      40,
+      40,
+      40
+    ],
+    "captures_repeated": true,
+    "cleanup": "leave ENet session, release review scene and await frame before exit"
+  }
 }

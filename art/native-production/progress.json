@@ -326,6 +326,7 @@
     "Walking near/far arm labels are not semantic weapon hands: down-view walking grip must be authored/normalised before held-weapon integration. Do not swap layer order blindly: it changes accepted overlap pixels.",
     "Run has separate native armed_main_arm and weapon/fingers layers; do not overlay a sword on free-run hands.",
     "New look bodies are the baseline steel reference, not completed naked/tunic/rarity outfits.",
-    "Do not claim front/back world-space foot locking or native cooperative movement from static pose captures."
+    "Do not claim front/back world-space foot locking or native cooperative movement from static pose captures.",
+    "Elf slash now owns its authored arm grids and 90-degree sector; never overwrite these with the old human slash arms. Human slash correction still pending."
   ]
 }
