@@ -328,5 +328,44 @@
       "96 body-only connected silhouettes; two actual-town reviews without SCRIPT ERROR/ERROR",
       "Full movement cadence, front/up world contact and network behavior not yet verified"
     ]
+  },
+  {
+    "part": "Native elf attacks and complete baseline",
+    "status": "source verified; controller compatibility verified via QA injection, production baker still pending",
+    "source": [
+      "elf-{slash,chop,stab,idle,use,hurt,block}-{down,up,right}.json",
+      "elf-master/male.aseprite",
+      "elf-master/female.aseprite"
+    ],
+    "checks": [
+      "156 new action/state cells, 252 total baseline cells; original head and boot coordinates",
+      "Fourteen action and two master Aseprite exports exact RGBA; nine master tags",
+      "Fourteen GIF previews retain source timing plus a documented review pause",
+      "PlayerView captured all 42 keys in six views in the actual town, no SCRIPT ERROR/ERROR",
+      "test_native_pose: actual controller timing, distance cadence, diagonal attack lock, pivots, portrait crop, legacy path",
+      "test_art: 4462 compatibility checks; ordinary host/guest connected and traded without script errors"
+    ],
+    "limits": [
+      "QA supplies reviewed sheets; char_baker still serves legacy layered assets",
+      "World-space front/back foot locking, native equipment/tools and native coop movement still pending"
+    ]
+  },
+  {
+    "part": "Elf appearance fitting on native body",
+    "status": "source and representative controller review verified; equipment fitting and production baker pending",
+    "source": [
+      "compose_elf_looks.gd",
+      "elf-looks/cases.json"
+    ],
+    "checks": [
+      "22 cases cover each existing elf skin, hairstyle, hair colour, eye and mark ID plus a mixed case",
+      "5544 cells on real elf poses; unchanged reference and head pixels, skin alpha preserved",
+      "Independent four-neighbour silhouette scan: all 5544 connected",
+      "Mixed pale/white-braid/violet-eye/leafmark case captured through PlayerView: all 42 keys x six views, no script errors"
+    ],
+    "limits": [
+      "One-option-at-a-time matrix plus mixed case, not all 4800 combinations",
+      "No helmets, cloth outfits, rarity variants or held-weapon fitting included in this appearance pass"
+    ]
   }
 ]

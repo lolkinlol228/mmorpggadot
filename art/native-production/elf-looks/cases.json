@@ -1,0 +1,227 @@
+{
+	"cases": [
+		{
+			"id": "reference",
+			"look": {
+				"eyes": "green",
+				"hair": "straight",
+				"hair_color": "brown",
+				"marks": "none",
+				"skin": "light"
+			}
+		},
+		{
+			"id": "skin-pale",
+			"look": {
+				"eyes": "green",
+				"hair": "straight",
+				"hair_color": "brown",
+				"marks": "none",
+				"skin": "pale"
+			}
+		},
+		{
+			"id": "skin-mid",
+			"look": {
+				"eyes": "green",
+				"hair": "straight",
+				"hair_color": "brown",
+				"marks": "none",
+				"skin": "mid"
+			}
+		},
+		{
+			"id": "hair-long",
+			"look": {
+				"eyes": "green",
+				"hair": "long",
+				"hair_color": "brown",
+				"marks": "none",
+				"skin": "light"
+			}
+		},
+		{
+			"id": "hair-slick",
+			"look": {
+				"eyes": "green",
+				"hair": "slick",
+				"hair_color": "brown",
+				"marks": "none",
+				"skin": "light"
+			}
+		},
+		{
+			"id": "hair-tail",
+			"look": {
+				"eyes": "green",
+				"hair": "tail",
+				"hair_color": "brown",
+				"marks": "none",
+				"skin": "light"
+			}
+		},
+		{
+			"id": "hair-braid",
+			"look": {
+				"eyes": "green",
+				"hair": "braid",
+				"hair_color": "brown",
+				"marks": "none",
+				"skin": "light"
+			}
+		},
+		{
+			"id": "hair-bun",
+			"look": {
+				"eyes": "green",
+				"hair": "bun",
+				"hair_color": "brown",
+				"marks": "none",
+				"skin": "light"
+			}
+		},
+		{
+			"id": "hair-bob",
+			"look": {
+				"eyes": "green",
+				"hair": "bob",
+				"hair_color": "brown",
+				"marks": "none",
+				"skin": "light"
+			}
+		},
+		{
+			"id": "hair-short",
+			"look": {
+				"eyes": "green",
+				"hair": "short",
+				"hair_color": "brown",
+				"marks": "none",
+				"skin": "light"
+			}
+		},
+		{
+			"id": "hair_color-black",
+			"look": {
+				"eyes": "green",
+				"hair": "straight",
+				"hair_color": "black",
+				"marks": "none",
+				"skin": "light"
+			}
+		},
+		{
+			"id": "hair_color-blond",
+			"look": {
+				"eyes": "green",
+				"hair": "straight",
+				"hair_color": "blond",
+				"marks": "none",
+				"skin": "light"
+			}
+		},
+		{
+			"id": "hair_color-red",
+			"look": {
+				"eyes": "green",
+				"hair": "straight",
+				"hair_color": "red",
+				"marks": "none",
+				"skin": "light"
+			}
+		},
+		{
+			"id": "hair_color-white",
+			"look": {
+				"eyes": "green",
+				"hair": "straight",
+				"hair_color": "white",
+				"marks": "none",
+				"skin": "light"
+			}
+		},
+		{
+			"id": "eyes-blue",
+			"look": {
+				"eyes": "blue",
+				"hair": "straight",
+				"hair_color": "brown",
+				"marks": "none",
+				"skin": "light"
+			}
+		},
+		{
+			"id": "eyes-violet",
+			"look": {
+				"eyes": "violet",
+				"hair": "straight",
+				"hair_color": "brown",
+				"marks": "none",
+				"skin": "light"
+			}
+		},
+		{
+			"id": "eyes-grey",
+			"look": {
+				"eyes": "grey",
+				"hair": "straight",
+				"hair_color": "brown",
+				"marks": "none",
+				"skin": "light"
+			}
+		},
+		{
+			"id": "eyes-amber",
+			"look": {
+				"eyes": "amber",
+				"hair": "straight",
+				"hair_color": "brown",
+				"marks": "none",
+				"skin": "light"
+			}
+		},
+		{
+			"id": "marks-leafmark",
+			"look": {
+				"eyes": "green",
+				"hair": "straight",
+				"hair_color": "brown",
+				"marks": "leafmark",
+				"skin": "light"
+			}
+		},
+		{
+			"id": "marks-freckles",
+			"look": {
+				"eyes": "green",
+				"hair": "straight",
+				"hair_color": "brown",
+				"marks": "freckles",
+				"skin": "light"
+			}
+		},
+		{
+			"id": "marks-scar",
+			"look": {
+				"eyes": "green",
+				"hair": "straight",
+				"hair_color": "brown",
+				"marks": "scar",
+				"skin": "light"
+			}
+		},
+		{
+			"id": "mixed",
+			"look": {
+				"eyes": "violet",
+				"hair": "braid",
+				"hair_color": "white",
+				"marks": "leafmark",
+				"skin": "pale"
+			}
+		}
+	],
+	"cells": 5544,
+	"coverage": "one option at a time plus mixed case, both appearances, three views, all 42 poses; not exhaustive combinations",
+	"runtime_installed": false
+}

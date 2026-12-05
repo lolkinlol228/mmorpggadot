@@ -1,6 +1,6 @@
 {
   "objective": "Complete the agreed RPG sprite/animation redraw using the last accepted side contact pose; preserve scope, no rejected cutout animations or flat weapon batch.",
-  "goal_status": "active",
+  "goal_status": "usageLimited (manual Resume needed for automatic continuations; work continued in chat)",
   "accepted": {
     "base": "art/walk-keyframes/source/approved-base.png",
     "base_sha256": "6714bfccd568b13a63a4d0871f255a7d86c8925f6ee47d0761704db298558607",
@@ -21,8 +21,8 @@
     "art/grounded-animation articulated animation and flat weapon outputs"
   ],
   "remaining": [
-    "Idle, chop/stab, use, hurt and block baseline poses; extend all actions through race/cosmetic/equipment layers",
-    "Race-specific bodies/heads and all existing appearance options",
+    "Baseline human/elf 42-pose sources complete; extend every action through remaining races and equipment layers",
+    "Elf appearance source fitting complete for each existing option ID; remaining race bodies/heads and production customization fitting",
     "Equipment layers and held weapon/action sprites, all current tiers and relic aliases",
     "All existing enemies with hand-drawn action phases, including mine shell/ringer/warden",
     "Remaining existing item icons using the established material/volume treatment",
@@ -320,5 +320,12 @@
     "scripts/work_anim.gd"
   ],
   "current_next": "Finish elf attack/idle/use/hurt/block states and native material/gear variants, then assemble its complete 42-frame baseline. Elf walk and run sources now cover all three views/both appearances, with a native sword-carry run preview. Actual speed/cadence, front/up world foot contact, diagonal/coop runtime transitions and live baker remain pending. Continue other races, remaining weapons/tools and enemies/items.",
-  "completed_evidence_file": "art/native-production/evidence.json"
+  "completed_evidence_file": "art/native-production/evidence.json",
+  "next_integration_notes": [
+    "Main char_baker remains legacy; PlayerView/doll/HUD now accept 64px sheets and QA exercises all 42 keys.",
+    "Walking near/far arm labels are not semantic weapon hands: down-view walking grip must be authored/normalised before held-weapon integration. Do not swap layer order blindly: it changes accepted overlap pixels.",
+    "Run has separate native armed_main_arm and weapon/fingers layers; do not overlay a sword on free-run hands.",
+    "New look bodies are the baseline steel reference, not completed naked/tunic/rarity outfits.",
+    "Do not claim front/back world-space foot locking or native cooperative movement from static pose captures."
+  ]
 }
