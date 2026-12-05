@@ -4,7 +4,7 @@ extends Node2D
 
 const CharBaker := preload("res://scripts/char_baker.gd")
 const ViewDirection := preload("res://scripts/view_direction.gd")
-const C := 48             # клетка листа; ноги на y=38
+const NativePose := preload("res://scripts/native_pose.gd")
 # стиль удара по оружию: первый кадр в листе и длительность
 const STYLES := {"slash": [18, 0.24], "chop": [24, 0.34], "stab": [30, 0.16], "bolt": [30, 0.22], "shot": [30, 0.22]}
 const RUN_SPEED := 150.0   # быстрее — играем анимацию бега
@@ -22,6 +22,7 @@ var role := ""              # должность жителя: видна, то�
 var npc := false             # житель города: без полоски здоровья, имя голубым
 var t := 0.0
 var anim_t := 0.0
+var _native_phase := 0.0
 var moving := false
 var move_dir := Vector2.DOWN
 var _view_row := 0
@@ -201,6 +202,8 @@ func _process(delta: float) -> void:
 	moving = d.length() > 20.0 * delta
 	speed = lerpf(speed, d.length() / maxf(delta, 0.001), minf(1.0, delta * 10.0))
 	if moving:
+		if NativePose.authored(sheet):
+			_native_phase = fmod(_native_phase + d.length() / (48.0 if speed >= 40.0 or dash_t > 0.0 else 14.0), 1.0)
 		move_dir = d.normalized()
 		anim_t += delta * (1.35 if speed > RUN_SPEED else 1.0)
 	if dash_t > 0.0:
@@ -218,13 +221,18 @@ func _frame_col() -> int:
 	if work_kind != "" and swing_t <= 0.0:
 		return WorkAnim.frame(self)
 	if swing_t > 0.0:
-		return STYLES[style][0] + mini(5, int((1.0 - swing_t / swing_len) * 6.0))
+		var progress := 1.0 - swing_t / swing_len
+		return STYLES[style][0] + (NativePose.attack(style, progress) if NativePose.authored(sheet) else mini(5, int(progress * 6.0)))
 	if parry_t > 0.0:
-		return 40                                   # отдельная поза блока
+		return 40 + (NativePose.key_at([120,120], 1.0-parry_t/Rules.PARRY.window) if NativePose.authored(sheet) else 0)
 	if hurt_t > 0.0:
-		return 38 + int(t * 12.0) % 2
+		return 38 + (NativePose.key_at([90,110],1.0-hurt_t/0.22) if NativePose.authored(sheet) else int(t * 12.0) % 2)
 	if use_t > 0.0:
-		return 36 + int(t * 4.0) % 2
+		return 36 + (NativePose.key_at([180,180],1.0-use_t/0.35) if NativePose.authored(sheet) else int(t * 4.0) % 2)
+	if NativePose.authored(sheet):
+		if moving or dash_t > 0.0:
+			return (10 if speed >= 40.0 or dash_t > 0.0 else 2) + mini(7,int(_native_phase*8.0))
+		return int(t * 2.0) % 2
 	if dash_t > 0.0 or (moving and speed > RUN_SPEED):
 		return 10 + int(anim_t * 20.0) % 8
 	if moving:
@@ -243,6 +251,7 @@ func _draw() -> void:
 		draw_rect(Rect2(-1, -10, 2, 8), Color(0.2, 0.2, 0.25))
 		draw_rect(Rect2(-3, -8, 6, 2), Color(0.2, 0.2, 0.25))
 		return
+	var C := NativePose.cell_size(sheet)
 	var best := _best()
 	if not best.is_empty() and (int(best.rarity) >= 4 or best.shiny):
 		var c := Items.color(best)
@@ -257,7 +266,7 @@ func _draw() -> void:
 	for g in trail:                         # шлейф рывка: полупрозрачные силуэты
 		var gp: Vector2 = g[0] - position
 		draw_set_transform(gp, 0, Vector2(-1 if (g[2] == 2 and g[3]) else 1, 1))
-		draw_texture_rect_region(sheet, Rect2(-C / 2.0, -38, C, C), Rect2(g[1] * C, g[2] * C, C, C),
+		draw_texture_rect_region(sheet, NativePose.body_rect(C), Rect2(g[1] * C, g[2] * C, C, C),
 			Color(0.6, 0.8, 1.0, g[4] * 1.6))
 		draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
 	var dir := _dir_index()
@@ -280,7 +289,8 @@ func _draw() -> void:
 			bare.erase("offhand")
 			_sheet_bare = CharBaker.bake(bare, self.look)
 		body = _sheet_bare
-	draw_texture_rect_region(body, Rect2(-C / 2.0, -38, C, C), Rect2(col * C, dir * C, C, C))
+	var body_cell := NativePose.cell_size(body)
+	draw_texture_rect_region(body, NativePose.body_rect(body_cell), Rect2(col * body_cell, dir * body_cell, body_cell, body_cell))
 	draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
 	if swing_t > 0.0:
 		_draw_swing_fx()

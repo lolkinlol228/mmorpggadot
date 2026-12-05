@@ -72,7 +72,7 @@ func _build_portrait() -> void:
 	profile.add_child(book)
 	face = TextureRect.new()
 	face_tex.atlas = CharBaker.bake({})
-	face_tex.region = Rect2(16, 9, 16, 16)
+	face_tex.region = preload("res://scripts/native_pose.gd").portrait_region(face_tex.atlas)
 	face.texture = face_tex
 	face.position = Vector2(4, 4)
 	face.size = Vector2(32, 32)
@@ -347,6 +347,7 @@ func refresh(me: Dictionary) -> void:
 		coin_labels[d].visible = show
 		coin_labels[d].text = str(split[d]) + " "
 	face_tex.atlas = CharBaker.bake(me.equip, me.get("look", {}))
+	face_tex.region = preload("res://scripts/native_pose.gd").portrait_region(face_tex.atlas)
 	death.visible = int(me.hp) <= 0
 	var q: Dictionary = me.get("quests", {})
 	var goal := preload("res://scripts/journey.gd").objective(q)

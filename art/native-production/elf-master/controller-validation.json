@@ -1,0 +1,13 @@
+{
+  "controller": "scripts/player_view.gd",
+  "base_capture_keys": 42,
+  "mixed_capture_keys": 42,
+  "views_per_key": 6,
+  "errors": 0,
+  "tests": [
+    "test_native_pose: actual controller, authored timing, distance cadence, all four diagonals with jitter, attack row lock, hurt/use/block, pivots and portrait crop",
+    "test_art: 4462 compatibility checks",
+    "ordinary host/guest: connected, rare drop and trade; legacy production baker"
+  ],
+  "scope_limit": "Reviewed atlas injected by QA; production customization/equipment baker, native network movement and front/back world foot locking not verified"
+}
