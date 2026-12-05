@@ -1,0 +1,58 @@
+{
+  "slash-male": {
+    "frames": 7,
+    "duration_ms": 740
+  },
+  "slash-female": {
+    "frames": 7,
+    "duration_ms": 740
+  },
+  "chop-male": {
+    "frames": 7,
+    "duration_ms": 840
+  },
+  "chop-female": {
+    "frames": 7,
+    "duration_ms": 840
+  },
+  "stab-male": {
+    "frames": 7,
+    "duration_ms": 660
+  },
+  "stab-female": {
+    "frames": 7,
+    "duration_ms": 660
+  },
+  "idle-male": {
+    "frames": 2,
+    "duration_ms": 1000
+  },
+  "idle-female": {
+    "frames": 2,
+    "duration_ms": 1000
+  },
+  "use-male": {
+    "frames": 3,
+    "duration_ms": 860
+  },
+  "use-female": {
+    "frames": 3,
+    "duration_ms": 860
+  },
+  "hurt-male": {
+    "frames": 3,
+    "duration_ms": 700
+  },
+  "hurt-female": {
+    "frames": 3,
+    "duration_ms": 700
+  },
+  "block-male": {
+    "frames": 3,
+    "duration_ms": 740
+  },
+  "block-female": {
+    "frames": 3,
+    "duration_ms": 740
+  }
+}

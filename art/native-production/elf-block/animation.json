@@ -1,0 +1,13 @@
+{
+	"cell": 64,
+	"frame_ms": [
+		120.0,
+		120.0
+	],
+	"frames": 2,
+	"pivot": [
+		32,
+		46
+	],
+	"runtime_installed": false
+}
