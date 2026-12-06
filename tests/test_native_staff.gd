@@ -37,6 +37,6 @@ func run():
      assert(view._frame_col()==30+f)
      view.move_dir=-direction;view._dir_index();assert(view._swing_row==locked)
    view.queue_free()
-  assert(Pose.cell_size(Baker.bake({"weapon":items.make("soul_lantern",2,"test",false)},{"race":race}))==48,"Unfinished named relic replaced by the basic staff")
- print("OK: eight native staff views/Aseprite RGBA, six live rarity icons with preserved wood; human/elf both appearances, bolt six pointing phases/all directions, fixed 220ms, locked direction and exact ready return; unfinished relic fallback preserved")
+  assert(Pose.cell_size(Baker.bake({"weapon":items.make("soul_lantern",2,"test",false)},{"race":race}))==80,"Named lantern lost its separate native support")
+ print("OK: eight native staff views/Aseprite RGBA, six live rarity icons with preserved wood; human/elf both appearances, bolt six pointing phases/all directions, fixed 220ms, locked direction and exact ready return; separate named lantern support preserved")
  await process_frame;quit()

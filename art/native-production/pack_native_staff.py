@@ -6,8 +6,8 @@ R=Path(__file__).parent
 @lru_cache(None)
 def spec(n):return json.loads((R/n).read_text())
 def build(races=('human','elf'),item='staff'):
- views=spec('staff-views.json')['views']
- folder=R/'native-staff'
+ views=spec('soul-lantern-views.json' if item=='soul_lantern' else 'staff-views.json')['views']
+ folder=R/'native-staff'/('soul_lantern' if item=='soul_lantern' else '')
  tiles={k:Image.open(folder/f'{k}.png').convert('RGBA') for k in views};count=0
  for race in races:
   out=R.parents[1]/f'assets/custom/native_{race}';layout=json.loads((out/'layout.json').read_text());n=layout['frames']

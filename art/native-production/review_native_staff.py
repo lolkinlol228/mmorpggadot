@@ -1,7 +1,7 @@
 from pathlib import Path
 from PIL import Image
 import sys
-p=Path(__file__).parent/'native-staff'
+p=Path(__file__).parent/'native-staff'/('soul_lantern' if '--lantern' in sys.argv else '')
 race='elf' if '--elf' in sys.argv else 'human';swap='--swap' in sys.argv
 key=race+('-swap' if swap else '')
 frames=[Image.open(f).convert('RGB') for f in sorted((p/(key+'-frames')).glob('*.png'))]

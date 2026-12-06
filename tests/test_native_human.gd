@@ -51,7 +51,7 @@ func run():
   var look=Baker.sanitize_look({"race":race})
   assert(not Native.supported({},look))
   assert(Pose.cell_size(Baker.bake({},look))==48,"Incomplete race silently substituted")
- for weapon in ["bow","soul_lantern"]:
+ for weapon in ["bow","moon_bow"]:
   var equip={"weapon":items.make(weapon,0,"test",false)}
   assert(not Native.supported(equip,Baker.sanitize_look({})))
   assert(Pose.cell_size(Baker.bake(equip,{}))==48)

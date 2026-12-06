@@ -1,8 +1,9 @@
 from pathlib import Path
 from PIL import Image
-import json
-R=Path(__file__).parent;OUT=R/'native-staff';OUT.mkdir(exist_ok=True)
-spec=json.loads((R/'staff-views.json').read_text());icons=R.parents[1]/'assets/custom/redesign/items'
+import json,sys
+R=Path(__file__).parent;lantern='--lantern' in sys.argv;item='soul_lantern' if lantern else 'staff'
+OUT=R/'native-staff'/('soul_lantern' if lantern else '');OUT.mkdir(exist_ok=True)
+spec=json.loads((R/('soul-lantern-views.json' if lantern else 'staff-views.json')).read_text());icons=R.parents[1]/'assets/custom/redesign/items'
 accents=['b2b9b8','85a078','7393b0','9a80af','c2a46a','bd8199'];tint={spec['palette'][k] for k in 'gGHcCMI'}
 sheet=Image.new('RGBA',(320,40));review=Image.new('RGBA',(320,80),(35,62,51,255))
 for i,(key,v) in enumerate(spec['views'].items()):
@@ -28,9 +29,9 @@ for i,(key,v) in enumerate(spec['views'].items()):
    for y in range(32):
     for x in range(32):
      c=icon.getpixel((x,y))
-     if grade and c[3] and ('%02x%02x%02x'%c[:3]) in tint:icon.putpixel((x,y),tuple(round(c[j]*.8+accent[j]*.2) for j in range(3))+(c[3],))
-   icon.save(icons/f'staff_r{grade}.png')
-   if grade==0:icon.save(icons/'staff.png')
+     if grade and not lantern and c[3] and ('%02x%02x%02x'%c[:3]) in tint:icon.putpixel((x,y),tuple(round(c[j]*.8+accent[j]*.2) for j in range(3))+(c[3],))
+   icon.save(icons/f'{item}_r{grade}.png')
+   if grade==0:icon.save(icons/(item+'.png'))
    review.alpha_composite(icon,(grade*40+4,44))
 sheet.save(OUT/'views.png');review.resize((1280,320),Image.Resampling.NEAREST).save(OUT/'review.png')
-print('OK: eight connected staff silhouettes; six native 32px icons, no resizing; wood unchanged')
+print('OK:',item,'eight connected silhouettes; six native icon paths, no resizing; fixed relic colors' if lantern else 'eight views / six rarity accents; unchanged wood')

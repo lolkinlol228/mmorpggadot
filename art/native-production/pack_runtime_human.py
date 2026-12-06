@@ -140,3 +140,4 @@ build_wand(("human",), "dawn_scepter")
 
 from pack_native_staff import build as build_staff
 build_staff(("human",))
+build_staff(("human",), "soul_lantern")

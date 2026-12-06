@@ -13,9 +13,8 @@ Production human/elf layers preserve both appearances, their own bodies, heads,
 hair, clothes, boots and headgear. 540 complete bindings fit the existing grips
 without clipped pixels. Existing six pointing body keys and their weight order
 are used for the existing bolt action, normalized to the unchanged 220ms. This
-is fitting a long weapon, not a newly authored body casting choreography. The
-unfinished soul_lantern alias retains the complete prior renderer until it has
-its own distinct artwork. Other unsupported equipment/races retain that fallback.
+is fitting a long weapon, not a newly authored body casting choreography. The subsequent soul_lantern subdirectory fits the existing named relic with
+its separate steel cage, violet material and icon identity. Other unsupported equipment/races retain that fallback.
 
 Four ordinary game captures use the production CharBaker and PlayerView, no
 texture override. Both normal/slow sex arrangements, human/elf, three authored

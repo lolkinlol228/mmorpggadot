@@ -477,6 +477,22 @@
       "44 prior appearance sheets unchanged against bee3e6d",
       "twelve regression scripts passed"
     ],
-    "next": "existing soul_lantern identity, then bow family and remaining agreed art"
+    "next": "Named soul_lantern fitted separately; bow/moon_bow family remains before other race/tool/enemy/item work"
+  },
+  "native_soul_lantern": {
+    "installed": true,
+    "item": "soul_lantern",
+    "source": "art/native-production/native-staff/soul_lantern",
+    "views": 8,
+    "bindings": 540,
+    "identity": "steel cage, violet glass/light, fixed relic palette",
+    "mechanics": "existing six pointing keys, bolt 220ms, arcane 380 unchanged",
+    "checks": [
+      "four ordinary-game captures, normal/slow, both appearances",
+      "native connected glyphs, Aseprite exact RGBA and six icon paths",
+      "48 prior complete sheets unchanged from 7abc5af",
+      "thirteen runtime regression scripts passed"
+    ],
+    "next": "existing bow/moon_bow family; other races, enemies, tools and remaining icons"
   }
 }

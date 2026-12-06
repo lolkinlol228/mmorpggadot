@@ -8,8 +8,8 @@ func run():
  assert(OS.get_cmdline_user_args().has("--autotest"))
  var race="elf" if OS.get_cmdline_user_args().has("--elf") else "human"
  var swap=OS.get_cmdline_user_args().has("--swap")
- var dawn=true
- var item="staff"
+ var lantern=OS.get_cmdline_user_args().has("--lantern")
+ var item="soul_lantern" if lantern else "staff"
  root.get_node("Net").player_name="Staff review"
  var game=load("res://scripts/game.gd").new();root.add_child(game)
  for child in game.get_children():
@@ -38,7 +38,7 @@ func run():
    assert(Pose.cell_size(actor.sheet)==80)
    actor.move_dir=[Vector2.DOWN,Vector2.UP,Vector2.RIGHT][row];actor._view_row=row
    actors.append({"view":actor,"slot":slot,"sex":sex,"row":row,"origin":actor.position,"travel":0.0})
- var folder=OUT+race+("-swap-frames/" if swap else "-frames/");DirAccess.make_dir_recursive_absolute(folder)
+ var folder=OUT+("soul_lantern/" if lantern else "")+race+("-swap-frames/" if swap else "-frames/");DirAccess.make_dir_recursive_absolute(folder)
  var real_shot=false
  game.host.players[1].equip.weapon=items.make(item,0,"QA",false)
  for tick in 216:
@@ -47,8 +47,8 @@ func run():
    var previous=int(game.host.shots._next)
    game.host.skills.basic_attack(1,Vector2.RIGHT)
    var id=int(game.host.shots._next)
-   assert(id==previous+1 and game.host.shots.shots[id].look==("arcane" if dawn else "holy"))
-   assert(is_equal_approx(float(game.host.shots.shots[id].speed),380.0 if dawn else 420.0))
+   assert(id==previous+1 and game.host.shots.shots[id].look=="arcane")
+   assert(is_equal_approx(float(game.host.shots.shots[id].speed),380.0))
    assert(game.client_combat.flying.has(id),"Real host projectile did not reach the ordinary client renderer")
    real_shot=true
   for entry in actors:
@@ -75,7 +75,7 @@ func run():
   assert(entry.view.swing_t==0 and entry.view._frame_col() in [0,1],"Did not return to idle")
  assert(real_shot)
  print("[art] Native staff ordinary-scene playback: ",race,", both appearances, all three views; all 8 walk / 8 run / 6 strike keys; unchanged 220ms attack / slow review and guard return; swapped ",swap)
- print("[art] Real host basic attack via c_shot_fly: ",item,", existing ","arcane/380" if dawn else "holy/420")
+ print("[art] Real host basic attack via c_shot_fly: ",item,", existing ","arcane/380")
  print("[art] Production CharBaker used; native existing body poses, skin/hair/clothes/boots/headgear; no texture override")
  root.get_node("Net").leave();actors.clear();game.queue_free()
  await process_frame;await RenderingServer.frame_post_draw;await process_frame;await create_timer(0.15).timeout
