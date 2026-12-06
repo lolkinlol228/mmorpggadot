@@ -430,5 +430,21 @@
       "nine runtime regression scripts passed"
     ],
     "remaining": "other race fitting and ranged/tool/enemy/item art"
+  },
+  "native_basic_wand": {
+    "installed": true,
+    "item": "wand",
+    "source": "art/native-production/native-wand",
+    "views": 8,
+    "rarities": 6,
+    "bindings": 540,
+    "body_action": "existing six pointing keys; unchanged bolt 220ms",
+    "checks": [
+      "Aseprite exact RGBA and connected native glyphs",
+      "four ordinary-game captures, host holy projectile 420",
+      "36 melee appearance sheets identical to 44dfe47",
+      "ten regression scripts passed"
+    ],
+    "next": "existing named dawn_scepter identity; other ranged items/races/tools/enemies remain"
   }
 }

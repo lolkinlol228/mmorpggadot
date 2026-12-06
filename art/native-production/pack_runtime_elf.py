@@ -87,3 +87,6 @@ build_melee()
 
 from pack_native_hammer import build as build_hammer
 build_hammer(("elf",))
+
+from pack_native_wand import build as build_wand
+build_wand(("elf",))

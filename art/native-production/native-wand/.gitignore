@@ -1,0 +1,4 @@
+*-frames/
+*.log
+baseline_*.gd
+reference-inspection.png
