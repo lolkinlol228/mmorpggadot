@@ -319,7 +319,7 @@
     "scripts/gather_tools.gd",
     "scripts/work_anim.gd"
   ],
-  "current_next": "Native human and elf appearance plus sword/axe/dagger are integrated. Continue with remaining agreed races/weapon/tool/enemy/item art; retain full fallback until each replacement is fitted.",
+  "current_next": "Basic battle hammer native views/icons are installed for human and elf without changing prior poses. Continue with existing named hammer relic variants, then remaining agreed ranged/race/tool/enemy/item art.",
   "completed_evidence_file": "art/native-production/evidence.json",
   "next_integration_notes": [
     "Main char_baker remains legacy; PlayerView/doll/HUD now accept 64px sheets and QA exercises all 42 keys.",
@@ -397,5 +397,20 @@
       "axe",
       "dagger"
     ]
+  },
+  "native_basic_hammer": {
+    "installed": true,
+    "source": "art/native-production/native-hammer",
+    "item": "hammer",
+    "views": 8,
+    "rarities": 6,
+    "bindings": 540,
+    "checks": [
+      "test_native_hammer",
+      "four ordinary-game captures, all source phases and idle return",
+      "24 previously fitted appearance sheets exactly match 99ebb5e",
+      "native human/elf/pose/extended/art/gifts/gift_adventure/market passed"
+    ],
+    "remaining": "named bell_hammer and mountain_hammer art not yet native"
   }
 }

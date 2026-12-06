@@ -130,3 +130,6 @@ print('OK: native human layered runtime pack, 4 outfits, bare/armed poses, skin/
 # Other completed native melee views share this pack, never the rejected artwork.
 from pack_runtime_melee import build as build_melee
 build_melee()
+
+from pack_native_hammer import build as build_hammer
+build_hammer(("human",))

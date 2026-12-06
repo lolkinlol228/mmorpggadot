@@ -26,7 +26,8 @@ static func art(item)->String:
 static func supported(equip: Dictionary,look: Dictionary)->bool:
  if look.get("race","human")!="human":return false
  if equip.get("offhand") is Dictionary:return false
- return art(equip.get("body")) in ["","armor","jerkin","robe"] and art(equip.get("feet")) in ["","boots"] and art(equip.get("head")) in ["","helm","hood","dawn_crown"] and art(equip.get("weapon")) in ["","sword","abyss_blade","acid_blade","axe","dagger","shadow_fang"]
+ if equip.get("weapon") is Dictionary and str(equip.weapon.get("base","")) in ["mountain_hammer","bell_hammer"]:return false
+ return art(equip.get("body")) in ["","armor","jerkin","robe"] and art(equip.get("feet")) in ["","boots"] and art(equip.get("head")) in ["","helm","hood","dawn_crown"] and art(equip.get("weapon")) in ["","sword","abyss_blade","acid_blade","axe","dagger","shadow_fang","hammer"]
 static func rarity(item)->int:
  return clampi(int(item.get("rarity",0)),0,5) if item is Dictionary else 0
 static func skin_color(c: Color,tone: String)->Color:
@@ -78,7 +79,7 @@ static func bake(equip: Dictionary,look: Dictionary)->Texture2D:
  var outfit=art(equip.get("body"));outfit="base" if outfit=="" else outfit
  var prefix=sex+"-"+outfit+("-armed" if armed else "-bare")
  var source=image(prefix);var mask=image(prefix+"-mask")
- var family="axe" if weapon=="axe" else ("dagger" if weapon in ["dagger","shadow_fang"] else "")
+ var family="hammer" if weapon=="hammer" else ("axe" if weapon=="axe" else ("dagger" if weapon in ["dagger","shadow_fang"] else ""))
  var weapons=image(sex+"-weapon"+("-"+family if family!="" else "")) if armed else null
  var fingers=image(sex+"-fingers") if armed else null
  var trail=image(sex+"-trail") if armed else null
@@ -90,7 +91,7 @@ static func bake(equip: Dictionary,look: Dictionary)->Texture2D:
  for row in 3:
   var appearance=head(look,equip,row)
   for col in 48:
-   var source_col=29 if family=="axe" and col<2 else (35 if family=="dagger" and col<2 else col)
+   var source_col=29 if family in ["axe","hammer"] and col<2 else (35 if family=="dagger" and col<2 else col)
    var rect=Rect2i(source_col*80,row*80,80,80);var cell=Image.create(80,80,false,Image.FORMAT_RGBA8)
    stamp(cell,appearance[1],Vector2i(8,8))
    var body=source.get_region(rect);var flags=mask.get_region(rect)
@@ -112,7 +113,9 @@ static func bake(equip: Dictionary,look: Dictionary)->Texture2D:
      for x in 80:
       var c=blade.get_pixel(x,y)
       if c.a==0:continue
-      if weapon_grade>0 and maxf(c.r,maxf(c.g,c.b))-minf(c.r,minf(c.g,c.b))<0.18:
+      var metal=maxf(c.r,maxf(c.g,c.b))-minf(c.r,minf(c.g,c.b))<0.18
+      if weapon=="hammer":metal=c.to_html(false) in ["35383d","465158","59666c","8b969b","b2b9b8","d0d3c9","eeeee0"]
+      if weapon_grade>0 and metal:
        c=c.lerp(Color(ACCENTS[weapon_grade],c.a),0.2);blade.set_pixel(x,y,c)
       if weapon in ["abyss_blade","acid_blade","shadow_fang"] and c.b>c.r*0.85:
        blade.set_pixel(x,y,c.lerp(Color("9d86c7" if weapon in ["abyss_blade","shadow_fang"] else "94b86d"),0.4))
@@ -126,6 +129,10 @@ static func bake(equip: Dictionary,look: Dictionary)->Texture2D:
     stamp(cell,hand,Vector2i.ZERO)
    stamp(cell,appearance[0],Vector2i(8,8))
    out.blit_rect(cell,Rect2i(0,0,80,80),Vector2i(col*80,row*80))
- var texture=Pose.bind_layout(ImageTexture.create_from_image(out),layout)
+ var motion=layout
+ if weapon=="hammer":
+  motion=layout.duplicate(true)
+  for row in 3:motion.attacks["chop:%d"%row]={"columns":[24,25,26,27,28,29],"frame_ms":Pose.timings("chop"),"embedded_sweep":true}
+ var texture=Pose.bind_layout(ImageTexture.create_from_image(out),motion)
  cache[key]=texture
  return texture

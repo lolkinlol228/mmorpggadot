@@ -1,0 +1,4 @@
+*-frames/
+*.log
+baseline_*.gd
+metal-reference-inspection.png

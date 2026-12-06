@@ -84,3 +84,6 @@ print('OK: own elf body/leg geometry, 42 poses, native armed run arm and semanti
 
 from pack_runtime_elf_melee import build as build_melee
 build_melee()
+
+from pack_native_hammer import build as build_hammer
+build_hammer(("elf",))
