@@ -4,6 +4,7 @@ const OUT="res://art/native-production/native-hammer/"
 func _initialize():call_deferred("run")
 func run():
  assert(OS.get_cmdline_user_args().has("--autotest"))
+ var relics=OS.get_cmdline_user_args().has("--relics")
  var race="elf" if OS.get_cmdline_user_args().has("--elf") else "human"
  var swap=OS.get_cmdline_user_args().has("--swap")
  root.get_node("Net").player_name="Hammer review"
@@ -27,13 +28,13 @@ func run():
    var actor=View.new();actor.is_me=slot==0
    actor.position=center+Vector2(row*60-90,slot*100-50);actor.target=actor.position
    actor.look={"race":race,"sex":"m" if sex==0 else "f","skin":(["light","pale","mid"] if race=="elf" else ["light","mid","dark"])[row],"hair":["straight","braid","tail"][row],"hair_color":["brown","red","blond"][row],"eyes":"green","marks":"leafmark" if row==2 and race=="elf" else "none"}
-   actor.equip={"weapon":items.make("hammer",row,"review",false),"body":items.make(["armor","jerkin","robe"][row],row,"review",false),"feet":items.make("boots",row,"review",false)}
+   actor.equip={"weapon":items.make(("bell_hammer" if slot==0 else "mountain_hammer") if relics else "hammer",row,"review",false),"body":items.make(["armor","jerkin","robe"][row],row,"review",false),"feet":items.make("boots",row,"review",false)}
    if sex==1:actor.equip.head=items.make(["helm","hood","dawn_crown"][row],row,"review",false)
    game.entities.add_child(actor);actor.set_process(false);actor.overlay.hide()
    assert(Pose.cell_size(actor.sheet)==80)
    actor.move_dir=[Vector2.DOWN,Vector2.UP,Vector2.RIGHT][row];actor._view_row=row
    actors.append({"view":actor,"slot":slot,"sex":sex,"row":row,"origin":actor.position,"travel":0.0})
- var folder=OUT+race+("-swap-frames/" if swap else "-frames/");DirAccess.make_dir_recursive_absolute(folder)
+ var folder=OUT+race+("-relics" if relics else "")+("-swap-frames/" if swap else "-frames/");DirAccess.make_dir_recursive_absolute(folder)
  for tick in 216:
   for entry in actors:
    var actor=entry.view;var direction=[Vector2.DOWN,Vector2.UP,Vector2.RIGHT][entry.row]

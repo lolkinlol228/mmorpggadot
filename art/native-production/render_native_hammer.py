@@ -17,6 +17,8 @@ for i,(key,view) in enumerate(spec['views'].items()):
     for x in range(32):
      c=icon.getpixel((x,y))
      if grade and c[3] and ('%02x%02x%02x'%c[:3]) in [spec["palette"][k] for k in "osSAMHI"]:icon.putpixel((x,y),tuple(round(c[j]*.8+accent[j]*.2) for j in range(3))+(c[3],))
-   icon.save(icons/f'hammer_r{grade}.png');review.alpha_composite(icon,(grade*32,32))
+   icon.save(icons/f'hammer_r{grade}.png')
+   if grade==0:icon.save(icons/'hammer.png')
+   review.alpha_composite(icon,(grade*32,32))
 sheet.save(OUT/'views.png');review.resize((1024,256),Image.Resampling.NEAREST).save(OUT/'review.png')
 print('OK: native hammer views, six inventory rarity variants; exact glyph pixels')

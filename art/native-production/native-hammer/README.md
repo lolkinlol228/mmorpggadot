@@ -1,6 +1,6 @@
 # Native battle hammer
 
-Existing item ID: hammer. No new item, race, action, balance or combat duration.
+Existing item IDs: hammer, bell_hammer, mountain_hammer. No new item, race, action, balance or combat duration.
 Eight independently authored glyph drawings are in hammer_drawings.py and
 hammer-views.json. The native head has separate lit top/front/dark end planes;
 its wrapped wooden handle has a warmer, lower-contrast ramp. Grip positions are
@@ -14,8 +14,8 @@ rarity; wood is preserved. Geometry and pixel density stay fixed.
 Pack_native_hammer fits 540 complete bindings to the existing human/elf grips,
 with no clipped source pixels. Their existing heavy/chop poses and 340ms timing
 are retained, and guard equals the last recovery key. The old procedural ground
-arc is suppressed for this native weapon. The two named relic hammer variants
-still use their prior complete renderer until their own artwork is ready.
+arc is suppressed for this native weapon. The two existing relic variants now have their own materials, engraved marks and
+bronze rim geometry, including their own inventory icons and runtime weapon layers.
 
 Capture_native_hammer runs the ordinary game and production CharBaker, without
 texture overrides. Four captures cover human/elf, male/female normal and slow
@@ -48,3 +48,35 @@ Files: above source/build/review scripts; scripts/native_{human,elf}_baker.gd
 assets/custom/redesign/items/hammer_r*.png; tests/test_native_hammer.gd and the
 existing unsupported-family expectation in test_native_human.gd; progress.json.
 Unrelated project.godot, tools/, layout and fire/wind are preserved. No push.
+
+## Existing relic variants completed
+
+Hammer-relics.json specifies native material/detail overlays on the shared forged
+construction. Bell hammer uses bronze, an etched bell and a rolled lip; mountain
+hammer uses a matte stone ramp and a restrained inset rune. These are existing
+items, not new entities/actions. Each variant has eight native views and an editable
+Aseprite source with an exact RGBA roundtrip. Relic hue/material stays intrinsic;
+ordinary rarity tint is not allowed to destroy its identity. No bloom or floating
+world decal was added. The generic unrated hammer icon now also uses the new art.
+All generated relic silhouettes have a single four-connected component, including
+the lip details; no detached decorative pixels are accepted.
+
+Total family pack: 24 source views, 1620 complete human/elf bindings, three existing
+item IDs. Four additional ordinary-scene relic captures cover all views and both
+appearances. Bell is on the normal local review row, mountain on the slow remote
+row; the swapped run exchanges male/female. Normal 340ms timing for every variant
+is separately tested. This is not an exhaustive Cartesian visual approval.
+Final captures completed without SCRIPT ERROR/ERROR. Inspectable native material
+previews and actual engine key frames were viewed; no full-video viewing claim.
+The final test_native_hammer covers all three item identities, live icons, existing
+look/equipment composition, all directions/phases, exact guard and source grip.
+The final 24-sheet comparison to 99ebb5e still passes. All nine runtime regressions
+(native hammer/human/elf/pose/extended motion/art/gifts/gift-adventure/market) pass.
+
+Additional source/build files: hammer-relics.json, render_hammer_relics.py,
+assemble_hammer_relics.lua; native-hammer/{bell_hammer,mountain_hammer}/ sources.
+Runtime additions are only the two corresponding held-weapon layers per appearance
+in native_human/native_elf and existing relic item icon replacements. Character body
+assets, source poses and host rules/stats are unchanged. Other races still use the
+complete previous renderer until their own body fitting is done. Other weapon
+families, races, tools, enemies and items remain open in the overall art task.

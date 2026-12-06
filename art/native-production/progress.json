@@ -319,7 +319,7 @@
     "scripts/gather_tools.gd",
     "scripts/work_anim.gd"
   ],
-  "current_next": "Basic battle hammer native views/icons are installed for human and elf without changing prior poses. Continue with existing named hammer relic variants, then remaining agreed ranged/race/tool/enemy/item art.",
+  "current_next": "Native ordinary and both existing relic hammers are installed for human/elf with original body poses preserved. Next: the remaining existing ranged weapon families, then other agreed race/tool/enemy/item art.",
   "completed_evidence_file": "art/native-production/evidence.json",
   "next_integration_notes": [
     "Main char_baker remains legacy; PlayerView/doll/HUD now accept 64px sheets and QA exercises all 42 keys.",
@@ -411,6 +411,24 @@
       "24 previously fitted appearance sheets exactly match 99ebb5e",
       "native human/elf/pose/extended/art/gifts/gift_adventure/market passed"
     ],
-    "remaining": "named bell_hammer and mountain_hammer art not yet native"
+    "remaining": "basic and two existing relic variants now fitted to human/elf; remaining races and other art still open"
+  },
+  "native_hammer_relics": {
+    "installed": true,
+    "ids": [
+      "bell_hammer",
+      "mountain_hammer"
+    ],
+    "source": "art/native-production/hammer-relics.json",
+    "views": 16,
+    "total_family_bindings": 1620,
+    "checks": [
+      "Aseprite RGBA and connected silhouettes",
+      "four ordinary-scene relic captures, no SCRIPT ERROR/ERROR",
+      "all three hammer identities/icons, directions, phases, 340ms and exact return",
+      "24 original character sheets still identical to 99ebb5e",
+      "nine runtime regression scripts passed"
+    ],
+    "remaining": "other race fitting and ranged/tool/enemy/item art"
   }
 }

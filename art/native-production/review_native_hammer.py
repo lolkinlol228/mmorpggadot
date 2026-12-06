@@ -3,7 +3,7 @@ from PIL import Image
 import sys
 p=Path(__file__).parent/'native-hammer'
 race='elf' if '--elf' in sys.argv else 'human';swap='--swap' in sys.argv
-key=race+('-swap' if swap else '')
+key=race+('-relics' if '--relics' in sys.argv else '')+('-swap' if swap else '')
 frames=[Image.open(f).convert('RGB') for f in sorted((p/(key+'-frames')).glob('*.png'))]
 assert len(frames)==216
 clock=[(round((i+1)*100/60)-round(i*100/60))*10 for i in range(len(frames))]
