@@ -319,7 +319,7 @@
     "scripts/gather_tools.gd",
     "scripts/work_anim.gd"
   ],
-  "current_next": "Production human customization and sword integration installed. Continue with the remaining authored melee weapon families, then other races, ranged gear, tools/enemies/items; keep unsupported complete renderer until each replacement is fitted.",
+  "current_next": "Native human customization and sword/axe/dagger integration installed and tested in ordinary game scenes. Next: remaining race fitting, ranged/hammer families, tools, enemies and items; preserve the full fallback until each replacement is fitted.",
   "completed_evidence_file": "art/native-production/evidence.json",
   "next_integration_notes": [
     "Main char_baker remains legacy; PlayerView/doll/HUD now accept 64px sheets and QA exercises all 42 keys.",
@@ -349,7 +349,7 @@
     "installed": true,
     "module": "scripts/native_human_baker.gd",
     "assets": "assets/custom/native_human",
-    "scope": "human m/f, all existing human look IDs, four outfits, boots, three headgear types, sword and two relic blades; explicit full legacy fallback elsewhere",
+    "scope": "human m/f, all existing human look IDs, four outfits, boots, three headgear types, sword/axe/dagger and their supported relic blades; explicit full legacy fallback elsewhere",
     "tests": [
       "test_native_human",
       "test_native_pose",
@@ -358,6 +358,11 @@
       "two distinct fresh host/guest heroes, no SCRIPT ERROR"
     ],
     "review": "runtime-human/production-playback.gif",
-    "next": "remaining existing melee weapon families, other races and remaining agreed art"
+    "next": "native fitting for remaining races, ranged/hammer families, tools/enemies/items",
+    "melee_families": [
+      "sword",
+      "axe",
+      "dagger"
+    ]
   }
 }

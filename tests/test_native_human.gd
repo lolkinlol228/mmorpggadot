@@ -30,11 +30,28 @@ func run():
    assert(actor.trail[-1][2]==1,"Dash trail used a movement row for an extended rear attack column")
    actor.swing_t=0;actor.dash_t=0;actor.t=0;assert(actor._frame_col()==0)
    actor.queue_free();count+=1
+ for pair in [["axe","chop"],["dagger","stab"],["shadow_fang","stab"]]:
+  var weapon=pair[0];var style=pair[1]
+  var equip={"weapon":items.make(weapon,2,"test",false)}
+  var view=load("res://scripts/player_view.gd").new();view.equip=equip
+  root.add_child(view);view.set_process(false)
+  assert(Pose.cell_size(view.sheet)==80,"Melee weapon reverted the native appearance")
+  for direction in [Vector2.UP,Vector2.DOWN,Vector2.RIGHT,Vector2.LEFT]:
+   view.swing(direction);assert(view.style==style)
+   var expected=0.34 if style=="chop" else 0.16
+   assert(is_equal_approx(view.swing_len,expected))
+   view.swing_t=view.swing_len*0.5
+   assert(view._frame_col()>=24 and view._frame_col()<36)
+  var pixels=view.sheet.get_image()
+  for row in 3:
+   var last=29 if style=="chop" else 35
+   assert(pixels.get_region(Rect2i(0,row*80,80,80)).get_data()==pixels.get_region(Rect2i(last*80,row*80,80,80)).get_data(),"Melee recovery snapped to another guard")
+  view.queue_free()
  for race in ["elf","dwarf","orc","undead","felin","goblin"]:
   var look=Baker.sanitize_look({"race":race})
   assert(not Native.supported({},look))
   assert(Pose.cell_size(Baker.bake({},look))==48,"Incomplete race silently substituted")
- for weapon in ["axe","dagger","bow","staff","hammer"]:
+ for weapon in ["bow","staff","hammer"]:
   var equip={"weapon":items.make(weapon,0,"test",false)}
   assert(not Native.supported(equip,Baker.sanitize_look({})))
   assert(Pose.cell_size(Baker.bake(equip,{}))==48)

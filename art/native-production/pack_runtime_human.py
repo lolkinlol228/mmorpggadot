@@ -126,3 +126,7 @@ for sex in ('male','female'):
   shutil.copyfile(R/f'human-headwear/{gear}-views.png',OUT/f'{sex}-{gear}.png')
 (OUT/'layout.json').write_text(json.dumps(layout,separators=(',',':'))+'\n')
 print('OK: native human layered runtime pack, 4 outfits, bare/armed poses, skin/boot/material masks and appearance source layers')
+
+# Other completed native melee views share this pack, never the rejected artwork.
+from pack_runtime_melee import build as build_melee
+build_melee()

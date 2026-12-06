@@ -52,3 +52,23 @@ Selected log evidence:
 Reference mechanics and access details remain in rear-slash-study/references.json.
 This integration is not completion of the remaining races, ranged/other weapon
 families, tools, enemies and item redraws in progress.json. No push.
+
+## Next integrated melee families
+
+Native axe and dagger views (including Shadow Fang) are now also selected by the
+production human baker. The existing independently drawn chop/stab poses are kept.
+`pack_runtime_melee.py` fits 576 weapon cells to authored grips without rotating
+or scaling raster parts, and verifies complete weapon coverage at every binding.
+Idle uses each family's actual recovery pose, so the last attack key and guard are
+pixel-identical. Human faces/outfits no longer fall back on equipping these weapons.
+Normal timings remain axe 340ms / dagger 160ms; slow review triples only the review
+clock. `capture_runtime_human.gd -- --autotest --day --melee` exercises all three
+views in the ordinary scene. Six rear keys occurred per weapon/appearance/speed.
+`melee-playback.gif` and `melee-keys.png` are the resulting playback/key inspection.
+
+One melee capture reported 4 ObjectDB objects / 2 resources retained at shutdown,
+with no SCRIPT ERROR. A verbose repeat completed cleanly; the intermittent teardown
+cause is not established and is not claimed fixed. Unit regressions pass. The
+normal two-fresh-hero host/guest scenario was repeated after the melee changes.
+Remaining families/races retain the old full renderer until their native layers
+are ready. This is still not completion of the full art task.
