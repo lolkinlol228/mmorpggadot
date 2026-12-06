@@ -136,3 +136,4 @@ build_hammer(("human",))
 
 from pack_native_wand import build as build_wand
 build_wand(("human",))
+build_wand(("human",), "dawn_scepter")

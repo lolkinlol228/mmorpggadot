@@ -5,8 +5,10 @@ import json
 R=Path(__file__).parent
 @lru_cache(None)
 def spec(n):return json.loads((R/n).read_text())
-def build(races=('human','elf')):
- views=spec('wand-views.json')['views'];tiles={k:Image.open(R/'native-wand'/f'{k}.png').convert('RGBA') for k in views};count=0
+def build(races=('human','elf'),item='wand'):
+ views=spec('dawn-scepter-views.json' if item=='dawn_scepter' else 'wand-views.json')['views']
+ folder=R/'native-wand'/('dawn_scepter' if item=='dawn_scepter' else '')
+ tiles={k:Image.open(folder/f'{k}.png').convert('RGBA') for k in views};count=0
  for race in races:
   out=R.parents[1]/f'assets/custom/native_{race}';layout=json.loads((out/'layout.json').read_text());n=layout['frames']
   for sex in ('male','female'):
@@ -27,6 +29,6 @@ def build(races=('human','elf')):
      cell.paste(tile,tuple(grip[i]-views[view]['grip'][i] for i in (0,1)))
      assert sum(cell.getchannel('A').histogram()[1:])==sum(tile.getchannel('A').histogram()[1:]),f'Clipped wand {race}/{sex}/{row}/{col}'
      atlas.paste(cell,(col*80,row*80));count+=1
-   atlas.save(out/f'{sex}-weapon-wand.png')
+   atlas.save(out/f'{sex}-weapon-{item}.png')
  print(f'OK: {count} complete wand bindings at existing pointing/carry grips; no character pose edits')
 if __name__=='__main__':build()

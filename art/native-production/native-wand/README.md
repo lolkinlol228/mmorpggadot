@@ -13,8 +13,8 @@ six pointing/stab body keys are reused for bolt, with their timing weights
 normalized to the unchanged 220ms action. This is equipment fitting, not a newly
 drawn casting body animation. Existing stance, hair, eyes, clothes, boots and
 headgear layers remain separate. Other races and unsupported equipment retain
-the complete legacy renderer. Existing dawn_scepter is explicitly excluded until
-its own distinct art is ready; it must not silently become a basic wand.
+the complete legacy renderer. The subsequent dawn_scepter subdirectory adds that existing relic with its own
+separate setting, palette and icons; it is never substituted with a basic wand.
 
 Four ordinary-game captures cover both races, both sex/speed permutations,
 three native views, walk/run, all six pointing keys and exact stance return.

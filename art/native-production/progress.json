@@ -445,6 +445,22 @@
       "36 melee appearance sheets identical to 44dfe47",
       "ten regression scripts passed"
     ],
-    "next": "existing named dawn_scepter identity; other ranged items/races/tools/enemies remain"
+    "next": "Existing named dawn_scepter fitted separately; staff/bow families, remaining races/tools/enemies/items still open"
+  },
+  "native_dawn_scepter": {
+    "installed": true,
+    "item": "dawn_scepter",
+    "source": "art/native-production/native-wand/dawn_scepter",
+    "views": 8,
+    "bindings": 540,
+    "identity": "golden forked setting/amber, fixed relic palette; separate from basic wand",
+    "mechanics": "existing bolt 220ms, arcane projectile 380 unchanged",
+    "checks": [
+      "four ordinary-game captures, both appearances/speeds",
+      "Aseprite RGBA, connected glyphs, six visible icon paths",
+      "40 complete prior appearance sheets unchanged from 4163414",
+      "eleven regression scripts passed"
+    ],
+    "remaining": "staff/bow families, other races, tools/enemies/items"
   }
 }

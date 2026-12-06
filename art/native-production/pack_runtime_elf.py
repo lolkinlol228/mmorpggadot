@@ -90,3 +90,4 @@ build_hammer(("elf",))
 
 from pack_native_wand import build as build_wand
 build_wand(("elf",))
+build_wand(("elf",), "dawn_scepter")

@@ -37,6 +37,6 @@ func run():
      assert(view._frame_col()==30+f)
      view.move_dir=-direction;view._dir_index();assert(view._swing_row==locked)
    view.queue_free()
-  assert(Pose.cell_size(Baker.bake({"weapon":items.make("dawn_scepter",2,"test",false)},{"race":race}))==48,"Unfinished named relic replaced by the basic wand")
+  assert(Pose.cell_size(Baker.bake({"weapon":items.make("dawn_scepter",2,"test",false)},{"race":race}))==80,"Named relic lost its own native support")
  print("OK: eight native wand views/Aseprite RGBA, six live rarity icons with preserved wood; human/elf both appearances, bolt six pointing phases/all directions, fixed 220ms, locked direction and exact ready return; named relic preserved")
  await process_frame;quit()
