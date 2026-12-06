@@ -328,5 +328,21 @@
     "New look bodies are the baseline steel reference, not completed naked/tunic/rarity outfits.",
     "Do not claim front/back world-space foot locking or native cooperative movement from static pose captures.",
     "rear-slash-study owns 12 complete body grids in 80px cells / pivot40,54. Numeric clearance is not visual approval. Six-key rear draft was rejected; route the new clip separately rather than truncating to six keys."
-  ]
+  ],
+  "extended_human_motion": {
+    "path": "art/native-production/human-motion",
+    "status": "source atlas and real PlayerView integration verified; production customization fitting pending",
+    "rear_keys": 12,
+    "cell": 80,
+    "columns": 48,
+    "checks": [
+      "test_extended_motion",
+      "test_native_pose",
+      "test_art (4462 checks)",
+      "actual Godot PlayerView capture, 156 frames; no SCRIPT ERROR"
+    ],
+    "review": "controller-playback.gif",
+    "front_side": "existing six-key drawings retained and inspected, not newly redrawn",
+    "production_baker_installed": false
+  }
 }

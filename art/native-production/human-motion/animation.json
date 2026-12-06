@@ -1,0 +1,80 @@
+{
+  "cell": 80,
+  "pivot": [
+    40,
+    54
+  ],
+  "frames": 48,
+  "runtime_installed": false,
+  "attacks": {
+    "slash:0": {
+      "columns": [
+        18,
+        19,
+        20,
+        21,
+        22,
+        23
+      ],
+      "frame_ms": [
+        20,
+        80,
+        20,
+        40,
+        40,
+        40
+      ],
+      "embedded_sweep": true
+    },
+    "slash:1": {
+      "columns": [
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47
+      ],
+      "frame_ms": [
+        50,
+        50,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        50,
+        50,
+        25,
+        25
+      ],
+      "embedded_sweep": true
+    },
+    "slash:2": {
+      "columns": [
+        18,
+        19,
+        20,
+        21,
+        22,
+        23
+      ],
+      "frame_ms": [
+        20,
+        80,
+        20,
+        40,
+        40,
+        40
+      ],
+      "embedded_sweep": true
+    }
+  }
+}

@@ -222,7 +222,7 @@ func _frame_col() -> int:
 		return WorkAnim.frame(self)
 	if swing_t > 0.0:
 		var progress := 1.0 - swing_t / swing_len
-		return STYLES[style][0] + (NativePose.attack(style, progress, str(look.get("race","human"))) if NativePose.authored(sheet) else mini(5, int(progress * 6.0)))
+		return NativePose.attack_column(sheet, style, _swing_row, progress, str(look.get("race","human"))) if NativePose.authored(sheet) else STYLES[style][0] + mini(5, int(progress * 6.0))
 	if parry_t > 0.0:
 		return 40 + (NativePose.key_at([120,120], 1.0-parry_t/Rules.PARRY.window) if NativePose.authored(sheet) else 0)
 	if hurt_t > 0.0:
@@ -272,7 +272,7 @@ func _draw() -> void:
 	var dir := _dir_index()
 	var look := move_dir
 	var col := _frame_col()
-	if swing_t > 0.0:                       # шесть фаз в сторону атаки
+	if swing_t > 0.0:                       # направление фиксируется на весь удар
 		look = swing_dir
 		dir = _swing_row
 	elif work_kind != "":                   # добыча и ремесло — всегда боком, лицом к источнику
@@ -293,7 +293,8 @@ func _draw() -> void:
 	draw_texture_rect_region(body, NativePose.body_rect(body_cell), Rect2(col * body_cell, dir * body_cell, body_cell, body_cell))
 	draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
 	if swing_t > 0.0:
-		_draw_swing_fx()
+		if not NativePose.has_sweep(sheet, style, _swing_row):
+			_draw_swing_fx()
 	elif work_kind != "":
 		WorkAnim.draw(self)
 	if parry_t > 0.0:
