@@ -462,5 +462,21 @@
       "eleven regression scripts passed"
     ],
     "remaining": "staff/bow families, other races, tools/enemies/items"
+  },
+  "native_basic_staff": {
+    "installed": true,
+    "item": "staff",
+    "source": "art/native-production/native-staff",
+    "views": 8,
+    "rarities": 6,
+    "bindings": 540,
+    "mechanics": "existing six pointing keys, bolt 220ms, arcane 380 unchanged",
+    "checks": [
+      "four ordinary-game captures, both appearances/speeds",
+      "native connected glyphs and Aseprite exact RGBA",
+      "44 prior appearance sheets unchanged against bee3e6d",
+      "twelve regression scripts passed"
+    ],
+    "next": "existing soul_lantern identity, then bow family and remaining agreed art"
   }
 }

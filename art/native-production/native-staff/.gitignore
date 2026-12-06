@@ -1,0 +1,5 @@
+*-frames/
+*.log
+baseline_*.gd
+reference-*.png
+reference-*.gif
