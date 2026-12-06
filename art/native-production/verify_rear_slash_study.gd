@@ -8,7 +8,10 @@ func pixels(path: String)->Image:
 func _initialize():
  var atlas=pixels(OUT+"attack.png")
  var data=JSON.parse_string(FileAccess.get_file_as_string(OUT+"poses.json"))
- assert(data.frames.size()==12 and data.frame_ms.reduce(func(a,b):return a+b,0)==240)
+ assert(data.frames.size()==12 and data.frame_ms.reduce(func(a,b):return a+b,0)==400)
+ assert(data.frames[2].weapon=="up_left" and data.frames[3].weapon=="up_right" and data.frames[4].weapon=="down_right","Descending cut must pass through a raised windup into a low follow-through")
+ for f in 12:
+  assert(str(data.frames[f].blade_depth)==("behind_head" if f in [1,2] else "front"),"Rear occlusion must be limited to the loaded windup")
  for sex_index in 2:
   var sex=["male","female"][sex_index]
   var source=pixels(ROOT+"human-master/layers/"+sex+"-head.png")

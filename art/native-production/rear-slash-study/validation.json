@@ -2,18 +2,21 @@
   "whole_body_cells": 24,
   "four_neighbour_connected": true,
   "frame_count": 12,
-  "action_ms": 240,
-  "slow_action_ms": 720,
+  "action_ms": 400,
+  "slow_action_ms": 1200,
   "runtime_observed_normal_keys": 12,
   "runtime_observed_slow_keys": 12,
   "approved_head_rgba": "preserved exactly in source PNG",
   "feet": "staggered stance, fixed lead support point, independently rolling/lifting rear heel; both feet are not frozen",
-  "blade": "unclipped, outside head and body; guard/finger contact allowed around the grip",
+  "blade": "loaded rear windup is behind the unchanged head; active blade is clear of head/body; source grip contact allowed",
   "integration": "standalone study; production character controller/baker unchanged",
   "gif_total_ms": {
-    "normal_action_plus_hold": 1040,
-    "slow_action_plus_hold": 1720
+    "normal_action_plus_hold": 1200,
+    "slow_action_plus_hold": 2200,
+    "clean_action_plus_hold": 1200
   },
   "gif_clock": "10ms error-diffused delays; image data blocks untouched",
-  "construction": "three key-pose shoulder/elbow/wrist and pelvis/knee/heel landmarks recorded in poses.json"
+  "construction": "three key-pose shoulder/elbow/wrist and pelvis/knee/heel landmarks recorded in poses.json",
+  "motion": "raised windup, descending diagonal cut, low follow-through, distinct recovery; no-smear comparison available",
+  "teardown": "explicit post-draw flush added; latest FX and no-FX runs exited cleanly; earlier intermittent teardown resource warning was not reproduced on verbose rerun"
 }

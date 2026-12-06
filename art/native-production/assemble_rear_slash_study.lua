@@ -1,5 +1,5 @@
 local root='art/native-production/rear-slash-study/'
-local times={10,20,30,15,10,10,15,20,25,30,30,25}
+local times={50,50,25,25,25,25,25,25,50,50,25,25}
 for _,sex in ipairs({'male','female'}) do
  local sprite=Sprite(80,80,ColorMode.RGB)
  local bg=sprite.layers[1];bg.name='Preview background'
@@ -32,5 +32,9 @@ for _,sex in ipairs({'male','female'}) do
  for f,ms in ipairs(times) do sprite.frames[f].duration=ms*3/1000 end
  sprite.frames[13].duration=1.0
  sprite:saveAs(root..sex..'-slow-preview.aseprite')
+ for f,ms in ipairs(times) do sprite.frames[f].duration=ms/1000 end
+ sprite.frames[13].duration=0.8
+ for _,layer in ipairs(sprite.layers) do if layer.name=='trail' then layer.isVisible=false end end
+ sprite:saveAs(root..sex..'-no-smear-preview.aseprite')
 end
-print('OK: 12 whole-body keys / 240ms, layered editable sources and normal/3x-slow review sources')
+print('OK: 12 whole-body keys / 400ms, layered editable sources and normal/3x-slow review sources')

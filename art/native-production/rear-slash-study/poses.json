@@ -10,172 +10,184 @@
   "direction": "up",
   "frames": [
     {
-      "name": "ready",
-      "rows": ["..sHHsSSSSSSSSsHHs..............", "..sMAsMMAAAAMMsAAs..............", "..sAAsAAASSSSAsSAAs.............", "..sSAsAASSSSSS.sSAASo...........", "..oCCoASSSSSSS.sCCo.oFffo.......", "..oCCoSSSSSSSS..sCccCLffo.......", "..oCCoSSSSSSSS..sCCccsso........", "..oCCoCCCCCCCo...oooo...........", "..oCCoTTTTTTToo.................", "..oFfoTTTBTTToo.................", "..oLfoTTTTTTToo.................", "...oo.opPPPppoo.................", "......opPPo.quvvq...............", "......pPPPo.uvvvq...............", ".....pPPPo...uvvvq..............", ".....pPPPo...quvvq..............", ".....opPPo...qdddq..............", "....oTTTo....qdEDq..............", "....oTKBo....qdEDq..............", "....oTKBo....qdDDq..............", "....oTBBo....qdddq..............", "....oTBBo.....qqqq..............", "....oTTTo.......................", ".....oooo......................."],
+      "name": "guard",
+      "rows": ["................................", "................................", "................................", "................................", "..sHHsSSSSSSSSsHHs..............", "..sMAsMMAAAAMMsAAs..............", "..sAAsAAASSSSAsSAAs.............", "..sSAsAASSSSSS.sSAASo...........", "..oCCoASSSSSSS.sCCo.oFffo.......", "..oCCoSSSSSSSS..sCccCLffo.......", "..oCCoSSSSSSSS..sCCccsso........", "..oCCoCCCCCCCo...oooo...........", "..oCCoTTTTTTToo.................", "..oFfoTTTBTTToo.................", "..oLfoTTTTTTToo.................", "...oo.opPPPppoo.................", "......opPPo.quvvq...............", "......pPPPo.uvvvq...............", ".....pPPPo...uvvvq..............", ".....pPPPo...quvvq..............", ".....opPPo...qdddq..............", "....oTTTo....qdEDq..............", "....oTKBo....qdEDq..............", "....oTKBo....qdDDq..............", "....oTBBo....qdddq..............", "....oTBBo.....qqqq..............", "....oTTTo.......................", ".....oooo......................."],
       "origin": [
         22,
-        22
+        18
       ],
       "grip": [
         44,
         27
       ],
       "weapon": "up_right",
-      "rear_heel": "down"
+      "rear_heel": "down",
+      "blade_depth": "front"
     },
     {
-      "name": "gather",
-      "rows": ["..sHHsSSSSSSSSsHHs..............", "..sMAsMMAAAAMssAAs..............", "..sAAsAAAASSSssSAAs.............", "..sSAsAAASSSSo.sSAASo...........", "..oCCoAASSSSSo.sCCco............", "..oCCoASSSSSSo..sCCcCFffo.......", "..oCCoSSSSSSSo..sCCcCLffo.......", "..oCCoCCCCCCCo...sCccfsso.......", "..oCCoTTTTTTToo...ooooo.........", "..oFfoTTTTBTTTo.................", "..oLfoTTTTTTToo.................", "...oo.opPPPPpoo.................", "......opPPo.quvvq...............", "......pPPPo.uvvvq...............", ".....pPPPo...uvvvq..............", ".....pPPPo...quvvq..............", ".....opPPo...qdddq..............", "....oTTTo....qdEDq..............", "....oTKBo....qdEDq..............", "....oTKBo....qdDDq..............", "....oTBBo....qdddq..............", "....oTBBo.....qqqq..............", "....oTTTo.......................", ".....oooo......................."],
+      "name": "raise-and-coil",
+      "rows": ["................................", "................................", "....................oFffo.......", "....................oLffo.......", "..sHHsSSSSSSSSsHHs...fsso.......", "..sMAsMMAAAAMssAAs.sCCco........", "..sAAsAAAASSSs.sSAASCCco........", "..sSAsAAASSSSo..sAASCCco........", "..oCCoAASSSSSo...sCCccco........", "..oCCoASSSSSSo....sCCco.........", "..oCCoSSSSSSSo.....ooo..........", "..oCCoCCCCCCCo..................", "..oCCoTTTTTTToo.................", "..oFfoTTTTBTTTo.................", "..oLfoTTTTTTToo.................", "...oo.opPPPPpoo.................", "......opPPo.quvvq...............", "......pPPPo.uvvvq...............", ".....pPPPo...uvvvq..............", ".....pPPPo...quvvq..............", ".....opPPo...qdddq..............", "....oTTTo....qdEDq..............", "....oTKBo....qdEDq..............", "....oTKBo....qdDDq..............", "....oTBBo....qdddq..............", "....oTBBo.....qqqq..............", "....oTTTo.......................", ".....oooo......................."],
       "origin": [
         22,
-        22
+        18
       ],
       "grip": [
         44,
-        28
+        21
       ],
-      "weapon": "right",
-      "rear_heel": "down"
+      "weapon": "up",
+      "rear_heel": "down",
+      "blade_depth": "behind_head"
     },
     {
-      "name": "load",
-      "rows": ["...sHHSSSSSSSSsHHs..............", "..sMAsMMAAAAMssAAs..............", "..sAAsAAAASSSssSAAs.............", "..sSAsAAASSSSo.sSAASo...........", "..sCCoAASSSSSo..sCCco...........", "..sCcoASSSSSSo..sCCcco..........", "..oCcoSSSSSSSo....sCcoFffo......", "..oFfoCCCCCCCo....sCcoLffo......", "..oLfoTTTTTTToo..sCCcccfsso.....", "...oo.TTTTBTTTo...ooooooo.......", "......TTTTTTToo.................", "......opPPPPpoo.................", "......opPPo.quvvq...............", "......pPPPo.uvvvq...............", ".....pPPPo...uvvvq..............", ".....pPPPo...quvvq..............", ".....opPPo...qdddq..............", "....oTTTo....qdEDq..............", "....oTKBo....qdEDq..............", "....oTKBo....qdDDq..............", "....oTBBo....qdddq..............", "....oTBBo.....qqqq..............", "....oTTTo.......................", ".....oooo......................."],
+      "name": "loaded-windup",
+      "rows": ["................................", "................................", "....................oFffo.......", "....................oLffo.......", "...sHHSSSSSSSSsHHs...fsso.......", "..sMAsMMAAAAMssAAs.sCCco........", "..sAAsAAAASSSs.sSAASCCco........", "..sSAsAAASSSSo..sAASCCco........", "..sCCoAASSSSSo...sCCccco........", "..sCcoASSSSSSo....sCCco.........", "..oCcoSSSSSSSo.....ooo..........", "..oFfoCCCCCCCo..................", "..oLfoTTTTTTToo.................", "...oo.TTTTBTTTo.................", "......TTTTTTToo.................", "......opPPPPpoo.................", "......opPPo.quvvq...............", "......pPPPo.uvvvq...............", ".....pPPPo...uvvvq..............", ".....pPPPo...quvvq..............", ".....opPPo...qdddq..............", "....oTTTo....qdEDq..............", "....oTKBo....qdEDq..............", "....oTKBo....qdDDq..............", "....oTBBo....qdddq..............", "....oTBBo.....qqqq..............", "....oTTTo.......................", ".....oooo......................."],
       "origin": [
         22,
-        22
+        18
+      ],
+      "grip": [
+        44,
+        21
+      ],
+      "weapon": "up_left",
+      "rear_heel": "down",
+      "blade_depth": "behind_head"
+    },
+    {
+      "name": "cut-smear",
+      "rows": ["................................", "................................", "................................", "................................", "...sHHSSSSSSSSsHHs..............", "..sMAsMMAAAAMssAAs..............", "..sAAsAAAASSSs.sSAASo...........", "..sSAsAAASSSSo..sAASo.oFffo.....", "..sCCoAASSSSSo...sCCcoCLffo.....", "..sCcoASSSSSSo.....sCCcfsso.....", "..oCcoSSSSSSSo....sCCco.........", "..oFfoCCCCCCCo.....oooo.........", "..oLfoTTTTTTToo.................", "...oo.TTTTBTTTo.................", "......TTTTTTToo.................", "......opPPPPpoo.................", "......opPPo.quvvq...............", "......pPPPo.uvvvq...............", "......pPPPo..uvvvq..............", ".....pPPPo...quvvq..............", ".....opPPo...qdddq..............", ".....oTTTo...qdEDq..............", ".....oTKBo...qdEDq..............", ".....oTKBo...qdDDq..............", ".....oTBBo...qdddq..............", ".....oTTTo....qqqq..............", "......oooo......................", "................................"],
+      "origin": [
+        22,
+        18
+      ],
+      "grip": [
+        46,
+        26
+      ],
+      "weapon": "up_right",
+      "rear_heel": "rolling",
+      "blade_depth": "front"
+    },
+    {
+      "name": "contact-smear",
+      "rows": ["................................", "................................", "................................", "................................", "...sHHSSSSSSSSsHHs..............", "..sMAsMMAAAAMssAAs..............", "..sAAsAASSSSAA.sAAASo...........", "..sSAsASSSSSSA..sAAASso.........", "..sCCoSSSSSSSA...sCCccso........", "..sCcoSSSSSSSS....sCCccso.......", "..oCcoSSSSSSSS......oFffo.......", "..oFfoCCCCCCCo......oLffo.......", "..oLfoTTTTTTToo......fsso.......", "...oo.TTTTBTTTo.......oo........", "......TTTTTTToo.................", "......opPPPPpoo.................", "......opPPo.quvvq...............", "......pPPPo.uvvvq...............", "......pPPPo..uvvvq..............", ".....opPPo...quvvq..............", ".....oTTTo...qdddq..............", ".....oTKBo...qdEDq..............", ".....oTKBo...qdEDq..............", ".....oTBBo...qdDDq..............", ".....oTTTo...qdddq..............", "......oooo....qqqq..............", "................................", "................................"],
+      "origin": [
+        22,
+        18
       ],
       "grip": [
         45,
         29
       ],
-      "weapon": "right",
-      "rear_heel": "down"
+      "weapon": "down_right",
+      "rear_heel": "raised",
+      "blade_depth": "front"
     },
     {
-      "name": "drive",
-      "rows": ["...sHHSSSSSSSSsHHs..............", "..sMAsMMAAAAMssAAs..............", "..sAAsAAAASSSssSAAs.............", "..sSAsAAASSSSo.sSAASo...........", "..sCCoAASSSSSo..sCCco...........", "..sCcoASSSSSSo...sCCcco.........", "..oCcoSSSSSSSo.....sCcoFffo.....", "..oFfoCCCCCCCo.....sCcoLffo.....", "..oLfoTTTTTTToo...sCCcccfsso....", "...oo.TTTTBTTTo....ooooooo......", "......TTTTTTToo.................", "......opPPPPpoo.................", "......opPPo.quvvq...............", "......pPPPo.uvvvq...............", ".....pPPPo...uvvvq..............", ".....pPPPo...quvvq..............", ".....opPPo...qdddq..............", "....oTTTo....qdEDq..............", "....oTKBo....qdEDq..............", "....oTKBo....qdDDq..............", "....oTBBo....qdddq..............", "....oTBBo.....qqqq..............", "....oTTTo.......................", ".....oooo......................."],
+      "name": "follow-through",
+      "rows": ["................................", "................................", "................................", "................................", "...sHHSSSSSSSSsHHs..............", "..sMAsMMAAAAMssAAs..............", "..sAAsAASSSSAA.sAAASo...........", "..sSAsASSSSSSA..sAAASso.........", "..sCCoSSSSSSSA...sCCccso........", "..sCcoSSSSSSSS.....sCCccso......", "..oCcoSSSSSSSS.......oFffo......", "..oFfoCCCCCCCo.......oLffo......", "..oLfoTTTTTTToo.......fsso......", "...oo.TTTTBTTTo........oo.......", "......TTTTTTToo.................", "......opPPPPpoo.................", "......opPPo.quvvq...............", "......pPPPo.uvvvq...............", "......pPPPo..uvvvq..............", ".....opPPo...quvvq..............", ".....oTTTo...qdddq..............", ".....oTKBo...qdEDq..............", ".....oTKBo...qdEDq..............", ".....oTBBo...qdDDq..............", ".....oTTTo...qdddq..............", "......oooo....qqqq..............", "................................", "................................"],
       "origin": [
         22,
-        22
+        18
       ],
       "grip": [
         46,
         29
       ],
-      "weapon": "right",
-      "rear_heel": "down"
+      "weapon": "down_right",
+      "rear_heel": "raised",
+      "blade_depth": "front"
     },
     {
-      "name": "rising-smear",
-      "rows": ["...sHHSSSSSSSSsHHs..............", "..sMAsMMAAAAMssAAs..............", "..sAAsAAAASSSs.sSAASo...........", "..sSAsAAASSSSo..sAASo.oFffo.....", "..sCCoAASSSSSo...sCCcoCLffo.....", "..sCcoASSSSSSo.....sCCcfsso.....", "..oCcoSSSSSSSo....sCCco.........", "..oFfoCCCCCCCo.....oooo.........", "..oLfoTTTTTTToo.................", "...oo.TTTTBTTTo.................", "......TTTTTTToo.................", "......opPPPPpoo.................", "......opPPo.quvvq...............", "......pPPPo.uvvvq...............", "......pPPPo..uvvvq..............", ".....pPPPo...quvvq..............", ".....opPPo...qdddq..............", ".....oTTTo...qdEDq..............", ".....oTKBo...qdEDq..............", ".....oTKBo...qdDDq..............", ".....oTBBo...qdddq..............", ".....oTTTo....qqqq..............", "......oooo......................", "................................"],
+      "name": "finish-cut",
+      "rows": ["................................", "................................", "................................", "................................", "..sHHsSSSSSSSSsHHs..............", "..sMAsMMAAAAMMsAAs..............", "..sAAsAASSSSAA.sAAASo...........", "..sSAsASSSSSSA..sAAASso.........", "..oCCoSSSSSSSA...sCCccso........", "..oCCoSSSSSSSS....sCCccso.......", "..oCCoSSSSSSSS.....sCCcco.......", "..oCCoCCCCCCCo......oFffo.......", "..oCCoTTTTTTToo.....oLffo.......", "..oFfoTTTBTTToo......fsso.......", "..oLfoTTTTTTToo.......oo........", "...oo.opPPPppoo.................", "......opPPo.quvvq...............", "......pPPPo.uvvvq...............", "......pPPPo..uvvvq..............", ".....opPPo...quvvq..............", ".....oTTTo...qdddq..............", ".....oTKBo...qdEDq..............", ".....oTKBo...qdEDq..............", ".....oTBBo...qdDDq..............", ".....oTTTo...qdddq..............", "......oooo....qqqq..............", "................................", "................................"],
       "origin": [
         22,
-        22
-      ],
-      "grip": [
-        46,
-        26
-      ],
-      "weapon": "up_right",
-      "rear_heel": "rolling"
-    },
-    {
-      "name": "contact",
-      "rows": ["..sHHsSSSSSSSSsHHs..............", "..sMAsMMAAAAMMsAAs..............", "..sAAsAASSSSAA.sAAs.oFffo.......", "..sSAsASSSSSSA..sAAsoLffo.......", "..sCCoSSSSSSSA...sCCfsso........", "..oCCoSSSSSSSS...sCCcco.........", "..oCCoSSSSSSSS....sCCco.........", "..oCCoCCCCCCCo.....ooo..........", "..oCCoTTTTTTToo.................", "..oFfoTTTBTTToo.................", "..oLfoTTTTTTToo.................", "...oo.opPPPppoo.................", "......opPPo.quvvq...............", "......pPPPo.uvvvq...............", "......pPPPo..uvvvq..............", ".....opPPo...quvvq..............", ".....oTTTo...qdddq..............", ".....oTKBo...qdEDq..............", ".....oTKBo...qdEDq..............", ".....oTBBo...qdDDq..............", ".....oTTTo...qdddq..............", "......oooo....qqqq..............", "................................", "................................"],
-      "origin": [
-        22,
-        22
+        18
       ],
       "grip": [
         44,
-        25
+        30
       ],
-      "weapon": "up",
-      "rear_heel": "raised"
-    },
-    {
-      "name": "follow-through",
-      "rows": ["..sHHsSSSSSSSSsHHs..............", "..sMAsMMAAAAMMsAAs.oFffo........", "..sAAsAASSSSAA.sAAsoLffo........", "..sSAsASSSSSSA..sCCfsso.........", "..sCCoSSSSSSSA...sCCcco.........", "..oCCoSSSSSSSS....sCCco.........", "..oCCoSSSSSSSS.....ooo..........", "..oCCoCCCCCCCo..................", "..oCCoTTTTTTToo.................", "..oFfoTTTBTTToo.................", "..oLfoTTTTTTToo.................", "...oo.opPPPppoo.................", "......opPPo.quvvq...............", "......pPPPo.uvvvq...............", "......pPPPo..uvvvq..............", ".....opPPo...quvvq..............", ".....oTTTo...qdddq..............", ".....oTKBo...qdEDq..............", ".....oTKBo...qdEDq..............", ".....oTBBo...qdDDq..............", ".....oTTTo...qdddq..............", "......oooo....qqqq..............", "................................", "................................"],
-      "origin": [
-        22,
-        22
-      ],
-      "grip": [
-        43,
-        24
-      ],
-      "weapon": "up",
-      "rear_heel": "raised"
+      "weapon": "down_right",
+      "rear_heel": "raised",
+      "blade_depth": "front"
     },
     {
       "name": "release",
-      "rows": ["..sHHsSSSSSSSSsHHs..............", "..sMAsMMAAAAMMsAAs..............", "..sAAsAASSSSAAsSAAs.............", "..sSAsASSSSSSA.sAsoFffo.........", "..sCCoSSSSSSSA.sCCoLffo.........", "..oCCoSSSSSSSS..sCccfsso........", "..oCCoSSSSSSSS...oooo...........", "..oCCoCCCCCCCo..................", "..oCCoTTTTTTToo.................", "..oFfoTTTBTTToo.................", "..oLfoTTTTTTToo.................", "...oo.opPPPppoo.................", "......opPPo.quvvq...............", "......pPPPo.uvvvq...............", "......pPPPo..uvvvq..............", ".....opPPo...quvvq..............", ".....oTTTo...qdddq..............", ".....oTKBo...qdEDq..............", ".....oTKBo...qdEDq..............", ".....oTBBo...qdDDq..............", ".....oTTTo...qdddq..............", "......oooo....qqqq..............", "................................", "................................"],
+      "rows": ["................................", "................................", "................................", "................................", "..sHHsSSSSSSSSsHHs..............", "..sMAsMMAAAAMMsAAs..............", "..sAAsAAASSSSA.sAAASo...........", "..sSAsAASSSSSS..sAAASso.........", "..oCCoASSSSSSS...sCCccso........", "..oCCoSSSSSSSS....sCCccso.......", "..oCCoSSSSSSSS.....sCCcco.......", "..oCCoCCCCCCCo......oFffo.......", "..oCCoTTTTTTToo.....oLffo.......", "..oFfoTTTBTTToo......fsso.......", "..oLfoTTTTTTToo.......oo........", "...oo.opPPPppoo.................", "......opPPo.quvvq...............", "......pPPPo.uvvvq...............", "......pPPPo..uvvvq..............", ".....pPPPo...quvvq..............", ".....opPPo...qdddq..............", ".....oTTTo...qdEDq..............", ".....oTKBo...qdEDq..............", ".....oTKBo...qdDDq..............", ".....oTBBo...qdddq..............", ".....oTTTo....qqqq..............", "......oooo......................", "................................"],
       "origin": [
         22,
-        22
+        18
       ],
       "grip": [
-        42,
-        26
+        44,
+        30
       ],
-      "weapon": "up",
-      "rear_heel": "raised"
+      "weapon": "down_right",
+      "rear_heel": "rolling",
+      "blade_depth": "front"
     },
     {
-      "name": "recover",
-      "rows": ["..sHHsSSSSSSSSsHHs..............", "..sMAsMMAAAAMMsAAs..............", "..sAAsAASSSSAAsSAAs.............", "..sSAsASSSSSSA.sSAASo...........", "..oCCoSSSSSSSA.sCCo.oFffo.......", "..oCCoSSSSSSSS..sCccCLffo.......", "..oCCoSSSSSSSS..sCCccsso........", "..oCCoCCCCCCCo...oooo...........", "..oCCoTTTTTTToo.................", "..oFfoTTTBTTToo.................", "..oLfoTTTTTTToo.................", "...oo.opPPPppoo.................", "......opPPo.quvvq...............", "......pPPPo.uvvvq...............", "......pPPPo..uvvvq..............", ".....pPPPo...quvvq..............", ".....opPPo...qdddq..............", ".....oTTTo...qdEDq..............", ".....oTKBo...qdEDq..............", ".....oTKBo...qdDDq..............", ".....oTBBo...qdddq..............", ".....oTTTo....qqqq..............", "......oooo......................", "................................"],
+      "name": "low-recovery",
+      "rows": ["................................", "................................", "................................", "................................", "..sHHsSSSSSSSSsHHs..............", "..sMAsMMAAAAMMsAAs..............", "..sAAsAAASSSSA.sAAASo...........", "..sSAsAASSSSSS..sAAASso.........", "..oCCoASSSSSSS...sCCccso........", "..oCCoSSSSSSSS....sCCccso.......", "..oCCoSSSSSSSS.....sCCcco.......", "..oCCoCCCCCCCo......oFffo.......", "..oCCoTTTTTTToo.....oLffo.......", "..oFfoTTTBTTToo......fsso.......", "..oLfoTTTTTTToo.......oo........", "...oo.opPPPppoo.................", "......opPPo.quvvq...............", "......pPPPo.uvvvq...............", ".....pPPPo...uvvvq..............", ".....pPPPo...quvvq..............", ".....opPPo...qdddq..............", "....oTTTo....qdEDq..............", "....oTKBo....qdEDq..............", "....oTKBo....qdDDq..............", "....oTBBo....qdddq..............", "....oTBBo.....qqqq..............", "....oTTTo.......................", ".....oooo......................."],
       "origin": [
         22,
-        22
+        18
+      ],
+      "grip": [
+        44,
+        30
+      ],
+      "weapon": "down_right",
+      "rear_heel": "down",
+      "blade_depth": "front"
+    },
+    {
+      "name": "return",
+      "rows": ["................................", "................................", "................................", "................................", "..sHHsSSSSSSSSsHHs..............", "..sMAsMMAAAAMMsAAs..............", "..sAAsAASSSSAAsSAAs.............", "..sSAsASSSSSSA.sSAASo...........", "..oCCoSSSSSSSA.sCCo.oFffo.......", "..oCCoSSSSSSSS..sCccCLffo.......", "..oCCoSSSSSSSS..sCCccsso........", "..oCCoCCCCCCCo...oooo...........", "..oCCoTTTTTTToo.................", "..oFfoTTTBTTToo.................", "..oLfoTTTTTTToo.................", "...oo.opPPPppoo.................", "......opPPo.quvvq...............", "......pPPPo.uvvvq...............", ".....pPPPo...uvvvq..............", ".....pPPPo...quvvq..............", ".....opPPo...qdddq..............", "....oTTTo....qdEDq..............", "....oTKBo....qdEDq..............", "....oTKBo....qdDDq..............", "....oTBBo....qdddq..............", "....oTBBo.....qqqq..............", "....oTTTo.......................", ".....oooo......................."],
+      "origin": [
+        22,
+        18
+      ],
+      "grip": [
+        44,
+        27
+      ],
+      "weapon": "right",
+      "rear_heel": "down",
+      "blade_depth": "front"
+    },
+    {
+      "name": "guard",
+      "rows": ["................................", "................................", "................................", "................................", "..sHHsSSSSSSSSsHHs..............", "..sMAsMMAAAAMMsAAs..............", "..sAAsAAASSSSAsSAAs.............", "..sSAsAASSSSSS.sSAASo...........", "..oCCoASSSSSSS.sCCo.oFffo.......", "..oCCoSSSSSSSS..sCccCLffo.......", "..oCCoSSSSSSSS..sCCccsso........", "..oCCoCCCCCCCo...oooo...........", "..oCCoTTTTTTToo.................", "..oFfoTTTBTTToo.................", "..oLfoTTTTTTToo.................", "...oo.opPPPppoo.................", "......opPPo.quvvq...............", "......pPPPo.uvvvq...............", ".....pPPPo...uvvvq..............", ".....pPPPo...quvvq..............", ".....opPPo...qdddq..............", "....oTTTo....qdEDq..............", "....oTKBo....qdEDq..............", "....oTKBo....qdDDq..............", "....oTBBo....qdddq..............", "....oTBBo.....qqqq..............", "....oTTTo.......................", ".....oooo......................."],
+      "origin": [
+        22,
+        18
       ],
       "grip": [
         44,
         27
       ],
       "weapon": "up_right",
-      "rear_heel": "rolling"
+      "rear_heel": "down",
+      "blade_depth": "front"
     },
     {
       "name": "settle",
-      "rows": ["..sHHsSSSSSSSSsHHs..............", "..sMAsMMAAAAMMsAAs..............", "..sAAsAAASSSSAsSAAs.............", "..sSAsAASSSSSS.sSAASo...........", "..oCCoASSSSSSS.sCCco............", "..oCCoSSSSSSSS..sCCcCFffo.......", "..oCCoSSSSSSSS..sCCcCLffo.......", "..oCCoCCCCCCCo...sCccfsso.......", "..oCCoTTTTTTToo...ooooo.........", "..oFfoTTTBTTToo.................", "..oLfoTTTTTTToo.................", "...oo.opPPPppoo.................", "......opPPo.quvvq...............", "......pPPPo.uvvvq...............", ".....pPPPo...uvvvq..............", ".....pPPPo...quvvq..............", ".....opPPo...qdddq..............", "....oTTTo....qdEDq..............", "....oTKBo....qdEDq..............", "....oTKBo....qdDDq..............", "....oTBBo....qdddq..............", "....oTBBo.....qqqq..............", "....oTTTo.......................", ".....oooo......................."],
+      "rows": ["................................", "................................", "................................", "................................", "..sHHsSSSSSSSSsHHs..............", "..sMAsMMAAAAMMsAAs..............", "..sAAsAAASSSSAsSAAs.............", "..sSAsAASSSSSS.sSAASo...........", "..oCCoASSSSSSS.sCCo.oFffo.......", "..oCCoSSSSSSSS..sCccCLffo.......", "..oCCoSSSSSSSS..sCCccsso........", "..oCCoCCCCCCCo...oooo...........", "..oCCoTTTTTTToo.................", "..oFfoTTTBTTToo.................", "..oLfoTTTTTTToo.................", "...oo.opPPPppoo.................", "......opPPo.quvvq...............", "......pPPPo.uvvvq...............", ".....pPPPo...uvvvq..............", ".....pPPPo...quvvq..............", ".....opPPo...qdddq..............", "....oTTTo....qdEDq..............", "....oTKBo....qdEDq..............", "....oTKBo....qdDDq..............", "....oTBBo....qdddq..............", "....oTBBo.....qqqq..............", "....oTTTo.......................", ".....oooo......................."],
       "origin": [
         22,
-        22
-      ],
-      "grip": [
-        44,
-        28
-      ],
-      "weapon": "up_right",
-      "rear_heel": "down"
-    },
-    {
-      "name": "lower",
-      "rows": ["..sHHsSSSSSSSSsHHs..............", "..sMAsMMAAAAMMsAAs..............", "..sAAsAAASSSSAsSAAs.............", "..sSAsAASSSSSS.sSAASo...........", "..oCCoASSSSSSS.sCCo.oFffo.......", "..oCCoSSSSSSSS..sCccCLffo.......", "..oCCoSSSSSSSS..sCCccsso........", "..oCCoCCCCCCCo...oooo...........", "..oCCoTTTTTTToo.................", "..oFfoTTTBTTToo.................", "..oLfoTTTTTTToo.................", "...oo.opPPPppoo.................", "......opPPo.quvvq...............", "......pPPPo.uvvvq...............", ".....pPPPo...uvvvq..............", ".....pPPPo...quvvq..............", ".....opPPo...qdddq..............", "....oTTTo....qdEDq..............", "....oTKBo....qdEDq..............", "....oTKBo....qdDDq..............", "....oTBBo....qdddq..............", "....oTBBo.....qqqq..............", "....oTTTo.......................", ".....oooo......................."],
-      "origin": [
-        22,
-        22
+        18
       ],
       "grip": [
         44,
         27
       ],
       "weapon": "up_right",
-      "rear_heel": "down"
-    },
-    {
-      "name": "ready",
-      "rows": ["..sHHsSSSSSSSSsHHs..............", "..sMAsMMAAAAMMsAAs..............", "..sAAsAAASSSSAsSAAs.............", "..sSAsAASSSSSS.sSAASo...........", "..oCCoASSSSSSS.sCCo.oFffo.......", "..oCCoSSSSSSSS..sCccCLffo.......", "..oCCoSSSSSSSS..sCCccsso........", "..oCCoCCCCCCCo...oooo...........", "..oCCoTTTTTTToo.................", "..oFfoTTTBTTToo.................", "..oLfoTTTTTTToo.................", "...oo.opPPPppoo.................", "......opPPo.quvvq...............", "......pPPPo.uvvvq...............", ".....pPPPo...uvvvq..............", ".....pPPPo...quvvq..............", ".....opPPo...qdddq..............", "....oTTTo....qdEDq..............", "....oTKBo....qdEDq..............", "....oTKBo....qdDDq..............", "....oTBBo....qdddq..............", "....oTBBo.....qqqq..............", "....oTTTo.......................", ".....oooo......................."],
-      "origin": [
-        22,
-        22
-      ],
-      "grip": [
-        44,
-        27
-      ],
-      "weapon": "up_right",
-      "rear_heel": "down"
+      "rear_heel": "down",
+      "blade_depth": "front"
     }
   ],
   "palette": {
@@ -215,20 +227,20 @@
     "G": "ab9d78"
   },
   "frame_ms": [
-    10,
-    20,
-    30,
-    15,
-    10,
-    10,
-    15,
-    20,
+    50,
+    50,
     25,
-    30,
-    30,
+    25,
+    25,
+    25,
+    25,
+    25,
+    50,
+    50,
+    25,
     25
   ],
-  "note": "Revised from pose-construction references: staggered feet, stable lead support, rear heel rolls/lifts through the cut. Upper arm and forearm are built around shoulder/elbow/wrist landmarks; full native pose grids, no raster limb transforms. Study only.",
+  "note": "Descending diagonal cut: raised loaded windup, fast cut with two drawn smear keys, low follow-through, distinct recovery arc. Whole native body poses; rear heel load follows stroke. 400ms visual study only; no gameplay balance change.",
   "registration_padding": 8,
   "support_contact": [
     37,
@@ -253,90 +265,90 @@
         32,
         34
       ],
-      "rear_knee": [
-        29,
-        37
-      ],
       "lead_knee": [
         37,
         37
       ],
-      "rear_heel": [
-        28,
-        45
-      ],
       "lead_heel": [
         37,
         43
-      ]
-    },
-    {
-      "frame": 3,
-      "shoulder": [
-        37,
-        24
-      ],
-      "elbow": [
-        41,
-        30
-      ],
-      "wrist": [
-        46,
-        29
-      ],
-      "pelvis": [
-        32,
-        34
       ],
       "rear_knee": [
         29,
         37
       ],
-      "lead_knee": [
-        37,
-        37
-      ],
       "rear_heel": [
         28,
         45
-      ],
-      "lead_heel": [
-        37,
-        43
       ]
     },
     {
-      "frame": 5,
+      "frame": 2,
       "shoulder": [
         37,
         24
       ],
       "elbow": [
         42,
-        29
+        27
       ],
       "wrist": [
         44,
-        25
+        21
       ],
       "pelvis": [
         32,
         34
       ],
-      "rear_knee": [
-        30,
+      "lead_knee": [
+        37,
         37
+      ],
+      "lead_heel": [
+        37,
+        43
+      ],
+      "rear_knee": [
+        29,
+        37
+      ],
+      "rear_heel": [
+        28,
+        45
+      ]
+    },
+    {
+      "frame": 4,
+      "shoulder": [
+        37,
+        24
+      ],
+      "elbow": [
+        40,
+        26
+      ],
+      "wrist": [
+        45,
+        29
+      ],
+      "pelvis": [
+        32,
+        34
       ],
       "lead_knee": [
         37,
         37
       ],
-      "rear_heel": [
-        29,
-        43
-      ],
       "lead_heel": [
         37,
+        43
+      ],
+      "rear_knee": [
+        30,
+        37
+      ],
+      "rear_heel": [
+        29,
         43
       ]
     }

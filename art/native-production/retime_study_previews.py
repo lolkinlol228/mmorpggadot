@@ -35,7 +35,7 @@ def set_delays(path, durations):
 
 
 for sex in ["male", "female"]:
-    for mode, speed, hold in [("preview", 1, 800), ("slow-preview", 3, 1000)]:
+    for mode, speed, hold in [("preview", 1, 800), ("slow-preview", 3, 1000), ("no-smear-preview", 1, 800)]:
         elapsed = previous = 0
         durations = []
         for ms in TIMES:
@@ -52,5 +52,5 @@ for sex in ["male", "female"]:
         for frame in range(image.n_frames):
             image.seek(frame)
             actual.append(image.info["duration"])
-        assert actual == durations and sum(actual) == 240 * speed + hold
-print("OK: normal/slow GIF totals 240/720ms plus review hold; image blocks untouched")
+        assert actual == durations and sum(actual) == sum(TIMES) * speed + hold
+print("OK: normal/slow GIF totals 400/1200ms plus review hold; image blocks untouched")

@@ -412,5 +412,25 @@
       "Numeric checks do not certify visual/anatomical quality",
       "Still a separate motion study, not the live character equipment baker"
     ]
+  },
+  {
+    "part": "Descending sword cut rebuilt from action phases",
+    "status": "visual study, not installed into live character baker",
+    "sources": [
+      "user-provided Sword Attack GIF cycle, six keys inspected",
+      "Slynyrd Pixelblog 58 article",
+      "Sakurai Breaking Down Attack Animations written transcript"
+    ],
+    "changes": [
+      "Raised loaded windup, single descending diagonal cut, low follow-through and distinct recovery",
+      "Hand-rooted tapered blade sweep in two fast keys, plus no-smear comparison",
+      "400ms source study; production combat timing unchanged"
+    ],
+    "checks": [
+      "24 connected body grids; literal source heads and controlled rear-windup occlusion",
+      "12-key Aseprite timing and pixels, uncut blade, independent heel/support checks",
+      "Godot normal/slow playback: all twelve keys observed with and without smear",
+      "Final FX/no-FX teardown clean after post-draw flush; earlier intermittent resource warning recorded in study validation"
+    ]
   }
 ]

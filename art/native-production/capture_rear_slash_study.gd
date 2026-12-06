@@ -24,7 +24,10 @@ func run():
  var camera=Camera2D.new();game.add_child(camera);camera.position=center
  camera.position_smoothing_enabled=false;camera.make_current()
  var source=JSON.parse_string(FileAccess.get_file_as_string(OUT+"poses.json"))
- var texture=ImageTexture.create_from_image(pixels(OUT+"attack.png"))
+ var duration=float(source.frame_ms.reduce(func(a,b):return a+b,0))/1000.0
+ var clean=OS.get_cmdline_user_args().has("--no-smear")
+ var frame_dir="town-no-smear-frames" if clean else "town-frames"
+ var texture=ImageTexture.create_from_image(pixels(OUT+("attack-no-smear.png" if clean else "attack.png")))
  var sprites=[];var clocks=[];var seen=[{},{}]
  for mode in 2:
   for sex in 2:
@@ -45,7 +48,7 @@ func run():
    sprite.speed_scale=1.0 if mode==0 else 1.0/3.0
    actor.add_child(sprite);sprite.play("cut")
    sprites.append(sprite);clocks.append(0.0)
- DirAccess.make_dir_recursive_absolute(OUT+"town-frames")
+ DirAccess.make_dir_recursive_absolute(OUT+frame_dir)
  var started=Time.get_ticks_msec();var previous=started
  while Time.get_ticks_msec()-started<4200:
   await process_frame
@@ -53,7 +56,7 @@ func run():
   var new_frame=-1
   for i in sprites.size():
    var mode=int(i/2);clocks[i]+=delta
-   var cycle=0.24+0.8 if mode==0 else 0.72+0.8
+   var cycle=duration+0.8 if mode==0 else duration*3.0+0.8
    if clocks[i]>=cycle:
     clocks[i]=0.0;sprites[i].play("cut")
    if i%2==0:
@@ -64,10 +67,13 @@ func run():
   if new_frame>=0:
    await RenderingServer.frame_post_draw
    var image=root.get_texture().get_image();image.resize(640,360,Image.INTERPOLATE_NEAREST)
-   image.save_png(OUT+"town-frames/%02d.png"%new_frame)
+   image.save_png(OUT+frame_dir+"/%02d.png"%new_frame)
  assert(seen[1].size()==12,"Slow playback did not display all twelve study keys")
- print("[art] Actual Godot AnimatedSprite2D study: 12 keys, 240ms normal / 720ms slow, both appearances; observed keys ",seen[0].size(),"/",seen[1].size(),"; native body scale, stable lead support and rear heel roll")
+ print("[art] Actual Godot AnimatedSprite2D study: 12 keys, 400ms normal / 1200ms slow, both appearances; observed keys ",seen[0].size(),"/",seen[1].size(),"; native body scale, stable lead support and rear heel roll")
  print("[art] Standalone rear-view study; not a replacement for the production character controller/baker")
  root.get_node("Net").leave();sprites.clear();texture=null
- game.queue_free();await process_frame;await create_timer(0.15).timeout
+ game.queue_free();await process_frame
+ await RenderingServer.frame_post_draw
+ await process_frame
+ await create_timer(0.15).timeout
  quit()

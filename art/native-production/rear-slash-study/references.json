@@ -1,0 +1,21 @@
+{
+  "user_reference": "172-Character_Sword_Attack.gif: first six animated keys inspected; characters/pixels not copied into assets",
+  "sources": [
+    {
+      "url": "https://www.slynyrd.com/blog/2025/10/2/pixelblog-58-top-down-character-animation-part-3",
+      "consulted": "article and user-provided animation",
+      "applied": "body before equipment; readable source phases, 400ms reference timing"
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=LewXWM7HDd8",
+      "transcript": "https://github.com/flossbud/sakurai-game-design/blob/main/episodes/transcripts/036-breaking-down-attack-animations.md",
+      "consulted": "written transcript, not a claim of watching the full video",
+      "applied": "separate guard, windup, attack and follow-through; recovery distinct from guard"
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=Gi8Vncrd_uY",
+      "consulted": "description/chapter outline only",
+      "further_study": "character silhouette, sword smear volume, attack curves"
+    }
+  ]
+}
