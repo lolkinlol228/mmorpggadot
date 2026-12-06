@@ -319,7 +319,7 @@
     "scripts/gather_tools.gd",
     "scripts/work_anim.gd"
   ],
-  "current_next": "Native human customization and sword/axe/dagger integration installed and tested in ordinary game scenes. Next: remaining race fitting, ranged/hammer families, tools, enemies and items; preserve the full fallback until each replacement is fitted.",
+  "current_next": "Elf own walk/run/sword/appearance integration installed. Continue with already drawn axe/dagger views at elf grips, then remaining agreed art. Human renderer and accepted sources unchanged.",
   "completed_evidence_file": "art/native-production/evidence.json",
   "next_integration_notes": [
     "Main char_baker remains legacy; PlayerView/doll/HUD now accept 64px sheets and QA exercises all 42 keys.",
@@ -364,5 +364,25 @@
       "axe",
       "dagger"
     ]
+  },
+  "production_elf": {
+    "installed": true,
+    "module": "scripts/native_elf_baker.gd",
+    "assets": "assets/custom/native_elf",
+    "scope": "own elf body, both appearances, existing elf look IDs, four outfit materials, boots/headwear, swords and supported relics; preserve full legacy fallback elsewhere",
+    "source_keys": {
+      "walk": 8,
+      "run": 8,
+      "slash": 6
+    },
+    "checks": [
+      "test_native_elf: exact original 252 poses and equipped run/sword RGBA",
+      "actual ordinary-scene PlayerView local/remote-target playback, both sex/speed permutations"
+    ],
+    "reviews": [
+      "runtime-elf/production-playback.gif",
+      "runtime-elf/swapped-playback.gif"
+    ],
+    "next": "fit other existing melee families, then remaining race/weapon/tool/enemy/item work"
   }
 }

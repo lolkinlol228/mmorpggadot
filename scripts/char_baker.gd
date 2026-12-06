@@ -6,6 +6,7 @@ extends RefCounted
 ## Столбцы: 0–1 стойка, 2–9 ходьба, 10–17 бег, 18–23 рубящий, 24–29 сверху,
 ## 30–35 укол, 36–37 работа, 38–39 урон, 40–41 блок. Строки: вниз, вверх, вправо.
 
+const NativeElf := preload("res://scripts/native_elf_baker.gd")
 const NativeHuman := preload("res://scripts/native_human_baker.gd")
 const DIR := "res://assets/custom/char_v2/"
 const SLOT_FOR_LAYER := {"torso": "body", "arms_front": "body", "arms_back": "body", "skirt": "body",
@@ -118,6 +119,8 @@ static func bake(equip: Dictionary, look: Dictionary = {}) -> Texture2D:
 	look = sanitize_look(look)
 	if NativeHuman.supported(equip, look):
 		return NativeHuman.bake(equip, look)
+	if NativeElf.supported(equip, look):
+		return NativeElf.bake(equip, look)
 	var dy := int(meta.races[look.race].get("dy", 0))
 	var w := int(meta.races[look.race].get("w", 0))
 	var parts: Array = []

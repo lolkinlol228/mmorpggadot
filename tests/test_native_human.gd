@@ -47,7 +47,7 @@ func run():
    var last=29 if style=="chop" else 35
    assert(pixels.get_region(Rect2i(0,row*80,80,80)).get_data()==pixels.get_region(Rect2i(last*80,row*80,80,80)).get_data(),"Melee recovery snapped to another guard")
   view.queue_free()
- for race in ["elf","dwarf","orc","undead","felin","goblin"]:
+ for race in ["dwarf","orc","undead","felin","goblin"]:
   var look=Baker.sanitize_look({"race":race})
   assert(not Native.supported({},look))
   assert(Pose.cell_size(Baker.bake({},look))==48,"Incomplete race silently substituted")
