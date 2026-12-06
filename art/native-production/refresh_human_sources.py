@@ -21,6 +21,8 @@ def run(command):
     output = result.stdout + result.stderr
     assert result.returncode == 0, output
     assert "SCRIPT ERROR" not in output and "ERROR:" not in output, output
+    if not output.strip():
+        output = "OK: Aseprite batch export completed"
     if output.lstrip().startswith("{"):
         json.loads(output)
         output = "OK: existing Aseprite sheet export refreshed"

@@ -378,5 +378,25 @@
       "Aseprite exact roundtrips; 5544 appearance cells and four-neighbour connectivity",
       "Actual PlayerView: base/mixed captures all 42 keys x six views; clean capture teardown"
     ]
+  },
+  {
+    "part": "Rear pose feedback and 12-key whole-body study",
+    "status": "separate motion study; six-key rear draft rejected for pose coordination, production integration pending",
+    "source": [
+      "rear-slash-study/poses.json",
+      "rear-slash-study/male.aseprite",
+      "rear-slash-study/female.aseprite"
+    ],
+    "checks": [
+      "24 complete body grids, literal approved heads, fixed grounded toes, four-neighbour connectivity",
+      "Twelve source keys / 240ms, exact Aseprite roundtrips; no clipped blade or head penetration",
+      "Normal and 3x-slow review animations; GIF timing corrected without touching image blocks",
+      "Actual town AnimatedSprite2D: twelve keys observed at each speed for both appearances",
+      "Human derived clothes/skin/hair/face/beard layers rebuilt; timing metadata now follows the master"
+    ],
+    "limits": [
+      "Study is not installed into the 42-frame master or live equipment baker",
+      "Passing numeric checks does not mean the rejected six-key pose was visually approved"
+    ]
   }
 ]

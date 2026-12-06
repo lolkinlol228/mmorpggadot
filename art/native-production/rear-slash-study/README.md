@@ -1,0 +1,9 @@
+# Rear slash: whole-pose 12-key study
+
+Native 80x80 cells, pivot (40,54); added transparent registration padding keeps the accepted figure at exactly the same pixel scale. Each key stores a complete body grid in poses.json. The approved head is a fixed literal reference layer. No raster limb translations, rotations, tween rig or image downsampling.
+
+The source action has 12 keys / 240ms. Normal review adds an 800ms ready hold; slow review uses 720ms / a 1000ms hold. A sparse tapered blade smear appears in two fast keys; body/head are always crisp. GIF delays are error-diffused onto its 10ms clock without editing image blocks by retime_study_previews.py. Source PNG/Aseprite timing and pixels remain canonical.
+
+Rendering: render_rear_slash_study.gd, assemble_rear_slash_study.lua, verify_rear_slash_study.gd. capture_rear_slash_study.gd plays real AnimatedSprite2D frames in the town: normal and 3x-slow, both appearances. All twelve keys were observed at each speed. validation.json records connectivity, head and sole checks.
+
+This is a separate motion study. It is not installed into the 42-key master or the production character baker. Earlier six-key rear drafts demonstrated clearance but were rejected for pose coordination. Do not mark them as visually approved based on numeric tests. Next integration needs a separate variable-length attack clip with its own cell/pivot/timing, preserving the existing master layout and customization.

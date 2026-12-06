@@ -319,7 +319,7 @@
     "scripts/gather_tools.gd",
     "scripts/work_anim.gd"
   ],
-  "current_next": "Finish elf attack/idle/use/hurt/block states and native material/gear variants, then assemble its complete 42-frame baseline. Elf walk and run sources now cover all three views/both appearances, with a native sword-carry run preview. Actual speed/cadence, front/up world foot contact, diagonal/coop runtime transitions and live baker remain pending. Continue other races, remaining weapons/tools and enemies/items.",
+  "current_next": "Review/refine the complete 12-key rear slash study in motion, then integrate variable-length authored attack clips without losing customization or changing the existing master layout. Six-key rear clearance draft was rejected for pose coordination. Human derived sheets were refreshed; native equipment, other races, tools/enemies/items and production baker remain open.",
   "completed_evidence_file": "art/native-production/evidence.json",
   "next_integration_notes": [
     "Main char_baker remains legacy; PlayerView/doll/HUD now accept 64px sheets and QA exercises all 42 keys.",
@@ -327,6 +327,6 @@
     "Run has separate native armed_main_arm and weapon/fingers layers; do not overlay a sword on free-run hands.",
     "New look bodies are the baseline steel reference, not completed naked/tunic/rarity outfits.",
     "Do not claim front/back world-space foot locking or native cooperative movement from static pose captures.",
-    "Elf slash now owns its authored arm grids and 90-degree sector; never overwrite these with the old human slash arms. Human slash correction still pending."
+    "rear-slash-study owns 12 complete body grids in 80px cells / pivot40,54. Numeric clearance is not visual approval. Six-key rear draft was rejected; route the new clip separately rather than truncating to six keys."
   ]
 }
