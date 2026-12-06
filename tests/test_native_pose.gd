@@ -9,7 +9,7 @@ func run():
  assert(OS.get_cmdline_user_args().has("--autotest"))
  var atlas=ImageTexture.create_from_image(pixels("res://art/native-production/elf-master/male.png"))
  var View=load("res://scripts/player_view.gd")
- var view=View.new();root.add_child(view);view.set_process(false)
+ var view=View.new();view.look={"race":"orc"};root.add_child(view);view.set_process(false)
  var legacy=view.sheet
  assert(not Pose.authored(legacy));assert(Pose.cell_size(legacy)==48)
  assert(Pose.body_rect(48)==Rect2(-24,-38,48,48))

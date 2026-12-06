@@ -1,0 +1,129 @@
+extends RefCounted
+## Native human poses assembled from independent appearance/material layers.
+const Pose=preload("res://scripts/native_pose.gd")
+const DIR="res://assets/custom/native_human/"
+const SIZE=Vector2i(3840,240)
+const PARTS=["body","head","feet","weapon"]
+const ACCENTS=[Color("b2b9b8"),Color("85a078"),Color("7393b0"),Color("9a80af"),Color("c2a46a"),Color("bd8199")]
+static var images={}
+static var cache={}
+static var layout={}
+static func image(name: String)->Image:
+ if not images.has(name):
+  var texture=load(DIR+name+".png") as Texture2D
+  assert(texture!=null,"Missing native layer: "+name)
+  var img=texture.get_image()
+  if img.is_compressed():img.decompress()
+  img.convert(Image.FORMAT_RGBA8);images[name]=img
+ return images[name]
+static func art(item)->String:
+ if not item is Dictionary:return ""
+ var key=str(item.get("base",""))
+ if key in ["sword","abyss_blade","acid_blade","armor","jerkin","robe","boots","helm","hood","dawn_crown"]:return key
+ var items=Engine.get_main_loop().root.get_node_or_null("Items")
+ if items!=null:key=str(items.BASES.get(key,{}).get("art",key))
+ return key
+static func supported(equip: Dictionary,look: Dictionary)->bool:
+ if look.get("race","human")!="human":return false
+ if equip.get("offhand") is Dictionary:return false
+ return art(equip.get("body")) in ["","armor","jerkin","robe"] and art(equip.get("feet")) in ["","boots"] and art(equip.get("head")) in ["","helm","hood","dawn_crown"] and art(equip.get("weapon")) in ["","sword","abyss_blade","acid_blade"]
+static func rarity(item)->int:
+ return clampi(int(item.get("rarity",0)),0,5) if item is Dictionary else 0
+static func skin_color(c: Color,tone: String)->Color:
+ if tone=="light":return c
+ var index=0;var luma=(c.r*0.2126+c.g*0.7152+c.b*0.0722)*255.0
+ for threshold in layout.skin.luma_thresholds:
+  if luma>=threshold:index+=1
+ var out=Color("#"+layout.skin.tones[tone].ramp[index]);out.a=c.a;return out
+static func stamp(dst: Image,src: Image,at: Vector2i):
+ var rect=src.get_used_rect()
+ for y in range(rect.position.y,rect.end.y):
+  for x in range(rect.position.x,rect.end.x):
+   var c=src.get_pixel(x,y)
+   if c.a>0:dst.set_pixelv(at+Vector2i(x,y),c)
+static func static_part(name: String,row: int,sex: int,shared=false)->Image:
+ return image(name).get_region(Rect2i(row*64,0 if shared else sex*64,64,64))
+static func head(look: Dictionary,equip: Dictionary,row: int)->Array:
+ var sex=0 if look.sex=="m" else 1
+ var face=static_part("face/face-"+look.skin,row,sex)
+ var eyes=static_part("eyes/"+look.eyes,row,sex)
+ stamp(face,eyes,Vector2i.ZERO)
+ if look.marks!="none":stamp(face,static_part("marks/"+look.marks,row,sex),Vector2i.ZERO)
+ if look.beard!="none":stamp(face,static_part("beard/"+look.beard+"-"+look.hair_color,row,0,true),Vector2i.ZERO)
+ var hair=look.hair+"-"+look.hair_color
+ var helmet=art(equip.get("head"))
+ var back=Image.create(64,64,false,Image.FORMAT_RGBA8)
+ if helmet not in ["helm","hood"]:
+  stamp(face,static_part("hair/"+hair,row,0,true),Vector2i.ZERO)
+ if helmet!="helm":back=static_part("back/"+hair,row,0,true)
+ if helmet!="":
+  var gear=static_part(("male" if sex==0 else "female")+"-"+helmet,row,0,true)
+  var grade=5 if helmet=="dawn_crown" else rarity(equip.get("head"))
+  if grade>0:
+   for y in 64:
+    for x in 64:
+     var c=gear.get_pixel(x,y)
+     if c.a>0:gear.set_pixel(x,y,c.lerp(Color(ACCENTS[grade],c.a),0.18))
+  stamp(face,gear,Vector2i.ZERO)
+ return [face,back]
+static func bake(equip: Dictionary,look: Dictionary)->Texture2D:
+ assert(supported(equip,look))
+ if layout.is_empty():layout=JSON.parse_string(FileAccess.get_file_as_string(DIR+"layout.json"))
+ var signature=[look]
+ for slot in PARTS:signature.append([art(equip.get(slot)),rarity(equip.get(slot))])
+ var key=str(signature)
+ if cache.has(key):return cache[key]
+ var sex="male" if look.sex=="m" else "female"
+ var weapon=art(equip.get("weapon"));var armed=weapon!=""
+ var outfit=art(equip.get("body"));outfit="base" if outfit=="" else outfit
+ var prefix=sex+"-"+outfit+("-armed" if armed else "-bare")
+ var source=image(prefix);var mask=image(prefix+"-mask")
+ var weapons=image(sex+"-weapon") if armed else null
+ var fingers=image(sex+"-fingers") if armed else null
+ var trail=image(sex+"-trail") if armed else null
+ var body_grade=rarity(equip.get("body"));var foot_grade=rarity(equip.get("feet"))
+ var weapon_grade=rarity(equip.get("weapon"))
+ var boot_keys=["563d2d","7b573b","a37b53","3e322c","594633","796248"]
+ var boot_values=layout.boots[foot_grade].near+layout.boots[foot_grade].far
+ var out=Image.create(SIZE.x,SIZE.y,false,Image.FORMAT_RGBA8)
+ for row in 3:
+  var appearance=head(look,equip,row)
+  for col in 48:
+   var rect=Rect2i(col*80,row*80,80,80);var cell=Image.create(80,80,false,Image.FORMAT_RGBA8)
+   stamp(cell,appearance[1],Vector2i(8,8))
+   var body=source.get_region(rect);var flags=mask.get_region(rect)
+   var used=body.get_used_rect()
+   for y in range(used.position.y,used.end.y):
+    for x in range(used.position.x,used.end.x):
+     var c=body.get_pixel(x,y);var flag=flags.get_pixel(x,y)
+     if c.a==0:continue
+     if flag.r>0:c=skin_color(c,look.skin)
+     elif flag.g>0 and equip.get("feet") is Dictionary:
+      var index=boot_keys.find(c.to_html(false))
+      if index>=0:c=Color("#"+boot_values[index])
+     elif flag.b>0 and body_grade>0:c=c.lerp(Color(ACCENTS[body_grade],c.a),0.16)
+     body.set_pixel(x,y,c)
+   stamp(cell,body,Vector2i.ZERO)
+   if armed:
+    var blade=weapons.get_region(rect)
+    for y in 80:
+     for x in 80:
+      var c=blade.get_pixel(x,y)
+      if c.a==0:continue
+      if weapon_grade>0 and maxf(c.r,maxf(c.g,c.b))-minf(c.r,minf(c.g,c.b))<0.18:
+       c=c.lerp(Color(ACCENTS[weapon_grade],c.a),0.2);blade.set_pixel(x,y,c)
+      if weapon in ["abyss_blade","acid_blade"] and c.b>c.r*0.85:
+       blade.set_pixel(x,y,c.lerp(Color("9d86c7" if weapon=="abyss_blade" else "94b86d"),0.4))
+    stamp(cell,trail.get_region(rect),Vector2i.ZERO)
+    stamp(cell,blade,Vector2i.ZERO)
+    var hand=fingers.get_region(rect)
+    for y in 80:
+     for x in 80:
+      var c=hand.get_pixel(x,y)
+      if c.a>0:hand.set_pixel(x,y,skin_color(c,look.skin))
+    stamp(cell,hand,Vector2i.ZERO)
+   stamp(cell,appearance[0],Vector2i(8,8))
+   out.blit_rect(cell,Rect2i(0,0,80,80),rect.position)
+ var texture=Pose.bind_layout(ImageTexture.create_from_image(out),layout)
+ cache[key]=texture
+ return texture

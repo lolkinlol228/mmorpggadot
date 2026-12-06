@@ -319,7 +319,7 @@
     "scripts/gather_tools.gd",
     "scripts/work_anim.gd"
   ],
-  "current_next": "Review/refine the complete 12-key rear slash study in motion, then integrate variable-length authored attack clips without losing customization or changing the existing master layout. Six-key rear clearance draft was rejected for pose coordination. Human derived sheets were refreshed; native equipment, other races, tools/enemies/items and production baker remain open.",
+  "current_next": "Production human customization and sword integration installed. Continue with the remaining authored melee weapon families, then other races, ranged gear, tools/enemies/items; keep unsupported complete renderer until each replacement is fitted.",
   "completed_evidence_file": "art/native-production/evidence.json",
   "next_integration_notes": [
     "Main char_baker remains legacy; PlayerView/doll/HUD now accept 64px sheets and QA exercises all 42 keys.",
@@ -344,5 +344,20 @@
     "review": "controller-playback.gif",
     "front_side": "existing six-key drawings retained and inspected, not newly redrawn",
     "production_baker_installed": false
+  },
+  "production_human": {
+    "installed": true,
+    "module": "scripts/native_human_baker.gd",
+    "assets": "assets/custom/native_human",
+    "scope": "human m/f, all existing human look IDs, four outfits, boots, three headgear types, sword and two relic blades; explicit full legacy fallback elsewhere",
+    "tests": [
+      "test_native_human",
+      "test_native_pose",
+      "test_extended_motion",
+      "test_art (4462)",
+      "two distinct fresh host/guest heroes, no SCRIPT ERROR"
+    ],
+    "review": "runtime-human/production-playback.gif",
+    "next": "remaining existing melee weapon families, other races and remaining agreed art"
   }
 }

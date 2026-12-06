@@ -6,6 +6,7 @@ extends RefCounted
 
 const GatherTools := preload("res://scripts/gather_tools.gd")
 const HeroPose := preload("res://scripts/hero_pose.gd")
+const NativePose := preload("res://scripts/native_pose.gd")
 const Baker := preload("res://scripts/char_baker.gd")
 const SHEET := preload("res://assets/custom/tools.png")
 ## инструмент, длина такта (с), цвет частиц, звук удара, стиль движения
@@ -104,6 +105,12 @@ static func draw(v) -> void:
 	point.x += (width/2 if point.x >= 24.0 else -width/2) if width > 0 else (width if point.x >= 24.0 else 0)
 	point.y += int(race.get("dy",0))
 	var hand := (point-Vector2(24,38))*Vector2(side,1)
+	var body = v._sheet_bare if v._sheet_bare != null else v.sheet
+	if NativePose.authored(body) and body.has_meta("native_layout"):
+		var sex := "male" if str(v.look.get("sex","m")) == "m" else "female"
+		var grip = body.get_meta("native_layout").get("grips",{}).get("%s:2:%d"%[sex,frame(v)],[])
+		if grip.size() == 2:
+			hand = (Vector2(grip[0],grip[1])-Vector2(40,54))*Vector2(side,1)
 	var region := Rect2(GatherTools.COLUMN[tool] * GatherTools.CELL, (clampi(v.work_tier, 1, GatherTools.MAX_TIER) - 1) * GatherTools.CELL,
 		GatherTools.CELL, GatherTools.CELL)
 	# спрайт лежит по диагонали (рукоять снизу-слева): поворачиваем вокруг хвата, для взгляда влево — зеркалим

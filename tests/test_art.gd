@@ -1,6 +1,7 @@
 extends SceneTree
 ## Проверяет совместимость новых рисунков с игровыми фазами и настройками героя.
 const Baker = preload("res://scripts/char_baker.gd")
+const Pose = preload("res://scripts/native_pose.gd")
 const Motion = preload("res://scripts/enemy_motion.gd")
 const Icons = preload("res://scripts/drawn_icons.gd")
 const Tools = preload("res://scripts/gather_tools.gd")
@@ -77,10 +78,12 @@ func run():
 		for sex in ["m","f"]:
 			var look:=Baker.sanitize_look({"race":race,"sex":sex,"eyes":"blue"})
 			var equip: Dictionary={"body":items.make("armor",2,"",false),"weapon":items.make("sword",2,"",false)}
-			var image:=Baker.bake(equip,look).get_image()
+			var sheet:=Baker.bake(equip,look)
+			var image:=sheet.get_image()
+			var cell:=Pose.cell_size(sheet)
 			for d in 3:
 				for frame in Baker.FRAMES:
-					check(image.get_region(Rect2i(frame*48,d*48,48,48)).get_used_rect().size.y>=20,"Исчез герой "+race+sex)
+					check(image.get_region(Rect2i(frame*cell,d*cell,cell,cell)).get_used_rect().size.y>=20,"Исчез герой "+race+sex)
 	var view=load("res://scripts/player_view.gd").new()
 	root.add_child(view)
 	view.set_process(false)
@@ -129,6 +132,7 @@ func run():
 	view.moving=true
 	view.speed=80.0
 	view.anim_t=0.4375
+	view.sheet=Baker.bake({},{"race":"orc"})
 	check(view._frame_col()==9,"Последний кадр ходьбы")
 	view.speed=200.0
 	view.anim_t=0.35

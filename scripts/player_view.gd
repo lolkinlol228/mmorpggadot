@@ -209,7 +209,7 @@ func _process(delta: float) -> void:
 	if dash_t > 0.0:
 		dash_t -= delta
 		if int(t * 60.0) % 3 == 0:
-			trail.append([position, _frame_col(), _dir_index(), move_dir.x < 0, 0.25])
+			trail.append([position, _frame_col(), _swing_row if swing_t > 0.0 else _dir_index(), swing_dir.x < 0 if swing_t > 0.0 else move_dir.x < 0, 0.25])
 	for g in trail:
 		g[4] -= delta
 	trail = trail.filter(func(g): return g[4] > 0.0)
