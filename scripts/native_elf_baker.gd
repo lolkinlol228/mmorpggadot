@@ -29,7 +29,7 @@ static func art(item)->String:
 static func supported(equip: Dictionary,look: Dictionary)->bool:
  if look.get("race","human")!="elf":return false
  if equip.get("offhand") is Dictionary:return false
- return art(equip.get("body")) in ["","armor","jerkin","robe"] and art(equip.get("feet")) in ["","boots"] and art(equip.get("head")) in ["","helm","hood","dawn_crown"] and art(equip.get("weapon")) in ["","sword","abyss_blade","acid_blade"]
+ return art(equip.get("body")) in ["","armor","jerkin","robe"] and art(equip.get("feet")) in ["","boots"] and art(equip.get("head")) in ["","helm","hood","dawn_crown"] and art(equip.get("weapon")) in ["","sword","abyss_blade","acid_blade","axe","dagger","shadow_fang"]
 static func rarity(item)->int:
  return clampi(int(item.get("rarity",0)),0,5) if item is Dictionary else 0
 static func skin_color(c: Color,tone: String)->Color:

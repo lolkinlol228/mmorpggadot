@@ -319,7 +319,7 @@
     "scripts/gather_tools.gd",
     "scripts/work_anim.gd"
   ],
-  "current_next": "Elf own walk/run/sword/appearance integration installed. Continue with already drawn axe/dagger views at elf grips, then remaining agreed art. Human renderer and accepted sources unchanged.",
+  "current_next": "Native human and elf appearance plus sword/axe/dagger are integrated. Continue with remaining agreed races/weapon/tool/enemy/item art; retain full fallback until each replacement is fitted.",
   "completed_evidence_file": "art/native-production/evidence.json",
   "next_integration_notes": [
     "Main char_baker remains legacy; PlayerView/doll/HUD now accept 64px sheets and QA exercises all 42 keys.",
@@ -369,7 +369,7 @@
     "installed": true,
     "module": "scripts/native_elf_baker.gd",
     "assets": "assets/custom/native_elf",
-    "scope": "own elf body, both appearances, existing elf look IDs, four outfit materials, boots/headwear, swords and supported relics; preserve full legacy fallback elsewhere",
+    "scope": "own elf body, both appearances, existing elf look IDs, four outfit materials, boots/headwear, sword/axe/dagger and their supported relics; full legacy fallback elsewhere",
     "source_keys": {
       "walk": 8,
       "run": 8,
@@ -377,12 +377,25 @@
     },
     "checks": [
       "test_native_elf: exact original 252 poses and equipped run/sword RGBA",
-      "actual ordinary-scene PlayerView local/remote-target playback, both sex/speed permutations"
+      "actual ordinary-scene PlayerView local/remote-target playback, both sex/speed permutations",
+      "exact existing equipped axe/dagger RGBA in all views",
+      "bare profession grips and exact melee recovery/guard",
+      "both melee scene captures after suppression of procedural basic-attack ground arc",
+      "two distinct fresh elf host/guest heroes through real RPCs, no SCRIPT ERROR/ERROR",
+      "saved host/guest elf race/sex/tone verified",
+      "test_native_elf/native_human/native_pose/extended_motion/art/gifts/gift_adventure/market passed"
     ],
     "reviews": [
       "runtime-elf/production-playback.gif",
-      "runtime-elf/swapped-playback.gif"
+      "runtime-elf/swapped-playback.gif",
+      "runtime-elf/melee-playback.gif",
+      "runtime-elf/melee-swapped-playback.gif"
     ],
-    "next": "fit other existing melee families, then remaining race/weapon/tool/enemy/item work"
+    "next": "remaining race fitting and ranged/hammer families, tools/enemies/items",
+    "melee_families": [
+      "sword",
+      "axe",
+      "dagger"
+    ]
   }
 }

@@ -18,7 +18,7 @@ skin=spec('human-skin-tones.json').copy();skin['tones']['pale']={'ramp':spec('el
 boots=spec('boots.json')['rarities'];skincols=set(skin['arm_skin_colors'])
 bootcols={'563d2d','7b573b','a37b53','3e322c','594633','796248'}
 ramps={key:spec(file)['sleeve_ramp'] for key,file in [('base','base-tunic.json'),('jerkin','gear-jerkin.json'),('robe','gear-robe.json')]}
-layout={'cell':80,'frames':42,'pivot':[40,54],'race':'elf','head_origin':[0,-1],'runtime_installed':True,'skin':skin,'boots':boots,'grips':{},'attacks':{f'slash:{row}':{'columns':list(range(18,24)),'frame_ms':spec('elf-slash-right.json')['frame_ms'],'embedded_sweep':True} for row in range(3)}}
+layout={'cell':80,'frames':42,'pivot':[40,54],'race':'elf','head_origin':[0,-1],'runtime_installed':True,'skin':skin,'boots':boots,'grips':{},'attacks':{f'{action}:{row}':{'columns':list(range(first,first+6)),'frame_ms':spec(f'elf-{action}-right.json')['frame_ms'],'embedded_sweep':True} for row in range(3) for action,first in [('slash',18),('chop',24),('stab',30)]}}
 views=spec('sword-views.json')['views'];phase_meta={}
 for row,direction in enumerate(('down','up','right')):
  for col in range(42):
@@ -81,3 +81,6 @@ for tone in ('light','pale','mid'):
   shutil.copyfile(source,OUT/f'{part}-{tone}.png')
 (OUT/'layout.json').write_text(json.dumps(layout,separators=(',',':'))+'\n')
 print('OK: own elf body/leg geometry, 42 poses, native armed run arm and semantic walking grip; outfit materials, skin and boots masks; original human pack untouched')
+
+from pack_runtime_elf_melee import build as build_melee
+build_melee()

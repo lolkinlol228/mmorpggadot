@@ -56,3 +56,57 @@ Source lineage: 44c55b6 introduced the confined elf cut; current rear source als
 contains the later 6d14b4e arm/grip changes. This integration uses HEAD exactly
 (SHA256 f0684a360bb999befab4ead299a978399c4e799ebc62b0e54bcf45f8a97991e2),
 not a reset to the earlier commit. No source pose files were edited in this pass.
+
+## Axe/dagger and final transition checks
+
+The production elf now also uses the existing native axe/dagger views, including
+Shadow Fang, fitted to its own recorded grips. Pack_runtime_elf_melee verifies
+504 complete weapon bindings with no rotation, resizing or clipping. Source
+walk/run/attack anatomy remains unchanged; six-key chop/stab images also compare
+literally with the existing equipped elf source for both appearances and all views.
+Idle matches the relevant final recovery key exactly. Combat durations stay
+340ms for axe / 160ms for dagger. Native basic attacks suppress the old procedural
+ground-circle arc; ability effects are unchanged. The human implementation/assets
+were not edited. Bare native profession hand anchors are tested separately.
+
+Both melee scene captures (normal male/slow female and the swapped arrangement)
+show all 8 walk, 8 run and 6 attack phases per actor, then return to idle. The final
+captures after arc removal completed without SCRIPT ERROR/ERROR. Review GIFs:
+melee-playback.gif and melee-swapped-playback.gif. Captures use target interpolation
+for the remote review row; the separate host/guest test below exercises real RPCs.
+
+Coverage of appearance is each existing option ID separately, every hair-colour
+ID, all hairstyle/colour resource pairs, and mixed scene examples; not an exhaustive
+render of every possible combination. Headgear does not paint a frozen body over
+the action, fingers remain visible at the authored weapon grips, and reference
+body/foot/head pixels are unchanged. Passing tests is not a new user art approval.
+
+Final network smoke: two fresh named heroes joined via the normal host/join menu
+path on isolated port 24719, with user://autotest saves. Host was male/light elf;
+guest was female/pale elf with white braid/violet eyes/leafmark. Their saved race,
+sex and tone were independently verified by verify_runtime_elf_coop.gd.
+[host] игрок вошёл: NativeElfHost (peer 1), предметов: 1
+[host] игрок вошёл: NativeElfGuest (peer 1186914259), предметов: 1
+[client] в мире: игроков 2, врагов 87
+[autotest] NativeElfGuest кладёт в обмен: Клинок Бездны #114
+[autotest] NativeElfHost: saved elf appearance verified, sex m, skin light
+[autotest] NativeElfGuest: saved elf appearance verified, sex f, skin pale
+Host/guest stderr was empty; no SCRIPT ERROR/ERROR in the final run.
+
+Final regressions passed: test_native_elf, test_native_human, test_native_pose,
+test_extended_motion, test_art (4462 checks), test_gifts (250 gifts),
+test_gift_adventure and test_market (54 checks). No check-only result is used.
+The existing goal tool still reported usageLimited; no resume operation is exposed
+by the available goal tools. This did not prevent the completed work in chat, but
+automatic goal continuation still requires the app's manual Resume control.
+
+Files for this integration:
+- scripts/char_baker.gd and scripts/native_elf_baker.gd: production selection/composition.
+- assets/custom/native_elf/: own body/masks, face/ears, held weapons and layout metadata.
+- art/native-production/pack_runtime_elf.py and pack_runtime_elf_melee.py: reproducible packs.
+- art/native-production/capture_runtime_elf.gd, review_runtime_elf.py and verify_runtime_elf_coop.gd: scene playback, previews and saved-coop appearance verification.
+- tests/test_native_elf.gd: source equality, options, grips, transitions and item families.
+- tests/test_native_human.gd: existing fallback expectation updated when elf integration was installed.
+- art/native-production/README.md, progress.json and runtime-elf/: status/evidence/previews.
+No human source drawings, human runtime module/assets, tools/, layout.json, gifts,
+host combat balance or the existing unrelated project.godot changes were edited.
