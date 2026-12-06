@@ -32,6 +32,7 @@ func run():
    game.entities.add_child(actor)
    var shadow=Polygon2D.new();shadow.color=Color(0,0,0,0.3)
    shadow.polygon=PackedVector2Array([Vector2(-7,0),Vector2(-5,-2),Vector2(5,-2),Vector2(7,0),Vector2(5,2),Vector2(-5,2)])
+   shadow.position=Vector2(0.5,-2)
    actor.add_child(shadow)
    var frames=SpriteFrames.new();frames.add_animation("cut")
    frames.set_animation_loop("cut",false);frames.set_animation_speed("cut",50.0)
@@ -65,7 +66,7 @@ func run():
    var image=root.get_texture().get_image();image.resize(640,360,Image.INTERPOLATE_NEAREST)
    image.save_png(OUT+"town-frames/%02d.png"%new_frame)
  assert(seen[1].size()==12,"Slow playback did not display all twelve study keys")
- print("[art] Actual Godot AnimatedSprite2D study: 12 keys, 240ms normal / 720ms slow, both appearances; observed keys ",seen[0].size(),"/",seen[1].size(),"; native body scale and feet preserved")
+ print("[art] Actual Godot AnimatedSprite2D study: 12 keys, 240ms normal / 720ms slow, both appearances; observed keys ",seen[0].size(),"/",seen[1].size(),"; native body scale, stable lead support and rear heel roll")
  print("[art] Standalone rear-view study; not a replacement for the production character controller/baker")
  root.get_node("Net").leave();sprites.clear();texture=null
  game.queue_free();await process_frame;await create_timer(0.15).timeout

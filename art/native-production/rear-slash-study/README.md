@@ -7,3 +7,9 @@ The source action has 12 keys / 240ms. Normal review adds an 800ms ready hold; s
 Rendering: render_rear_slash_study.gd, assemble_rear_slash_study.lua, verify_rear_slash_study.gd. capture_rear_slash_study.gd plays real AnimatedSprite2D frames in the town: normal and 3x-slow, both appearances. All twelve keys were observed at each speed. validation.json records connectivity, head and sole checks.
 
 This is a separate motion study. It is not installed into the 42-key master or the production character baker. Earlier six-key rear drafts demonstrated clearance but were rejected for pose coordination. Do not mark them as visually approved based on numeric tests. Next integration needs a separate variable-length attack clip with its own cell/pivot/timing, preserving the existing master layout and customization.
+
+## Stance/arm revision
+
+The two feet are no longer frozen in parallel. The lead foot stays planted; the rear heel rolls and rises through contact, then settles. The forearm is constructed around the elbow/wrist rather than positioned to fit a blade endpoint. Three construction key maps are recorded in poses.json; construction-keys.png shows ready/load/contact. Source heads and figure scale remain exact.
+
+References used for construction: Michael Hampton gesture/weight-bearing notes (https://www.proko.com/course-lesson/what-you-need-to-know-about-gesture), Skallagrim footwork/grip/cutting reference (https://www.youtube.com/watch?v=vQOYdl334V4), and Pedro Medeiros top-down attack diagram on page 8 (https://cdn-learn.adafruit.com/downloads/pdf/makecode-arcade-pixel-animation.pdf#page=8). These guide pose mechanics, not sprite copying.

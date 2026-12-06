@@ -398,5 +398,19 @@
       "Study is not installed into the 42-frame master or live equipment baker",
       "Passing numeric checks does not mean the rejected six-key pose was visually approved"
     ]
+  },
+  {
+    "part": "Rear stance/arm reconstruction",
+    "status": "revised motion study, production integration pending",
+    "checks": [
+      "Staggered feet; lead support fixed, rear heel rolls/lifts instead of freezing both soles",
+      "Shoulder/elbow/wrist and pelvis/knee/heel construction landmarks for three key poses",
+      "24 connected full-body grids, literal approved heads, uncut blades and Aseprite roundtrips",
+      "Real Godot playback observed all 12 keys at both speeds for both appearances, no script/resource errors"
+    ],
+    "limits": [
+      "Numeric checks do not certify visual/anatomical quality",
+      "Still a separate motion study, not the live character equipment baker"
+    ]
   }
 ]

@@ -21,6 +21,10 @@ for _,sex in ipairs({'male','female'}) do
  local tag=sprite:newTag(1,12);tag.name='rear-cut-study'
  bg.isVisible=false;sprite:saveAs(root..sex..'.aseprite')
  local image=Image(sprite.spec);image:clear(app.pixelColor.rgba(48,71,59,255))
+ for y=50,54 do
+  local width=({4,6,7,6,4})[y-49]
+  for x=40-width,40+width do image:drawPixel(x,y,app.pixelColor.rgba(36,55,45,255)) end
+ end
  for f=1,12 do sprite:newCel(bg,f,image,Point(0,0)) end
  bg.isVisible=true
  sprite:newFrame(12);sprite.frames[13].duration=0.8
