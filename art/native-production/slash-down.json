@@ -13,12 +13,12 @@
     46
   ],
   "frame_ms": [
-    50,
-    40,
     20,
-    30,
+    80,
+    20,
     40,
-    60
+    40,
+    40
   ],
   "palette": {
     "o": "29272a",
@@ -58,20 +58,20 @@
   },
   "phases": [
     {
-      "name": "windup",
+      "name": "ready",
       "main_arm": {
         "origin": [
           27,
           15
         ],
-        "rows": [".sHHs.......", "sHMAAso.....", ".sHMAASso...", "..sAASSCco..", "...sCcoFffo.", "....sCcoLffo", ".......fsso.", "........oo.."]
+        "rows": [".sHHs..", "sHMAAs.", "sSAMHAs", "ossAMAs", ".sCCco.", ".sCcco.", ".sCcco.", ".sCcco.", ".oFffo.", ".oLffo.", "..fsso.", "...oo.."]
       },
       "off_arm": {
         "origin": [
           15,
           15
         ],
-        "rows": ["..sHHs.", ".sHMAAs", "sHMASSo", "sMAASso", ".sCCco.", ".sCcco.", ".sCcco.", ".sCcso.", ".oFffo.", "..Lffo.", "..fsso.", "...oo.."]
+        "rows": ["..sHHs.", ".sHMAAs", "sHMASSo", "sMAASso", ".sCCco.", ".sCcco.", ".sCcco.", "..oFfo.", "..oLffo", "...fsso", "....oo.", "......."]
       },
       "near_leg": {
         "origin": [
@@ -89,26 +89,26 @@
       },
       "torso": null,
       "grip": [
-        36,
-        20
+        30,
+        23
       ],
-      "weapon": "up_right"
+      "weapon": "down_right"
     },
     {
-      "name": "raised windup",
+      "name": "windup",
       "main_arm": {
         "origin": [
-          28,
+          27,
           15
         ],
-        "rows": [".oFffo...", ".oLffo...", ".ofLfo...", "sHMAASo..", ".sMAASSso", "..sCccso.", "...sccso."]
+        "rows": [".sHHs.......", "sHMAAso.....", ".sHMAASso...", "..sAASSCco..", "...sCcoFffo.", "....sCcoLffo", ".......fsso.", "........oo.."]
       },
       "off_arm": {
         "origin": [
           15,
           15
         ],
-        "rows": ["..sHHs.", ".sHMAAs", "sHMASSo", "sMAASso", ".sCCco.", ".sCcco.", ".sCcco.", ".sCcco.", ".oFffo.", ".oLffo.", "..fsso.", "...oo.."]
+        "rows": ["..sHHs.", ".sHMAAs", "sHMASSo", "sMAASso", ".sCCco.", ".sCcco.", ".sCcco.", ".sCcso.", ".oFffo.", "..Lffo.", "..fsso.", "...oo.."]
       },
       "near_leg": {
         "origin": [
@@ -132,26 +132,26 @@
         "rows": ["..sHHHHso..", ".sHMMAAAso.", ".sHMAAAASso", ".sHMAAAASso", ".sMAAAAScco", ".sAASASScco", ".sASSSSccco", "..sSSSSccco", "..oCCCCCsso", "..oTTTTTTTo", "..oTTBGTTTo", "..oTTTTTTTo", "..opPPPppo."]
       },
       "grip": [
-        31,
-        17
+        36,
+        20
       ],
-      "weapon": "up"
+      "weapon": "up_right"
     },
     {
-      "name": "strike",
+      "name": "cut",
       "main_arm": {
         "origin": [
-          25,
+          24,
           15
         ],
-        "rows": ["...sHHs.....", "..sHMAAso...", "...sHMAASo..", "....sMAASSso", ".....sCCccso", ".....sCccso.", "....sCccso..", "...sCCcso...", "..sCCcso....", ".sCcco......", "oFffo.......", "oLffo.......", ".fsso.......", "..oo........"]
+        "rows": ["....sHHs..", "...sHMAAso", "...sHMAASo", "...sMAASso", "...sCCccso", "..sCccso..", ".sCCcso...", "sCcco.....", "oFffo.....", "oLffo.....", ".fsso.....", "..oo......"]
       },
       "off_arm": {
         "origin": [
           15,
           15
         ],
-        "rows": ["..sHHs.", ".sHMAAs", "sHMASSo", "sMAASso", ".sCCco.", ".sCcco.", ".sCcco.", ".sCcco.", ".oFffo.", ".oLffo.", "..fsso.", "...oo.."]
+        "rows": ["..sHHs.", ".sHMAAs", "sHMASSo", "sMAASso", ".sCCco.", ".sCcco.", ".sCcco.", ".sCcso.", ".oFffo.", "..Lffo.", "..fsso.", "...oo.."]
       },
       "near_leg": {
         "origin": [
@@ -175,10 +175,10 @@
         "rows": [".sHHHHHHso.", "sHMMAAAAAso", "sHMAAAAASso", "sHMAAAAASso", "sMAAAAASSco", "sAAAASSASco", "sASSSSSScco", ".sSSSSSccco", ".oCCCCCCsso", ".oTTTTTTTTo", ".oTTBGTTTTo", ".oTTTTTTTTo", ".opPPPPppo."]
       },
       "grip": [
-        27,
-        26
+        26,
+        24
       ],
-      "weapon": "left"
+      "weapon": "right"
     },
     {
       "name": "follow-through",
@@ -221,10 +221,10 @@
         22,
         24
       ],
-      "weapon": "down_left"
+      "weapon": "down_right"
     },
     {
-      "name": "recovery",
+      "name": "return",
       "main_arm": {
         "origin": [
           24,
@@ -267,7 +267,7 @@
       "weapon": "down_right"
     },
     {
-      "name": "ready",
+      "name": "settle",
       "main_arm": {
         "origin": [
           27,
@@ -304,5 +304,5 @@
       "weapon": "down_right"
     }
   ],
-  "construction": "Six native key drawings. Each limb and torso surface specified as pixels. No rotation, cutout translation or tweened pose."
+  "construction": "Native human anatomy retained; single 90-degree directional cut, then recovery in the same sector. Explicit arm glyphs, no limb transforms. Approved head and planted legs unchanged."
 }

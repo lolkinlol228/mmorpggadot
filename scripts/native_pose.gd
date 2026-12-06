@@ -3,7 +3,7 @@ extends RefCounted
 const COUNT=42
 const CELL=64
 const PIVOT=Vector2(32,46)
-const ATTACKS={"slash":[50,40,20,30,40,60],"chop":[80,70,30,50,50,60],"stab":[30,20,20,20,30,40]}
+const ATTACKS={"slash":[20,80,20,40,40,40],"chop":[80,70,30,50,50,60],"stab":[30,20,20,20,30,40]}
 static func cell_size(sheet: Texture2D)->int:
  return int(sheet.get_width()/COUNT) if sheet!=null else 48
 static func authored(sheet: Texture2D)->bool:
@@ -17,8 +17,8 @@ static func key_at(durations: Array,progress: float)->int:
   elapsed+=float(durations[f])
   if at<elapsed:return f
  return durations.size()-1
-static func timings(style: String,race: String="human")->Array:
- return [20,80,20,40,40,40] if style=="slash" and race=="elf" else ATTACKS.get(style,ATTACKS.stab)
+static func timings(style: String,_race: String="human")->Array:
+ return ATTACKS.get(style,ATTACKS.stab)
 static func attack(style: String,progress: float,race: String="human")->int:
  # Existing ranged actions use the authored thrust body until their own sheets are ready.
  return key_at(timings(style,race),progress)

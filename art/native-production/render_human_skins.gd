@@ -88,5 +88,6 @@ func _initialize():
    head_sheet.save_png(OUT+"layers/"+sex+"-"+tone+"-head.png")
  contact.resize(576,1152,Image.INTERPOLATE_NEAREST);contact.save_png(OUT+"contact.png")
  head_review.resize(480,1056,Image.INTERPOLATE_NEAREST);head_review.save_png(OUT+"heads-review.png")
+ FileAccess.open(OUT+"animation.json",FileAccess.WRITE).store_string(FileAccess.get_file_as_string(ROOT+"human-master/animation.json"))
  print("OK: ",count," human skin cells; light tone exact, silhouette and original eyes/brows unchanged")
  quit()

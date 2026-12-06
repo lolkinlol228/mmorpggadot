@@ -29,7 +29,7 @@ func _initialize():
        assert(angles.has(phase.weapon),"Sword left its authored cut sector")
        arc.append(angles[phase.weapon])
       assert(arc.max()-arc.min()<=90,"Sword makes a windmill arc")
-      assert(arc[1]<arc[2] and arc[2]<arc[3],"Strike must sweep once, then recover")
+      assert(((arc[1]<arc[2] and arc[2]<arc[3]) or (arc[1]>arc[2] and arc[2]>arc[3])),"Strike must sweep once, then recover")
      var duration=elf.get("frame_ms",elf.get("duration_ms",[]))[f]
      assert(metadata.frames[index].duration==duration)
      for y in 64:

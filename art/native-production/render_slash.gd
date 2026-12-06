@@ -77,7 +77,7 @@ func _initialize():
  var preview=Image.create(384,384,false,Image.FORMAT_RGBA8)
  preview.fill(Color("#30473b"));preview.blend_rect(atlas,Rect2i(0,0,384,384),Vector2i.ZERO)
  preview.resize(1152,1152,Image.INTERPOLATE_NEAREST);preview.save_png(OUT+"contact.png")
- var meta={"canvas":[64,64],"body_origin":[8,8],"pivot":[32,46],"frames":6,"frame_ms":[50,40,20,30,40,60],"duration_ms":240,"preview_hold_ms":500,"runtime_installed":false,"rows":["male-down","male-up","male-right","female-down","female-up","female-right"]}
+ var meta={"canvas":[64,64],"body_origin":[8,8],"pivot":[32,46],"frames":6,"frame_ms":[20,80,20,40,40,40],"duration_ms":240,"preview_hold_ms":500,"runtime_installed":false,"rows":["male-down","male-up","male-right","female-down","female-up","female-right"]}
  FileAccess.open(OUT+"animation.json",FileAccess.WRITE).store_string(JSON.stringify(meta,"\t")+"\n")
  print("[art] Six native slash phases in six human views; original heads and full blades preserved")
  quit()

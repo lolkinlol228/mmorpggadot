@@ -1,7 +1,7 @@
 local root='art/native-production/human-slash/'
 local names={'off_arm','far_leg','torso','near_leg','main_arm','weapon','fingers','head'}
 local directions={'down','up','right'}
-local times={50,40,20,30,40,60}
+local times={20,80,20,40,40,40}
 for sex=0,1 do
  local sprite=Sprite(192,64,ColorMode.RGB)
  local bg=sprite.layers[1];bg.name='Preview background (hidden in source)'

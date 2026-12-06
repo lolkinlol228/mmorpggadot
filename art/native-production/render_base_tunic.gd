@@ -63,5 +63,6 @@ func _initialize():
      contact.blend_rect(cell,Rect2i(0,0,64,64),Vector2i((col+1)*64,review_row*64))
   sheet.save_png(OUT+sex+".png")
  contact.resize(1536,1152,Image.INTERPOLATE_NEAREST);contact.save_png(OUT+"outfit-contact.png")
+ FileAccess.open(OUT+"animation.json",FileAccess.WRITE).store_string(FileAccess.get_file_as_string(ROOT+"human-master/animation.json"))
  print("OK: native tunic torso and matte sleeve variant across 252 cells; accepted heads preserved")
  quit()

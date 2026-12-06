@@ -13,12 +13,12 @@
     46
   ],
   "frame_ms": [
-    50,
-    40,
     20,
-    30,
+    80,
+    20,
     40,
-    60
+    40,
+    40
   ],
   "palette": {
     "o": "29272a",
@@ -58,13 +58,13 @@
   },
   "phases": [
     {
-      "name": "windup",
+      "name": "ready",
       "main_arm": {
         "origin": [
           21,
-          15
+          16
         ],
-        "rows": ["...sHHs..", "..sHMAAs.", "..sHMAASo", ".sCCsAASo", "oFffoCCso", "oLffoCso.", ".fssooo..", "..oo....."]
+        "rows": ["....sHHs....", "...sHMAAs...", "...sHMASo...", "...sMAASo...", "...sAMSo....", "..sCccso....", "..sCcs......", "..sCcso.....", "..oFfso.....", "..oLffo.....", "...fsso.....", "....oo......"]
       },
       "off_arm": {
         "origin": [
@@ -89,13 +89,13 @@
       },
       "torso": null,
       "grip": [
-        23,
-        20
+        25,
+        25
       ],
-      "weapon": "up_left"
+      "weapon": "down_right"
     },
     {
-      "name": "raised windup",
+      "name": "windup",
       "main_arm": {
         "origin": [
           24,
@@ -138,7 +138,7 @@
       "weapon": "up_right"
     },
     {
-      "name": "strike",
+      "name": "cut",
       "main_arm": {
         "origin": [
           23,
@@ -224,7 +224,7 @@
       "weapon": "down_right"
     },
     {
-      "name": "recovery",
+      "name": "return",
       "main_arm": {
         "origin": [
           23,
@@ -267,7 +267,7 @@
       "weapon": "down_right"
     },
     {
-      "name": "ready",
+      "name": "settle",
       "main_arm": {
         "origin": [
           21,
@@ -304,5 +304,5 @@
       "weapon": "down_right"
     }
   ],
-  "construction": "Six native key drawings. Each limb and torso surface specified as pixels. No rotation, cutout translation or tweened pose."
+  "construction": "Native human anatomy retained; single 90-degree directional cut, then recovery in the same sector. Explicit arm glyphs, no limb transforms. Approved head and planted legs unchanged."
 }

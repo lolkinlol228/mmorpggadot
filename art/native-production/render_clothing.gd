@@ -80,5 +80,6 @@ func _initialize():
   sheet.save_png(OUT+sex+".png")
   if gear=="robe":skirt_sheet.save_png(OUT+"layers/"+sex+"-skirt.png")
  contact.resize(1536,1152,Image.INTERPOLATE_NEAREST);contact.save_png(OUT+"outfit-contact.png")
+ FileAccess.open(OUT+"animation.json",FileAccess.WRITE).store_string(FileAccess.get_file_as_string(ROOT+"human-master/animation.json"))
  print("OK: native garment torso and sleeve material variant across 252 cells; accepted heads preserved")
  quit()

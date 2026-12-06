@@ -16,6 +16,11 @@ func run():
  assert(Pose.body_rect(64)==Rect2(-32,-46,64,64))
  assert(Pose.portrait_region(legacy)==Rect2(16,9,16,16))
  assert(Pose.portrait_region(atlas)==Rect2(24,17,16,16))
+ for race in ["human","elf"]:
+  for style in ["slash","chop","stab"]:
+   var prefix="elf-" if race=="elf" else ""
+   var source=JSON.parse_string(FileAccess.get_file_as_string("res://art/native-production/"+prefix+style+"-right.json"))
+   for f in 6:assert(float(Pose.timings(style,race)[f])==float(source.frame_ms[f]),"Native controller and authored source timings diverged")
  view.sheet=atlas
  view.look={"race":"elf"}
  for style in ["slash","chop","stab"]:

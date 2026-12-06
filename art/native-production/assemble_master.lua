@@ -1,6 +1,6 @@
 local root='art/native-production/human-master/'
 local parts={'off_arm','far_leg','torso','near_leg','main_arm','head'}
-local clips={{'idle',0,{500,500}},{'walk',2,{100,100,100,100,100,100,100,100}},{'run',10,{60,60,60,60,60,60,60,60}},{'slash',18,{50,40,20,30,40,60}},{'chop',24,{80,70,30,50,50,60}},{'stab',30,{30,20,20,20,30,40}},{'use',36,{180,180}},{'hurt',38,{90,110}},{'block',40,{120,120}}}
+local clips={{'idle',0,{500,500}},{'walk',2,{100,100,100,100,100,100,100,100}},{'run',10,{60,60,60,60,60,60,60,60}},{'slash',18,{20,80,20,40,40,40}},{'chop',24,{80,70,30,50,50,60}},{'stab',30,{30,20,20,20,30,40}},{'use',36,{180,180}},{'hurt',38,{90,110}},{'block',40,{120,120}}}
 for _,sex in ipairs({'male','female'}) do
  local sprite=Sprite(192,64,ColorMode.RGB)
  sprite.layers[1].name='Empty base'

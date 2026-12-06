@@ -9,6 +9,15 @@ func _initialize():
  var atlas=read_pixels(OUT+"slash.png")
  var bodies=read_pixels(OUT+"bodies.png")
  var meta=JSON.parse_string(FileAccess.get_file_as_string(OUT+"animation.json"))
+ for direction in ["down","up","right"]:
+  var data=JSON.parse_string(FileAccess.get_file_as_string(ROOT+"slash-"+direction+".json"))
+  var angles={"up_left":-135,"up":-90,"up_right":-45,"right":0,"down_right":45}
+  var arc=[]
+  for phase in data.phases:
+   assert(angles.has(phase.weapon),"Sword outside directional cut sector")
+   arc.append(angles[phase.weapon])
+  assert(arc.max()-arc.min()<=90,"Windmill sword sweep")
+  assert(((arc[1]<arc[2] and arc[2]<arc[3]) or (arc[1]>arc[2] and arc[2]>arc[3])),"Strike must travel once, then recover")
  assert(atlas.get_size()==Vector2i(384,384) and Vector2i(meta.pivot[0],meta.pivot[1])==Vector2i(32,46))
  assert(meta.frame_ms.reduce(func(a,b):return a+b,0)==240)
  var styles=load("res://scripts/player_view.gd").STYLES
@@ -63,6 +72,7 @@ func _initialize():
       var difference=maxf(absf(a.r-b.r),maxf(absf(a.g-b.g),absf(a.b-b.b)))
       largest_roundtrip_delta=maxf(largest_roundtrip_delta,difference)
       assert(difference<=2.0/255.0,"Editable source visible pixels differ")
-  assert(unique.size()==6,"Attack body is not six distinct drawings")
- print("OK: 36 slash poses; heads preserved; planted feet and connected body; six unique bodies per view; Aseprite 240ms timing and visible round-trip pixels verified (max delta ",largest_roundtrip_delta,")")
+  assert(unique.size()==5,"Expected five distinct poses plus return to the ready pose")
+  assert(bodies.get_region(Rect2i(0,row*64,64,64)).get_data()==bodies.get_region(Rect2i(5*64,row*64,64,64)).get_data(),"Recovery must settle into the starting ready pose")
+ print("OK: 36 slash poses; heads preserved; planted feet and connected body; five distinct body poses plus matching ready/recovery keys per view; Aseprite 240ms timing and visible round-trip pixels verified (max delta ",largest_roundtrip_delta,")")
  quit()
