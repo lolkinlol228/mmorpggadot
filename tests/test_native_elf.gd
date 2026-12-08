@@ -18,7 +18,13 @@ func run():
    for f in 42:
     var expected=Image.create(80,80,false,Image.FORMAT_RGBA8)
     expected.blit_rect(original,Rect2i(f*64,row*64,64,64),Vector2i(8,8))
-    assert(expected.get_data()==image.get_region(Rect2i(f*80,row*80,80,80)).get_data(),"Original elf pose/head geometry changed at %s:%d:%d"%[sex,row,f])
+    var got=image.get_region(Rect2i(f*80,row*80,80,80))
+    if Pose.bob(f)==0 and Pose.bob_lag(f)==0:
+     assert(expected.get_data()==got.get_data(),"Original elf pose/head geometry changed at %s:%d:%d"%[sex,row,f])
+    else:                                       # пружинка: ноги как в исходнике, голова сдвинута ровно на шаг
+     var u=expected.get_used_rect();var legs=Rect2i(u.position.x,u.end.y-9,u.size.x,9)
+     assert(expected.get_region(legs).get_data()==got.get_region(legs).get_data(),"Elf legs moved with body bob at %s:%d:%d"%[sex,row,f])
+     assert(got.get_used_rect().position.y==u.position.y+Pose.bob(f),"Elf head did not follow body bob at %s:%d:%d"%[sex,row,f])
     checked+=1
   var meta=sheet.get_meta("native_layout")
   for col in [24,25,26,27,28,29,36]:
@@ -35,7 +41,9 @@ func run():
    for f in 8:
     var expected=Image.create(80,80,false,Image.FORMAT_RGBA8)
     expected.blit_rect(source_run,Rect2i(f*64,(row+(0 if sex=="m" else 3))*64,64,64),Vector2i(8,8))
-    assert(expected.get_data()==armed.get_region(Rect2i((f+10)*80,row*80,80,80)).get_data(),"Equipped elf run source changed")
+    var got=armed.get_region(Rect2i((f+10)*80,row*80,80,80))
+    var u=expected.get_used_rect();var legs=Rect2i(u.position.x,u.end.y-9,u.size.x,9)
+    assert(expected.get_region(legs).get_data()==got.get_region(legs).get_data(),"Equipped elf run legs changed")   # корпус пружинит, ноги — как в исходнике
    for f in 6:
     var expected=Image.create(80,80,false,Image.FORMAT_RGBA8)
     expected.blit_rect(source_slash,Rect2i(f*64,(row+(0 if sex=="m" else 3))*64,64,64),Vector2i(8,8))
@@ -59,8 +67,8 @@ func run():
    view.swing_t=0;view.moving=false;view.t=0;assert(view._frame_col()==0)
   view.swing_t=0;view.moving=true
   for f in 8:
-   view._native_phase=(f+0.1)/8.0;view.speed=25;assert(view._frame_col()==2+f)
-   view.speed=120;assert(view._frame_col()==10+f)
+   view._native_phase=(f+0.1)/8.0;view.speed=120;assert(view._frame_col()==2+f)   # обычный шаг — ходьба
+   view.speed=200;assert(view._frame_col()==10+f)                                    # с Shift — бег
   view.queue_free()
  for sex in ["m","f"]:
   for pair in [["axe","chop",24],["dagger","stab",30]]:

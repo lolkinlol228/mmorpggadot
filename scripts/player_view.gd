@@ -203,7 +203,8 @@ func _process(delta: float) -> void:
 	speed = lerpf(speed, d.length() / maxf(delta, 0.001), minf(1.0, delta * 10.0))
 	if moving:
 		if NativePose.authored(sheet):
-			_native_phase = fmod(_native_phase + d.length() / (48.0 if speed >= 40.0 or dash_t > 0.0 else 14.0), 1.0)
+			# цикл из 8 кадров на длину шага: ходьба ~36 px, бег ~60 px — ноги не «семенят» и не скользят
+			_native_phase = fmod(_native_phase + d.length() / (60.0 if speed > RUN_SPEED or dash_t > 0.0 else 36.0), 1.0)
 		move_dir = d.normalized()
 		anim_t += delta * (1.35 if speed > RUN_SPEED else 1.0)
 	if dash_t > 0.0:
@@ -231,7 +232,7 @@ func _frame_col() -> int:
 		return 36 + (NativePose.key_at([180,180],1.0-use_t/0.35) if NativePose.authored(sheet) else int(t * 4.0) % 2)
 	if NativePose.authored(sheet):
 		if moving or dash_t > 0.0:
-			return (10 if speed >= 40.0 or dash_t > 0.0 else 2) + mini(7,int(_native_phase*8.0))
+			return (10 if speed > RUN_SPEED or dash_t > 0.0 else 2) + mini(7,int(_native_phase*8.0))   # бег — только с Shift
 		return int(t * 2.0) % 2
 	if dash_t > 0.0 or (moving and speed > RUN_SPEED):
 		return 10 + int(anim_t * 20.0) % 8

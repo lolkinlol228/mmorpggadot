@@ -4,6 +4,44 @@ const COUNT=42
 const CELL=64
 const PIVOT=Vector2(32,46)
 const ATTACKS={"slash":[20,80,20,40,40,40],"chop":[80,70,30,50,50,60],"stab":[30,20,20,20,30,40]}
+## Пружинка корпуса по кадрам (как у Slynyrd): на выдохе и после касания ногой земли верх тела,
+## голова и оружие опускаются на пиксель, в полёте бега — поднимаются. Ноги стоят на земле.
+## Ходьба: касание в кадрах 0 и 4 (ноги шире всего), бег: полёт в кадрах 2 и 6.
+const BOB_IDLE=[0,1]
+const BOB_WALK=[0,1,0,-1,0,1,0,-1]
+const BOB_RUN=[1,1,-1,0,1,1,-1,0]
+static func bob(col: int)->int:
+ if col<2:return BOB_IDLE[col]
+ if col<10:return BOB_WALK[col-2]
+ if col<18:return BOB_RUN[col-10]
+ return 0
+## Волосы сзади отстают на кадр — подпрыгивают после тела.
+static func bob_lag(col: int)->int:
+ if col<2:return bob(1-col)
+ if col<10:return bob(2+(col-2+7)%8)
+ if col<18:return bob(10+(col-10+7)%8)
+ return 0
+## Сдвигает верх тела (выше бёдер) на dy, ноги остаются: dy=1 — присел, dy=-1 — подпрыгнул.
+static func bob_body(body: Image,dy: int)->Image:
+ if dy==0:return body
+ var used=body.get_used_rect()
+ if used.size==Vector2i.ZERO:return body
+ var hip=used.end.y-10                              # ноги — нижние ~10 px фигуры
+ var out=body.duplicate()
+ for y in range(used.position.y-1,hip):
+  for x in range(used.position.x,used.end.x):
+   var src_y=y-dy
+   var c=body.get_pixel(x,src_y) if src_y>=used.position.y and src_y<hip else Color(0,0,0,0)
+   if dy<0 and y==hip-1:c=body.get_pixel(x,y)      # подпрыгнул — нижний ряд торса растягивается, без щели
+   if y>=0:out.set_pixel(x,y,c)
+ return out
+## Точки хвата из раскладки — вслед за пружинкой корпуса (рука с инструментом сдвинулась вместе с телом).
+static func bob_grips(layout: Dictionary)->Dictionary:
+ var out=layout.duplicate(true)
+ for key in out.get("grips",{}):
+  var col=int(str(key).get_slice(":",2))
+  var g=out.grips[key];out.grips[key]=[g[0],int(g[1])+bob(col)]
+ return out
 static func cell_size(sheet: Texture2D)->int:
  return int(sheet.get_height()/3) if sheet!=null else 48
 static func authored(sheet: Texture2D)->bool:

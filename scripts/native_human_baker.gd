@@ -92,7 +92,11 @@ static func bake(equip: Dictionary,look: Dictionary)->Texture2D:
   for col in 48:
    var source_col=29 if family in ["axe","hammer","bell_hammer","mountain_hammer"] and col<2 else (35 if family in ["dagger","wand","dawn_scepter","staff","soul_lantern"] and col<2 else col)
    var rect=Rect2i(source_col*80,row*80,80,80);var cell=Image.create(80,80,false,Image.FORMAT_RGBA8)
-   stamp(cell,appearance[1],Vector2i(8,8))
+   if source.get_region(rect).get_used_rect().size==Vector2i.ZERO:
+    out.blit_rect(cell,Rect2i(0,0,80,80),Vector2i(col*80,row*80));continue   # пустой кадр — без висящей головы
+   var dy=Pose.bob(col)                                           # пружинка корпуса в этом кадре
+   var at=Vector2i(8,8)+Vector2i(0,dy)   # голова идёт за корпусом (плечи в листах всегда на одной высоте)
+   stamp(cell,appearance[1],at-Vector2i(0,dy-Pose.bob_lag(col)))      # волосы сзади отстают на кадр
    var body=source.get_region(rect);var flags=mask.get_region(rect)
    var used=body.get_used_rect()
    for y in range(used.position.y,used.end.y):
@@ -105,7 +109,7 @@ static func bake(equip: Dictionary,look: Dictionary)->Texture2D:
       if index>=0:c=Color("#"+boot_values[index])
      elif flag.b>0 and body_grade>0:c=c.lerp(Color(ACCENTS[body_grade],c.a),0.16)
      body.set_pixel(x,y,c)
-   stamp(cell,body,Vector2i.ZERO)
+   stamp(cell,Pose.bob_body(body,dy),Vector2i.ZERO)
    if armed:
     var blade=weapons.get_region(rect)
     for y in 80:
@@ -121,15 +125,15 @@ static func bake(equip: Dictionary,look: Dictionary)->Texture2D:
        c=c.lerp(Color(ACCENTS[weapon_grade],c.a),0.2);blade.set_pixel(x,y,c)
       if weapon in ["abyss_blade","acid_blade","shadow_fang"] and c.b>c.r*0.85:
        blade.set_pixel(x,y,c.lerp(Color("9d86c7" if weapon in ["abyss_blade","shadow_fang"] else "94b86d"),0.4))
-    if family=="":stamp(cell,trail.get_region(rect),Vector2i.ZERO)
-    stamp(cell,blade,Vector2i.ZERO)
+    if family=="":stamp(cell,trail.get_region(rect),Vector2i(0,dy))
+    stamp(cell,blade,Vector2i(0,dy))
     var hand=fingers.get_region(rect)
     for y in 80:
      for x in 80:
       var c=hand.get_pixel(x,y)
       if c.a>0:hand.set_pixel(x,y,skin_color(c,look.skin))
-    stamp(cell,hand,Vector2i.ZERO)
-   stamp(cell,appearance[0],Vector2i(8,8))
+    stamp(cell,hand,Vector2i(0,dy))
+   stamp(cell,appearance[0],at)
    out.blit_rect(cell,Rect2i(0,0,80,80),Vector2i(col*80,row*80))
  var motion=layout
  if weapon in ["hammer","bell_hammer","mountain_hammer"]:
@@ -138,6 +142,6 @@ static func bake(equip: Dictionary,look: Dictionary)->Texture2D:
  if weapon in ["wand","dawn_scepter","staff","soul_lantern"]:
   motion=layout.duplicate(true)
   for row in 3:motion.attacks["bolt:%d"%row]={"columns":[30,31,32,33,34,35],"frame_ms":Pose.timings("stab"),"embedded_sweep":true}
- var texture=Pose.bind_layout(ImageTexture.create_from_image(out),motion)
+ var texture=Pose.bind_layout(ImageTexture.create_from_image(out),Pose.bob_grips(motion))
  cache[key]=texture
  return texture

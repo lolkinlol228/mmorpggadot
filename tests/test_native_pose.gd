@@ -50,9 +50,14 @@ func run():
  view.swing_t=0;view.parry_t=0;view.hurt_t=0;view.use_t=0
  view.is_me=true;view.speed=120;view.position=Vector2.ZERO;view._last_pos=Vector2.ZERO
  view._native_phase=0
- view.position=Vector2(6,0);view._process(0.05)
- assert(view._frame_col()==11,"Run must advance from travelled distance")
+ view.position=Vector2(6,0);view._process(0.05)         # обычный шаг (120) — цикл ходьбы, а не бег
+ assert(view._frame_col()==3,"Walk must advance from travelled distance")
  view.position=Vector2(12,0);view._process(0.05)
+ assert(view._frame_col()==4)
+ view.speed=200;view._native_phase=0;view._last_pos=Vector2(12,0)
+ view.position=Vector2(22,0);view._process(0.05)        # бег (Shift, быстрее 150) — цикл бега
+ assert(view._frame_col()==11,"Run must advance from travelled distance")
+ view.position=Vector2(32,0);view._process(0.05)
  assert(view._frame_col()==12)
  view.hurt();assert(view._frame_col()==38);view.hurt_t=0.05;assert(view._frame_col()==39)
  view.hurt_t=0;view.use();assert(view._frame_col()==36);view.use_t=0.05;assert(view._frame_col()==37)
