@@ -494,5 +494,11 @@
       "thirteen runtime regression scripts passed"
     ],
     "next": "existing bow/moon_bow family; other races, enemies, tools and remaining icons"
+  },
+  "correction_priority": {
+    "status": "human/elf initial corrections integrated; audit remains open",
+    "before_new_content": true,
+    "notes": "correction-audit/validation.md",
+    "bow_status": "unapproved draft disabled; new content deferred"
   }
 }

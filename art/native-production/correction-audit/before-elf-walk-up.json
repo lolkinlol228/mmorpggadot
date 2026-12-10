@@ -1,0 +1,98 @@
+{
+  "race": "elf",
+  "direction": "up",
+  "canvas": [
+    64,
+    64
+  ],
+  "pivot": [
+    32,
+    46
+  ],
+  "near_origin": [
+    18,
+    25
+  ],
+  "far_origin": [
+    25,
+    25
+  ],
+  "palette": {
+    "o": "29272a",
+    "p": "33363a",
+    "P": "515356",
+    "T": "563d2d",
+    "B": "7b573b",
+    "L": "f3c6a6",
+    "t": "352a24",
+    "s": "34383d",
+    "S": "4f565e",
+    "A": "7c8389",
+    "M": "9a9da0",
+    "H": "c4c2ba",
+    "C": "50616c",
+    "c": "35454f",
+    "F": "bf8e72",
+    "f": "e4b192",
+    "K": "a37b53",
+    "q": "25272b",
+    "u": "272d32",
+    "v": "3c4448",
+    "d": "3e322c",
+    "D": "594633",
+    "E": "796248",
+    "j": "2c3238",
+    "k": "3a454d",
+    "a": "56646c",
+    "m": "748087",
+    "h": "969f9f",
+    "g": "3d4e58",
+    "z": "2b3942",
+    "r": "986d55",
+    "b": "bd9071",
+    "l": "d7aa85"
+  },
+  "duration_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+  ],
+  "near_leg": [
+    [".opPo..", ".pPpPo.", ".pPpo..", ".pPpo..", ".opPo..", ".opPo..", ".oTTTo.", ".oTKTo.", ".oTBTo.", "oTBBTo.", ".oooo..", ".......", "......."],
+    [".opPo..", ".pPpPo.", ".pPpo..", ".opPpo.", "..pPpo.", "..opPo.", "..oTTTo", ".oTKBTo", "oTBBTo.", ".oooo..", ".......", ".......", "......."],
+    [".opPo..", ".pPpPo.", ".pPpo..", ".pPpo..", ".pPpo..", ".opPo..", ".oTTTo.", "oTKTTo.", "oTBBTo.", ".ooooo.", ".......", ".......", "......."],
+    [".opPo..", ".pPpPo.", ".pPpo..", ".pPpo..", ".pPpo..", ".opPo..", ".oTTTo.", ".TKBTo.", ".TKBTo.", ".TKBTo.", "oTBBTo.", ".oooo..", "......."],
+    [".opPo..", ".pPpPo.", ".pPpo..", ".pPpo..", ".opPo..", ".opPo..", ".oTTTo.", ".oTKTo.", ".oTBTo.", ".oTBTo.", ".oTBTo.", "oTBBTo.", ".oooo.."],
+    [".opPo..", ".pPpPo.", ".pPpo..", ".opPpo.", "..pPpo.", "..opPo.", "..oTTTo", "..TKBTo", "..TKBTo", ".oTBTo.", ".oTBTo.", "oTBBTo.", ".oooo.."],
+    [".opPo..", ".pPpPo.", ".pPpo..", ".pPpo..", ".pPpo..", ".opPo..", ".oTTTo.", ".oTKTo.", ".oTBTo.", ".oTBTo.", ".oTBTo.", "oTBBTo.", ".oooo.."],
+    [".opPo..", ".pPpPo.", ".pPpo..", ".pPpo..", ".pPpo..", ".opPo..", ".oTTTo.", ".oTKTo.", ".oTBTo.", ".oTBTo.", "..oTTo.", "..oTTo.", "..oooo."]
+  ],
+  "far_leg": [
+    [".quvq..", ".uvuvq.", ".uvuq..", ".uvuq..", ".quvq..", ".quvq..", ".qdddq.", ".qdEdq.", ".qdDdq.", ".qdDdq.", ".qdDdq.", "qdDDdq.", ".qqqq.."],
+    [".quvq..", ".uvuvq.", ".uvuq..", ".quvuq.", "..uvuq.", "..quvq.", "..qdddq", "..dEDdq", "..dEDdq", ".qdDdq.", ".qdDdq.", "qdDDdq.", ".qqqq.."],
+    [".quvq..", ".uvuvq.", ".uvuq..", ".uvuq..", ".uvuq..", ".quvq..", ".qdddq.", ".qdEdq.", ".qdDdq.", ".qdDdq.", ".qdDdq.", "qdDDdq.", ".qqqq.."],
+    [".quvq..", ".uvuvq.", ".uvuq..", ".uvuq..", ".uvuq..", ".quvq..", ".qdddq.", ".qdEdq.", ".qdDdq.", ".qdDdq.", "..qddq.", "..qddq.", "..qqqq."],
+    [".quvq..", ".uvuvq.", ".uvuq..", ".uvuq..", ".quvq..", ".quvq..", ".qdddq.", ".qdEdq.", ".qdDdq.", "qdDDdq.", ".qqqq..", ".......", "......."],
+    [".quvq..", ".uvuvq.", ".uvuq..", ".quvuq.", "..uvuq.", "..quvq.", "..qdddq", ".qdEDdq", "qdDDdq.", ".qqqq..", ".......", ".......", "......."],
+    [".quvq..", ".uvuvq.", ".uvuq..", ".uvuq..", ".uvuq..", ".quvq..", ".qdddq.", "qdEddq.", "qdDDdq.", ".qqqqq.", ".......", ".......", "......."],
+    [".quvq..", ".uvuvq.", ".uvuq..", ".uvuq..", ".uvuq..", ".quvq..", ".qdddq.", ".dEDdq.", ".dEDdq.", ".dEDdq.", "qdDDdq.", ".qqqq..", "......."]
+  ],
+  "torso": {
+    "origin": [
+      20,
+      14
+    ],
+    "rows": ["..Fffo...", ".sHHHHso.", ".sMAMMMso", ".sAASAMso", ".sAASAMso", ".sAASAMso", ".sAASAMso", "..sASAMso", "..sCCccso", "..tBBBBto", "..tBBBBto", "..oTTTToo", "..opPpPoo", "...oooo.."]
+  },
+  "head_origin": [
+    0,
+    -1
+  ],
+  "arms": "Shared native human direction-specific armour arms, in place.",
+  "construction": "Eight separately recorded native thigh/knee drawings; existing view-specific foreshortened boots retained in their original coordinates. No limb raster transforms. Face/head uses one constant race anchor across all phases."
+}

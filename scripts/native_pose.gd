@@ -22,11 +22,11 @@ static func bob_lag(col: int)->int:
  if col<18:return bob(10+(col-10+7)%8)
  return 0
 ## Сдвигает верх тела (выше бёдер) на dy, ноги остаются: dy=1 — присел, dy=-1 — подпрыгнул.
-static func bob_body(body: Image,dy: int)->Image:
+static func bob_body(body: Image,dy: int,fixed:=-1)->Image:
  if dy==0:return body
  var used=body.get_used_rect()
  if used.size==Vector2i.ZERO:return body
- var hip=used.end.y-10                              # ноги — нижние ~10 px фигуры
+ var hip=used.end.y-10 if fixed<0 else fixed       # ноги — нижние ~10 px фигуры
  var out=body.duplicate()
  for y in range(used.position.y-1,hip):
   for x in range(used.position.x,used.end.x):

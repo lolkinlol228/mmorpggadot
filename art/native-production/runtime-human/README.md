@@ -1,3 +1,9 @@
+Актуальная корректировка ранних поз: `../correction-audit/validation.md`.
+Игровые записи текущего прохода находятся в `../correction-audit/`; старые GIF
+ниже относятся к прежним контрольным точкам. Лицо и текущие 36/60 px сохранены.
+
+---
+
 # Production human integration
 
 The ordinary CharBaker now selects NativeHuman for human characters with the

@@ -1,13 +1,7 @@
 {
   "direction": "down",
-  "canvas": [
-    48,
-    48
-  ],
-  "pivot": [
-    24,
-    38
-  ],
+  "canvas": [48, 48],
+  "pivot": [24, 38],
   "palette": {
     "o": "29272a",
     "p": "33363a",
@@ -45,23 +39,23 @@
   },
   "left_legs": [
     [".opPPo.", ".pPPPo.", ".pPPPo.", ".pPPPo.", ".opPPo.", ".oTTTo.", ".TKBTo.", ".TKBTo.", ".TKBTo.", ".TBBTo.", "oTBBTo.", ".oooo.."],
-    [".opPPo.", ".pPPPo.", ".pPPPo.", ".pPPPPo", "..pPPPo", "..oTTTo", "..TKBTo", "..TKBTo", ".oTBTo.", ".oTBTo.", "oTBBTo.", ".oooo.."],
-    [".opPPo.", ".pPPPo.", ".pPPPo.", ".pPPPo.", ".pPPPo.", ".oTTTo.", ".oTKTo.", ".oTBTo.", ".oTBTo.", ".oTBTo.", "oTBBTo.", ".oooo.."],
-    [".opPPo.", ".pPPPo.", ".pPPPo.", ".pPPPo.", ".pPPPo.", ".oTTTo.", ".oTKTo.", ".oTBTo.", ".oTBTo.", "..oTTo.", "..oTTo.", "..oooo."],
-    [".opPPo.", ".pPPPo.", ".pPPPo.", ".pPPPo.", ".pPPPo.", ".oTTTo.", ".oTKTo.", ".oTBTo.", "oTBBTo.", ".oooo..", ".......", "......."],
-    [".opPPo.", ".pPPPo.", ".pPPPo.", ".opPPPo", "..pPPPo", "..oTTTo", ".oTKBTo", "oTBBTo.", ".oooo..", ".......", ".......", "......."],
-    [".opPPo.", ".pPPPo.", ".pPPPo.", ".pPPPo.", ".pPPPo.", ".oTTTo.", "oTKBTTo", "oTBBTo.", ".ooooo.", ".......", ".......", "......."],
-    [".opPPo.", ".pPPPo.", ".pPPPo.", ".pPPPo.", ".pPPPo.", ".oTTTo.", ".TKBTo.", ".TKBTo.", ".TKBTo.", "oTBBTo.", ".oooo..", "......."]
+    [".opPPo.", ".pPPPo.", ".pPPPo.", ".opPPo.", ".oTTTo.", ".TKBTo.", ".TKBTo.", ".TKBTo.", ".TBBTo.", "oTBBTo.", ".oooo..", "......."],
+    [".opPPo.", ".pPPPo.", ".opPPo.", ".oTTTo.", ".TKBTo.", ".TKBTo.", ".TKBTo.", ".TBBTo.", "oTBBTo.", ".oooo..", ".......", "......."],
+    [".opPPo.", ".pPPPo.", ".opPPo.", ".oTTTo.", ".TKBTo.", ".TKBTo.", ".TBBTo.", "oTBBTo.", ".oooo..", ".......", ".......", "......."],
+    [".opPPo.", ".pPPPo.", ".oTTTo.", ".TKBTo.", ".TKBTo.", ".TBBTo.", ".TBBTo.", "..ooo..", ".......", ".......", ".......", "......."],
+    [".opPPo.", ".pPPPo.", ".opPPo.", ".oTTTo.", ".TKBTo.", ".TKBTo.", ".TBBTo.", ".TBBTo.", "..ooo..", ".......", ".......", "......."],
+    [".opPPo.", ".pPPPo.", ".opPPo.", ".oTTTo.", ".TKBTo.", ".TKBTo.", ".TKBTo.", ".TBBTo.", ".TBBTo.", "..ooo..", ".......", "......."],
+    [".opPPo.", ".pPPPo.", ".pPPPo.", ".opPPo.", ".oTTTo.", ".TKBTo.", ".TKBTo.", ".TKBTo.", ".TBBTo.", ".TBBTo.", "..ooo..", "......."]
   ],
   "right_legs": [
-    [".quvvq.", ".uvvvq.", ".uvvvq.", ".uvvvq.", ".uvvvq.", ".qdddq.", ".qdEdq.", ".qdDdq.", "qdDDdq.", ".qqqq..", ".......", "......."],
-    [".quvvq.", ".uvvvq.", ".uvvvq.", ".quvvvq", "..uvvvq", "..qdddq", ".qdEDdq", "qdDDdq.", ".qqqq..", ".......", ".......", "......."],
-    [".quvvq.", ".uvvvq.", ".uvvvq.", ".uvvvq.", ".uvvvq.", ".qdddq.", "qdEDddq", "qdDDdq.", ".qqqqq.", ".......", ".......", "......."],
-    [".quvvq.", ".uvvvq.", ".uvvvq.", ".uvvvq.", ".uvvvq.", ".qdddq.", ".dEDdq.", ".dEDdq.", ".dEDdq.", "qdDDdq.", ".qqqq..", "......."],
+    [".quvvq.", ".uvvvq.", ".qdddq.", ".dEDdq.", ".dEDdq.", ".dDDdq.", ".dDDdq.", "..qqq..", ".......", ".......", ".......", "......."],
+    [".quvvq.", ".uvvvq.", ".quvvq.", ".qdddq.", ".dEDdq.", ".dEDdq.", ".dDDdq.", ".dDDdq.", "..qqq..", ".......", ".......", "......."],
+    [".quvvq.", ".uvvvq.", ".quvvq.", ".qdddq.", ".dEDdq.", ".dEDdq.", ".dEDdq.", ".dDDdq.", ".dDDdq.", "..qqq..", ".......", "......."],
+    [".quvvq.", ".uvvvq.", ".uvvvq.", ".quvvq.", ".qdddq.", ".dEDdq.", ".dEDdq.", ".dEDdq.", ".dDDdq.", ".dDDdq.", "..qqq..", "......."],
     [".quvvq.", ".uvvvq.", ".uvvvq.", ".uvvvq.", ".quvvq.", ".qdddq.", ".dEDdq.", ".dEDdq.", ".dEDdq.", ".dDDdq.", "qdDDdq.", ".qqqq.."],
-    [".quvvq.", ".uvvvq.", ".uvvvq.", ".uvvvvq", "..uvvvq", "..qdddq", "..dEDdq", "..dEDdq", ".qdDdq.", ".qdDdq.", "qdDDdq.", ".qqqq.."],
-    [".quvvq.", ".uvvvq.", ".uvvvq.", ".uvvvq.", ".uvvvq.", ".qdddq.", ".qdEdq.", ".qdDdq.", ".qdDdq.", ".qdDdq.", "qdDDdq.", ".qqqq.."],
-    [".quvvq.", ".uvvvq.", ".uvvvq.", ".uvvvq.", ".uvvvq.", ".qdddq.", ".qdEdq.", ".qdDdq.", ".qdDdq.", "..qddq.", "..qddq.", "..qqqq."]
+    [".quvvq.", ".uvvvq.", ".uvvvq.", ".quvvq.", ".qdddq.", ".dEDdq.", ".dEDdq.", ".dEDdq.", ".dDDdq.", "qdDDdq.", ".qqqq..", "......."],
+    [".quvvq.", ".uvvvq.", ".quvvq.", ".qdddq.", ".dEDdq.", ".dEDdq.", ".dEDdq.", ".dDDdq.", "qdDDdq.", ".qqqq..", ".......", "......."],
+    [".quvvq.", ".uvvvq.", ".quvvq.", ".qdddq.", ".dEDdq.", ".dEDdq.", ".dDDdq.", "qdDDdq.", ".qqqq..", ".......", ".......", "......."]
   ],
   "left_arms": [
     ["..sHHs.", ".sHMAAs", "sHMASSo", "sMAASso", ".sCCco.", ".sCcco.", ".sCcco.", "..oFfo.", "..oLffo", "...fsso", "....oo.", "......."],

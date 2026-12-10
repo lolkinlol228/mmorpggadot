@@ -59,9 +59,9 @@ func _initialize():
      for x in 64:width+=int(image.get_pixel(x,y).a>0)
      assert(width>=4 and width<=5,"Elf thigh too thin or wide")
     support.append(grounded(image))
-    if row%3==2 and ((part=="near_leg" and f<=2) or (part=="far_leg" and f>=4 and f<=6)):contacts[part].append(toe(image)+f*6)
+    if row%3==2 and ((part=="near_leg" and f<=2) or (part=="far_leg" and f>=4 and f<=6)):contacts[part].append(float(toe(image))+f*7.5)
    assert((not support[0] and not support[1]) if f in [3,7] else (support[0] or support[1]),"Run contact/flight phases changed")
   if row%3==2:
-   for points in contacts.values():assert(points.max()==points.min(),"Reference support toe slides at 48px/cycle")
- print("OK: 96 elf run cells (free/sword), 4-5px thighs, two flight phases, unchanged run boots and fixed face, side toe holds at 48px/cycle, four Aseprite 480ms exports; max RGB delta ",largest)
+   for points in contacts.values():assert(points.max()-points.min()<=0.51,"Reference support toe slides at 60px/cycle (0.5px quantization)")
+ print("OK: 96 elf run cells (free/sword), 4-5px thighs, two flight phases, unchanged run boots and fixed face, side toe holds at 60px/cycle (0.5px quantization), four Aseprite 480ms exports; max RGB delta ",largest)
  quit()

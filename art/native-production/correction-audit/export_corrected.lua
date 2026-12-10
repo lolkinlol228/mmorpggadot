@@ -1,0 +1,8 @@
+dofile('art/native-production/assemble_walks.lua')
+dofile('art/native-production/assemble_run.lua')
+dofile('art/native-production/assemble_elf_walks.lua')
+dofile('art/native-production/assemble_elf_runs.lua')
+dofile('art/native-production/assemble_utility.lua')
+dofile('art/native-production/correction-audit/assemble_elf_idle.lua')
+dofile('art/native-production/assemble_master.lua')
+dofile('art/native-production/assemble_elf_master.lua')

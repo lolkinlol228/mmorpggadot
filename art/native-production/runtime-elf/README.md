@@ -1,3 +1,9 @@
+Актуальная корректировка ранних поз: `../correction-audit/validation.md`.
+Игровые записи текущего прохода находятся в `../correction-audit/`; старые GIF
+ниже относятся к прежним контрольным точкам. Лицо и текущие 36/60 px сохранены.
+
+---
+
 # Production elf integration
 
 CharBaker now selects NativeElf for the fitted elf body/equipment combinations.

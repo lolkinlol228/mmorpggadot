@@ -26,7 +26,12 @@ func _initialize():
      for x in 64:width+=int(image.get_pixel(x,y).a>0)
      assert(width>=4 and width<=5,"Thigh thickness lost")
     for x in 64:ground+=int(image.get_pixel(x,45).a>0)
-   assert(ground>0,"Walk lost both ground contacts")
+   if row%3==2:
+    assert(ground>0,"Side walk lost both ground contacts")
+   else:
+    # Front/back feet move in ground depth; their projected sole is not a fixed horizontal baseline.
+    var sole=maxi(near.get_used_rect().end.y,far.get_used_rect().end.y)
+    assert(sole>=44 and sole<=46,"Projected foot depth exceeds the preserved leg proportions")
    if row%3!=2:
     for binding in [["near_leg",near],["far_leg",far]]:
      var original=read_pixels(ROOT+"human-walk/layers/r%d-f%d-%s.png"%[row,f,binding[0]])

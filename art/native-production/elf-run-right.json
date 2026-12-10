@@ -60,7 +60,7 @@
     {
       "near_leg": {
         "origin": [16, 25],
-        "rows": ["......opPo..........", ".......pPPo.........", ".........pPPPo......", "..........pPPo......", "...........pPPo.....", "...........opPo.....", "..........oTTTTo....", ".........oTKBTo.....", ".........TKBTo......", "........oTKBTo......", "........oTBTo.......", "........oTBBTo......", ".......ooooooo......"]
+        "rows": ["......opPo..........", ".......pPPo.........", ".........pPPPo......", "..........pPPo......", "...........pPPo.....", "...........opPo.....", ".........oTTTTo.....", "........oTKBTo......", "........TKBTo.......", ".......oTKBTo.......", ".......oTBTo........", ".......oTBBTo.......", "......ooooooo......."]
       },
       "far_leg": {
         "origin": [16, 25],
@@ -74,7 +74,7 @@
     {
       "near_leg": {
         "origin": [16, 25],
-        "rows": ["......opPo..........", "......pPPPo.........", ".....opPPo..........", ".....pPPo...........", "....pPPo............", "....opPo............", "...oTTTTo...........", "...oTKBTo...........", "...oTKBTo...........", "...oTKBTo...........", "....oTBTo...........", "...oTTTo............", ".....ooo............"]
+        "rows": ["......opPo..........", "......pPPPo.........", ".....opPPo..........", ".....pPPo...........", "....pPPo............", "....opPo............", "...oTTTTo...........", "..oTKBTo............", ".oTKBTo.............", "oTKBTo..............", "oTBTo...............", "oTTTo...............", "..ooo..............."]
       },
       "far_leg": {
         "origin": [16, 25],
@@ -120,7 +120,7 @@
       },
       "far_leg": {
         "origin": [16, 25],
-        "rows": ["......quvq..........", ".......uvvvq........", ".........quvvq......", "..........uvvq......", "...........uvvq.....", "...........quvq.....", "..........qddddq....", ".........qdEDdq.....", ".........dEDdq......", "........qdEDdq......", "........qdDdq.......", "........qdDDdq......", ".......qqqqqqq......"]
+        "rows": ["......quvq..........", ".......uvvq.........", ".........uvvvq......", "..........uvvq......", "...........uvvq.....", "...........quvq.....", ".........qddddq.....", "........qdEDdq......", "........dEDdq.......", ".......qdEDdq.......", ".......qdDdq........", ".......qdDDdq.......", "......qqqqqqq......."]
       },
       "torso": {
         "origin": [20, 14],
@@ -134,7 +134,7 @@
       },
       "far_leg": {
         "origin": [16, 25],
-        "rows": ["......quvq..........", "......uvvvq.........", ".....quvvq..........", ".....uvvq...........", "....uvvq............", "....quvq............", "...qddddq...........", "...qdEDdq...........", "...qdEDdq...........", "...qdEDdq...........", "....qdDdq...........", "...qdddq............", ".....qqq............"]
+        "rows": ["......quvq..........", "......uvvvq.........", ".....quvvq..........", ".....uvvq...........", "....uvvq............", "....quvq............", "...qddddq...........", "..qdEDdq............", ".qdEDdq.............", "qdEDdq..............", "qdDdq...............", "qdddq...............", "..qqq..............."]
       },
       "torso": {
         "origin": [20, 14],
@@ -158,6 +158,6 @@
   ],
   "flight_phases": [3, 7],
   "construction": "Native hip/knee grids, taller/slimmer torso; existing independently drawn run boots retain landing/push-off/flight coordinates. Native human run arm drawings are shared in place. No limb raster shifts, rotations or tweening.",
-  "reference_side_stride_px": 48,
-  "reference_side_advance_px_per_frame": 6
+  "reference_side_stride_px": 60,
+  "reference_side_advance_px_per_frame": 7.5
 }

@@ -109,7 +109,7 @@ static func bake(equip: Dictionary,look: Dictionary)->Texture2D:
       if index>=0:c=Color("#"+boot_values[index])
      elif flag.b>0 and body_grade>0:c=c.lerp(Color(ACCENTS[body_grade],c.a),0.16)
      body.set_pixel(x,y,c)
-   stamp(cell,Pose.bob_body(body,dy),Vector2i.ZERO)
+   stamp(cell,Pose.bob_body(body,dy,42),Vector2i.ZERO)
    if armed:
     var blade=weapons.get_region(rect)
     for y in 80:

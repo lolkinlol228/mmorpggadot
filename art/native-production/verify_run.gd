@@ -37,12 +37,12 @@ func _initialize():
     var tip=-1
     for x in 64:
      if near.get_pixel(x,45).a>0:tip=x
-    toe_world.append(tip+f*6)
+    toe_world.append(float(tip)+f*7.5)
    for y in [36,37]:
     var width=0
     for x in 64:width+=int(near.get_pixel(x,y).a>0)
     assert(width>=4 and width<=6,"Thigh mass changed")
-   assert(n.position.x>=26 and n.end.x<=44,"Run stride exceeded authored compact bounds")
+   assert(n.position.x>=24 and n.end.x<=44,"Run stride exceeded authored compact bounds")
    for mode in 2:
     var atlas=bare if mode==0 else equipped
     var frame=atlas.get_region(Rect2i(f*64,row*64,64,64))
@@ -85,7 +85,7 @@ func _initialize():
        var delta=maxf(absf(a.r-bcolor.r),maxf(absf(a.g-bcolor.g),absf(a.b-bcolor.b)))
        max_delta=maxf(max_delta,delta)
        assert(delta<=2.0/255.0,"Aseprite visible pixel differs")
-  if row%3==2:assert(toe_world.max()==toe_world.min(),"Side toe slides during authored reference push-off")
+  if row%3==2:assert(toe_world.max()-toe_world.min()<=0.51,"Side toe drifts beyond pixel quantization at the preserved 60px stride")
   assert(unique[0].size()==8 and unique[1].size()==8,"Repeated run drawings")
  print("OK: 48 run poses, free/armed variants; two flight phases; support, leg mass, heads and connected bodies; Aseprite round trip max delta ",max_delta)
  quit()
