@@ -39,23 +39,23 @@
   },
   "left_legs": [
     [".opPPo.", ".pPPPo.", ".pPPPo.", ".opPPo.", ".oTTTo.", ".TKBTo.", ".TKBTo.", ".TKBTo.", ".TBBTo.", ".TBBTo.", "..ooo..", "......."],
-    [".opPPo.", ".pPPPo.", ".opPPo.", ".oTTTo.", ".TKBTo.", ".TKBTo.", ".TKBTo.", ".TBBTo.", ".TBBTo.", "..ooo..", ".......", "......."],
-    [".opPPo.", ".pPPPo.", ".opPPo.", ".oTTTo.", ".TKBTo.", ".TKBTo.", ".TBBTo.", ".TBBTo.", "..ooo..", ".......", ".......", "......."],
-    [".opPPo.", ".pPPPo.", ".oTTTo.", ".TKBTo.", ".TKBTo.", ".TBBTo.", ".TBBTo.", "..ooo..", ".......", ".......", ".......", "......."],
-    [".opPPo.", ".pPPPo.", ".opPPo.", ".oTTTo.", ".TKBTo.", ".TKBTo.", ".TBBTo.", ".TBBTo.", ".oooo..", ".......", ".......", "......."],
-    [".opPPo.", ".pPPPo.", ".opPPo.", ".oTTTo.", ".TKBTo.", ".TKBTo.", ".TKBTo.", ".TBBTo.", ".TBBTo.", ".oooo..", ".......", "......."],
-    [".opPPo.", ".pPPPo.", ".pPPPo.", ".opPPo.", ".oTTTo.", ".TKBTo.", ".TKBTo.", ".TKBTo.", ".TBBTo.", ".TBBTo.", ".oooo..", "......."],
+    [".opPPo.", ".pPPPo.", ".pPPPo.", ".pPPPo.", ".opPPo.", "..oTTo.", "..TKBo.", "..TKBo.", "..TBBo.", "...oo..", ".......", "......."],
+    [".opPPo.", ".pPPPo.", ".pPPPo.", ".opPPo.", "..oTTo.", "..TKBo.", "..TBBo.", "...oo..", ".......", ".......", ".......", "......."],
+    [".opPPo.", ".pPPPo.", "..oTTo.", "..TKBo.", "..TBBo.", "...oo..", ".......", ".......", ".......", ".......", ".......", "......."],
+    [".opPPo.", ".pPPPo.", ".oTTTo.", ".TKBTo.", ".TBBTo.", ".oooo..", ".......", ".......", ".......", ".......", ".......", "......."],
+    [".opPPo.", ".pPPPo.", ".opPPo.", ".oTTTo.", ".TKBTo.", ".TKBTo.", ".TBBTo.", ".oooo..", ".......", ".......", ".......", "......."],
+    [".opPPo.", ".pPPPo.", ".pPPPo.", ".opPPo.", ".oTTTo.", ".TKBTo.", ".TKBTo.", ".TKBTo.", ".TBBTo.", ".oooo..", ".......", "......."],
     [".opPPo.", ".pPPPo.", ".pPPPo.", ".pPPPo.", ".opPPo.", ".oTTTo.", ".TKBTo.", ".TKBTo.", ".TKBTo.", ".TBBTo.", ".TBBTo.", ".oooo.."]
   ],
   "right_legs": [
-    [".quvvq.", ".uvvvq.", ".quvvq.", ".qdddq.", ".dEDdq.", ".dEDdq.", ".dDDdq.", ".dDDdq.", ".qqqq..", ".......", ".......", "......."],
-    [".quvvq.", ".uvvvq.", ".quvvq.", ".qdddq.", ".dEDdq.", ".dEDdq.", ".dEDdq.", ".dDDdq.", ".dDDdq.", ".qqqq..", ".......", "......."],
-    [".quvvq.", ".uvvvq.", ".uvvvq.", ".quvvq.", ".qdddq.", ".dEDdq.", ".dEDdq.", ".dEDdq.", ".dDDdq.", ".dDDdq.", ".qqqq..", "......."],
+    [".quvvq.", ".uvvvq.", ".qdddq.", ".dEDdq.", ".dDDdq.", ".qqqq..", ".......", ".......", ".......", ".......", ".......", "......."],
+    [".quvvq.", ".uvvvq.", ".quvvq.", ".qdddq.", ".dEDdq.", ".dEDdq.", ".dDDdq.", ".qqqq..", ".......", ".......", ".......", "......."],
+    [".quvvq.", ".uvvvq.", ".uvvvq.", ".quvvq.", ".qdddq.", ".dEDdq.", ".dEDdq.", ".dEDdq.", ".dDDdq.", ".qqqq..", ".......", "......."],
     [".quvvq.", ".uvvvq.", ".uvvvq.", ".uvvvq.", ".quvvq.", ".qdddq.", ".dEDdq.", ".dEDdq.", ".dEDdq.", ".dDDdq.", ".dDDdq.", ".qqqq.."],
     [".quvvq.", ".uvvvq.", ".uvvvq.", ".quvvq.", ".qdddq.", ".dEDdq.", ".dEDdq.", ".dEDdq.", ".dDDdq.", ".dDDdq.", "..qqq..", "......."],
-    [".quvvq.", ".uvvvq.", ".quvvq.", ".qdddq.", ".dEDdq.", ".dEDdq.", ".dEDdq.", ".dDDdq.", ".dDDdq.", "..qqq..", ".......", "......."],
-    [".quvvq.", ".uvvvq.", ".quvvq.", ".qdddq.", ".dEDdq.", ".dEDdq.", ".dDDdq.", ".dDDdq.", "..qqq..", ".......", ".......", "......."],
-    [".quvvq.", ".uvvvq.", ".qdddq.", ".dEDdq.", ".dEDdq.", ".dDDdq.", ".dDDdq.", "..qqq..", ".......", ".......", ".......", "......."]
+    [".quvvq.", ".uvvvq.", ".uvvvq.", ".uvvvq.", ".quvvq.", "..qddq.", "..dEDq.", "..dEDq.", "..dDDq.", "...qq..", ".......", "......."],
+    [".quvvq.", ".uvvvq.", ".uvvvq.", ".quvvq.", "..qddq.", "..dEDq.", "..dDDq.", "...qq..", ".......", ".......", ".......", "......."],
+    [".quvvq.", ".uvvvq.", "..qddq.", "..dEDq.", "..dDDq.", "...qq..", ".......", ".......", ".......", ".......", ".......", "......."]
   ],
   "left_arms": [
     ["..sHHs.", ".sMHAAs", "sMASASo", "sSAAASo", ".sCCco.", ".sCcco.", ".sCcco.", "..oFfo.", "..oLffo", "...fsso", "....oo.", "......."],

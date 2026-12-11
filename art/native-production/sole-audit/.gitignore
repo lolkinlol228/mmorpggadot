@@ -1,0 +1,12 @@
+*-frames/
+*.log
+*.png.import
+*.gd.uid
+*.gif
+!human-down-before-after.gif
+!human-up-before-after.gif
+!elf-down-before-after.gif
+!elf-up-before-after.gif
+after-human*
+*-after-human*
+*contact-study*

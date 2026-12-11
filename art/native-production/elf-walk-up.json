@@ -43,23 +43,23 @@
   "duration_ms": [100, 100, 100, 100, 100, 100, 100, 100],
   "near_leg": [
     [".opPo..", ".opPo..", ".pPPo..", ".pPPo..", ".opPo..", ".oTTTo.", ".TKBTo.", ".TKBTo.", ".TKBTo.", ".TBBTo.", ".TBBTo.", "..ooo..", "......."],
-    [".opPo..", ".opPo..", ".pPPo..", ".opPo..", ".oTTTo.", ".TKBTo.", ".TKBTo.", ".TKBTo.", ".TBBTo.", ".TBBTo.", "..ooo..", ".......", "......."],
-    [".opPo..", ".opPo..", ".pPPo..", ".opPo..", ".oTTTo.", ".TKBTo.", ".TKBTo.", ".TBBTo.", ".TBBTo.", "..ooo..", ".......", ".......", "......."],
-    [".opPo..", ".opPo..", ".pPPo..", ".oTTTo.", ".TKBTo.", ".TKBTo.", ".TBBTo.", ".TBBTo.", "..ooo..", ".......", ".......", ".......", "......."],
-    [".opPo..", ".opPo..", ".pPPo..", ".opPo..", ".oTTTo.", ".TKBTo.", ".TKBTo.", ".TBBTo.", ".TBBTo.", ".oooo..", ".......", ".......", "......."],
-    [".opPo..", ".opPo..", ".pPPo..", ".opPo..", ".oTTTo.", ".TKBTo.", ".TKBTo.", ".TKBTo.", ".TBBTo.", ".TBBTo.", ".oooo..", ".......", "......."],
-    [".opPo..", ".opPo..", ".pPPo..", ".pPPo..", ".opPo..", ".oTTTo.", ".TKBTo.", ".TKBTo.", ".TKBTo.", ".TBBTo.", ".TBBTo.", ".oooo..", "......."],
+    [".opPo..", ".opPo..", ".pPPo..", ".pPPo..", ".pPPo..", ".opPo..", "..oTTo.", "..TKBo.", "..TKBo.", "..TBBo.", "...oo..", ".......", "......."],
+    [".opPo..", ".opPo..", ".pPPo..", ".pPPo..", ".opPo..", "..oTTo.", "..TKBo.", "..TBBo.", "...oo..", ".......", ".......", ".......", "......."],
+    [".opPo..", ".opPo..", ".pPPo..", "..oTTo.", "..TKBo.", "..TBBo.", "...oo..", ".......", ".......", ".......", ".......", ".......", "......."],
+    [".opPo..", ".opPo..", ".pPPo..", ".oTTTo.", ".TKBTo.", ".TBBTo.", ".oooo..", ".......", ".......", ".......", ".......", ".......", "......."],
+    [".opPo..", ".opPo..", ".pPPo..", ".opPo..", ".oTTTo.", ".TKBTo.", ".TKBTo.", ".TBBTo.", ".oooo..", ".......", ".......", ".......", "......."],
+    [".opPo..", ".opPo..", ".pPPo..", ".pPPo..", ".opPo..", ".oTTTo.", ".TKBTo.", ".TKBTo.", ".TKBTo.", ".TBBTo.", ".oooo..", ".......", "......."],
     [".opPo..", ".opPo..", ".pPPo..", ".pPPo..", ".pPPo..", ".opPo..", ".oTTTo.", ".TKBTo.", ".TKBTo.", ".TKBTo.", ".TBBTo.", ".TBBTo.", ".oooo.."]
   ],
   "far_leg": [
-    [".quvq..", ".quvq..", ".uvvq..", ".quvq..", ".qdddq.", ".dEDdq.", ".dEDdq.", ".dDDdq.", ".dDDdq.", ".qqqq..", ".......", ".......", "......."],
-    [".quvq..", ".quvq..", ".uvvq..", ".quvq..", ".qdddq.", ".dEDdq.", ".dEDdq.", ".dEDdq.", ".dDDdq.", ".dDDdq.", ".qqqq..", ".......", "......."],
-    [".quvq..", ".quvq..", ".uvvq..", ".uvvq..", ".quvq..", ".qdddq.", ".dEDdq.", ".dEDdq.", ".dEDdq.", ".dDDdq.", ".dDDdq.", ".qqqq..", "......."],
+    [".quvq..", ".quvq..", ".uvvq..", ".qdddq.", ".dEDdq.", ".dDDdq.", ".qqqq..", ".......", ".......", ".......", ".......", ".......", "......."],
+    [".quvq..", ".quvq..", ".uvvq..", ".quvq..", ".qdddq.", ".dEDdq.", ".dEDdq.", ".dDDdq.", ".qqqq..", ".......", ".......", ".......", "......."],
+    [".quvq..", ".quvq..", ".uvvq..", ".uvvq..", ".quvq..", ".qdddq.", ".dEDdq.", ".dEDdq.", ".dEDdq.", ".dDDdq.", ".qqqq..", ".......", "......."],
     [".quvq..", ".quvq..", ".uvvq..", ".uvvq..", ".uvvq..", ".quvq..", ".qdddq.", ".dEDdq.", ".dEDdq.", ".dEDdq.", ".dDDdq.", ".dDDdq.", ".qqqq.."],
     [".quvq..", ".quvq..", ".uvvq..", ".uvvq..", ".quvq..", ".qdddq.", ".dEDdq.", ".dEDdq.", ".dEDdq.", ".dDDdq.", ".dDDdq.", "..qqq..", "......."],
-    [".quvq..", ".quvq..", ".uvvq..", ".quvq..", ".qdddq.", ".dEDdq.", ".dEDdq.", ".dEDdq.", ".dDDdq.", ".dDDdq.", "..qqq..", ".......", "......."],
-    [".quvq..", ".quvq..", ".uvvq..", ".quvq..", ".qdddq.", ".dEDdq.", ".dEDdq.", ".dDDdq.", ".dDDdq.", "..qqq..", ".......", ".......", "......."],
-    [".quvq..", ".quvq..", ".uvvq..", ".qdddq.", ".dEDdq.", ".dEDdq.", ".dDDdq.", ".dDDdq.", "..qqq..", ".......", ".......", ".......", "......."]
+    [".quvq..", ".quvq..", ".uvvq..", ".uvvq..", ".uvvq..", ".quvq..", "..qddq.", "..dEDq.", "..dEDq.", "..dDDq.", "...qq..", ".......", "......."],
+    [".quvq..", ".quvq..", ".uvvq..", ".uvvq..", ".quvq..", "..qddq.", "..dEDq.", "..dDDq.", "...qq..", ".......", ".......", ".......", "......."],
+    [".quvq..", ".quvq..", ".uvvq..", "..qddq.", "..dEDq.", "..dDDq.", "...qq..", ".......", ".......", ".......", ".......", ".......", "......."]
   ],
   "torso": {
     "origin": [20, 14],

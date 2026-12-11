@@ -1,0 +1,161 @@
+{
+  "human-down": {
+    "matched_visible_intervals": [
+      {
+        "ticks": [
+          29,
+          37
+        ],
+        "before_px": 13.0,
+        "after_px": 10.0
+      },
+      {
+        "ticks": [
+          47,
+          55
+        ],
+        "before_px": 13.0,
+        "after_px": 10.0
+      },
+      {
+        "ticks": [
+          65,
+          73
+        ],
+        "before_px": 13.0,
+        "after_px": 10.0
+      },
+      {
+        "ticks": [
+          83,
+          91
+        ],
+        "before_px": 13.0,
+        "after_px": 10.0
+      }
+    ],
+    "after_occluded_points": []
+  },
+  "human-up": {
+    "matched_visible_intervals": [
+      {
+        "ticks": [
+          20,
+          28
+        ],
+        "before_px": 13.0,
+        "after_px": 10.0
+      },
+      {
+        "ticks": [
+          38,
+          46
+        ],
+        "before_px": 13.0,
+        "after_px": 10.0
+      },
+      {
+        "ticks": [
+          56,
+          64
+        ],
+        "before_px": 13.0,
+        "after_px": 10.0
+      },
+      {
+        "ticks": [
+          74,
+          82
+        ],
+        "before_px": 13.0,
+        "after_px": 10.0
+      }
+    ],
+    "after_occluded_points": []
+  },
+  "elf-down": {
+    "matched_visible_intervals": [
+      {
+        "ticks": [
+          47,
+          55
+        ],
+        "before_px": 13.0,
+        "after_px": 10.0
+      },
+      {
+        "ticks": [
+          65,
+          73
+        ],
+        "before_px": 13.0,
+        "after_px": 10.0
+      },
+      {
+        "ticks": [
+          83,
+          91
+        ],
+        "before_px": 13.0,
+        "after_px": 10.0
+      }
+    ],
+    "after_occluded_points": [
+      {
+        "tick": 37,
+        "corner_rgb": [
+          255,
+          255,
+          255
+        ],
+        "beside_rgb": [
+          41,
+          39,
+          42
+        ],
+        "above_rgb": [
+          255,
+          255,
+          255
+        ]
+      }
+    ]
+  },
+  "elf-up": {
+    "matched_visible_intervals": [
+      {
+        "ticks": [
+          20,
+          28
+        ],
+        "before_px": 13.0,
+        "after_px": 10.0
+      },
+      {
+        "ticks": [
+          38,
+          46
+        ],
+        "before_px": 13.0,
+        "after_px": 10.0
+      },
+      {
+        "ticks": [
+          56,
+          64
+        ],
+        "before_px": 13.0,
+        "after_px": 10.0
+      },
+      {
+        "ticks": [
+          74,
+          82
+        ],
+        "before_px": 13.0,
+        "after_px": 10.0
+      }
+    ],
+    "after_occluded_points": []
+  }
+}

@@ -1,0 +1,246 @@
+{
+  "human-down": {
+    "complete_support_intervals": [
+      {
+        "ticks": [
+          29,
+          37
+        ],
+        "range_px": 10.0,
+        "net_px": 10.0
+      },
+      {
+        "ticks": [
+          47,
+          55
+        ],
+        "range_px": 10.0,
+        "net_px": 10.0
+      },
+      {
+        "ticks": [
+          65,
+          73
+        ],
+        "range_px": 10.0,
+        "net_px": 10.0
+      },
+      {
+        "ticks": [
+          83,
+          91
+        ],
+        "range_px": 10.0,
+        "net_px": 10.0
+      }
+    ],
+    "wrap_7_to_0": [
+      {
+        "tick": 29,
+        "dx_px": -1.0,
+        "dy_px": 2.0
+      },
+      {
+        "tick": 47,
+        "dx_px": -1.0,
+        "dy_px": 2.0
+      },
+      {
+        "tick": 65,
+        "dx_px": -1.0,
+        "dy_px": 2.0
+      },
+      {
+        "tick": 83,
+        "dx_px": -1.0,
+        "dy_px": 2.0
+      }
+    ],
+    "actual_screenshot_corner_checks": 44,
+    "excluded_screenshot_points": [],
+    "landmark": "outer corner of authored sole edge, brown boot above; independent of fixed X=37 scan"
+  },
+  "human-up": {
+    "complete_support_intervals": [
+      {
+        "ticks": [
+          20,
+          28
+        ],
+        "range_px": 10.0,
+        "net_px": -10.0
+      },
+      {
+        "ticks": [
+          38,
+          46
+        ],
+        "range_px": 10.0,
+        "net_px": -10.0
+      },
+      {
+        "ticks": [
+          56,
+          64
+        ],
+        "range_px": 10.0,
+        "net_px": -10.0
+      },
+      {
+        "ticks": [
+          74,
+          82
+        ],
+        "range_px": 10.0,
+        "net_px": -10.0
+      }
+    ],
+    "wrap_7_to_0": [
+      {
+        "tick": 29,
+        "dx_px": 1.0,
+        "dy_px": -3.0
+      },
+      {
+        "tick": 47,
+        "dx_px": 1.0,
+        "dy_px": -3.0
+      },
+      {
+        "tick": 65,
+        "dx_px": 1.0,
+        "dy_px": -3.0
+      },
+      {
+        "tick": 83,
+        "dx_px": 1.0,
+        "dy_px": -3.0
+      }
+    ],
+    "actual_screenshot_corner_checks": 40,
+    "excluded_screenshot_points": [],
+    "landmark": "outer corner of authored sole edge, brown boot above; independent of fixed X=37 scan"
+  },
+  "elf-down": {
+    "complete_support_intervals": [
+      {
+        "ticks": [
+          29,
+          37
+        ],
+        "range_px": 10.0,
+        "net_px": 10.0
+      },
+      {
+        "ticks": [
+          47,
+          55
+        ],
+        "range_px": 10.0,
+        "net_px": 10.0
+      },
+      {
+        "ticks": [
+          65,
+          73
+        ],
+        "range_px": 10.0,
+        "net_px": 10.0
+      },
+      {
+        "ticks": [
+          83,
+          91
+        ],
+        "range_px": 10.0,
+        "net_px": 10.0
+      }
+    ],
+    "wrap_7_to_0": [
+      {
+        "tick": 29,
+        "dx_px": -1.0,
+        "dy_px": 2.0
+      },
+      {
+        "tick": 47,
+        "dx_px": -1.0,
+        "dy_px": 2.0
+      },
+      {
+        "tick": 65,
+        "dx_px": -1.0,
+        "dy_px": 2.0
+      },
+      {
+        "tick": 83,
+        "dx_px": -1.0,
+        "dy_px": 2.0
+      }
+    ],
+    "actual_screenshot_corner_checks": 44,
+    "excluded_screenshot_points": [],
+    "landmark": "outer corner of authored sole edge, brown boot above; independent of fixed X=37 scan"
+  },
+  "elf-up": {
+    "complete_support_intervals": [
+      {
+        "ticks": [
+          20,
+          28
+        ],
+        "range_px": 10.0,
+        "net_px": -10.0
+      },
+      {
+        "ticks": [
+          38,
+          46
+        ],
+        "range_px": 10.0,
+        "net_px": -10.0
+      },
+      {
+        "ticks": [
+          56,
+          64
+        ],
+        "range_px": 10.0,
+        "net_px": -10.0
+      },
+      {
+        "ticks": [
+          74,
+          82
+        ],
+        "range_px": 10.0,
+        "net_px": -10.0
+      }
+    ],
+    "wrap_7_to_0": [
+      {
+        "tick": 29,
+        "dx_px": 1.0,
+        "dy_px": -3.0
+      },
+      {
+        "tick": 47,
+        "dx_px": 1.0,
+        "dy_px": -3.0
+      },
+      {
+        "tick": 65,
+        "dx_px": 1.0,
+        "dy_px": -3.0
+      },
+      {
+        "tick": 83,
+        "dx_px": 1.0,
+        "dy_px": -3.0
+      }
+    ],
+    "actual_screenshot_corner_checks": 40,
+    "excluded_screenshot_points": [],
+    "landmark": "outer corner of authored sole edge, brown boot above; independent of fixed X=37 scan"
+  }
+}

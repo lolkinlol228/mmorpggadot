@@ -499,6 +499,15 @@
     "status": "human/elf initial corrections integrated; audit remains open",
     "before_new_content": true,
     "notes": "correction-audit/validation.md",
-    "bow_status": "unapproved draft disabled; new content deferred"
+    "bow_status": "unapproved draft disabled; new content deferred",
+    "sole_revision": {
+      "installed": true,
+      "notes": "sole-audit/validation.md",
+      "scope": "human/elf down/up walking legs only",
+      "before_drift_px": 13,
+      "residual_drift_px": 10,
+      "walk_cycle_px": 36,
+      "complete_foot_lock": false
+    }
   }
 }

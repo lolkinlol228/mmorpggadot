@@ -1,0 +1,5 @@
+dofile('art/native-production/assemble_walks.lua')
+dofile('art/native-production/assemble_elf_walks.lua')
+dofile('art/native-production/assemble_sword_walks.lua')
+dofile('art/native-production/assemble_master.lua')
+dofile('art/native-production/assemble_elf_master.lua')
