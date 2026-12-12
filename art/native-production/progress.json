@@ -500,6 +500,10 @@
     "before_new_content": true,
     "notes": "correction-audit/validation.md",
     "bow_status": "unapproved draft disabled; new content deferred",
+    "walk_timing_trial": {"installed": false, "residual_px": 10, "report": "sole-audit/stance-trial/validation.md"},
+    "run_support_revision": {"installed": true, "residual_px": [12, 15], "report": "sole-audit/run-review/validation.md"},
+    "early_states": {"side_sword_guard_installed": true, "report": "sole-audit/early-states/validation.md"},
+    "blender_run_study": {"installed": false, "report": "run-lab/README.md"},
     "sole_revision": {
       "installed": true,
       "notes": "sole-audit/validation.md",

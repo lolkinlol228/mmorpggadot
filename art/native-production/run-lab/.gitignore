@@ -1,0 +1,10 @@
+frames/
+renders/
+head?.png
+view-cycles.png
+*.log
+*.uid
+*.import
+before-*.png
+after-*.png
+view-*-hud.png
