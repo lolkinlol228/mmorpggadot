@@ -30,9 +30,19 @@ func _initialize():
    var n=near.get_used_rect();var b=far.get_used_rect()
    assert(n.end.y<=46 and b.end.y<=46,"Foot crosses floor")
    var support=str(data.phases[f].support)
-   if support=="near":assert(n.end.y==46 and b.end.y<46,"Near support / far swing wrong")
-   elif support=="far":assert(n.end.y<46 and b.end.y==46,"Far support / near swing wrong")
-   else:assert(n.end.y<46 and b.end.y<46,"Run flight phase has planted foot")
+   if row%3==2:
+    if support=="near":assert(n.end.y==46 and b.end.y<46,"Near support / far swing wrong")
+    elif support=="far":assert(n.end.y<46 and b.end.y==46,"Far support / near swing wrong")
+    else:assert(n.end.y<46 and b.end.y<46,"Run flight phase has planted foot")
+   else:
+    # Front/back support moves in projected ground depth, unlike the side view.
+    # A fixed Y=45 sole was the source of the old treadmill pose sequence.
+    assert(n.end.y>=40 and b.end.y>=40,"Frontal run lost the readable lower leg")
+    if f in [3,7]:
+     assert(n.end.y<46 and b.end.y<46,"Flight drawings changed")
+    else:
+     var target=[46,43,40] if row%3==0 else [40,43,46]
+     assert((n.end.y if f<4 else b.end.y)==target[f%4],"Wrong stance depth")
    if row%3==2 and f in [0,1,2]:
     var tip=-1
     for x in 64:

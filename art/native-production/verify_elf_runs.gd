@@ -60,7 +60,16 @@ func _initialize():
      assert(width>=4 and width<=5,"Elf thigh too thin or wide")
     support.append(grounded(image))
     if row%3==2 and ((part=="near_leg" and f<=2) or (part=="far_leg" and f>=4 and f<=6)):contacts[part].append(float(toe(image))+f*7.5)
-   assert((not support[0] and not support[1]) if f in [3,7] else (support[0] or support[1]),"Run contact/flight phases changed")
+   if row%3==2 or f in [3,7]:
+    assert((not support[0] and not support[1]) if f in [3,7] else (support[0] or support[1]),"Run contact/flight phases changed")
+   else:
+    # Frontal support is registered in ground depth, not a fixed screen row.
+    for part in ["near_leg","far_leg"]:
+     var leg=read_pixels(OUT+"layers/r%d-f%d-%s.png"%[row,f,part])
+     assert(leg.get_used_rect().end.y>=40 and leg.get_used_rect().end.y<=46,"Frontal leg disappeared or grew")
+     if part==("near_leg" if f<4 else "far_leg"):
+      var target=[46,43,40] if row%3==0 else [40,43,46]
+      assert(leg.get_used_rect().end.y==target[f%4],"Wrong stance depth")
   if row%3==2:
    for points in contacts.values():assert(points.max()-points.min()<=0.51,"Reference support toe slides at 60px/cycle (0.5px quantization)")
  print("OK: 96 elf run cells (free/sword), 4-5px thighs, two flight phases, unchanged run boots and fixed face, side toe holds at 60px/cycle (0.5px quantization), four Aseprite 480ms exports; max RGB delta ",largest)

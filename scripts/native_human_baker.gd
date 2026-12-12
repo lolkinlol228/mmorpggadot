@@ -112,6 +112,8 @@ static func bake(equip: Dictionary,look: Dictionary)->Texture2D:
    stamp(cell,Pose.bob_body(body,dy,42),Vector2i.ZERO)
    if armed:
     var blade=weapons.get_region(rect)
+    if family=="" and row==2 and col in [40,41]:
+     blade=preload("res://scripts/native_guard.gd").side_sword(col)
     for y in 80:
      for x in 80:
       var c=blade.get_pixel(x,y)

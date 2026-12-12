@@ -42,7 +42,14 @@ func run():
     var expected=Image.create(80,80,false,Image.FORMAT_RGBA8)
     expected.blit_rect(source_run,Rect2i(f*64,(row+(0 if sex=="m" else 3))*64,64,64),Vector2i(8,8))
     var got=armed.get_region(Rect2i((f+10)*80,row*80,80,80))
-    var u=expected.get_used_rect();var legs=Rect2i(u.position.x,u.end.y-9,u.size.x,9)
+    # Register the leg check from authored legs, not from the whole figure:
+    # projected support can expose a bobbing weapon below the old figure bounds.
+    var source_row=row+(0 if sex=="m" else 3)
+    var near=pixels("res://art/native-production/elf-run/layers/r%d-f%d-near_leg.png"%[source_row,f]).get_used_rect()
+    var far=pixels("res://art/native-production/elf-run/layers/r%d-f%d-far_leg.png"%[source_row,f]).get_used_rect()
+    var bounds=near.merge(far);bounds.position+=Vector2i(8,8)
+    var top=maxi(41,bounds.end.y-9)
+    var legs=Rect2i(bounds.position.x,top,bounds.size.x,bounds.end.y-top)
     assert(expected.get_region(legs).get_data()==got.get_region(legs).get_data(),"Equipped elf run legs changed")   # корпус пружинит, ноги — как в исходнике
    for f in 6:
     var expected=Image.create(80,80,false,Image.FORMAT_RGBA8)

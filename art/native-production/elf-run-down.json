@@ -60,7 +60,7 @@
     {
       "near_leg": {
         "origin": [18, 25],
-        "rows": [".opPo..", ".pPPPo.", ".opPPo.", "..pPPo.", "..pPPo.", "..opPo.", "..oTTTo", "..TKBTo", ".oTBTo.", ".oTBTo.", ".oTBTo.", "oTBBTo.", ".oooo.."]
+        "rows": [".opPo..", ".pPPPo.", ".opPPo.", "..pPPo.", "..opPo.", "..oTTTo", "..TKBTo", ".oTBTo.", "oTBBTo.", ".oooo..", ".......", ".......", "......."]
       },
       "far_leg": {
         "origin": [25, 25],
@@ -74,7 +74,7 @@
     {
       "near_leg": {
         "origin": [18, 25],
-        "rows": [".opPo..", ".pPPPo.", ".pPPo..", ".pPPo..", ".pPPo..", ".opPo..", ".oTTTo.", ".oTKTo.", ".oTBTo.", ".oTBTo.", "..oTTo.", "..oTTo.", "..ooo.."]
+        "rows": [".opPo..", ".pPPPo.", ".pPPo..", ".opPo..", ".oTTTo.", ".oTBTo.", "..ooo..", ".......", ".......", ".......", ".......", ".......", "......."]
       },
       "far_leg": {
         "origin": [25, 25],
@@ -120,7 +120,7 @@
       },
       "far_leg": {
         "origin": [25, 25],
-        "rows": [".quvq..", ".uvvvq.", ".quvvq.", "..uvvq.", "..uvvq.", "..quvq.", "..qdddq", "..dEDdq", ".qdDdq.", ".qdDdq.", ".qdDdq.", "qdDDdq.", ".qqqq.."]
+        "rows": [".quvq..", ".uvvvq.", ".quvvq.", "..uvvq.", "..quvq.", "..qdddq", "..dEDdq", ".qdDdq.", "qdDDdq.", ".qqqq..", ".......", ".......", "......."]
       },
       "torso": {
         "origin": [20, 14],
@@ -134,7 +134,7 @@
       },
       "far_leg": {
         "origin": [25, 25],
-        "rows": [".quvq..", ".uvvvq.", ".uvvq..", ".uvvq..", ".uvvq..", ".quvq..", ".qdddq.", ".qdEdq.", ".qdDdq.", ".qdDdq.", "..qddq.", "..qddq.", "..qqq.."]
+        "rows": [".quvq..", ".uvvvq.", ".uvvq..", ".quvq..", ".qdddq.", ".qdDdq.", "..qqq..", ".......", ".......", ".......", ".......", ".......", "......."]
       },
       "torso": {
         "origin": [20, 14],

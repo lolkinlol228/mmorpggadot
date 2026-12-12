@@ -10,3 +10,7 @@
 after-human*
 *-after-human*
 *contact-study*
+!stance-trial/comparison.gif
+!run-review/*-comparison.gif
+run-review/after-*
+run-review/*-after-two-cycles.png

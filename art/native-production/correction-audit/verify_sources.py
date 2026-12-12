@@ -10,7 +10,8 @@ for race in ['human','elf']:
   except subprocess.CalledProcessError:continue
   new=Image.open(f).convert('RGBA');diff=ImageChops.difference(old,new);allowed=Image.new('L',new.size);draw=ImageDraw.Draw(allowed);hip=42 if race=='human' else 41
   if '-armed' in f.name or '-bare' in f.name:
-   for row in [0,1]:draw.rectangle((160,row*80+hip,799,row*80+79),fill=255)
+   # Front/back walking and the later separately measured run-support revision.
+   for row in [0,1]:draw.rectangle((160,row*80+hip,1439,row*80+79),fill=255)
    if '-bare' in f.name:draw.rectangle((0,160+hip,159,239),fill=255)
    for col in [11,12,15,16]:draw.rectangle((col*80,160+hip,(col+1)*80-1,239),fill=255)
   diff.paste((0,0,0,0),(0,0),allowed)

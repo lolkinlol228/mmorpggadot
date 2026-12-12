@@ -1,0 +1,206 @@
+{
+  "a6db294": {
+    "0": {
+      "segments": [
+        {
+          "ticks": [
+            29,
+            37
+          ],
+          "drift_px": 10.0,
+          "observed_during_same_pose_px": 10.0,
+          "observed_on_pose_changes_px": 0.0,
+          "continuous_same_key_path_drift_px": 10.0,
+          "max_hold_lag_vs_continuous_key_path_px": 1.7777777777777786
+        },
+        {
+          "ticks": [
+            47,
+            55
+          ],
+          "drift_px": 10.0,
+          "observed_during_same_pose_px": 10.0,
+          "observed_on_pose_changes_px": 0.0,
+          "continuous_same_key_path_drift_px": 10.0,
+          "max_hold_lag_vs_continuous_key_path_px": 1.7777777777777928
+        },
+        {
+          "ticks": [
+            65,
+            73
+          ],
+          "drift_px": 10.0,
+          "observed_during_same_pose_px": 10.0,
+          "observed_on_pose_changes_px": 0.0,
+          "continuous_same_key_path_drift_px": 10.0,
+          "max_hold_lag_vs_continuous_key_path_px": 1.7777777777777928
+        },
+        {
+          "ticks": [
+            83,
+            91
+          ],
+          "drift_px": 10.0,
+          "observed_during_same_pose_px": 10.0,
+          "observed_on_pose_changes_px": 0.0,
+          "continuous_same_key_path_drift_px": 10.0,
+          "max_hold_lag_vs_continuous_key_path_px": 1.7777777777777928
+        }
+      ],
+      "occluded_ticks": []
+    },
+    "1": {
+      "segments": [
+        {
+          "ticks": [
+            20,
+            28
+          ],
+          "drift_px": 10.0,
+          "observed_during_same_pose_px": 10.0,
+          "observed_on_pose_changes_px": 0.0,
+          "continuous_same_key_path_drift_px": 10.0,
+          "max_hold_lag_vs_continuous_key_path_px": 1.7777777777777786
+        },
+        {
+          "ticks": [
+            38,
+            46
+          ],
+          "drift_px": 10.0,
+          "observed_during_same_pose_px": 10.0,
+          "observed_on_pose_changes_px": 0.0,
+          "continuous_same_key_path_drift_px": 10.0,
+          "max_hold_lag_vs_continuous_key_path_px": 1.7777777777777786
+        },
+        {
+          "ticks": [
+            56,
+            64
+          ],
+          "drift_px": 10.0,
+          "observed_during_same_pose_px": 10.0,
+          "observed_on_pose_changes_px": 0.0,
+          "continuous_same_key_path_drift_px": 10.0,
+          "max_hold_lag_vs_continuous_key_path_px": 1.7777777777777928
+        },
+        {
+          "ticks": [
+            74,
+            82
+          ],
+          "drift_px": 10.0,
+          "observed_during_same_pose_px": 10.0,
+          "observed_on_pose_changes_px": 0.0,
+          "continuous_same_key_path_drift_px": 10.0,
+          "max_hold_lag_vs_continuous_key_path_px": 1.7777777777777928
+        }
+      ],
+      "occluded_ticks": [
+        92,
+        94,
+        95
+      ]
+    }
+  },
+  "trial16": {
+    "0": {
+      "segments": [
+        {
+          "ticks": [
+            29,
+            37
+          ],
+          "drift_px": 10.0,
+          "observed_during_same_pose_px": 2.0,
+          "observed_on_pose_changes_px": 8.0,
+          "continuous_same_key_path_drift_px": 10.0,
+          "max_hold_lag_vs_continuous_key_path_px": 0.8888888888888928
+        },
+        {
+          "ticks": [
+            47,
+            55
+          ],
+          "drift_px": 10.0,
+          "observed_during_same_pose_px": 2.0,
+          "observed_on_pose_changes_px": 8.0,
+          "continuous_same_key_path_drift_px": 10.0,
+          "max_hold_lag_vs_continuous_key_path_px": 0.8888888888888928
+        },
+        {
+          "ticks": [
+            65,
+            73
+          ],
+          "drift_px": 10.0,
+          "observed_during_same_pose_px": 2.0,
+          "observed_on_pose_changes_px": 8.0,
+          "continuous_same_key_path_drift_px": 10.0,
+          "max_hold_lag_vs_continuous_key_path_px": 0.8888888888888999
+        },
+        {
+          "ticks": [
+            83,
+            91
+          ],
+          "drift_px": 10.0,
+          "observed_during_same_pose_px": 2.0,
+          "observed_on_pose_changes_px": 8.0,
+          "continuous_same_key_path_drift_px": 10.0,
+          "max_hold_lag_vs_continuous_key_path_px": 0.8888888888888999
+        }
+      ],
+      "occluded_ticks": []
+    },
+    "1": {
+      "segments": [
+        {
+          "ticks": [
+            20,
+            28
+          ],
+          "drift_px": 10.0,
+          "observed_during_same_pose_px": 2.0,
+          "observed_on_pose_changes_px": 8.0,
+          "continuous_same_key_path_drift_px": 10.0,
+          "max_hold_lag_vs_continuous_key_path_px": 0.8888888888888999
+        },
+        {
+          "ticks": [
+            38,
+            46
+          ],
+          "drift_px": 10.0,
+          "observed_during_same_pose_px": 2.0,
+          "observed_on_pose_changes_px": 8.0,
+          "continuous_same_key_path_drift_px": 10.0,
+          "max_hold_lag_vs_continuous_key_path_px": 0.8888888888888999
+        },
+        {
+          "ticks": [
+            56,
+            64
+          ],
+          "drift_px": 10.0,
+          "observed_during_same_pose_px": 2.0,
+          "observed_on_pose_changes_px": 8.0,
+          "continuous_same_key_path_drift_px": 10.0,
+          "max_hold_lag_vs_continuous_key_path_px": 0.8888888888888999
+        },
+        {
+          "ticks": [
+            74,
+            82
+          ],
+          "drift_px": 10.0,
+          "observed_during_same_pose_px": 2.0,
+          "observed_on_pose_changes_px": 8.0,
+          "continuous_same_key_path_drift_px": 10.0,
+          "max_hold_lag_vs_continuous_key_path_px": 0.8888888888888999
+        }
+      ],
+      "occluded_ticks": []
+    }
+  }
+}
