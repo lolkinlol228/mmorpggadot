@@ -3,6 +3,21 @@ const Pose=preload("res://scripts/native_pose.gd")
 const Baker=preload("res://scripts/char_baker.gd")
 func _initialize():call_deferred("run")
 
+# Rear slash shifts the hips above two fixed heels. Check the complete
+# production clip, including both breaths and the transition back to idle.
+func check_support(atlas:Image,frames:Array):
+	var rest=atlas.get_region(Rect2i(33,80+50,15,4))
+	assert(rest.get_pixel(3,3).a==1 and rest.get_pixel(10,2).a==1)
+	for col in [0,1]+frames:
+		var tile=atlas.get_region(Rect2i(col*80,80,80,80))
+		assert(tile.get_region(Rect2i(33,50,15,4)).get_data()==rest.get_data(),"Heel slipped at %d"%col)
+		for y in range(42,48):
+			# The upper thigh stays under the belt and joins the boot cuff.
+			var edge=-1
+			for x in range(40,51):
+				if tile.get_pixel(x,y).a>0:edge=x
+			assert(edge>=43 and edge<=45,"Rear leg contour at %d, y=%d"%[col,y])
+
 func run():
 	assert(OS.get_cmdline_user_args().has("--autotest"))
 	var items=root.get_node("Items")
@@ -19,6 +34,7 @@ func run():
 					if race in ["human","elf"]:
 						assert(clip.embedded_sweep and clip.frame_ms.reduce(func(a,b):return a+b)==240)
 						var frames=clip.columns
+						if row==1:check_support(atlas,frames)
 						for i in range(1,frames.size()-1):
 							var col=frames[i]
 							var grip=sheet.get_meta("native_layout").grips["%s:%d:%d"%["male" if sex=="m" else "female",row,col]]
