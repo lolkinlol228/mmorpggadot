@@ -146,12 +146,13 @@ func on_peer_disconnected(id: int) -> void:
 	host_players.on_peer_disconnected(id)
 
 
-func update_pos(pos: Vector2, facing: Vector2) -> void:
-	host_players.update_pos(pos, facing)
+func update_pos(pos: Vector2, facing: Vector2, sprint := false) -> void:
+	host_players.update_pos(pos, facing, sprint)
 
 
 func _process(delta: float) -> void:
 	host_players.sync_local()
+	Combo.tick(self, Time.get_ticks_msec())
 	preload("res://scripts/weapon_forge.gd").bleed(self, Time.get_ticks_msec())
 	rewards.tick(Time.get_ticks_msec())
 	mine.tick()
@@ -268,6 +269,7 @@ func _hurt_player(pid: int, dmg: int, eid: int = -1, kind: String = "melee") -> 
 	var thorns := clampf(gifts.mod(pid, "thorns", ctx), 0.0, Rules.Gifts.CAPS.thorns)
 	gifts.deal(pid, eid, int(ctx.damage * thorns))
 	if p.hp == 0:
+		Combo.clear(p)
 		p.dead_t = RESPAWN_TIME
 		_all("c_announce", ["%s пал в бою. Союзник может помочь клавишей R." % p.name, Color(1, 0.4, 0.4)])
 
@@ -275,7 +277,7 @@ func _hurt_player(pid: int, dmg: int, eid: int = -1, kind: String = "melee") -> 
 func _broadcast_state() -> void:
 	var ps := []
 	for pid in players:
-		ps.append([pid, players[pid].pos, players[pid].facing])
+		ps.append([pid, players[pid].pos, players[pid].facing, players[pid].get("sprinting", false)])
 	var es := []
 	for eid in enemies:
 		var e: Dictionary = enemies[eid]
@@ -312,6 +314,21 @@ func _enemy_ai(delta: float) -> void:
 
 func _step(e: Dictionary, d: Vector2, k: Dictionary) -> void:
 	host_enemies._step(e, d, k)
+
+
+const Combo := preload("res://scripts/sword_combo.gd")
+
+func sword(down: bool, dir: Vector2) -> void:
+	var id := _sender()
+	var p = players.get(id)
+	if not can_act(p) or not dir.is_finite():
+		if p != null: Combo.clear(p)
+		return
+	if down:
+		Combo.press(p, Time.get_ticks_msec())
+	else:
+		var key := Combo.release(p, Time.get_ticks_msec())
+		if key != "": skills.basic_attack(id, dir, key)
 
 
 func attack(dir: Vector2) -> void:
@@ -407,6 +424,7 @@ func unequip(slot: String) -> void:
 
 
 func _after_equip(id: int) -> void:
+	Combo.clear(players[id])
 	_send_self(id)
 	_all("c_equip", [id, players[id].equip.duplicate(true)])
 

@@ -73,6 +73,7 @@ func c_state(ps: Array, es: Array) -> void:
 		if v and p[0] != game.my_id:
 			v.target = p[1]
 			v.facing = p[2]
+			v.gait = int(p[3]) if p.size() > 3 else -1
 	for e in es:
 		var ev = game.enemy_views.get(e[0])
 		if ev:

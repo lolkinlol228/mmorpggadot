@@ -32,6 +32,8 @@ var swing_dir := Vector2.RIGHT
 var swing_len := 0.24
 var style := "slash"
 var speed := 0.0
+# Снимки сети сглаживают координаты. Режим шага передаётся отдельно от скорости.
+var gait := -1  # -1 — автономный спрайт, 0 — шаг, 1 — бег
 var dash_t := 0.0
 var trail: Array = []        # силуэты рывка: [позиция, кадр, направление, флип, время]
 var use_t := 0.0
@@ -176,6 +178,10 @@ func _near_me() -> bool:
 	return g != null and g.get("my_pos") is Vector2 and position.distance_to(g.my_pos) < 90.0
 
 
+func _running() -> bool:
+	return gait == 1 if gait >= 0 else speed > RUN_SPEED
+
+
 func _process(delta: float) -> void:
 	if npc and role != "" and Engine.get_process_frames() % 15 == 0:
 		_update_label()
@@ -204,9 +210,9 @@ func _process(delta: float) -> void:
 	if moving:
 		if NativePose.authored(sheet):
 			# цикл из 8 кадров на длину шага: ходьба ~36 px, бег ~60 px — ноги не «семенят» и не скользят
-			_native_phase = fmod(_native_phase + d.length() / (60.0 if speed > RUN_SPEED or dash_t > 0.0 else 36.0), 1.0)
+			_native_phase = fmod(_native_phase + d.length() / (60.0 if _running() or dash_t > 0.0 else 36.0), 1.0)
 		move_dir = d.normalized()
-		anim_t += delta * (1.35 if speed > RUN_SPEED else 1.0)
+		anim_t += delta * (1.35 if _running() else 1.0)
 	if dash_t > 0.0:
 		dash_t -= delta
 		if int(t * 60.0) % 3 == 0:
@@ -232,9 +238,9 @@ func _frame_col() -> int:
 		return 36 + (NativePose.key_at([180,180],1.0-use_t/0.35) if NativePose.authored(sheet) else int(t * 4.0) % 2)
 	if NativePose.authored(sheet):
 		if moving or dash_t > 0.0:
-			return (10 if speed > RUN_SPEED or dash_t > 0.0 else 2) + mini(7,int(_native_phase*8.0))   # бег — только с Shift
+			return (10 if _running() or dash_t > 0.0 else 2) + mini(7,int(_native_phase*8.0))   # бег — только с Shift
 		return int(t * 2.0) % 2
-	if dash_t > 0.0 or (moving and speed > RUN_SPEED):
+	if dash_t > 0.0 or (moving and _running()):
 		return 10 + int(anim_t * 20.0) % 8
 	if moving:
 		return 2 + int(anim_t * 16.0) % 8

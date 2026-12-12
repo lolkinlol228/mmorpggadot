@@ -446,6 +446,9 @@ func tooltip(it: Dictionary) -> String:
 		if b.slot == "weapon":                          # тип оружия: сила одного удара и скорость
 			var st: Array = attack_profile(style_of(it))
 			lines.append("Один удар ×%.2f · %.1f удара/с без бонусов" % [float(st[1]), 1000.0 / float(st[0])])
+			if style_of(it) == "slash":
+				lines.append("Серия из 3 попаданий · ЛКМ до 0,26 с — К, дольше — Д")
+				lines.append("Д–К–Д · Раскол   /   К–Д–К · Подсечка")
 			if style_of(it) in ["slash", "stab", "chop"] and it.get("forge") != "cleave":
 				lines.append("По группе · 2 цели по 63%, 3 по 45%, 5 по 29%")
 	if int(it.armor) > 0:

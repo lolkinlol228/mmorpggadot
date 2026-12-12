@@ -66,7 +66,7 @@ func on_peer_disconnected(id: int) -> void:
 	host._all("c_announce", ["%s покидает мир" % pname, host.game.GREY])
 
 
-func update_pos(pos: Vector2, facing: Vector2) -> void:
+func update_pos(pos: Vector2, facing: Vector2, sprint := false) -> void:
 	var p = host.players.get(host._sender())
 	if p == null or int(p.hp) <= 0:
 		return
@@ -88,6 +88,7 @@ func update_pos(pos: Vector2, facing: Vector2) -> void:
 	else:
 		p.pos = pos.clamp(Vector2(24, 24), host.game.WORLD_SIZE - Vector2(24, 24))
 	p.facing = facing
+	p.sprinting = sprint
 
 
 func _players_tick(delta: float) -> void:
@@ -160,3 +161,4 @@ func sync_local() -> void:
 			me.moved_at = Time.get_ticks_msec()
 		me.pos = host.game.my_pos
 		me.facing = host.game.my_facing
+		me.sprinting = host.game.client_input.sprinting

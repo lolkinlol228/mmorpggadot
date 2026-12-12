@@ -14,6 +14,10 @@ var dust_acc := 0.0
 var stamina_idle := 0.0
 var step_acc := 0.0
 var last_attack := 0
+const Combo := preload("res://scripts/sword_combo.gd")
+var sword_start := -1
+var sword_uid := ""
+var sprinting := false
 var send_acc := 0.0
 var aiming := ""                 # умение, которое сейчас прицеливается (клавиша зажата)
 var aiming_key := 0
@@ -21,6 +25,8 @@ const SKILL_KEYS := {KEY_1: 0, KEY_2: 1, KEY_3: 2, KEY_4: 3, KEY_5: 4}
 
 
 func _move_local(delta: float) -> void:
+	if sword_start >= 0 and (not game.get_window().has_focus() or game.ui.is_typing() or game.me.get("hp",0)<=0 or Combo.weapon(game.me)!=sword_uid or Time.get_ticks_msec()-sword_start>Combo.MAX_HOLD):
+		sword_start = -1
 	game.explore.reveal(game.my_pos)                       # туман войны: открыть клетки вокруг героя
 	if game.me.is_empty() or int(game.me.hp) <= 0 or game.ui.is_typing() or Time.get_ticks_msec() < stun_local_until:
 		return
@@ -34,6 +40,7 @@ func _move_local(delta: float) -> void:
 	if Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN):
 		dir.y += 1
 	var sprint: bool = Input.is_physical_key_pressed(KEY_SHIFT) and dir != Vector2.ZERO and (game.stamina > 1.0 or GiftMotion.sprint_cost(game.me) == 0.0)
+	sprinting = sprint
 	if game.dash_left > 0.0:                                  # рывок: летим по направлению, ввод игнорируется
 		game.dash_left -= delta
 		game.my_pos = World.move(game.my_pos, game.dash_dir * game.SPEED * game.DASH_SPEED * Rules.Gifts.factor(game.me, "dash_dist") * delta)
@@ -63,10 +70,11 @@ func _move_local(delta: float) -> void:
 		view.position = game.my_pos
 		view.target = game.my_pos
 		view.facing = game.my_facing
+		view.gait = int(sprint)
 	send_acc += delta
 	if send_acc >= game.NET_TICK and not game.is_host:
 		send_acc = 0.0
-		game.rpc_id(1, "h_pos", game.my_pos, game.my_facing)
+		game.rpc_id(1, "h_pos", game.my_pos, game.my_facing, sprint)
 
 
 ## Нужно ли умению прицеливание: снаряды, удары по точке и лечение союзника.
@@ -106,6 +114,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		var aim = game.get_global_mouse_position()
 		if not sp.is_empty() and aim.distance_to(Vector2(sp.x, sp.y) - Vector2(0, float(sp.h) * 0.5)) < 14.0:
 			game.use_spot()
+		elif Combo.weapon(game.me) != "":
+			sword_start = Time.get_ticks_msec()
+			sword_uid = Combo.weapon(game.me)
+			game._to_host("h_sword", [true, game.my_facing])
 		else:
 			game.attack()
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
@@ -173,6 +185,17 @@ func dash() -> void:
 	game.fx.dust(game.my_pos, 10)
 	Sfx.play("swing", -2.0, 0.7)
 	game._to_host("h_dash", [game.dash_dir])
+
+
+# Отпускание может попасть на HUD, где _unhandled_input его уже не получит.
+func release_sword(event: InputEvent) -> void:
+	if sword_start < 0 or not event is InputEventMouseButton or event.button_index != MOUSE_BUTTON_LEFT or event.pressed:
+		return
+	sword_start = -1
+	if game.ui.is_typing() or sword_uid != Combo.weapon(game.me) or game.me.get("hp",0)<=0:
+		return
+	var aim := aim_vector()
+	game._to_host("h_sword", [false, aim.normalized() if aim.length()>6.0 else game.my_facing])
 
 
 func attack() -> void:

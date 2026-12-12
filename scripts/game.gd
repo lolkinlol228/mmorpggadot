@@ -65,6 +65,9 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	client_world._process(delta)
 
+func _input(event: InputEvent) -> void:
+	client_input.release_sword(event)
+
 func _unhandled_input(event: InputEvent) -> void:
 	client_input._unhandled_input(event)
 
@@ -143,8 +146,12 @@ func h_register(data: Dictionary) -> void:
 	if host: host.register(data)
 
 @rpc("any_peer", "call_remote", "unreliable_ordered")
-func h_pos(pos: Vector2, facing: Vector2) -> void:
-	if host: host.update_pos(pos, facing)
+func h_pos(pos: Vector2, facing: Vector2, sprint := false) -> void:
+	if host: host.update_pos(pos, facing, sprint)
+
+@rpc("any_peer", "call_remote", "reliable")
+func h_sword(down: bool, dir: Vector2) -> void:
+	if host: host.sword(down, dir)
 
 @rpc("any_peer", "call_remote", "reliable")
 func h_attack(dir: Vector2) -> void:
@@ -268,6 +275,10 @@ func c_enemy_hit(eid: int, hp: int, dmg: int, crit: bool) -> void:
 @rpc("authority", "call_remote", "reliable")
 func c_enemy_died(eid: int) -> void:
 	client_combat.c_enemy_died(eid)
+
+@rpc("authority", "call_remote", "reliable")
+func c_combo(code: String) -> void:
+	ui.hud.show_combo(code)
 
 @rpc("authority", "call_remote", "reliable")
 func c_swing(pid: int, dir: Vector2) -> void:

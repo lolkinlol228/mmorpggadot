@@ -432,16 +432,28 @@ func perform(pid: int, id: String, dir: Vector2, repeat: bool = false, aim: Vect
 
 
 # ---------- базовая атака ----------
+const Combo := preload("res://scripts/sword_combo.gd")
 
-func basic_attack(pid: int, dir: Vector2) -> void:
+func basic_attack(pid: int, dir: Vector2, key := "") -> void:
 	var p: Dictionary = host.players[pid]
 	var style := "stab" if not p.equip.has("weapon") and host.gifts.has(p, "fists") else Items.style_of(p.equip.get("weapon"))
 	var st: Array = Items.attack_profile(style)          # перезарядка, урон, радиус, шанс крита, дальность
 	var now := now_ms()
 	var speed := Rules.attack_speed(p, host.gifts.mod(pid, "aspd") + host.gifts.buff_value(p, "aspd"))
-	if now - int(p.get("atk_at", 0)) < int(float(st[0]) / speed):
+	var remaining := int(p.get("atk_at", 0)) + int(float(st[0]) / speed) - now
+	if remaining > 0:
+		Combo.buffer(p,key,dir,now,remaining)
 		return
+	p.erase("_sword_next")
 	p.atk_at = now
+	var code := ""
+	var opts := {}
+	if key != "" and Combo.weapon(p) != "":
+		code = Combo.next(p,key,now)
+		opts = Combo.tune(st,code)
+	else:
+		Combo.clear(p)
+	var connected := false
 	if Gifts.has_flag(p, "combo4"):
 		p.gift_combo_count = int(p.get("gift_combo_count", 0)) + 1
 		p.gift_combo_attack = int(p.gift_combo_count) % 4 == 0
@@ -459,9 +471,10 @@ func basic_attack(pid: int, dir: Vector2) -> void:
 			var e: Dictionary = host.enemies[eid]
 			if e.pos.distance_to(center) > float(st[2]) + Items.ENEMIES[e.kind].radius:
 				continue
-			var impact := {}
+			var impact := opts
 			var second: Array = host.gifts.nearby(e.pos, 55)
 			hit_enemy(pid, eid, float(st[1]), float(st[3]), impact)
+			connected = impact.has("impact")
 			second.erase(eid)
 			if impact.has("impact") and not second.is_empty():
 				host.gifts.deal(pid, second[0], maxi(1, roundi(impact.impact * 0.5)))
@@ -469,7 +482,11 @@ func basic_attack(pid: int, dir: Vector2) -> void:
 				add_res(p, RAGE_PER_HIT)
 			break
 	else:
-		strike(pid, p.pos + dir * float(st[4]), float(st[2]), float(st[1]), float(st[3]))
+		strike(pid, p.pos + dir * float(st[4]), float(st[2]), float(st[1]), float(st[3]), opts)
+		connected = opts.has("impact")
+	if code != "":
+		Combo.record(p,code,now,connected)
+		host._to(pid,"c_combo",[code if connected else ""])
 
 
 ## Накапливает дробное лечение до целого HP.

@@ -37,6 +37,10 @@ var res_text: Label
 var res_icon: TextureRect
 var st_text: Label
 var xp_text: Label
+const Combo := preload("res://scripts/sword_combo.gd")
+var chain_label: Label
+var chain := ""
+var chain_until := 0
 
 
 func build() -> void:
@@ -50,6 +54,20 @@ func build() -> void:
 	skills.game = game
 	add_child(skills)
 	skills.build()
+	chain_label = Kit.label("", 10, Color("#fae8ba"))
+	chain_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	chain_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	chain_label.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	chain_label.offset_left = -80
+	chain_label.offset_right = 165
+	chain_label.offset_top = -57
+	chain_label.offset_bottom = -42
+	var bg := StyleBoxFlat.new()
+	bg.bg_color = Color("#161621e8")
+	bg.set_corner_radius_all(3)
+	chain_label.add_theme_stylebox_override("normal", bg)
+	chain_label.hide()
+	add_child(chain_label)
 	_build_banner()
 	_build_death()
 
@@ -390,7 +408,31 @@ func _on_chat_submit(text: String) -> void:
 		game.send_chat(t)
 
 
+func show_combo(code: String) -> void:
+	chain = code
+	chain_until = Time.get_ticks_msec() + Combo.GAP
+
+
+func _update_combo() -> void:
+	var now := Time.get_ticks_msec()
+	var start: int = game.client_input.sword_start
+	if start < 0 and chain == "" and not chain_label.visible: return
+	if now > chain_until or game.me.get("hp",0) <= 0 or Combo.weapon(game.me) == "":
+		chain = ""
+	var text := chain
+	if start >= 0:
+		var hold := "Д · отпусти" if now-start >= Combo.HOLD else "К · зажми для Д"
+		text = (chain + "  " if chain.length() in [1,2] else "") + hold
+	elif Combo.FINISH.has(chain):
+		text += "   " + Combo.caption(chain)
+	elif chain != "":
+		text += "   " + "· ".repeat(3-chain.length())
+	chain_label.visible = text != ""
+	if chain_label.text != text: chain_label.text = text
+
+
 func _process(delta: float) -> void:
+	if chain_label != null: _update_combo()
 	zone_acc += delta
 	if zone_acc < 0.4 or game == null:
 		return
