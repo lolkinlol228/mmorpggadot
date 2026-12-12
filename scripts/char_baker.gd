@@ -144,9 +144,14 @@ static func bake(equip: Dictionary, look: Dictionary = {}) -> Texture2D:
 			if p[0] == "head":
 				CompactSlash.draw(out,layers,dy,w)
 			layers[p[0]] = src
+		var plate:bool=sword and p[0]=="torso" and equip.get("body") is Dictionary and equip.body.get("base","")=="armor"
+		if sword and not plate:
 			src = CompactSlash.mask_layer(src,p[0])
 		if w != 0 and not p[0] in FACE_LAYERS:
 			src = _reshape(src,w)                         # телосложение не растягивает глаза и нос
+		if plate:
+			# Сначала подогнать кирасу по ширине, затем наклонить над поясом.
+			src = CompactSlash.mask_layer(src,p[0],true)
 		if p[0] in LOWER:
 			out.blend_rect(src, rect, Vector2i.ZERO)
 			if dy < 0 and p[0] == "legs":                 # эльф: ноги длиннее — без щели под туникой

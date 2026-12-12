@@ -25,8 +25,34 @@ func check_toes(atlas:Image,row:int,frames:Array):
 		for x in anchors:
 			assert(atlas.get_pixel(80*col+x,80*row+53).a==1,"Foot left ground at %d:%d x=%d"%[row,col,x])
 
+func check_poses():
+	var motion=preload("res://scripts/sword_motion.gd").new()
+	# Use contrasting inks to reveal a repeated or dropped row on the chest.
+	motion.plated=true
+	for key in "soFfSAMHcCTBGpPquvtdDEK":
+		motion.ink[key]=Color8(key.unicode_at(0),100,130)
+	for row in 3:
+		for key in motion.ANGLES[row]:
+			var arm=key[4]
+			assert(arm[2][arm[1]][arm[0]] in "FfLrbl","Wrong hand pivot")
+			var pose=key.duplicate()
+			var phase=1 if key[11]==1 else (2 if key[11]==3 else 0)
+			var plate=motion.PLATE[row][phase]
+			assert(plate.size()==7)
+			for gap in [8,9,10,11]:
+				pose[1]=pose[3]+gap
+				motion.tile=Image.create(80,80,false,Image.FORMAT_RGBA8)
+				motion._body(row,pose)
+				for y in plate.size():
+					for x in plate[y].length():
+						var ink=plate[y][x]
+						if ink==".":continue # Cloth is visible along the lower edge.
+						var pixel=motion.tile.get_pixel(pose[2]-int(plate[0].length()/2)+x,pose[3]+y)
+						assert(pixel.to_rgba32()==motion.ink[ink].to_rgba32(),"Armor stretched")
+
 func run():
 	assert(OS.get_cmdline_user_args().has("--autotest"))
+	check_poses()
 	var items=root.get_node("Items")
 	var count=0
 	for race in Baker.RACE_NAMES:

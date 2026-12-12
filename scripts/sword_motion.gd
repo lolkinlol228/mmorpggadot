@@ -33,10 +33,30 @@ const TURN := [
 	[".ssSSss...", "sMMMAAAs..","sMAASSSAs.","sAASSSSSAs","sAASSSSSSs","sASSSSSSss",".sSSSSSss.",".sCCCCccs."],
 	["....oFfo.",".sAMHHMs.","sAAMMMAAs","sSSAMMAMs","sSSSAAASs",".sSSSASs.",".sSSSSSs.",".sCCCCcs."],
 ]
+# Plate, six rows below the collar. Only the underlayer fills the
+# variable gap to the belt. Highlights turn with the plate.
+const PLATE := [
+	[
+		["...oFfo...",".sHHHHMMs.","sHMMAAAMAs","sMAAAAAAAs","sAAAAAASSs",".sAASSSSs.",".ssSSSSss."],
+		["...oFfo...",".sHHHMMMs.","sHMMMAAAAs","sMAAAAAASs","sAAAAASSSs",".sAASSSSs.",".ssSSSSss."],
+		["...oFfo...",".sMMHHHMs.","sAAMMMAAHs","sAAAAAAAMs","sSSAAAAAAs",".sSSSAASs.",".ssSSSSss."],
+	],
+	[
+		["..ssSSss..",".sMMAAAMs.","sAAASSSAAs","sAASSSSSAs","sASSSSSSSs",".sSSSSSSs.",".ssSSSSss."],
+		["..ssSSss..",".sAMAAAMs.","sMASSSSAAs","sAASSSSSAs","sASSSSSSSs",".sASSSSSs.",".ssSSSSss."],
+		["..ssSSss..",".sMMAAAAs.","sMAASSSSAs","sAASSSSSAs","sASSSSSSSs",".sSSSSSAs.",".ssSSSSss."],
+	],
+	[
+		["..oFfo..",".sHMHMs.","sAAMAMAs","sSAAMMAs","sSSAAASs",".sSSSAs.",".ssSSss."],
+		["..oFfo..",".sHHMMs.","sAMHMAMs","sSAMMAAs","sSSAAASs",".sSSSAs.",".ssSSss."],
+		["...oFfo.",".sAMHHMs","sAAMMMAs","sSSAMMAs","sSSAAASs",".sSSSAs.",".ssSSss."],
+	],
+]
 const HEM := ["..sCCCCCcs..",".sCAASASScs.",".sCASSSAScs.","sCSSSSSSSccs","ssccsccsccss"]
 var ink := {}
 var tile: Image
 var elf: bool
+var plated: bool
 var robe: bool
 var slim: bool
 var trail: Color
@@ -45,6 +65,7 @@ var trail: Color
 func _colors(baker, look, equip, layout, outfit, weapon):
 	elf = look.race == "elf"
 	robe = outfit == "robe"
+	plated = outfit == "armor"
 	slim = look.sex == "f"
 	for key in PALETTE:
 		ink[key] = Color(PALETTE[key])
@@ -87,44 +108,53 @@ func _stroke(a:Vector2, b:Vector2, key, width:=1):
 			tile.fill_rect(Rect2i(pixel-Vector2i(pad,pad),Vector2i(width,width)),ink[key])
 
 
-func _arm(s: Vector2, e: Vector2, g: Vector2, far: bool):
+func _free_arm(s: Vector2, e: Vector2, g: Vector2):
 	_stroke(s,e,"s",5)
 	_stroke(e,g,"s",5)
-	_stroke(s,e,"S" if far else "A",3)
+	_stroke(s,e,"S",3)
 	_stroke(e,g,"c",3)
-	_stroke(e+Vector2.UP,g+Vector2.UP,"c" if far else "C")
+	_stroke(e+Vector2.UP,g+Vector2.UP,"c")
 	var cuff:=g.lerp(e,0.54)
 	var normal:=e.direction_to(g).orthogonal()
-	_stroke(cuff-normal,cuff+normal,"S" if far else "A")
-	if far:
-		_pixels(s.x-2,s.y-2,[".sss.","sAASs","sASSs","sSSss",".ccs."])
-		_pixels(g.x-2,g.y-1,[".rrrs","orlbo",".rbo."])
-	else:
-		if e.y<s.y+2:
-			_pixels(s.x-2,s.y-2,[".HHMMs","sHMAAS","sMAASS","sAASss",".sss.."])
-		else:
-			_pixels(s.x-2,s.y-2,[".HHMs","sHMAAs","sMAASs","sASSs.",".sSs.."])
+	_stroke(cuff-normal,cuff+normal,"S")
+	_pixels(s.x-2,s.y-2,[".sss.","sAASs","sASSs","sSSss",".ccs."])
+	_pixels(g.x-2,g.y-1,[".ooo.","orllo",".rbo."])
 
 
 func _body(row:int,k:Array):
 	var belt := Vector2i(k[0],k[1])
 	var neck := Vector2i(k[2],k[3]-int(elf))
-	var torso: Array = [FRONT,BACK,SIDE][row]
-	if k[14]==1:torso=PREP[row]
-	if k[14]==3:torso=TURN[row]
-	var width:int=torso[0].length()
-	var top := neck.y
-	for y in range(top,belt.y-1):
-		var t := float(y-top)/float(belt.y-1-top)
-		var x := roundi(lerpf(neck.x,belt.x,t))-int(width/2)
-		var line: String = torso[mini(7,int(t*8))]
-		if slim and t>0.36:
-			line = line.left(line.length()-2)+"s"
-		_pixels(x,y,[line])
-	var strap := ["oTBBGTTTo","oTBBBGTTo","oTBBGTTTo","oTBGTTTTo"][k[14]] as String
+	if plated:
+		var turn:=1 if k[11]==1 else (2 if k[11]==3 else 0)
+		var plate:Array=PLATE[row][turn]
+		var width:int=plate[0].length()
+		var x:=neck.x-int(width/2)
+		# The waist can lean, while the chest overlaps it as a single shape.
+		for y in range(neck.y+5,belt.y):
+			var waist:=roundi(lerpf(neck.x,belt.x,float(y-neck.y)/(belt.y-neck.y)))
+			_pixels(waist-4,y,["sccSSSccs" if not slim else ".scSSccs"])
+		for i in plate.size():
+			var line:String=plate[i]
+			if slim and i>=2:
+				line=line.left(width-2)+"s"
+			_pixels(x,neck.y+i,[line])
+	else:
+		var torso: Array = [FRONT,BACK,SIDE][row]
+		if k[11]==1:torso=PREP[row]
+		if k[11]==3:torso=TURN[row]
+		var width:int=torso[0].length()
+		var top := neck.y
+		for y in range(top,belt.y-1):
+			var t := float(y-top)/float(belt.y-1-top)
+			var x := roundi(lerpf(neck.x,belt.x,t))-int(width/2)
+			var line: String = torso[mini(7,int(t*8))]
+			if slim and t>0.36:
+				line = line.left(line.length()-2)+"s"
+			_pixels(x,y,[line])
+	var strap := ["oTBBGTTTo","oTBBBGTTo","oTBBGTTTo","oTBGTTTTo"][k[11]] as String
 	if row==1:strap="oTTTBTTTo"
 	_pixels(belt.x-4,belt.y-1,["oTTTTTTTo",strap,"opPPPpppo"])
-	_pixels(30,42,LEGS[row][k[14]])
+	_pixels(30,42,LEGS[row][k[11]])
 	if robe:
 		_pixels(belt.x-6,belt.y+1,HEM)
 
@@ -152,16 +182,6 @@ func _steel(grip:Vector2,tip:Vector2):
 				tile.set_pixel(x,y,ink[shade])
 			elif along>=-4.25 and along<4.0 and dist<=1.2:
 				tile.set_pixel(x,y,ink["y"] if along< -3.1 else (ink["B"] if dist<0.65 else ink["t"]))
-	var fist: Array
-	if absf(axis.y)>0.83:
-		fist=[".ooo.","oLffo","oFfFo",".oso."]
-	elif absf(axis.x)>0.90:
-		fist=[".ooo.","oLffo","oFfoo",".oFo.","..o.."]
-	elif axis.x*axis.y<0:
-		fist=[".oo..","oLffo",".oFfo","..oo."]
-	else:
-		fist=["..oo.","oLfFo","offo.",".oo.."]
-	_pixels(grip.x-2,grip.y-2 if absf(axis.x)>0.90 else grip.y-1,fist)
 
 
 # Outer edge and inner contour have independent control points. They meet at
@@ -202,29 +222,29 @@ func _streak(row:int, key:int, tip:Vector2, grip:Vector2):
 	tile=actor
 
 
+func _sword_arm(row:int,n:int,grip:Vector2,tip:Vector2,pose:Array):
+	_streak(row,n,tip,grip)
+	_steel(grip,tip)
+	_pixels(grip.x-pose[0],grip.y-pose[1],pose[2])
+
+
 func _frame(row:int, n:int, head:Array, k:Array):
 	tile = Image.create(80,80,false,Image.FORMAT_RGBA8)
 	var offset := Vector2i(k[2]-32,k[3]-23-int(elf))
-	var shoulder := Vector2(k[4],k[5]-int(elf))
-	var elbow := Vector2(k[6],k[7])
-	var grip := Vector2(k[8],k[9])
-	var tip := Vector2(k[10],k[11])
-	var other := Vector2(k[12],k[13])
+	var grip := Vector2(k[5],k[6])
+	var tip := Vector2(k[7],k[8])
+	var other := Vector2(k[9],k[10])
 	var free:Array=Keys.FREE[row][clampi(n,0,7)] if n>=0 else [35,33,32,36]
 	var back:=Vector2(free[0],free[1]-int(elf))
 	var joint:=Vector2(free[2],free[3])
 	tile.blend_rect(head[1],Rect2i(0,0,64,64),offset)
 	var hidden:=row==1 and n in [4,5,6,7]
 	if hidden:
-		_arm(shoulder,elbow,grip,false)
-		_streak(row,n,tip,grip)
-		_steel(grip,tip)
-	_arm(back,joint,other,true)
+		_sword_arm(row,n,grip,tip,k[4])
+	_free_arm(back,joint,other)
 	_body(row,k)
 	if not hidden:
-		_arm(shoulder,elbow,grip,false)
-		_streak(row,n,tip,grip)
-		_steel(grip,tip)
+		_sword_arm(row,n,grip,tip,k[4])
 	tile.blend_rect(head[0],Rect2i(0,0,64,64),offset)
 
 
@@ -244,19 +264,19 @@ func build(baker, source:Image, layout:Dictionary, look:Dictionary, equip:Dictio
 		if row==1:
 			for col in [0,1,cols.front(),cols.back()]:
 				var dy:=int(col==1)
-				var ready:=[40,40+dy,40,31+dy,45,32+dy,48,37+dy,52,34+dy,68,18+dy,33,40+dy,0]
+				var ready:=[40,40+dy,40,31+dy,Keys.Arm.REST,52,34+dy,68,18+dy,33,40+dy,0]
 				_frame(row,-1,head,ready)
 				out.blit_rect(tile,Rect2i(0,0,80,80),Vector2i(col*80,row*80))
 				motion.grips["%s:%d:%d"%[sex,row,col]]=[52,34+dy]
 		var poses: Array = ANGLES[row].duplicate()
 		if rear:
-			poses.insert(1,[41,41,41,32,46,34,51,35,53,31,72,20,34,39,1])
-			poses.append([40,40,40,31,45,33,48,36,50,33,65,22,33,40,0])
+			poses.insert(1,[41,41,41,32,Keys.Arm.BEND,53,32,72,20,34,39,1])
+			poses.append([40,40,40,31,Keys.Arm.DRAW,51,33,65,22,33,40,0])
 		for i in poses.size():
 			var k: Array = poses[i]
 			var col: int = cols[i+1]
 			_frame(row,i-1 if rear and i>0 else i,head,k)
 			out.blit_rect(tile,Rect2i(0,0,80,80),Vector2i(col*80,row*80))
-			motion.grips["%s:%d:%d"%[sex,row,col]] = [k[8],k[9]]
+			motion.grips["%s:%d:%d"%[sex,row,col]] = [k[5],k[6]]
 		motion.attacks["slash:%d"%row] = {"columns":cols,"frame_ms":BACK_TIMING if rear else TIMING,"embedded_sweep":true}
 	return preload("res://scripts/native_pose.gd").bind_layout(ImageTexture.create_from_image(out),motion)

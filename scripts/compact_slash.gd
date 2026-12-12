@@ -2,16 +2,16 @@ extends RefCounted
 ## Плечо, локоть, кисть и кончик. На 48 px боковой разворот короче,
 ## на спине оружие уходит за силуэт и выходит у противоположного плеча.
 const KEYS := [
-	[[28,22,31,25,33,24,45,24],[28,21,32,22,34,18,40,6],[28,22,31,23,34,24,46,20],
+	[[28,22,30,26,34,24,45,24],[28,21,32,23,35,19,40,6],[28,22,31,25,35,24,46,20],
 	 [27,23,29,26,28,29,24,41],[25,23,22,26,19,28,7,33],[28,22,29,26,29,29,35,39]],
-	[[28,22,32,24,34,21,45,15],[28,21,32,21,34,17,43,7],[28,20,32,18,33,15,33,3],
+	[[28,22,31,25,35,22,45,15],[28,21,32,22,35,18,43,7],[28,20,32,18,33,15,33,3],
 	 [27,20,31,18,32,14,24,2],[25,21,21,21,17,21,5,19],[28,22,30,24,32,22,42,15]],
-	[[23,22,24,26,28,25,41,23],[22,22,26,23,30,20,33,7],[25,22,29,21,32,20,40,9],
-	 [27,22,31,23,34,24,46,28],[27,23,30,26,32,29,41,38],[25,22,26,26,28,29,38,37]],
+	[[23,22,24,26,28,25,41,23],[22,22,26,25,30,21,35,8],[25,22,28,24,32,21,41,10],
+	 [27,22,30,25,34,24,46,28],[27,23,28,27,32,29,41,38],[25,22,26,26,28,29,38,37]],
 ]
 const LEAN := [[0,1,0,-1,-2,0],[0,1,0,-1,-2,0],[0,-1,0,2,2,0]]
 
-static func mask_layer(src:Image,layer:String)->Image:
+static func mask_layer(src:Image,layer:String,plate:=false)->Image:
 	if layer in ["legs","feet","skirt","tail"]:return src
 	var out:=src.duplicate()
 	for row in 3:
@@ -28,6 +28,7 @@ static func mask_layer(src:Image,layer:String)->Image:
 				# Пояс остаётся над ногами, грудь поворачивается за плечом.
 				for y in range(48):
 					var dx:=roundi(offset*clampf((28-y)/6.0,0,1))
+					if plate and y<=25:dx=offset
 					out.blit_rect(src,Rect2i(origin.x,origin.y+y,width,1),origin+Vector2i(dx,y))
 			else:
 				out.blit_rect(src,Rect2i(origin,Vector2i(width,48)),origin+Vector2i(offset,0))
@@ -71,11 +72,16 @@ static func draw(out:Image,layers:Dictionary,dy:int,w:int):
 			for width in [5,3]:
 				var shade:=dark if width==5 else cloth
 				line(out,shoulder,elbow,shade,width)
-				line(out,elbow,fist,dark if width==5 else cloth.darkened(0.22),width)
+				var cuff:=elbow.lerp(fist,0.65)
+				line(out,elbow,cuff,dark if width==5 else cloth.darkened(0.24),width)
 			var rim:=cloth.lightened(0.35)
-			line(out,shoulder+Vector2(-1,-1),shoulder+Vector2(1,-1),rim)
-			line(out,shoulder,elbow,cloth)
-			line(out,elbow+Vector2.UP,fist+Vector2.UP,cloth)
+			line(out,elbow+Vector2.UP,elbow.lerp(fist,0.55)+Vector2.UP,cloth)
+			var cap:=[".ddd.","drrod","doocd","dccc.",".dd.."]
+			var tones:={"d":dark,"c":cloth.darkened(0.25),"r":rim,"o":cloth}
+			for y in 5:
+				for x in 5:
+					var key:String=cap[y][x]
+					if key!=".":out.set_pixelv(Vector2i(shoulder)+Vector2i(x-2,y-2),tones[key])
 			var phase:=i-(3 if row==1 else 2)
 			if phase in [0,1]:
 				var prev:Array=KEYS[row][i-1]
@@ -99,7 +105,9 @@ static func draw(out:Image,layers:Dictionary,dy:int,w:int):
 			line(out,guard,tip,light)
 			line(out,guard-edge,tip-axis-edge,steel)
 			line(out,guard-edge*2,guard+edge*2,Color("#ad8654"),2)
-			line(out,fist-axis*3,fist+axis*2,dark,2)
-			line(out,fist,fist,skin,3)
-			line(out,fist-Vector2.ONE,fist+Vector2.UP,skin.lightened(0.25))
+			line(out,fist-axis*2,fist+axis*2,dark,2)
+			line(out,fist,fist,skin.darkened(0.22),3)
+			line(out,fist-Vector2.ONE,fist+Vector2.UP,skin.lightened(0.18))
+			line(out,fist+Vector2.LEFT,fist,skin)
+			out.set_pixelv(Vector2i(fist+Vector2(1,1)),dark)
 			if behind:out.blend_rect(surface,Rect2i(0,0,48,48),cell.position)
