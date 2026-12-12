@@ -69,8 +69,11 @@ func run():
     var expected=Image.create(80,80,false,Image.FORMAT_RGBA8)
     expected.blit_rect(source_slash,Rect2i(f*64,(row+(0 if sex=="m" else 3))*64,64,64),Vector2i(8,8))
     var got=armed.get_region(Rect2i((f+18)*80,row*80,80,80))
-    check_ears(expected,got,row)
-    assert(expected.get_data()==got.get_data(),"Equipped elf sword source changed")
+    if row==1 and f in [0,5]:
+     assert(got.get_data()==armed.get_region(Rect2i(0,80,80,80)).get_data(),"Rear sword must join the new guard")
+    else:
+     check_ears(expected,got,row)
+     assert(expected.get_data()==got.get_data(),"Equipped elf sword source changed")
   var layout=view.sheet.get_meta("native_layout")
   var shades=["bf8e72","e4b192","f3c6a6","986d55","bd9071","d7aa85"]
   for row in 3:

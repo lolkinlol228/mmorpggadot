@@ -5,6 +5,7 @@ func _initialize():
  call_deferred("run")
 func run():
  assert(OS.get_cmdline_user_args().has("--autotest") and OS.get_cmdline_user_args().has("--day"))
+ root.get_node("Sfx").set_process(false) # Silent GIF capture.
  root.get_node("Net").player_name="Motion review"
  var game=load("res://scripts/game.gd").new();root.add_child(game)
  for child in game.get_children():
@@ -15,9 +16,11 @@ func run():
  for child in game.get_children():
   if child.get_script() and "debug_autotest" in child.get_script().resource_path:child.queue_free()
  await process_frame
- game.ui.hud.show_combo("ДКД")
- await process_frame;await RenderingServer.frame_post_draw
- root.get_texture().get_image().save_png(OUT+"hud.png")
+ var cuts_only=OS.get_cmdline_user_args().has("--cuts-only")
+ if not cuts_only:
+  game.ui.hud.show_combo("ДКД")
+  await process_frame;await RenderingServer.frame_post_draw
+  root.get_texture().get_image().save_png(OUT+"hud.png")
  game.ui.root.hide();game.interact.hide();game.interact.set_process(false)
  game.set_process_unhandled_input(false);game.set_process(false)
  for child in game.entities.get_children():
@@ -46,6 +49,7 @@ func run():
    actor.sheet=pose.bind_layout(sheet,JSON.parse_string(FileAccess.get_file_as_string(OUT+race+"-baseline.json")))
   actors.append(actor)
  for mode in ["normal","slow","run"]:
+  if mode=="run" and cuts_only:break
   var folder=OUT+mode+"-frames/"
   DirAccess.make_dir_recursive_absolute(folder)
   var seen={}
@@ -77,6 +81,11 @@ func run():
    elif mode=="slow" and int(i/4)%2==1:
     assert(seen[i].size()==pose.clip_for(actors[i].sheet,"slash",actors[i]._swing_row).columns.size())
   print("[motion] OK ",mode," ",seen[4].keys()," rear ",seen[6].keys())
+ if cuts_only:
+  root.get_node("Net").leave();game.queue_free()
+  await process_frame;await RenderingServer.frame_post_draw;await process_frame
+  quit()
+  return
  # Полный круг. Повороты без сброса накопленной длины шага.
  var folder=OUT+"travel-frames/"
  DirAccess.make_dir_recursive_absolute(folder)

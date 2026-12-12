@@ -111,25 +111,36 @@ func _body(row:int,k:Array):
 		_pixels(belt.x-6,belt.y+1,HEM)
 
 
-# The bevel follows the tip, with a separate dull edge and a short highlight.
-func _steel(grip: Vector2, tip: Vector2):
-	var axis := grip.direction_to(tip)
-	var side := axis.orthogonal()
-	if side.y>0 or (side.y==0 and side.x>0):
-		side = -side
-	var base := grip+axis*3.5
-	var end := tip-axis*2
-	_stroke(base,end,0,3)
-	_stroke(base-side,end-side,1)
-	_stroke(base,tip,4)
-	_stroke(base+side,end+side,5)
-	_stroke(base.lerp(end,0.15),base.lerp(end,0.75),3)
-	_stroke(end,tip,5)
-	_stroke(grip-axis*3,base,"t",3)
-	_stroke(grip-axis*3,base,"z")
-	_stroke(base-side*3,base+side*3,0,2)
-	_stroke(base-side*3,base+side*3,"y")
-	var fist := [".oFo.","oLffo","oFfFo",".oso."] if absf(axis.y)>0.65 else [".ooo.","oLffo","oFFfo",".oso."]
+# Every pixel is measured against one line through the grip. Independent
+# rounding of the bevel, tip and guard used to offset them on diagonals.
+func _steel(grip:Vector2,tip:Vector2):
+	var axis:=grip.direction_to(tip)
+	var side:=axis.orthogonal()
+	if side.y>0 or (side.y==0 and side.x>0):side=-side
+	var length:=tip.distance_to(grip)
+	var low:=Vector2i(grip.min(tip))-Vector2i(7,7)
+	var high:=Vector2i(grip.max(tip))+Vector2i(7,7)
+	for y in range(maxi(0,low.y),mini(80,high.y)):
+		for x in range(maxi(0,low.x),mini(80,high.x)):
+			var offset:=Vector2(x,y)-grip
+			var along:=offset.dot(axis)
+			var across:=offset.dot(side)
+			var dist:=absf(across)
+			var left:=length-along
+			if absf(along-4.0)<=1.15 and dist<=3.6:
+				tile.set_pixel(x,y,ink["y"] if along>3.7 and dist<3.2 else ink["t"])
+			elif along>=4.0 and left>=-0.01 and dist<=minf(1.66,0.38+left*0.48):
+				var shade:=5 if across>0.48 or left<1.25 else (1 if across< -0.65 else 3)
+				tile.set_pixel(x,y,ink[shade])
+			elif along>=-4.25 and along<4.0 and dist<=1.2:
+				tile.set_pixel(x,y,ink["y"] if along< -3.1 else (ink["B"] if dist<0.65 else ink["t"]))
+	var fist: Array
+	if absf(axis.y)>0.86:
+		fist=[".ooo.","oLffo","oFfFo",".oso."]
+	elif axis.x*axis.y<0:
+		fist=[".oo..","oLfo.",".offo","..oo."]
+	else:
+		fist=["..oo.",".ofLo","offo.",".oo.."]
 	_pixels(grip.x-2,grip.y-1,fist)
 
 
@@ -137,8 +148,8 @@ func _steel(grip: Vector2, tip: Vector2):
 # the trailing tip. The broad end terminates on the moving blade.
 func _sweep(tail:Vector2, a:Vector2, b:Vector2, tip:Vector2, grip:Vector2, inset:Vector2):
 	var inner := tip.lerp(grip,0.43)
-	for j in 85:
-		var t := j/84.0
+	for j in 241:
+		var t := j/240.0
 		var p := tail.bezier_interpolate(a,b,tip,t)
 		var q := tail.bezier_interpolate(a+inset*0.14,b+inset,inner,t)
 		_stroke(p,q,"mist")
@@ -187,10 +198,19 @@ func build(baker, source:Image, layout:Dictionary, look:Dictionary, equip:Dictio
 		var head: Array = baker.head(look,equip,row)
 		var rear := row==1 and not elf
 		var cols := [18,19,20,21,22,23,42,43,44,45,46,47] if rear else [18,42,43,44,45,46,47,48,49,23]
+		# Match both rear endpoints and the two breaths to the same hand,
+		# not the old near-horizontal elf idle or the separate human weapon.
+		if row==1:
+			for col in [0,1,cols.front(),cols.back()]:
+				var dy:=int(col==1)
+				var ready:=[40,40+dy,40,31+dy,45,32+dy,48,37+dy,52,34+dy,68,18+dy,33,40+dy,0]
+				_frame(row,-1,head,ready)
+				out.blit_rect(tile,Rect2i(0,0,80,80),Vector2i(col*80,row*80))
+				motion.grips["%s:%d:%d"%[sex,row,col]]=[52,34+dy]
 		var poses: Array = ANGLES[row].duplicate()
 		if rear:
 			poses.insert(1,[40,41,41,31,45,32,49,33,52,29,51,7,33,40,1])
-			poses.append([40,40,40,31,45,32,49,35,52,35,71,24,33,40,0])
+			poses.append([40,40,40,31,45,32,48,37,52,35,71,23,33,40,0])
 		for i in poses.size():
 			var k: Array = poses[i]
 			var col: int = cols[i+1]
