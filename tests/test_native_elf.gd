@@ -4,6 +4,19 @@ const Elf=preload("res://scripts/native_elf_baker.gd")
 const Pose=preload("res://scripts/native_pose.gd")
 func pixels(path: String)->Image:
  var out=Image.new();assert(out.load_png_from_buffer(FileAccess.get_file_as_bytes(path))==OK);return out
+# Сравниваем исходники во всех пикселях за исключением заменённого слоя ушей.
+func check_ears(expected:Image,got:Image,row:int):
+ var offset=Vector2i(8,7)
+ var old=Elf.static_part("ears-light",row,0,true)
+ var ear=Elf.ears("light",row)
+ for y in range(14,23):
+  for x in range(22,43):
+   var p=offset+Vector2i(x,y)
+   if ear.get_pixel(x,y).a>0:
+    assert(got.get_pixelv(p)==ear.get_pixel(x,y))
+   elif old.get_pixel(x,y).a==0 and not (row==1 and y in [19,20] and x in [26,27,37]) and not (row==0 and y>=19 and (x in range(25,28) or x in range(37,40))):
+    continue
+   expected.set_pixelv(p,got.get_pixelv(p))
 func _initialize():call_deferred("run")
 func run():
  assert(OS.get_cmdline_user_args().has("--autotest"))
@@ -20,6 +33,7 @@ func run():
     expected.blit_rect(original,Rect2i(f*64,row*64,64,64),Vector2i(8,8))
     var got=image.get_region(Rect2i(f*80,row*80,80,80))
     if Pose.bob(f)==0 and Pose.bob_lag(f)==0:
+     check_ears(expected,got,row)
      assert(expected.get_data()==got.get_data(),"Original elf pose/head geometry changed at %s:%d:%d"%[sex,row,f])
     else:                                       # пружинка: ноги как в исходнике, голова сдвинута ровно на шаг
      var u=expected.get_used_rect();var legs=Rect2i(u.position.x,u.end.y-9,u.size.x,9)
@@ -54,7 +68,9 @@ func run():
    for f in 6:
     var expected=Image.create(80,80,false,Image.FORMAT_RGBA8)
     expected.blit_rect(source_slash,Rect2i(f*64,(row+(0 if sex=="m" else 3))*64,64,64),Vector2i(8,8))
-    assert(expected.get_data()==armed.get_region(Rect2i((f+18)*80,row*80,80,80)).get_data(),"Equipped elf sword source changed")
+    var got=armed.get_region(Rect2i((f+18)*80,row*80,80,80))
+    check_ears(expected,got,row)
+    assert(expected.get_data()==got.get_data(),"Equipped elf sword source changed")
   var layout=view.sheet.get_meta("native_layout")
   var shades=["bf8e72","e4b192","f3c6a6","986d55","bd9071","d7aa85"]
   for row in 3:
@@ -65,12 +81,15 @@ func run():
   for direction in [Vector2.UP,Vector2.DOWN,Vector2.RIGHT,Vector2.LEFT]:
    view.swing(direction);assert(is_equal_approx(view.swing_len,0.24))
    var locked=view._swing_row
-   for f in 6:
-    var times=Pose.timings("slash","elf");var elapsed=0.0
-    for i in f:elapsed+=float(times[i])
-    view.swing_t=view.swing_len*(1.0-(elapsed+float(times[f])*0.5)/240.0)
-    assert(view._frame_col()==18+f)
+   var clip=Pose.clip_for(view.sheet,"slash",locked)
+   assert(clip.columns==[18,42,43,44,45,46,47,48,49,23] and clip.embedded_sweep)
+   var elapsed=0.0
+   for f in clip.columns.size():
+    view.swing_t=view.swing_len*(1.0-(elapsed+float(clip.frame_ms[f])*0.5)/240.0)
+    assert(view._frame_col()==clip.columns[f])
+    elapsed+=float(clip.frame_ms[f])
     view.move_dir=-direction;view._dir_index();assert(view._swing_row==locked)
+   assert(elapsed==240)
    view.swing_t=0;view.moving=false;view.t=0;assert(view._frame_col()==0)
   view.swing_t=0;view.moving=true
   for f in 8:
@@ -87,7 +106,9 @@ func run():
     for f in 6:
      var expected=Image.create(80,80,false,Image.FORMAT_RGBA8)
      expected.blit_rect(original,Rect2i(f*64,(row+(0 if sex=="m" else 3))*64,64,64),Vector2i(8,8))
-     assert(expected.get_data()==actual.get_region(Rect2i((int(pair[2])+f)*80,row*80,80,80)).get_data(),"Native elf melee source changed")
+     var got=actual.get_region(Rect2i((int(pair[2])+f)*80,row*80,80,80))
+     check_ears(expected,got,row)
+     assert(expected.get_data()==got.get_data(),"Native elf melee source changed")
  var baseline=Baker.bake({}, {"race":"elf"}).get_image().get_data()
  for category in ["tones","hair","eyes","marks"]:
   var look_key={"tones":"skin","hair":"hair","eyes":"eyes","marks":"marks"}[category]
@@ -121,6 +142,6 @@ func run():
   for direction in [Vector2.UP,Vector2.DOWN,Vector2.LEFT,Vector2.RIGHT]:
    view.swing(direction);assert(view.style==pair[1] and is_equal_approx(view.swing_len,pair[3]))
   view.queue_free()
- print("OK: production elf baker; ",checked," exact original pose cells, exact equipped run/sword/melee sources, all directions, walk/run/guard transitions, existing look IDs, pale skin, four outfits, rarity/boots/headgear; combat timing unchanged")
+ print("OK: production elf baker; ",checked," original cells with revised ears, equipped run/sword/melee sources, all directions, walk/run/guard transitions, existing look IDs, pale skin, four outfits, rarity/boots/headgear; combat timing unchanged")
  await process_frame
  quit()

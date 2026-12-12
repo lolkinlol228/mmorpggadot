@@ -144,6 +144,11 @@ static func bake(equip: Dictionary,look: Dictionary)->Texture2D:
  if weapon in ["wand","dawn_scepter","staff","soul_lantern"]:
   motion=layout.duplicate(true)
   for row in 3:motion.attacks["bolt:%d"%row]={"columns":[30,31,32,33,34,35],"frame_ms":Pose.timings("stab"),"embedded_sweep":true}
- var texture=Pose.bind_layout(ImageTexture.create_from_image(out),Pose.bob_grips(motion))
+ var texture: Texture2D
+ if weapon in ["sword","abyss_blade","acid_blade"]:
+  var cut=preload("res://scripts/sword_motion.gd").new()
+  texture=cut.build(load("res://scripts/native_human_baker.gd"),out,Pose.bob_grips(motion),look,equip,outfit,weapon)
+ else:
+  texture=Pose.bind_layout(ImageTexture.create_from_image(out),Pose.bob_grips(motion))
  cache[key]=texture
  return texture

@@ -46,9 +46,35 @@ static func stamp(dst: Image,src: Image,at: Vector2i):
    if c.a>0:dst.set_pixelv(at+Vector2i(x,y),c)
 static func static_part(name: String,row: int,sex: int,shared=false)->Image:
  return image(name).get_region(Rect2i(row*64,0 if shared else sex*64,64,64))
+# Корень уха на уровне глаза. На затылке видны только кончики за волосами.
+const PINNA=[
+ ["o....","om...","olm..",".omo.","..osm"],
+ ["o....","om...","olmo.",".osm.","..oo."],
+ ["o......","om.....","ollmo..",".omsmo.","..osmo.","....o.."]
+]
+static func ears(tone:String,row:int)->Image:
+ var out=Image.create(64,64,false,Image.FORMAT_RGBA8)
+ var origin=[Vector2i(24,15),Vector2i(24,16),Vector2i(25,15)][row]
+ var shades={"o":Color("52382f"),"s":Color("a46e58"),"m":Color("e0a882"),"l":Color("f6c9a2")}
+ for symbol in shades:shades[symbol]=skin_color(shades[symbol],tone)
+ for y in PINNA[row].size():
+  var line:String=PINNA[row][y]
+  for x in line.length():
+   if line[x]==".":continue
+   var p=origin+Vector2i(x,y)
+   out.set_pixelv(p,shades[line[x]])
+   if row!=2:out.set_pixel(63-p.x,p.y,shades[line[x]])
+ return out
 static func head(look: Dictionary,equip: Dictionary,row: int)->Array:
  var sex=0 if look.sex=="m" else 1
  var face=static_part("face-"+look.skin,row,sex)
+ # Боковые остатки старых ушей на слое лица, в том числе под шлемом.
+ if row==0:
+  face.fill_rect(Rect2i(25,19,3,4),Color.TRANSPARENT)
+  face.fill_rect(Rect2i(37,19,3,4),Color.TRANSPARENT)
+ if row==1:
+  face.fill_rect(Rect2i(26,19,2,2),Color.TRANSPARENT)
+  face.fill_rect(Rect2i(37,19,1,2),Color.TRANSPARENT)
  var eyes=static_part("eyes/"+look.eyes,row,sex)
  stamp(face,eyes,Vector2i.ZERO)
  if look.marks!="none":stamp(face,static_part("marks/"+look.marks,row,sex),Vector2i.ZERO)
@@ -68,7 +94,7 @@ static func head(look: Dictionary,equip: Dictionary,row: int)->Array:
      var c=gear.get_pixel(x,y)
      if c.a>0:gear.set_pixel(x,y,c.lerp(Color(ACCENTS[grade],c.a),0.18))
   stamp(face,gear,Vector2i.ZERO)
- if helmet not in ["helm","hood"]:stamp(face,static_part("ears-"+look.skin,row,0,true),Vector2i.ZERO)
+ if helmet not in ["helm","hood"]:stamp(face,ears(look.skin,row),Vector2i.ZERO)
  return [face,back]
 static func bake(equip: Dictionary,look: Dictionary)->Texture2D:
  assert(supported(equip,look))
@@ -146,6 +172,11 @@ static func bake(equip: Dictionary,look: Dictionary)->Texture2D:
  if weapon in ["wand","dawn_scepter","staff","soul_lantern"]:
   motion=layout.duplicate(true)
   for row in 3:motion.attacks["bolt:%d"%row]={"columns":[30,31,32,33,34,35],"frame_ms":Pose.timings("stab"),"embedded_sweep":true}
- var texture=Pose.bind_layout(ImageTexture.create_from_image(out),Pose.bob_grips(motion))
+ var texture: Texture2D
+ if weapon in ["sword","abyss_blade","acid_blade"]:
+  var cut=preload("res://scripts/sword_motion.gd").new()
+  texture=cut.build(load("res://scripts/native_elf_baker.gd"),out,Pose.bob_grips(motion),look,equip,outfit,weapon)
+ else:
+  texture=Pose.bind_layout(ImageTexture.create_from_image(out),Pose.bob_grips(motion))
  cache[key]=texture
  return texture

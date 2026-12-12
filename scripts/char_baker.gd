@@ -6,6 +6,7 @@ extends RefCounted
 ## Столбцы: 0–1 стойка, 2–9 ходьба, 10–17 бег, 18–23 рубящий, 24–29 сверху,
 ## 30–35 укол, 36–37 работа, 38–39 урон, 40–41 блок. Строки: вниз, вверх, вправо.
 
+const CompactSlash := preload("res://scripts/compact_slash.gd")
 const NativeElf := preload("res://scripts/native_elf_baker.gd")
 const NativeHuman := preload("res://scripts/native_human_baker.gd")
 const DIR := "res://assets/custom/char_v2/"
@@ -131,12 +132,19 @@ static func bake(equip: Dictionary, look: Dictionary = {}) -> Texture2D:
 		return _cache[sig]
 	var out := Image.create(SHEET_SIZE.x, SHEET_SIZE.y, false, Image.FORMAT_RGBA8)
 	var rect := Rect2i(Vector2i.ZERO, SHEET_SIZE)
+	var sword: bool = equip.get("weapon") is Dictionary and equip.weapon.get("base","") in ["sword","abyss_blade","acid_blade"]
+	var layers := {}
 	for p in parts:
 		if p[1] == "":
 			continue
 		var src := _img(p[1])
 		if src == null:
 			continue
+		if sword:
+			if p[0] == "head":
+				CompactSlash.draw(out,layers,dy,w)
+			layers[p[0]] = src
+			src = CompactSlash.mask_layer(src,p[0])
 		if w != 0 and not p[0] in FACE_LAYERS:
 			src = _reshape(src,w)                         # телосложение не растягивает глаза и нос
 		if p[0] in LOWER:

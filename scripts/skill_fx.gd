@@ -116,7 +116,8 @@ func impact(kind: String, at: Vector2, boom: float) -> void:
 ## Взмах оружием ближнего боя: полумесяц в сторону удара цвета редкости оружия.
 func swing(v, dir: Vector2) -> void:
 	var style := Items.style_of(v.equip.get("weapon"))
-	if style in ["bolt", "shot"]:
+	# У меча уже есть след на клинке (или дуга PlayerView для листа 48 px).
+	if style in ["bolt", "shot", "slash"]:
 		return
 	var w = v.equip.get("weapon")
 	var col: Color = Items.color(w) if w is Dictionary and int(w.rarity) >= 1 else Color.WHITE

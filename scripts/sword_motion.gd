@@ -1,0 +1,201 @@
+extends RefCounted
+## Дополнительный клип собирается один раз вместе с внешностью. Все координаты
+## заданы на сетке спрайта. Шаг, бег и другие виды оружия используют исходные листы.
+const Keys = preload("res://scripts/sword_keys.gd")
+const FABRICS := {
+	"armor": ["34383d","4f565e","7c8389","9a9da0","c4c2ba","35454f","50616c"],
+	"base": ["292d30","35434a","495e65","536a70","687b7d","2c363a","3e5056"],
+	"jerkin": ["292d30","46352d","74553c","896845","b59a63","46352d","594434"],
+	"robe": ["292d30","373746","535367","6c6b80","77768a","373746","49495c"],
+}
+const PALETTE := {
+	"o":"29272a","p":"33363a","P":"515356","u":"272d32","v":"3c4448","q":"25272b",
+	"t":"352a24","G":"ab9d78","F":"bf8e72","f":"e4b192","L":"f3c6a6",
+	"r":"986d55","b":"bd9071","l":"d7aa85","y":"a98a58","z":"593d28",
+}
+const BOOTS := ["563d2d","7b573b","a37b53","3e322c","594633","796248"]
+const METALS := ["35383d","59666c","8b969b","b2b9b8","d0d3c9","eeeee0"]
+const TIMING := [12,25,42,18,17,19,32,29,27,19]
+const BACK_TIMING := [12,19,18,31,18,17,19,29,24,18,17,18]
+const ANGLES := [Keys.FRONT, Keys.BACK, Keys.SIDE]
+const LEGS := [Keys.FACE_ON, Keys.REAR, Keys.PROFILE]
+const FRONT := ["...oFfo...",".sHHHHHMs.","sHMMAAAMAs","sMAAAAAMAs","sAAAASAASs","sAASSSASSs",".sSSSSSSs.",".sCCCCCcs."]
+const BACK := ["..ssSSss..",".sMMAAAMs.","sAAASSSAAs","sAASSSSSAs","sASSSSSSSs","sSSSSSSSss",".sSSSSSss.",".sCCCCccs."]
+const SIDE := [".oFfo..",".sHHMs.","sMAAMAs","sAAAMAs","sSAAMAs","sSSSASs",".sSSSs.",".sCCcs."]
+const HEM := ["..sCCCCCcs..",".sCAASASScs.",".sCASSSAScs.","sCSSSSSSSccs","ssccsccsccss"]
+var ink := {}
+var tile: Image
+var elf: bool
+var robe: bool
+var slim: bool
+var glint: Color
+
+
+func _colors(baker, look, equip, layout, outfit, weapon):
+	elf = look.race == "elf"
+	robe = outfit == "robe"
+	slim = look.sex == "f"
+	for key in PALETTE:
+		ink[key] = Color(PALETTE[key])
+	for key in "FfLrbl":
+		ink[key] = baker.skin_color(ink[key],look.skin)
+	var boots = layout.boots[baker.rarity(equip.get("feet"))]
+	var ramp = boots.near + boots.far if equip.get("feet") is Dictionary else BOOTS
+	for i in 6:
+		ink["TBKdDE"[i]] = Color(ramp[i])
+	var grade = baker.rarity(equip.get("body"))
+	for i in 7:
+		var shade := Color(FABRICS[outfit][i])
+		ink["sSAMHcC"[i]] = shade.lerp(baker.ACCENTS[grade],0.16) if grade else shade
+	grade = baker.rarity(equip.weapon)
+	var accent: Color = baker.ACCENTS[grade] if grade else Color("#9cced6")
+	if weapon != "sword":
+		accent = Color("#b398de" if weapon == "abyss_blade" else "#98ca76")
+	for i in 6:
+		var steel := Color(METALS[i])
+		ink[i] = steel.lerp(accent,0.36 if weapon != "sword" else (0.2 if grade else 0.0))
+	glint = Color("#fffceb").lerp(accent,0.16)
+	ink["lit"] = glint
+	ink["edge"] = Color(accent.lerp(glint,0.42),0.86)
+	ink["mist"] = Color(accent,0.48)
+
+
+func _pixels(x:int,y:int,lines:Array):
+	for i in lines.size():
+		var line: String = lines[i]
+		for j in line.length():
+			if line[j] != ".":
+				tile.set_pixel(x+j,y+i,ink[line[j]])
+
+
+func _stroke(a:Vector2, b:Vector2, key, width:=1):
+	var steps := maxi(1, ceili(maxf(absf(b.x-a.x),absf(b.y-a.y))))
+	var pad := int(width/2)
+	for j in steps+1:
+		var pixel := Vector2i(a.lerp(b,float(j)/steps).round())
+		if width == 1:
+			tile.set_pixelv(pixel,ink[key])
+		else:
+			tile.fill_rect(Rect2i(pixel-Vector2i(pad,pad),Vector2i(width,width)),ink[key])
+
+
+func _arm(s: Vector2, e: Vector2, g: Vector2, far: bool):
+	_stroke(s,e,"s",5)
+	_stroke(e,g,"s",5)
+	_stroke(s,e,"S" if far else "A",3)
+	_stroke(e,g,"c",3)
+	_stroke(e+Vector2.UP,g+Vector2.UP,"c" if far else "C",2)
+	if far:
+		_pixels(s.x-2,s.y-2,[".sss.","sAASs","sASSs","sSSss",".ccs."])
+		_pixels(g.x-2,g.y-1,[".rrrs","orlbo",".rbo."])
+	else:
+		_pixels(s.x-2,s.y-2,[".HHMs","sHMAAs","sMAASs","sASSs.",".sSs.."])
+
+
+func _body(row:int,k:Array):
+	var belt := Vector2i(k[0],k[1])
+	var neck := Vector2i(k[2],k[3]-int(elf))
+	var torso: Array = [FRONT,BACK,SIDE][row]
+	var width := 7 if row==2 else 10
+	var top := neck.y
+	for y in range(top,belt.y-1):
+		var t := float(y-top)/float(belt.y-1-top)
+		var x := roundi(lerpf(neck.x,belt.x,t))-int(width/2)
+		var line: String = torso[mini(7,int(t*8))]
+		if slim and t>0.36:
+			line = line.left(line.length()-2)+"s"
+		_pixels(x,y,[line])
+	_pixels(belt.x-4,belt.y-1,["oTTTTTTTo","oTBBGTTTo" if row!=1 else "oTTTBTTTo","opPPPpppo"])
+	_pixels(30,42,LEGS[row][k[14]])
+	if robe:
+		_pixels(belt.x-6,belt.y+1,HEM)
+
+
+# The bevel follows the tip, with a separate dull edge and a short highlight.
+func _steel(grip: Vector2, tip: Vector2):
+	var axis := grip.direction_to(tip)
+	var side := axis.orthogonal()
+	if side.y>0 or (side.y==0 and side.x>0):
+		side = -side
+	var base := grip+axis*3.5
+	var end := tip-axis*2
+	_stroke(base,end,0,3)
+	_stroke(base-side,end-side,1)
+	_stroke(base,tip,4)
+	_stroke(base+side,end+side,5)
+	_stroke(base.lerp(end,0.15),base.lerp(end,0.75),3)
+	_stroke(end,tip,5)
+	_stroke(grip-axis*3,base,"t",3)
+	_stroke(grip-axis*3,base,"z")
+	_stroke(base-side*3,base+side*3,0,2)
+	_stroke(base-side*3,base+side*3,"y")
+	var fist := [".oFo.","oLffo","oFfFo",".oso."] if absf(axis.y)>0.65 else [".ooo.","oLffo","oFFfo",".oso."]
+	_pixels(grip.x-2,grip.y-1,fist)
+
+
+# Outer edge and inner contour have independent control points. They meet at
+# the trailing tip. The broad end terminates on the moving blade.
+func _sweep(tail:Vector2, a:Vector2, b:Vector2, tip:Vector2, grip:Vector2, inset:Vector2):
+	var inner := tip.lerp(grip,0.43)
+	for j in 85:
+		var t := j/84.0
+		var p := tail.bezier_interpolate(a,b,tip,t)
+		var q := tail.bezier_interpolate(a+inset*0.14,b+inset,inner,t)
+		_stroke(p,q,"mist")
+		_stroke(p,p.lerp(q,0.45),"edge")
+		_stroke(p,p.lerp(q,0.16),"lit")
+
+
+func _streak(row:int, key:int, tip:Vector2, grip:Vector2):
+	if key not in [3,4]:return
+	var curves = [
+		[[64,11,75,17,79,35, -8,0], [76,29,80,53,57,70, -3,-12]],
+		[[40,8,46,4,53,2, 0,8], [41,4,58,0,72,9, -5,9]],
+		[[48,8,63,8,73,18, -9,4], [62,10,75,17,81,35, -10,1]],
+	]
+	var c: Array = curves[row][key-3]
+	_sweep(Vector2(c[0],c[1]),Vector2(c[2],c[3]),Vector2(c[4],c[5]),tip,grip,Vector2(c[6],c[7]))
+
+
+func _frame(row:int, n:int, head:Array, k:Array):
+	tile = Image.create(80,80,false,Image.FORMAT_RGBA8)
+	var offset := Vector2i(k[2]-32,k[3]-23-int(elf))
+	var shoulder := Vector2(k[4],k[5]-int(elf))
+	var elbow := Vector2(k[6],k[7])
+	var grip := Vector2(k[8],k[9])
+	var tip := Vector2(k[10],k[11])
+	var other := Vector2(k[12],k[13])
+	var back := Vector2(k[2]+(1 if row==2 else -5),k[3]+2-int(elf))
+	var joint := back.lerp(other,0.53)+Vector2(-1,1)
+	tile.blend_rect(head[1],Rect2i(0,0,64,64),offset)
+	_arm(back,joint,other,true)
+	_body(row,k)
+	_arm(shoulder,elbow,grip,false)
+	_streak(row,n,tip,grip)
+	_steel(grip,tip)
+	tile.blend_rect(head[0],Rect2i(0,0,64,64),offset)
+
+
+func build(baker, source:Image, layout:Dictionary, look:Dictionary, equip:Dictionary, outfit:String, weapon:String) -> Texture2D:
+	_colors(baker,look,equip,layout,outfit,weapon)
+	var out := Image.create(4000,240,false,Image.FORMAT_RGBA8)
+	out.blit_rect(source,Rect2i(Vector2i.ZERO,source.get_size()),Vector2i.ZERO)
+	var motion := layout.duplicate(true)
+	motion.frames = 50
+	var sex := "female" if slim else "male"
+	for row in 3:
+		var head: Array = baker.head(look,equip,row)
+		var rear := row==1 and not elf
+		var cols := [18,19,20,21,22,23,42,43,44,45,46,47] if rear else [18,42,43,44,45,46,47,48,49,23]
+		var poses: Array = ANGLES[row].duplicate()
+		if rear:
+			poses.insert(1,[40,41,41,31,45,32,49,33,52,29,51,7,33,40,1])
+			poses.append([40,40,40,31,45,32,49,35,52,35,71,24,33,40,0])
+		for i in poses.size():
+			var k: Array = poses[i]
+			var col: int = cols[i+1]
+			_frame(row,i-1 if rear and i>0 else i,head,k)
+			out.blit_rect(tile,Rect2i(0,0,80,80),Vector2i(col*80,row*80))
+			motion.grips["%s:%d:%d"%[sex,row,col]] = [k[8],k[9]]
+		motion.attacks["slash:%d"%row] = {"columns":cols,"frame_ms":BACK_TIMING if rear else TIMING,"embedded_sweep":true}
+	return preload("res://scripts/native_pose.gd").bind_layout(ImageTexture.create_from_image(out),motion)
