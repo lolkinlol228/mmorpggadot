@@ -326,7 +326,7 @@ func set_res(me: Dictionary) -> void:
 	res_fill.color = Rules.RES_COLORS[kind]
 	res_fill.size.x = ROW_BAR * clampf(float(me.get("res", 0)) / maxf(1.0, float(me.get("res_max", 100))), 0.0, 1.0)
 	res_icon.texture = Items.icon_at({"rage": Vector2i(11, 3), "mana": Vector2i(1, 9), "energy": Vector2i(3, 9)}.get(kind, Vector2i(11, 3)))
-	res_fill.get_parent().get_parent().get_parent().tooltip_text = "%s %d / %d — тратится на умения класса (1–4)%s" % [Rules.RES_NAMES[kind],
+	res_fill.get_parent().get_parent().get_parent().tooltip_text = "Цена крови · умения расходуют здоровье вместо маны" if Rules.pays_hp(me) else "%s %d / %d — тратится на умения класса (1–4)%s" % [Rules.RES_NAMES[kind],
 		int(me.get("res", 0)), int(me.get("res_max", 100)),
 		{"rage": ". Копится от ударов и полученного урона", "mana": ". Восстанавливается сама", "energy": ". Быстро восстанавливается"}.get(kind, "")]
 	skills.set_res(float(me.get("res", 0)))

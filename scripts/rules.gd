@@ -323,8 +323,10 @@ func armor(p: Dictionary, gift_factor: float = -1.0) -> int:
 	return int((_gear_sum(p, "armor") + int(race_of(p).get("armor", 0)) + extra(p, "def") * STAT_PER.def_armor) * (Gifts.factor(p, "armor") if gift_factor < 0.0 else gift_factor))
 
 
-func cd_mult(p: Dictionary) -> float:
-	return maxf(Gifts.CAPS.cd_mult_min, (1.0 + Gifts.mod(p, "cd")) / (1.0 + stat(p, "spi") * 0.02))
+func cd_mult(p: Dictionary, bonus: float = INF) -> float:
+	if bonus == INF:
+		bonus = float(p.skill_cd_bonus) if p.has("skill_cd_bonus") else Gifts.mod(p, "cd")
+	return maxf(Gifts.CAPS.cd_mult_min, (1.0 + bonus) / (1.0 + stat(p, "spi") * 0.02))
 
 
 func heal_power(p: Dictionary) -> float:
@@ -391,6 +393,18 @@ func res_regen(p: Dictionary, mana_factor: float = -1.0) -> float:
 		"energy":
 			return 12.0 + stat(p, "agi") * 0.1
 	return 0.0
+
+
+func skill_cooldown(p: Dictionary, id: String, bonus: float = INF) -> float:
+	return float(SKILLS[id].cd) * cd_mult(p, bonus) * rank_cd(p, id)
+
+
+func pays_hp(p: Dictionary) -> bool:
+	return res_kind(p) == "mana" and Gifts.has_flag(p, "hp_cost")
+
+
+func cost_name(p: Dictionary) -> String:
+	return "Здоровье" if pays_hp(p) else RES_NAMES[res_kind(p)]
 
 
 func skill_cost(p: Dictionary, id: String) -> int:

@@ -253,10 +253,10 @@ func set_loadout(slot: int, id: String) -> void:
 	var lo: Array = p.get_or_add("loadout", ["", "", "", ""])
 	while lo.size() < 4:
 		lo.append("")
-	if lo[slot] == id:
+	if Rules.class_skills(p)[slot] == id:
 		return
 	lo[slot] = id
-	p.cds[id] = now_ms() + int(float(Rules.SKILLS[id].cd) * 1000.0)
+	p.cds[id] = maxi(int(p.cds.get(id, 0)), now_ms() + int(Rules.skill_cooldown(p, id, host.gifts.mod(pid, "cd")) * 1000.0))
 	host._send_self(pid)
 
 
@@ -341,8 +341,7 @@ func use(id: String, dir: Vector2) -> void:
 	if not Rules.skill_unlocked(p, id) or not Rules.has_class_weapon(p) or int(p.cds.get(id, 0)) > now_ms():
 		return
 	var cost := Rules.skill_cost(p, id)
-	var hp_cost := Rules.res_kind(p) == "mana" and Gifts.has_flag(p, "hp_cost")
-	if hp_cost:
+	if Rules.pays_hp(p):
 		if int(p.hp) <= cost:
 			return
 		p.hp -= cost
@@ -352,13 +351,13 @@ func use(id: String, dir: Vector2) -> void:
 		if float(p.get("res", 0.0)) < cost:
 			return
 		add_res(p, -cost)
-	var cd := maxf(Gifts.CAPS.cd_mult_min, (1.0 + float(host.gifts.mod(pid, "cd"))) / (1.0 + Rules.stat(p, "spi") * 0.02))
-	p.cds[id] = now_ms() + int(float(Rules.SKILLS[id].cd) * cd * Rules.rank_cd(p, id) * 1000.0)
 	var uses: Dictionary = p.get_or_add("skill_uses", {})        # умение качается от применения
 	var before := Rules.skill_rank(p, id)
 	uses[id] = int(uses.get(id, 0)) + 1
 	if Rules.skill_rank(p, id) > before:
-		host._to(pid, "c_announce", ["%s — ранг %d! Сильнее и чаще." % [Rules.SKILLS[id].name, Rules.skill_rank(p, id)], Color(1.0, 0.85, 0.4)])
+		host._to(pid, "c_announce", ["%s — ранг %d! Перезарядка сократилась." % [Rules.SKILLS[id].name, Rules.skill_rank(p, id)], Color(1.0, 0.85, 0.4)])
+	# В момент повышения ранга и сила, и время восстановления относятся к новому рангу.
+	p.cds[id] = now_ms() + int(Rules.skill_cooldown(p, id, host.gifts.mod(pid, "cd")) * 1000.0)
 	perform(pid, id, dir.normalized() if dir.length() > 0.01 else Vector2.RIGHT, false, dir)
 
 

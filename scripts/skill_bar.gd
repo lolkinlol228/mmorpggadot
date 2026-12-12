@@ -14,6 +14,8 @@ var cd_total := {}
 var buff_until := {}
 var cls := ""
 var res := 0.0
+var blood := false
+var hp_available := 0
 
 
 func build() -> void:
@@ -34,6 +36,8 @@ func sync(me: Dictionary) -> void:
 		cls = c
 		_rebuild(me)
 	res = float(me.get("res", 0))
+	blood = Rules.pays_hp(me)
+	hp_available = maxi(0, int(me.get("hp", 0)) - 1)
 	var now := int(me.get("_recv", Time.get_ticks_msec()))     # когда пришли остатки от хоста
 	cd_until.clear()
 	for id in me.get("cds", {}):
@@ -42,7 +46,7 @@ func sync(me: Dictionary) -> void:
 	for id in me.get("buffs", {}):
 		buff_until[id] = now + int(float(me.buffs[id]) * 1000.0)
 	for id in ids:
-		cd_total[id] = float(Rules.SKILLS[id].cd) * Rules.cd_mult(me)
+		cd_total[id] = Rules.skill_cooldown(me, id)
 		slots[id].lock.visible = not Rules.skill_unlocked(me, id)
 		slots[id].slot.tooltip_text = _tip(id, me)
 		slots[id].cost = Rules.skill_cost(me, id)
@@ -92,10 +96,10 @@ func _rebuild(me: Dictionary) -> void:
 
 func _tip(id: String, me: Dictionary) -> String:
 	var sk: Dictionary = Rules.SKILLS[id]
-	var lines := PackedStringArray(["%s  —  перезарядка %.0f с" % [sk.name, float(sk.cd) * Rules.cd_mult(me)]])
+	var lines := PackedStringArray(["%s  —  перезарядка %.1f с" % [sk.name, Rules.skill_cooldown(me, id)]])
 	var cost := Rules.skill_cost(me, id)
 	if cost > 0:
-		lines.append("%s: %d" % [Rules.RES_NAMES[Rules.res_kind(me)], cost])
+		lines.append("%s: %d" % [Rules.cost_name(me), cost])
 	var uses := int(me.get("skill_uses", {}).get(id, 0))
 	var need: int = preload("res://scripts/skill_book.gd").next_need(uses)
 	lines.append("Ранг %d%s · заменить — окно «Умения» (K)" % [Rules.skill_rank(me, id), (" (%d/%d)" % [uses, need]) if need > 0 else ""])
@@ -104,6 +108,9 @@ func _tip(id: String, me: Dictionary) -> String:
 	if not Rules.has_class_weapon(me):
 		lines.append("Нужно оружие своего класса")
 	lines.append(str(sk.desc))
+	if Rules.skill_rank(me, id) > 1 and sk.kind != "blink":
+		var effect := "Лечение" if sk.kind == "heal" else ("Длительность" if sk.kind == "buff" else "Урон")
+		lines.append("Бонус ранга · %s +%d%%" % [effect, roundi((Rules.rank_power(me, id) - 1.0) * 100)])
 	return "\n".join(lines)
 
 
@@ -129,7 +136,7 @@ func _process(_delta: float) -> void:
 		var buff := str(Rules.SKILLS[id].get("buff", id))
 		if s.lock.visible:
 			s.icon.modulate = Color(0.45, 0.45, 0.5)
-		elif res < float(s.cost):
-			s.icon.modulate = Color(0.5, 0.6, 1.0)
+		elif (hp_available if blood else res) < float(s.cost):
+			s.icon.modulate = Color(1, 0.38, 0.38) if blood else Color(0.5, 0.6, 1.0)
 		else:
 			s.icon.modulate = Color(1.4, 1.3, 1.0) if has_buff(buff) else Color.WHITE

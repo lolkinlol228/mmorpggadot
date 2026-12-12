@@ -467,7 +467,7 @@ func is_relic(it) -> bool:
 	return it is Dictionary and not it.is_empty() and bool(BASES.get(it.base, {}).get("relic", false))
 
 
-const TEMPO := {"slash":[340,1.0], "chop":[510,1.35], "stab":[250,0.67], "bolt":[420,1.05], "shot":[420,1.05]}
+const TEMPO := {"slash":[340,1.0], "chop":[510,1.35], "stab":[250,0.67], "bolt":[420,1.17], "shot":[420,1.13]}
 
 
 ## Время и сила базовой атаки общие для хоста и интерфейса. Геометрию и крит задаёт Rules.

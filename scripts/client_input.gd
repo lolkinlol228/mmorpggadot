@@ -131,6 +131,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_1, KEY_2, KEY_3, KEY_4, KEY_5:
 				var ids: Array = game.ui.hud.skills.ids
 				var i: int = SKILL_KEYS[event.physical_keycode]
+				if i < 4 and game.ui.skillwin.panel.visible:
+					game.ui.skillwin.select_slot(i)
+					return
 				if i < ids.size():
 					if needs_aim(ids[i]) and Rules.skill_unlocked(game.me, ids[i]):
 						aiming = ids[i]
@@ -220,10 +223,10 @@ func use_skill(id: String) -> void:
 		return
 	if bar.cd_left(id) > 0.0:
 		return
-	var hp_cost = Rules.res_kind(game.me) == "mana" and Rules.Gifts.has_flag(game.me, "hp_cost")
+	var hp_cost := Rules.pays_hp(game.me)
 	var available = int(game.me.hp) - 1 if hp_cost else int(game.me.get("res", 0))
 	if available < Rules.skill_cost(game.me, id):
-		game.ui.add_feed("Не хватает: %s." % Rules.RES_NAMES[Rules.res_kind(game.me)].to_lower(), game.GREY)
+		game.ui.add_feed("Нужно %d здоровья и ещё 1 для выживания." % Rules.skill_cost(game.me, id) if hp_cost else "Не хватает ресурса · %s" % Rules.cost_name(game.me), game.GREY)
 		return
 	bar.start_cd(id)
 	var aim := aim_vector()
