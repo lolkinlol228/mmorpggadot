@@ -16,7 +16,8 @@ func run():
  for child in game.get_children():
   if child.get_script() and "debug_autotest" in child.get_script().resource_path:child.queue_free()
  await process_frame
- var cuts_only=OS.get_cmdline_user_args().has("--cuts-only")
+ var compact=OS.get_cmdline_user_args().has("--compact")
+ var cuts_only=compact or OS.get_cmdline_user_args().has("--cuts-only")
  if not cuts_only:
   game.ui.hud.show_combo("ДКД")
   await process_frame;await RenderingServer.frame_post_draw
@@ -36,21 +37,26 @@ func run():
  var pose=load("res://scripts/native_pose.gd")
  var directions=[Vector2.LEFT,Vector2.DOWN,Vector2.UP,Vector2.RIGHT]
  var lanes=[Vector2.LEFT,Vector2(-1,-1),Vector2(1,-1),Vector2.RIGHT, Vector2.LEFT,Vector2(-1,1),Vector2(1,1),Vector2.RIGHT]
- for i in 16:
+ var small=["orc","dwarf","felin","undead","goblin"]
+ for i in (20 if compact else 16):
   var race="human" if i<8 else "elf"
+  if compact:race=small[int(i/4)]
   var actor=View.new();actor.is_me=true;actor.z_index=201
   actor.position=center+Vector2(-120+(i%4)*80,-91+int(i/4)*71);actor.target=actor.position
+  if compact:
+   actor.position.y=center.y-100+int(i/4)*56
+   actor.target=actor.position
   actor.look={"race":race,"sex":"m","hair":"short" if i<8 else "straight","hair_color":"brown","skin":"light"}
   actor.equip={"body":items.make("armor",0,"review",false),"weapon":items.make("sword",0,"review",false)}
   game.entities.add_child(actor);actor.set_process(false);actor.overlay.hide()
   actor.move_dir=directions[i%4];actor.facing=actor.move_dir
-  if int(i/4)%2==0:
+  if not compact and int(i/4)%2==0:
    var sheet=ImageTexture.create_from_image(Image.load_from_file(OUT+race+"-baseline.png"))
    actor.sheet=pose.bind_layout(sheet,JSON.parse_string(FileAccess.get_file_as_string(OUT+race+"-baseline.json")))
   actors.append(actor)
  for mode in ["normal","slow","run"]:
   if mode=="run" and cuts_only:break
-  var folder=OUT+mode+"-frames/"
+  var folder=OUT+("compact-" if compact else "")+mode+"-frames/"
   DirAccess.make_dir_recursive_absolute(folder)
   var seen={}
   var dt=1.0/180 if mode=="slow" else 1.0/60
@@ -78,6 +84,7 @@ func run():
    shot.get_region(Rect2i(320,70,640,568)).save_png(folder+"%03d.png"%tick)
   for i in actors.size():
    if is_run:assert(seen[i].size()==8)
+   elif compact:assert(seen[i].size()==6)
    elif mode=="slow" and int(i/4)%2==1:
     assert(seen[i].size()==pose.clip_for(actors[i].sheet,"slash",actors[i]._swing_row).columns.size())
   print("[motion] OK ",mode," ",seen[4].keys()," rear ",seen[6].keys())

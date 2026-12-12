@@ -155,6 +155,7 @@ static func bake(equip: Dictionary, look: Dictionary = {}) -> Texture2D:
 			out.blend_rect(src, rect, Vector2i(0, dy))
 	_recolor_eyes(out, EYES[look.eyes])
 	var tex := ImageTexture.create_from_image(out)
+	if sword:tex.set_meta("compact_slash",true)
 	_cache[sig] = tex
 	return tex
 

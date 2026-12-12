@@ -85,4 +85,5 @@ static func attack_column(sheet: Texture2D,style: String,row: int,progress: floa
  if not clip.is_empty():return int(clip.columns[key_at(clip.frame_ms,progress)])
  return {"slash":18,"chop":24,"stab":30,"bolt":30,"shot":30}.get(style,30)+attack(style,progress,race)
 static func has_sweep(sheet: Texture2D,style: String,row: int)->bool:
+ if style=="slash" and sheet!=null and sheet.has_meta("compact_slash"):return true
  return bool(clip_for(sheet,style,row).get("embedded_sweep",false))

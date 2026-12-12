@@ -1,22 +1,36 @@
 extends RefCounted
-## Ячейка 48 px. Координаты локтя, кулака и острия для малых листов.
-## Разворот корпуса и опора остаются на расовых слоях.
+## Плечо, локоть, кисть и кончик. На 48 px боковой разворот короче,
+## на спине оружие уходит за силуэт и выходит у противоположного плеча.
 const KEYS := [
-	[[32,24,34,22,45,17],[32,21,34,18,39,6],[33,23,35,24,46,29],
-	 [30,26,28,29,24,41],[27,26,23,28,11,33],[31,26,32,29,43,36]],
-	[[32,23,34,20,41,9],[33,20,33,16,29,4],[33,19,35,16,42,5],
-	 [33,20,36,21,46,17],[33,23,36,25,46,28],[32,24,34,24,44,18]],
-	[[27,26,31,24,44,22],[28,23,31,19,32,6],[29,22,32,20,42,10],
-	 [29,23,33,24,46,26],[28,25,32,28,41,37],[26,26,28,29,39,36]],
+	[[28,22,31,25,33,24,45,24],[28,21,32,22,34,18,40,6],[28,22,31,23,34,24,46,20],
+	 [27,23,29,26,28,29,24,41],[25,23,22,26,19,28,7,33],[28,22,29,26,29,29,35,39]],
+	[[28,22,32,24,34,21,45,15],[28,21,32,21,34,17,43,7],[28,20,32,18,33,15,33,3],
+	 [27,20,31,18,32,14,24,2],[25,21,21,21,17,21,5,19],[28,22,30,24,32,22,42,15]],
+	[[23,22,24,26,28,25,41,23],[22,22,26,23,30,20,33,7],[25,22,29,21,32,20,40,9],
+	 [27,22,31,23,34,24,46,28],[27,23,30,26,32,29,41,38],[25,22,26,26,28,29,38,37]],
 ]
+const LEAN := [[0,1,0,-1,-2,0],[0,1,0,-1,-2,0],[0,-1,0,2,2,0]]
 
 static func mask_layer(src:Image,layer:String)->Image:
-	if layer not in ["weapon","weapon_back","arms_front","hands"]:return src
+	if layer in ["legs","feet","skirt","tail"]:return src
 	var out:=src.duplicate()
 	for row in 3:
 		for col in range(18,24):
-			var left:=0 if row==2 or layer.begins_with("weapon") else 23
-			out.fill_rect(Rect2i(col*48+left,row*48,48-left,48),Color.TRANSPARENT)
+			var origin:=Vector2i(col*48,row*48)
+			var offset:int=LEAN[row][col-18]
+			var width:=48
+			if layer.begins_with("weapon"):width=0
+			if layer in ["arms_front","hands"]:width=0 if row==2 else 23
+			if width==48 and offset==0:continue
+			out.fill_rect(Rect2i(origin,Vector2i(48,48)),Color.TRANSPARENT)
+			if width==0:continue
+			if layer=="torso":
+				# Пояс остаётся над ногами, грудь поворачивается за плечом.
+				for y in range(48):
+					var dx:=roundi(offset*clampf((28-y)/6.0,0,1))
+					out.blit_rect(src,Rect2i(origin.x,origin.y+y,width,1),origin+Vector2i(dx,y))
+			else:
+				out.blit_rect(src,Rect2i(origin,Vector2i(width,48)),origin+Vector2i(offset,0))
 	return out
 
 static func line(dst:Image,a:Vector2,b:Vector2,c:Color,width:=1):
@@ -44,18 +58,43 @@ static func draw(out:Image,layers:Dictionary,dy:int,w:int):
 		for i in 6:
 			var k:Array=KEYS[row][i]
 			var base:=Vector2((18+i)*48,row*48+dy)
-			var shoulder:=base+Vector2(24 if row==2 else 29+w/2,22)
-			var elbow:=base+Vector2(k[0],k[1])
-			var fist:=base+Vector2(k[2],k[3])
-			var tip:=base+Vector2(k[4],k[5])
+			var shoulder:=base+Vector2(k[0]+(0 if row==2 else w/2),k[1])
+			var elbow:=base+Vector2(k[2],k[3])
+			var fist:=base+Vector2(k[4],k[5])
+			var tip:=base+Vector2(k[6],k[7])
 			var axis:=fist.direction_to(tip)
 			var edge:=axis.orthogonal()
 			var guard:=fist+axis*3
+			var cell:=Rect2i((18+i)*48,row*48,48,48)
+			var behind:=row==1 and i in [3,4]
+			var surface:=out.get_region(cell) if behind else null
 			for width in [5,3]:
 				var shade:=dark if width==5 else cloth
 				line(out,shoulder,elbow,shade,width)
-				line(out,elbow,fist,shade,width)
-			line(out,shoulder+Vector2.UP,elbow+Vector2.UP,cloth.lightened(0.28))
+				line(out,elbow,fist,dark if width==5 else cloth.darkened(0.22),width)
+			var rim:=cloth.lightened(0.35)
+			line(out,shoulder+Vector2(-1,-1),shoulder+Vector2(1,-1),rim)
+			line(out,shoulder,elbow,cloth)
+			line(out,elbow+Vector2.UP,fist+Vector2.UP,cloth)
+			var phase:=i-(3 if row==1 else 2)
+			if phase in [0,1]:
+				var prev:Array=KEYS[row][i-1]
+				var tail:=base+Vector2(prev[6],prev[7])
+				var control:Vector2=base+[
+					[Vector2(45,9),Vector2(46,40)],
+					[Vector2(28,1),Vector2(7,3)],
+					[Vector2(36,6),Vector2(46,15)],
+				][row][phase]
+				var ribbon:=Image.create(48,48,false,Image.FORMAT_RGBA8)
+				var tint:=steel.lerp(Color("#99cbd3"),0.62)
+				for j in 48:
+					var t:=float(j)/48
+					var path:=tail.lerp(control,t).lerp(control.lerp(tip,t),t)
+					path-=Vector2(cell.position)
+					var fade:=smoothstep(0.0,0.5,t)*(1.0-smoothstep(0.8,1.0,t))
+					line(ribbon,path,path.lerp(fist-Vector2(cell.position),t*0.42),Color(tint,0.42*fade))
+					line(ribbon,path,path,Color(tint,0.88*fade))
+				out.blend_rect(ribbon,Rect2i(0,0,48,48),cell.position)
 			line(out,guard,tip-axis,dark,3)
 			line(out,guard,tip,light)
 			line(out,guard-edge,tip-axis-edge,steel)
@@ -63,3 +102,4 @@ static func draw(out:Image,layers:Dictionary,dy:int,w:int):
 			line(out,fist-axis*3,fist+axis*2,dark,2)
 			line(out,fist,fist,skin,3)
 			line(out,fist-Vector2.ONE,fist+Vector2.UP,skin.lightened(0.25))
+			if behind:out.blend_rect(surface,Rect2i(0,0,48,48),cell.position)

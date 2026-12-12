@@ -22,13 +22,24 @@ const LEGS := [Keys.FACE_ON, Keys.REAR, Keys.PROFILE]
 const FRONT := ["...oFfo...",".sHHHHHMs.","sHMMAAAMAs","sMAAAAAMAs","sAAAASAASs","sAASSSASSs",".sSSSSSSs.",".sCCCCCcs."]
 const BACK := ["..ssSSss..",".sMMAAAMs.","sAAASSSAAs","sAASSSSSAs","sASSSSSSSs","sSSSSSSSss",".sSSSSSss.",".sCCCCccs."]
 const SIDE := [".oFfo..",".sHHMs.","sMAAMAs","sAAAMAs","sSAAMAs","sSSSASs",".sSSSs.",".sCCcs."]
+# Подготовка и окончание движения открывают разные грани нагрудника.
+const PREP := [
+	["....oFfo..","..sHHHHMs.",".sHMAAAMSs","sHMAAAASSs","sMAAASSSSs","sAASSSSss.",".sSSSSss..",".sCCCCcs.."],
+	["...ssSSss.",".sAMAAASs.","sMASSSSAAs","sAASSSSSAs","sASSSSSASs","sSSSSSAASs",".sSSSSSss.",".sCCCCccs."],
+	["..oFfo..",".sHHHMs.","sAMHMAAs","sSAMMAAs","sSSAAASs","sSSSASs.",".sSSSSs.",".sCCCcs."],
+]
+const TURN := [
+	["..oFfo....",".sHHMMs...","sMMAAAMs..","sAAAASSAs.","sAAASSSASs","sASSSSSASs",".sSSSSSSs.",".sCCCCCcs."],
+	[".ssSSss...", "sMMMAAAs..","sMAASSSAs.","sAASSSSSAs","sAASSSSSSs","sASSSSSSss",".sSSSSSss.",".sCCCCccs."],
+	["....oFfo.",".sAMHHMs.","sAAMMMAAs","sSSAMMAMs","sSSSAAASs",".sSSSASs.",".sSSSSSs.",".sCCCCcs."],
+]
 const HEM := ["..sCCCCCcs..",".sCAASASScs.",".sCASSSAScs.","sCSSSSSSSccs","ssccsccsccss"]
 var ink := {}
 var tile: Image
 var elf: bool
 var robe: bool
 var slim: bool
-var glint: Color
+var trail: Color
 
 
 func _colors(baker, look, equip, layout, outfit, weapon):
@@ -54,10 +65,7 @@ func _colors(baker, look, equip, layout, outfit, weapon):
 	for i in 6:
 		var steel := Color(METALS[i])
 		ink[i] = steel.lerp(accent,0.36 if weapon != "sword" else (0.2 if grade else 0.0))
-	glint = Color("#fffceb").lerp(accent,0.16)
-	ink["lit"] = glint
-	ink["edge"] = Color(accent.lerp(glint,0.42),0.86)
-	ink["mist"] = Color(accent,0.48)
+	trail = accent.lerp(Color("#d0ecea"),0.35)
 
 
 func _pixels(x:int,y:int,lines:Array):
@@ -84,19 +92,27 @@ func _arm(s: Vector2, e: Vector2, g: Vector2, far: bool):
 	_stroke(e,g,"s",5)
 	_stroke(s,e,"S" if far else "A",3)
 	_stroke(e,g,"c",3)
-	_stroke(e+Vector2.UP,g+Vector2.UP,"c" if far else "C",2)
+	_stroke(e+Vector2.UP,g+Vector2.UP,"c" if far else "C")
+	var cuff:=g.lerp(e,0.54)
+	var normal:=e.direction_to(g).orthogonal()
+	_stroke(cuff-normal,cuff+normal,"S" if far else "A")
 	if far:
 		_pixels(s.x-2,s.y-2,[".sss.","sAASs","sASSs","sSSss",".ccs."])
 		_pixels(g.x-2,g.y-1,[".rrrs","orlbo",".rbo."])
 	else:
-		_pixels(s.x-2,s.y-2,[".HHMs","sHMAAs","sMAASs","sASSs.",".sSs.."])
+		if e.y<s.y+2:
+			_pixels(s.x-2,s.y-2,[".HHMMs","sHMAAS","sMAASS","sAASss",".sss.."])
+		else:
+			_pixels(s.x-2,s.y-2,[".HHMs","sHMAAs","sMAASs","sASSs.",".sSs.."])
 
 
 func _body(row:int,k:Array):
 	var belt := Vector2i(k[0],k[1])
 	var neck := Vector2i(k[2],k[3]-int(elf))
 	var torso: Array = [FRONT,BACK,SIDE][row]
-	var width := 7 if row==2 else 10
+	if k[14]==1:torso=PREP[row]
+	if k[14]==3:torso=TURN[row]
+	var width:int=torso[0].length()
 	var top := neck.y
 	for y in range(top,belt.y-1):
 		var t := float(y-top)/float(belt.y-1-top)
@@ -105,7 +121,9 @@ func _body(row:int,k:Array):
 		if slim and t>0.36:
 			line = line.left(line.length()-2)+"s"
 		_pixels(x,y,[line])
-	_pixels(belt.x-4,belt.y-1,["oTTTTTTTo","oTBBGTTTo" if row!=1 else "oTTTBTTTo","opPPPpppo"])
+	var strap := ["oTBBGTTTo","oTBBBGTTo","oTBBGTTTo","oTBGTTTTo"][k[14]] as String
+	if row==1:strap="oTTTBTTTo"
+	_pixels(belt.x-4,belt.y-1,["oTTTTTTTo",strap,"opPPPpppo"])
 	_pixels(30,42,LEGS[row][k[14]])
 	if robe:
 		_pixels(belt.x-6,belt.y+1,HEM)
@@ -135,21 +153,29 @@ func _steel(grip:Vector2,tip:Vector2):
 			elif along>=-4.25 and along<4.0 and dist<=1.2:
 				tile.set_pixel(x,y,ink["y"] if along< -3.1 else (ink["B"] if dist<0.65 else ink["t"]))
 	var fist: Array
-	if absf(axis.y)>0.86:
+	if absf(axis.y)>0.83:
 		fist=[".ooo.","oLffo","oFfFo",".oso."]
+	elif absf(axis.x)>0.90:
+		fist=[".ooo.","oLffo","oFfoo",".oFo.","..o.."]
 	elif axis.x*axis.y<0:
-		fist=[".oo..","oLfo.",".offo","..oo."]
+		fist=[".oo..","oLffo",".oFfo","..oo."]
 	else:
-		fist=["..oo.",".ofLo","offo.",".oo.."]
-	_pixels(grip.x-2,grip.y-1,fist)
+		fist=["..oo.","oLfFo","offo.",".oo.."]
+	_pixels(grip.x-2,grip.y-2 if absf(axis.x)>0.90 else grip.y-1,fist)
 
 
 # Outer edge and inner contour have independent control points. They meet at
 # the trailing tip. The broad end terminates on the moving blade.
 func _sweep(tail:Vector2, a:Vector2, b:Vector2, tip:Vector2, grip:Vector2, inset:Vector2):
 	var inner := tip.lerp(grip,0.43)
-	for j in 241:
-		var t := j/240.0
+	# Блик на стали ярче следа. Конец ленты гаснет до кромки клинка.
+	var steps:=maxi(24,ceili((tail.distance_to(a)+a.distance_to(b)+b.distance_to(tip))*2))
+	for j in steps:
+		var t := float(j)/steps
+		var fade:=smoothstep(0.0,0.42,t)*(1.0-smoothstep(0.83,1.0,t))
+		ink["mist"]=Color(trail,0.33*fade)
+		ink["edge"]=Color(trail,0.58*fade)
+		ink["lit"]=Color(trail,0.90*fade)
 		var p := tail.bezier_interpolate(a,b,tip,t)
 		var q := tail.bezier_interpolate(a+inset*0.14,b+inset,inner,t)
 		_stroke(p,q,"mist")
@@ -158,14 +184,22 @@ func _sweep(tail:Vector2, a:Vector2, b:Vector2, tip:Vector2, grip:Vector2, inset
 
 
 func _streak(row:int, key:int, tip:Vector2, grip:Vector2):
-	if key not in [3,4]:return
+	# На спине дуга проходит за головой. Она достигает левого края
+	# на ключ позже, когда клинок снова выходит из-за плеча.
+	var index:=key-(4 if row==1 else 3)
+	if index<0 or index>1:return
 	var curves = [
-		[[64,11,75,17,79,35, -8,0], [76,29,80,53,57,70, -3,-12]],
-		[[40,8,46,4,53,2, 0,8], [41,4,58,0,72,9, -5,9]],
-		[[48,8,63,8,73,18, -9,4], [62,10,75,17,81,35, -10,1]],
+		[[59,7,67,11,72,21, -8,0],[72,31,74,47,57,61, -3,-10]],
+		[[62,8,56,4,43,3, 1,7],[44,5,30,4,15,15, 8,2]],
+		[[47,8,52,7,57,8, -2,6],[60,11,70,16,76,30, -8,1]],
 	]
-	var c: Array = curves[row][key-3]
+	# Прозрачность следа не должна стирать силуэт под ним.
+	var actor:=tile
+	tile=Image.create(80,80,false,Image.FORMAT_RGBA8)
+	var c:Array=curves[row][index]
 	_sweep(Vector2(c[0],c[1]),Vector2(c[2],c[3]),Vector2(c[4],c[5]),tip,grip,Vector2(c[6],c[7]))
+	actor.blend_rect(tile,Rect2i(0,0,80,80),Vector2i.ZERO)
+	tile=actor
 
 
 func _frame(row:int, n:int, head:Array, k:Array):
@@ -176,14 +210,21 @@ func _frame(row:int, n:int, head:Array, k:Array):
 	var grip := Vector2(k[8],k[9])
 	var tip := Vector2(k[10],k[11])
 	var other := Vector2(k[12],k[13])
-	var back := Vector2(k[2]+(1 if row==2 else -5),k[3]+2-int(elf))
-	var joint := back.lerp(other,0.53)+Vector2(-1,1)
+	var free:Array=Keys.FREE[row][clampi(n,0,7)] if n>=0 else [35,33,32,36]
+	var back:=Vector2(free[0],free[1]-int(elf))
+	var joint:=Vector2(free[2],free[3])
 	tile.blend_rect(head[1],Rect2i(0,0,64,64),offset)
+	var hidden:=row==1 and n in [4,5,6,7]
+	if hidden:
+		_arm(shoulder,elbow,grip,false)
+		_streak(row,n,tip,grip)
+		_steel(grip,tip)
 	_arm(back,joint,other,true)
 	_body(row,k)
-	_arm(shoulder,elbow,grip,false)
-	_streak(row,n,tip,grip)
-	_steel(grip,tip)
+	if not hidden:
+		_arm(shoulder,elbow,grip,false)
+		_streak(row,n,tip,grip)
+		_steel(grip,tip)
 	tile.blend_rect(head[0],Rect2i(0,0,64,64),offset)
 
 
@@ -209,8 +250,8 @@ func build(baker, source:Image, layout:Dictionary, look:Dictionary, equip:Dictio
 				motion.grips["%s:%d:%d"%[sex,row,col]]=[52,34+dy]
 		var poses: Array = ANGLES[row].duplicate()
 		if rear:
-			poses.insert(1,[40,41,41,31,45,32,49,33,52,29,51,7,33,40,1])
-			poses.append([40,40,40,31,45,32,48,37,52,35,71,23,33,40,0])
+			poses.insert(1,[41,41,41,32,46,34,51,35,53,31,72,20,34,39,1])
+			poses.append([40,40,40,31,45,33,48,36,50,33,65,22,33,40,0])
 		for i in poses.size():
 			var k: Array = poses[i]
 			var col: int = cols[i+1]
