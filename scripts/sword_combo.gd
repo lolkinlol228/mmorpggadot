@@ -4,25 +4,22 @@ const HOLD := 260
 const MAX_HOLD := 2500
 const GAP := 1100
 const BUFFER := 120
-const FINISH := {
-	"ККК":{"name":"Шквал","crit":0.12},
-	"ККД":{"name":"Натиск","power":1.25},
-	"КДК":{"name":"Подсечка","slow":0.65},
-	"КДД":{"name":"Выпад","reach":10.0},
-	"ДКК":{"name":"Вихрь","radius":7.0},
-	"ДКД":{"name":"Раскол","power":1.18,"crit":0.06},
-	"ДДК":{"name":"Оковы","slow":0.45,"power":1.1},
-	"ДДД":{"name":"Гром","power":1.3},
-}
+const CHARGE := 620
+const Book = preload("res://scripts/combo_book.gd")
+const FINISH := Book.SETS.sword
+
+static func family(p:Dictionary)->String:
+	return Book.family(p.get("equip",{}).get("weapon"))
 
 static func weapon(p:Dictionary)->String:
 	var w=p.get("equip",{}).get("weapon")
-	if w is Dictionary and w.get("base") in ["sword","abyss_blade","acid_blade"]:
+	if Book.family(w)!="":
 		return str(w.get("uid",""))
 	return ""
 
 static func clear(p:Dictionary):
 	p.erase("_sword_press")
+	p.erase("_combo_generation")
 	p.erase("_sword_chain")
 	p.erase("_sword_next")
 
@@ -39,7 +36,7 @@ static func release(p:Dictionary,now:int)->String:
 	var ms:=now-int(start[1])
 	if ms<0 or ms>MAX_HOLD:
 		return ""
-	return "Д" if ms>=HOLD else "К"
+	return "З" if ms>=CHARGE else ("Д" if ms>=HOLD else "К")
 
 # Одно раннее отпускание допускается в последние 120 мс восстановления.
 # Удар пройдёт через ту же проверку отката и состояния героя.
@@ -58,31 +55,72 @@ static func tick(host,now:int):
 			p.erase("_sword_next")
 			host.skills.basic_attack(id,queued.dir,queued.key)
 
-static func caption(code:String)->String:
-	var f:Dictionary=FINISH[code]
-	var parts:=PackedStringArray([f.name])
-	if f.has("power"):parts.append("+%d%% урона"%roundi((f.power-1.0)*100))
-	if f.has("crit"):parts.append("+%d%% крит"%roundi(f.crit*100))
-	if f.has("slow"):parts.append("замедление")
-	if f.has("reach"):parts.append("+%d дальность"%f.reach)
-	if f.has("radius"):parts.append("+%d радиус"%f.radius)
-	return " · ".join(parts)
+static func caption(code:String,kind:="sword")->String:
+	var f:Dictionary=Book.SETS[kind][code]
+	return f.name+" · "+Book.effects(f)
 
-static func tune(st:Array,code:String)->Dictionary:
-	var finish:Dictionary=FINISH.get(code,{})
+static func tune(st:Array,code:String,kind:="sword")->Dictionary:
+	var finish:Dictionary=Book.SETS[kind].get(code,{})
 	st[1] *= float(finish.get("power",1.0))
 	st[2] += float(finish.get("radius",0.0))
 	st[3] += float(finish.get("crit",0.0))
 	st[4] += float(finish.get("reach",0.0))
-	return {"slow":finish.slow} if finish.has("slow") else {}
+	var opts:={}
+	for effect in ["slow","leech","sunder","stun"]:
+		if finish.has(effect):opts[effect]=finish[effect]
+	return opts
 
 static func next(p:Dictionary,key:String,now:int)->String:
 	var chain:Dictionary=p.get("_sword_chain",{})
 	if not chain.is_empty() and chain.uid==weapon(p) and now-chain.at<=GAP:
-		return chain.keys_so_far+key
-	return key
+		return chain.keys_so_far+("Д" if key=="З" and chain.keys_so_far.length()<2 else key)
+	return "Д" if key=="З" else key
 
 static func record(p:Dictionary,code:String,now:int,connected:bool):
 	p.erase("_sword_chain")
 	if connected and code.length() in [1,2]:
 		p._sword_chain={"uid":weapon(p),"keys_so_far":code,"at":now}
+
+
+# Сопровождение снаряда. После смены снаряжения и смерти старые
+# снаряды не восстанавливают серию, даже если предмет снова надет.
+static func tag(p:Dictionary,key:String)->Dictionary:
+	if key=="":return {}
+	if not p.has("_combo_generation"):p._combo_generation=RefCounted.new()
+	return {"key":key,"uid":weapon(p),"generation":p._combo_generation}
+
+static func valid(p:Dictionary,tagged:Dictionary)->bool:
+	return not tagged.is_empty() and p.get("hp",0)>0 and p.get("_combo_generation")==tagged.generation and weapon(p)==tagged.uid
+
+static func report(host,pid:int,code:String,connected:bool):
+	var p:Dictionary=host.players[pid]
+	if p.hp<=0:return
+	var kind:=family(p)
+	if kind=="":return
+	record(p,code,Time.get_ticks_msec(),connected)
+	host._to(pid,"c_combo",[code if connected else ""])
+	if not connected:return
+	var f:Dictionary=Book.SETS[kind].get(code,{})
+	if f.has("res"):host.skills.add_res(p,f.res)
+	if f.has("mend"):
+		var target:=-1
+		var ratio:=1.0
+		var world=Engine.get_main_loop().root.get_node("World")
+		for id in host.players:
+			var ally:Dictionary=host.players[id]
+			if ally.hp<=0 or ally.pos.distance_to(p.pos)>140 or world.region_at(p.pos)!=world.region_at(ally.pos):continue
+			var health:=float(ally.hp)/float(ally.max_hp)
+			if health<ratio:
+				target=id
+				ratio=health
+		if target>=0:
+			host.skills._heal(target,maxi(1,roundi(f.mend*host.players[target].max_hp)),true,pid)
+
+static func contact(host,pid:int,e:Dictionary,opts:Dictionary,now:int):
+	if opts.has("sunder"):
+		var old:Array=e.get("sunder",[0,0])
+		if now>=int(old[1]) or float(old[0])<float(opts.sunder) or (old[0]==opts.sunder and old[1]<now+2000):
+			e.sunder=[opts.sunder,now+2000]
+	if opts.has("stun") and e.kind not in ["warden","golem"] and not e.get("elite",false):
+		e.stun_until=maxi(int(e.get("stun_until",0)),now+roundi(1000*opts.stun))
+		host.mine.interrupt(e,pid,now)

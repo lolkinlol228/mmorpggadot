@@ -151,6 +151,7 @@ func hit_enemy(pid: int, eid: int, mult: float, crit_bonus: float, opts: Diction
 	dmg *= guard * float(opts.get("splash", 1.0))
 	opts.impact = maxi(1, int(dmg))
 	var d: int = host.mine.damage(pid, e, opts.impact, forge == "silence" and opts.get("projectile", false))
+	Combo.contact(host,pid,e,opts,now_ms())
 	if Forge.third_hit(p, w):
 		e.stun_until = maxi(int(e.get("stun_until", 0)), now_ms() + 500)
 		host.mine.interrupt(e, pid, now_ms())
@@ -449,11 +450,13 @@ func basic_attack(pid: int, dir: Vector2, key := "") -> void:
 	var code := ""
 	var opts := {}
 	if key != "" and Combo.weapon(p) != "":
-		code = Combo.next(p,key,now)
-		opts = Combo.tune(st,code)
+		if style in ["bolt","shot"]:
+			opts.combo = Combo.tag(p,key)
+		else:
+			code = Combo.next(p,key,now)
+			opts = Combo.tune(st,code,Combo.family(p))
 	else:
 		Combo.clear(p)
-	var connected := false
 	if Gifts.has_flag(p, "combo4"):
 		p.gift_combo_count = int(p.get("gift_combo_count", 0)) + 1
 		p.gift_combo_attack = int(p.gift_combo_count) % 4 == 0
@@ -461,8 +464,8 @@ func basic_attack(pid: int, dir: Vector2, key := "") -> void:
 	host._all("c_swing", [pid, dir])
 	if style in ["bolt", "shot"]:
 		var w: Dictionary = p.equip.get("weapon", {})
-		var look := "arrow" if style == "shot" else ("holy" if w.get("base", "") == "wand" else "arcane")
-		bolt(pid, dir, float(st[4]), float(st[1]), 0.0, float(st[3]), look)
+		var look := "arrow" if style == "shot" else ("holy" if Items.art_base(w.get("base", "")) == "wand" else "arcane")
+		bolt(pid, dir, float(st[4]), float(st[1]), 0.0, float(st[3]), look, opts)
 	elif p.equip.get("weapon", {}).get("forge") == "cleave":
 		var center: Vector2 = p.pos + dir * float(st[4])
 		var nearby: Array = host.gifts.nearby(center, float(st[2]) + 34)
@@ -471,22 +474,18 @@ func basic_attack(pid: int, dir: Vector2, key := "") -> void:
 			var e: Dictionary = host.enemies[eid]
 			if e.pos.distance_to(center) > float(st[2]) + Items.ENEMIES[e.kind].radius:
 				continue
-			var impact := opts
 			var second: Array = host.gifts.nearby(e.pos, 55)
-			hit_enemy(pid, eid, float(st[1]), float(st[3]), impact)
-			connected = impact.has("impact")
+			hit_enemy(pid, eid, float(st[1]), float(st[3]), opts)
 			second.erase(eid)
-			if impact.has("impact") and not second.is_empty():
-				host.gifts.deal(pid, second[0], maxi(1, roundi(impact.impact * 0.5)))
+			if opts.has("impact") and not second.is_empty():
+				host.gifts.deal(pid, second[0], maxi(1, roundi(opts.impact * 0.5)))
 			if Rules.res_kind(p) == "rage":
 				add_res(p, RAGE_PER_HIT)
 			break
 	else:
 		strike(pid, p.pos + dir * float(st[4]), float(st[2]), float(st[1]), float(st[3]), opts)
-		connected = opts.has("impact")
 	if code != "":
-		Combo.record(p,code,now,connected)
-		host._to(pid,"c_combo",[code if connected else ""])
+		Combo.report(host,pid,code,opts.has("impact"))
 
 
 ## Накапливает дробное лечение до целого HP.

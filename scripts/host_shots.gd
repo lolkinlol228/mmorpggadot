@@ -3,6 +3,7 @@ extends RefCounted
 ## только когда он долетел и коснулся цели. От снаряда врага можно уйти, снаряд героя может промахнуться.
 ## Клиенты получают старт (c_shot_fly) и точку, где снаряд кончился (c_shot_end).
 
+const Combo = preload("res://scripts/sword_combo.gd")
 const SPEED := {"arrow": 520.0, "arcane": 380.0, "holy": 420.0, "fire": 340.0}
 const ENEMY_SPEED := 230.0       # заметно медленнее героя (120 — шаг, рывок быстрее): видно и можно увернуться
 const STEP := 8.0                # проверка столкновений каждые 8 px, чтобы быстрые снаряды не проскакивали цель
@@ -56,6 +57,8 @@ func tick(delta: float) -> void:
 			else:
 				done = _hit_player(s)
 		if done or float(s.left) <= 0.01:
+			if s.has("pid") and s.opts.has("combo") and Combo.valid(host.players.get(s.pid,{}),s.opts.combo):
+				Combo.report(host,s.pid,"",false)
 			shots.erase(id)
 			host._all("c_shot_end", [id, s.pos, float(s.get("boom", 0.0))])
 
@@ -78,14 +81,31 @@ func _hit_enemy(s: Dictionary) -> bool:
 		if e.is_empty() or s.hit.has(eid) or e.pos.distance_to(s.pos) > float(Items.ENEMIES[e.kind].radius) + 4.0:
 			continue
 		var p: Dictionary = host.players[pid]
+		# Серия следует за реальными попаданиями. Пробой и взрыв засчитываются один раз.
+		var code := ""
+		if s.opts.has("combo"):
+			var tag:Dictionary=s.opts.combo
+			s.opts.erase("combo")
+			if Combo.valid(p,tag):
+				code=Combo.next(p,tag.key,Time.get_ticks_msec())
+				var kind:=Combo.family(p)
+				var finish:Dictionary=Combo.Book.SETS[kind].get(code,{})
+				var st:=[0,s.mult,0,s.crit,s.left]
+				s.opts.merge(Combo.tune(st,code,kind))
+				s.mult=st[1]
+				s.crit=st[3]
+				s.aoe=finish.get("blast",0)
+				s.pierce+=int(finish.get("pierce",0))
 		if s.hit.is_empty() and float(s.aoe) <= 0.0 and Rules.res_kind(p) == "rage":
 			host.skills.add_res(p, host.skills.RAGE_PER_HIT)
 		s.hit[eid] = true
 		if float(s.aoe) > 0.0:
 			host.skills.strike(pid, s.pos, float(s.aoe), float(s.mult), float(s.crit), s.opts)
+			if code!="":Combo.report(host,pid,code,s.opts.has("impact"))
 			s.boom = float(s.aoe) * (host.gifts.factor(pid, "aoe") if s.opts.get("skill", false) else 1.0)
 			return true
 		host.skills.hit_enemy(pid, eid, float(s.mult), float(s.crit), s.opts)
+		if code!="":Combo.report(host,pid,code,s.opts.has("impact"))
 		s.opts.pierced = eid
 		s.pierce = int(s.pierce) - 1
 		return int(s.pierce) <= 0

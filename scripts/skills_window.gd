@@ -10,6 +10,13 @@ var hint: Label
 var tabs: Array[Button] = []
 var slot := 0
 var last_view := []
+const Combos = preload("res://scripts/combo_book.gd")
+const NOTE := "При замене начинается перезарядка. Ранг сохраняется."
+var note: Label
+var combo_tab: Button
+var browsing := false
+var viewed := ""
+var current_weapon := ""
 
 
 func build(parent: Control) -> void:
@@ -30,6 +37,12 @@ func build(parent: Control) -> void:
 		b.add_theme_font_size_override("font_size", 11)
 		keys.add_child(b)
 		tabs.append(b)
+	combo_tab = Kit.button("Комбо", _show_combos)
+	combo_tab.custom_minimum_size.x = 51
+	combo_tab.add_theme_font_size_override("font_size", 12)
+	combo_tab.add_theme_color_override("font_disabled_color", Kit.GOLD)
+	combo_tab.add_theme_stylebox_override("disabled", Kit.box("button_pressed", 2))
+	keys.add_child(combo_tab)
 	hint = Kit.label("", 10, Kit.DIM)
 	w[1].add_child(hint)
 	var scroll := ScrollContainer.new()
@@ -40,7 +53,7 @@ func build(parent: Control) -> void:
 	rows.add_theme_constant_override("separation", 3)
 	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(rows)
-	var note := Kit.label("При замене начинается перезарядка. Ранг сохраняется.", 10, Kit.DIM)
+	note = Kit.label(NOTE, 10, Kit.DIM)
 	w[1].add_child(note)
 
 
@@ -51,6 +64,7 @@ func toggle() -> void:
 
 
 func select_slot(i: int) -> void:
+	browsing = false
 	slot = i
 	rows.get_parent().scroll_vertical = 0
 	refresh(game.me)
@@ -59,6 +73,11 @@ func select_slot(i: int) -> void:
 func refresh(me: Dictionary) -> void:
 	if panel == null or not panel.visible or me.is_empty():
 		return
+	if browsing:
+		_combo_rows(me)
+		return
+	combo_tab.disabled = false
+	note.text = NOTE
 	var options: Array = Book.OPTIONS[Rules.class_id(me)][slot]
 	var current: String = Rules.class_skills(me)[slot]
 	var level := int(me.get("level", 1))
@@ -70,7 +89,7 @@ func refresh(me: Dictionary) -> void:
 	last_view = view
 	for i in 4:
 		var b := tabs[i]
-		b.text = "Клавиша %d" % (i + 1) if level >= Rules.SKILL_LEVELS[i] else "%d · ур. %d" % [i + 1, Rules.SKILL_LEVELS[i]]
+		b.text = "Слот %d" % (i + 1) if level >= Rules.SKILL_LEVELS[i] else "%d · ур. %d" % [i + 1, Rules.SKILL_LEVELS[i]]
 		b.disabled = i == slot
 		b.add_theme_color_override("font_disabled_color", Kit.GOLD)
 		b.add_theme_stylebox_override("disabled", Kit.box("button_pressed", 2))
@@ -81,6 +100,64 @@ func refresh(me: Dictionary) -> void:
 		ch.queue_free()
 	for id in options:
 		_option(me, id, id == current)
+
+
+func _show_combos() -> void:
+	browsing = true
+	viewed = ""
+	refresh(game.me)
+
+
+func _page(step:int) -> void:
+	var kinds := Combos.NAMES.keys()
+	viewed = kinds[posmod(kinds.find(viewed)+step,kinds.size())]
+	refresh(game.me)
+
+
+func _combo_rows(me:Dictionary) -> void:
+	var equipped := Combos.family(me.get("equip",{}).get("weapon"))
+	if viewed=="" or current_weapon!=equipped:
+		viewed = equipped if equipped!="" else "sword"
+		current_weapon = equipped
+	if last_view == ["combo",viewed,equipped]:return
+	last_view = ["combo",viewed,equipped]
+	combo_tab.disabled = true
+	for b in tabs:b.disabled=false
+	for ch in rows.get_children():
+		rows.remove_child(ch)
+		ch.queue_free()
+	rows.get_parent().scroll_vertical = 0
+	hint.text = "ЛКМ    К  коротко     Д  от 0,26 с     З  заряд от 0,62 с на третьем ударе"
+	note.text = "Попади 3 раза подряд. Пауза до 1,1 с. Промах сбивает серию."
+	var header := HBoxContainer.new()
+	rows.add_child(header)
+	header.add_child(Kit.button("<", _page.bind(-1)))
+	var title := Kit.label(Combos.NAMES[viewed]+("   ·   в руках" if equipped==viewed else "   ·   просмотр"),14,Kit.GOLD)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(title)
+	header.add_child(Kit.button(">", _page.bind(1)))
+	var grid:=GridContainer.new()
+	grid.columns=3
+	grid.add_theme_constant_override("v_separation",2)
+	grid.add_theme_constant_override("h_separation",12)
+	rows.add_child(grid)
+	for code in Combos.SETS[viewed]:
+		var f:Dictionary=Combos.SETS[viewed][code]
+		var color:=Kit.GOLD if code.ends_with("З") else Color("#a4d5eb")
+		grid.add_child(Kit.label(" ".join(code.split("")),13,color))
+		grid.add_child(Kit.label(f.name,13,Kit.TEXT))
+		var info:=Kit.label(Combos.effects(f),12,Kit.DIM)
+		info.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		info.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		grid.add_child(info)
+	var extra := "Оглушение не действует на элиту и боссов."
+	if viewed=="wand":extra="Лечение получает самый раненый союзник в радиусе 140 или сам герой."
+	elif viewed=="bow":extra="Серия считается по попаданиям. Пробой и взрыв идут за один выстрел."
+	elif viewed in ["sword","dagger"]:extra="Вампиризм возвращает часть нанесённого урона."
+	var footer:=Kit.label(extra,10,Kit.DIM)
+	footer.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	rows.add_child(footer)
 
 
 func _option(me: Dictionary, id: String, active: bool) -> void:

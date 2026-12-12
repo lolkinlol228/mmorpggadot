@@ -41,6 +41,7 @@ const Combo := preload("res://scripts/sword_combo.gd")
 var chain_label: Label
 var chain := ""
 var chain_until := 0
+var chain_uid := ""
 
 
 func build() -> void:
@@ -410,6 +411,7 @@ func _on_chat_submit(text: String) -> void:
 
 func show_combo(code: String) -> void:
 	chain = code
+	chain_uid = Combo.weapon(game.me)
 	chain_until = Time.get_ticks_msec() + Combo.GAP
 
 
@@ -417,14 +419,20 @@ func _update_combo() -> void:
 	var now := Time.get_ticks_msec()
 	var start: int = game.client_input.sword_start
 	if start < 0 and chain == "" and not chain_label.visible: return
-	if now > chain_until or game.me.get("hp",0) <= 0 or Combo.weapon(game.me) == "":
+	if now > chain_until or game.me.get("hp",0) <= 0 or chain_uid != Combo.weapon(game.me) or chain_uid == "":
 		chain = ""
 	var text := chain
 	if start >= 0:
 		var hold := "Д · отпусти" if now-start >= Combo.HOLD else "К · зажми для Д"
+		if chain.length()==2 and now-start>=Combo.HOLD:
+			hold = "З · отпусти" if now-start>=Combo.CHARGE else "Д · держи для З"
 		text = (chain + "  " if chain.length() in [1,2] else "") + hold
-	elif Combo.FINISH.has(chain):
-		text += "   " + Combo.caption(chain)
+	elif chain.length()==3:
+		text += "   " + Combo.caption(chain,Combo.family(game.me))
+	elif chain.length()==2:
+		var choices:Dictionary = Combo.Book.SETS[Combo.family(game.me)]
+		for key in ["К","Д","З"]:
+			text += "    %s · %s" % [key, choices[chain+key].name]
 	elif chain != "":
 		text += "   " + "· ".repeat(3-chain.length())
 	chain_label.visible = text != ""

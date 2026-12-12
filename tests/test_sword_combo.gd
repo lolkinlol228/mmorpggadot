@@ -18,6 +18,11 @@ func _initialize():
 					Combo.record(p,sequence,now,true)
 					now+=400
 				assert(Combo.FINISH.has(sequence) and not p.has("_sword_chain"))
+	Combo.press(p,0)
+	assert(Combo.release(p,619)=="Д")
+	Combo.press(p,0)
+	assert(Combo.release(p,620)=="З")
+	assert(Combo.next(p,"З",100)=="Д")
 	Combo.record(p,"К",200,true)
 	assert(Combo.next(p,"Д",1301)=="Д")
 	Combo.record(p,"КД",300,false)
@@ -38,7 +43,7 @@ func _initialize():
 	Combo.press(p,0)
 	p.equip.weapon.uid="changed"
 	assert(Combo.release(p,300)=="")
-	p.equip.weapon.base="axe"
+	p.equip.weapon.base="potion"
 	Combo.press(p,0)
 	assert(Combo.release(p,300)=="")
 	print("OK 8 sword chains, hold boundary, replay, timeout, miss, changing weapon")
