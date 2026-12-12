@@ -1,0 +1,5 @@
+*-frames/
+*.log
+*.uid
+*.import
+sample*.png
