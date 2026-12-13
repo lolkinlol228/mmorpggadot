@@ -72,6 +72,28 @@ func check_profile(atlas:Image,frames:Array,layout:Dictionary,sex:String):
 		assert(hits>=5,"Lost the equipped blade colour at %d"%col)
 		assert(absf(extent-Vector2(16,11).length())<1.2,"Blade length popped at %d"%col)
 
+# At full extension the free hand must clear the torso. The same patch
+# is empty on the held anticipation, even for the widest armour.
+func check_free_hand(atlas:Image,frames:Array,race:String,row:int):
+	var native:=race in ["human","elf"]
+	var cell:=80 if native else 48
+	var base:=Vector2i(0,row*cell)
+	var start:int=frames[3 if native else 1]
+	var end:int=frames[frames.size()-4 if native else 4]
+	if row==1 and race=="human":
+		end=frames[7]
+	var hand:Vector2i
+	if native:
+		hand=[Vector2i(26,36),Vector2i(25,38),Vector2i(32,37)][row]
+		hand.y-=int(race=="elf")
+	else:
+		var info:Dictionary=Baker.meta.races[race]
+		hand=[Vector2i(9,24),Vector2i(9,27),Vector2i(12,25)][row]
+		hand+=Vector2i(-int(info.get("w",0))/2,int(info.get("dy",0)))
+	var pixel:=base+hand
+	assert(atlas.get_pixelv(pixel+Vector2i(end*cell,0)).a==1,"Missing free hand %s:%d"%[race,row])
+	assert(atlas.get_pixelv(pixel+Vector2i(start*cell,0)).a==0,"Frozen free hand %s:%d"%[race,row])
+
 func run():
 	assert(OS.get_cmdline_user_args().has("--autotest"))
 	check_poses()
@@ -86,6 +108,7 @@ func run():
 				for row in 3:
 					count+=1
 					var clip=Pose.clip_for(sheet,"slash",row)
+					check_free_hand(atlas,clip.get("columns",range(18,24)),race,row)
 					if race in ["human","elf"]:
 						assert(clip.embedded_sweep and clip.frame_ms.reduce(func(a,b):return a+b)==240)
 						var frames=clip.columns

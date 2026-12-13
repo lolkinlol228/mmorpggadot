@@ -106,7 +106,9 @@ func _stroke(a:Vector2, b:Vector2, key, width:=1):
 			tile.fill_rect(Rect2i(pixel-Vector2i(pad,pad),Vector2i(width,width)),ink[key])
 
 
-func _free_arm(s: Vector2, e: Vector2, g: Vector2):
+func _rear_idle_arm(g: Vector2):
+	var s:=Vector2(35,33-int(elf))
+	var e:=Vector2(32,36)
 	_stroke(s,e,"s",5)
 	_stroke(e,g,"s",5)
 	_stroke(s,e,"S",3)
@@ -211,16 +213,19 @@ func _frame(row:int, n:int, head:Array, k:Array):
 	if row==1 and n in [6,7]:reach=[16.0,12.0][n-6]
 	if row==0 and n in [4,7]:reach=17.5
 	var tip:=grip+grip.direction_to(Vector2(k[7],k[8]))*reach
-	var other := Vector2(k[9],k[10])
-	var free:Array=Keys.FREE[row][clampi(n,0,7)] if n>=0 else [35,33,32,36]
-	var back:=Vector2(free[0],free[1]-int(elf))
-	var joint:=Vector2(free[2],free[3])
 	tile.blend_rect(head[1],Rect2i(0,0,64,64),offset)
 	var hidden:=row==1 and n in [4,5,6,7]
 	if hidden:
 		_sword_arm(row,n,grip,tip,k[4])
-	_free_arm(back,joint,other)
-	_body(row,k)
+	var origin:=Vector2i(k[10][0],k[10][1])
+	if row==0:
+		_body(row,k)
+	if n<0:
+		_rear_idle_arm(origin)
+	else:
+		_pixels(origin.x,origin.y-int(elf),k[9])
+	if row!=0:
+		_body(row,k)
 	if not hidden:
 		_sword_arm(row,n,grip,tip,k[4])
 	tile.blend_rect(head[0],Rect2i(0,0,64,64),offset)
@@ -244,14 +249,14 @@ func build(baker, source:Image, layout:Dictionary, look:Dictionary, equip:Dictio
 		if row==1:
 			for col in [0,1,cols.front(),cols.back()]:
 				var dy:=int(col==1)
-				var ready:=[40,40+dy,40,31+dy,Keys.Arm.REST,52,34+dy,68,18+dy,33,40+dy,0]
+				var ready:=[40,40+dy,40,31+dy,Keys.Arm.REST,52,34+dy,68,18+dy,null,[33,40+dy],0]
 				_frame(row,-1,head,ready)
 				out.blit_rect(tile,Rect2i(0,0,80,80),Vector2i(col*80,row*80))
 				motion.grips["%s:%d:%d"%[sex,row,col]]=[52,34+dy]
 		var poses: Array = ANGLES[row].duplicate()
 		if rear:
-			poses.insert(1,[41,41,41,32,Keys.Arm.BEND,53,32,72,20,34,39,1])
-			poses.append([40,40,40,31,Keys.Arm.DRAW,49,33,61,18,33,40,0])
+			poses.insert(1,[41,41,41,32,Keys.Arm.BEND,53,32,72,20,Keys.Balance.BACK_BEND,[30,32],1])
+			poses.append([40,40,40,31,Keys.Arm.DRAW,49,33,61,18,Keys.Balance.BACK_LOW,[30,31],0])
 		for i in poses.size():
 			var k: Array = poses[i]
 			var col: int = cols[i+1]

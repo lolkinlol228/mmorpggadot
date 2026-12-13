@@ -2,6 +2,16 @@ extends RefCounted
 ## Плечо, локоть, кисть и кончик. На 48 px боковой разворот короче,
 ## на спине оружие уходит за силуэт и выходит у противоположного плеча.
 const Blade=preload("res://scripts/sword_sprite.gd")
+const Balance=preload("res://scripts/sword_balance.gd")
+# Координаты на сетке 48 px, до поправки на ширину плеч и рост.
+const FREE := [
+	[[14,20,Balance.LOW],[15,20,Balance.FOLD],[13,20,Balance.RELEASE],
+	 [10,21,Balance.OPEN],[8,21,Balance.TRAIL],[14,20,Balance.RESTORE]],
+	[[14,20,Balance.BACK_LOW],[13,20,Balance.BACK_LIFT],[12,19,Balance.BACK_LIFT],
+	 [11,19,Balance.BACK_TURN],[8,20,Balance.BACK_TRAIL],[14,20,Balance.BACK_LOW]],
+	[[23,20,Balance.SIDE_LOW],[22,22,Balance.SIDE_UP],[22,20,Balance.SIDE_TUCK],
+	 [13,20,Balance.SIDE_SWEEP],[11,21,Balance.SIDE_END],[18,20,Balance.SIDE_IN]],
+]
 const TIMING := [34,60,19,23,58,46]
 const BACK_TIMING := [32,24,42,20,62,60]
 const KEYS := [
@@ -23,7 +33,7 @@ static func mask_layer(src:Image,layer:String,plate:=false)->Image:
 			var offset:int=LEAN[row][col-18]
 			var width:=48
 			if layer.begins_with("weapon"):width=0
-			if layer in ["arms_front","hands"]:width=0 if row==2 else 23
+			if layer in ["arms_front","arms_back","hands","hands_back"]:width=0
 			if width==48 and offset==0:continue
 			out.fill_rect(Rect2i(origin,Vector2i(48,48)),Color.TRANSPARENT)
 			if width==0:continue
@@ -52,11 +62,27 @@ static func sample(layer:Image,level:float)->Color:
 	colors.sort_custom(func(a,b):return a.get_luminance()<b.get_luminance())
 	return colors[roundi((colors.size()-1)*level)] if colors.size()>0 else Color("#999da1")
 
+static func free_arm(out:Image,cell:Rect2i,row:int,i:int,dy:int,w:int,ink:Dictionary):
+	var pose:Array=FREE[row][i]
+	var offset:=Vector2i(pose[0]-(0 if row==2 and i<3 else w/2),pose[1]+dy)
+	var lines:Array=pose[2]
+	for y in lines.size():
+		for x in lines[y].length():
+			var key:String=lines[y][x]
+			if key==".":
+				continue
+			var pos:=cell.position+offset+Vector2i(x,y)
+			if row==0 or out.get_pixelv(pos).a==0:
+				out.set_pixelv(pos,ink[key])
+
 static func draw(out:Image,layers:Dictionary,dy:int,w:int):
 	var skin:=sample(layers.hands,0.95)
 	var cloth:=sample(layers.arms_front,0.6)
 	var steel:=sample(layers.weapon,0.9)
 	var dark:=Color("#242127")
+	var ink:={"o":dark,"s":dark,"A":cloth,"M":cloth.lightened(0.35),"S":cloth.darkened(0.25),
+		"C":cloth.darkened(0.15),"c":cloth.darkened(0.35),"r":skin.darkened(0.32),
+		"b":skin.darkened(0.14),"l":skin}
 	var blade:=Blade.new(layers.weapon.get_region(Rect2i(0,96,48,48)),true)
 	for row in 3:
 		var previous_tip:=Vector2.ZERO
@@ -74,6 +100,7 @@ static func draw(out:Image,layers:Dictionary,dy:int,w:int):
 			if row==1 and i==5:reach=8.5
 			var tip:=fist+axis*reach
 			var cell:=Rect2i((18+i)*48,row*48,48,48)
+			free_arm(out,cell,row,i,dy,w,ink)
 			var behind:=row==1 and i in [3,4,5]
 			var surface:=out.get_region(cell) if behind else null
 			for width in [5,3]:
