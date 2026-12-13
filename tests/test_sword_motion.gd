@@ -94,6 +94,29 @@ func check_free_hand(atlas:Image,frames:Array,race:String,row:int):
 	assert(atlas.get_pixelv(pixel+Vector2i(end*cell,0)).a==1,"Missing free hand %s:%d"%[race,row])
 	assert(atlas.get_pixelv(pixel+Vector2i(start*cell,0)).a==0,"Frozen free hand %s:%d"%[race,row])
 
+# Compare the visible edges of both arms to the dressed idle atlas.
+func check_sleeves(atlas:Image,sex:String,race:String):
+	var y:=32-int(race=="elf")
+	var front:=atlas.get_pixel(33,32)
+	var sleeve:=atlas.get_pixel(33,36)
+	var skin:=atlas.get_pixel(46,39)
+	assert(front.a==1 and sleeve.a==1 and skin.a==1)
+	assert(atlas.get_pixel(42*80+34,y)==front,"Free shoulder lost its rim")
+	assert(atlas.get_pixel(42*80+32,y+4)==sleeve,"Sleeve changed material")
+	assert(atlas.get_pixel(47*80+28,y+4)==skin,"Front hand changed skin")
+	if race=="human":
+		var ridge:=atlas.get_pixel(39 if sex=="f" else 38,160+32)
+		for i in 8:
+			var key=preload("res://scripts/sword_keys.gd").SIDE[i]
+			var arm=key[4]
+			var origin=Vector2i((42+i)*80+key[5]-arm[0],160+key[6]-arm[1])
+			var visible:=0
+			for line in arm[2].size():
+				var col=arm[2][line].find("H")
+				if col>=0 and atlas.get_pixelv(origin+Vector2i(col,line))==ridge:
+					visible+=1
+			assert(visible>0,"Missing shoulder highlight in profile %d"%i)
+
 func run():
 	assert(OS.get_cmdline_user_args().has("--autotest"))
 	check_poses()
@@ -105,6 +128,7 @@ func run():
 				var gear={"weapon":items.make(base,3,"qa",false),"body":items.make("armor",1,"qa",false)}
 				var sheet=Baker.bake(gear,{"race":race,"sex":sex})
 				var atlas=sheet.get_image()
+				if race in ["human","elf"]:check_sleeves(atlas,sex,race)
 				for row in 3:
 					count+=1
 					var clip=Pose.clip_for(sheet,"slash",row)

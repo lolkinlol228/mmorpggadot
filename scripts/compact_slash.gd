@@ -53,10 +53,10 @@ static func line(dst:Image,a:Vector2,b:Vector2,c:Color,width:=1):
 		var p:=Vector2i(a.lerp(b,float(i)/steps).round())
 		dst.fill_rect(Rect2i(p-Vector2i.ONE*(width/2),Vector2i(width,width)),c)
 
-static func sample(layer:Image,level:float)->Color:
+static func sample(layer:Image,level:float,region:=Rect2i(18*48,0,48,48))->Color:
 	var colors: Array[Color]=[]
-	for y in 48:
-		for x in range(18*48,19*48):
+	for y in range(region.position.y,region.end.y):
+		for x in range(region.position.x,region.end.x):
 			var color:=layer.get_pixel(x,y)
 			if color.a>0.6:colors.append(color)
 	colors.sort_custom(func(a,b):return a.get_luminance()<b.get_luminance())
@@ -76,13 +76,21 @@ static func free_arm(out:Image,cell:Rect2i,row:int,i:int,dy:int,w:int,ink:Dictio
 				out.set_pixelv(pos,ink[key])
 
 static func draw(out:Image,layers:Dictionary,dy:int,w:int):
-	var skin:=sample(layers.hands,0.95)
-	var cloth:=sample(layers.arms_front,0.6)
+	# В стойке верх рукава и манжета могут быть из разных материалов.
+	var skin:=sample(layers.hands,0.8,Rect2i(0,0,48,48))
+	var shoulder_band:=Rect2i(0,21,48,2)
+	var sleeve_band:=Rect2i(0,23,48,3)
+	var cloth:=sample(layers.arms_front,0.72,shoulder_band)
+	var seam:=sample(layers.arms_front,0.3,shoulder_band)
+	var arm:=sample(layers.arms_front,0.75,sleeve_band)
+	var fold:=sample(layers.arms_front,0.48,sleeve_band)
+	var trim:=sample(layers.arms_front,0.92,Rect2i(0,25,48,1))
 	var steel:=sample(layers.weapon,0.9)
 	var dark:=Color("#242127")
-	var ink:={"o":dark,"s":dark,"A":cloth,"M":cloth.lightened(0.35),"S":cloth.darkened(0.25),
-		"C":cloth.darkened(0.15),"c":cloth.darkened(0.35),"r":skin.darkened(0.32),
-		"b":skin.darkened(0.14),"l":skin}
+	var ink:={"o":dark,"s":dark,"A":cloth,"H":cloth.lightened(0.14),"M":cloth,"S":seam,
+		"C":arm,"c":fold,"r":skin.darkened(0.32),
+		"b":skin.darkened(0.14),"l":skin,
+		"F":skin.darkened(0.22),"f":skin,"L":skin.lightened(0.18)}
 	var blade:=Blade.new(layers.weapon.get_region(Rect2i(0,96,48,48)),true)
 	for row in 3:
 		var previous_tip:=Vector2.ZERO
@@ -104,18 +112,17 @@ static func draw(out:Image,layers:Dictionary,dy:int,w:int):
 			var behind:=row==1 and i in [3,4,5]
 			var surface:=out.get_region(cell) if behind else null
 			for width in [5,3]:
-				var shade:=dark if width==5 else cloth
+				var shade:=dark if width==5 else fold
 				line(out,shoulder,elbow,shade,width)
 				var cuff:=elbow.lerp(fist,0.65)
-				line(out,elbow,cuff,dark if width==5 else cloth.darkened(0.24),width)
-			var rim:=cloth.lightened(0.35)
-			line(out,elbow+Vector2.UP,elbow.lerp(fist,0.55)+Vector2.UP,cloth)
-			var cap:=[".ddd.","drrod","doocd","dccc.",".dd.."]
-			var tones:={"d":dark,"c":cloth.darkened(0.25),"r":rim,"o":cloth}
+				line(out,elbow,cuff,dark if width==5 else arm,width)
+			var band:=elbow.lerp(fist,0.56)
+			line(out,band,band+elbow.direction_to(fist).orthogonal(),trim)
+			var cap:=[".sss.","sHMAs","sAAAs",".sSSs","..s.."]
 			for y in 5:
 				for x in 5:
 					var key:String=cap[y][x]
-					if key!=".":out.set_pixelv(Vector2i(shoulder)+Vector2i(x-2,y-2),tones[key])
+					if key!=".":out.set_pixelv(Vector2i(shoulder)+Vector2i(x-2,y-2),ink[key])
 			var phase:=i-(3 if row==1 else 2)
 			if phase in [0,1]:
 				var tail:=base+previous_tip

@@ -55,6 +55,9 @@ const PLATE := [
 ]
 const HEM := ["..sCCCCCcs..",".sCAASASScs.",".sCASSSAScs.","sCSSSSSSSccs","ssccsccsccss"]
 var ink := {}
+var breastplate: Dictionary
+var sleeve: Dictionary
+var profile: Dictionary
 var tile: Image
 var elf: bool
 var plated: bool
@@ -80,6 +83,7 @@ func _colors(baker, look, equip, layout, outfit, weapon):
 	for i in 7:
 		var shade := Color(FABRICS[outfit][i])
 		ink["sSAMHcC"[i]] = shade.lerp(baker.ACCENTS[grade],0.16) if grade else shade
+	_sleeves(baker,outfit,grade)
 	grade = baker.rarity(equip.weapon)
 	var accent: Color = baker.ACCENTS[grade] if grade else Color("#9cced6")
 	if weapon != "sword":
@@ -87,12 +91,38 @@ func _colors(baker, look, equip, layout, outfit, weapon):
 	trail = accent.lerp(Color("#d0ecea"),0.35)
 
 
-func _pixels(x:int,y:int,lines:Array):
+# Цвет берём с исходного слоя одежды, пока его не перекрыли волосы и оружие.
+# Положение блика и сгиб локтя нарисованы отдельно для каждого ключа.
+func _sleeves(baker,outfit:String,grade:int):
+	var sex:="female" if slim else "male"
+	var idle:Image=baker.image(sex+"-"+outfit+"-armed")
+	var accent:Color=baker.ACCENTS[grade]
+	var tint:=0.16 if grade else 0.0
+	sleeve=ink.duplicate()
+	var points:=[Vector2i(33,31),Vector2i(33,32),Vector2i(33,33),Vector2i(33,34),
+		Vector2i(44,33),Vector2i(33,36),Vector2i(34,36)]
+	for i in points.size():
+		sleeve["sHMASCc"[i]]=idle.get_pixelv(points[i]).lerp(accent,tint)
+	profile=sleeve.duplicate()
+	breastplate=ink.duplicate()
+	if plated and not elf:
+		# На листе человека боковая пластина имеет яркое ребро и синий наруч.
+		var chest:=[Vector2i(38,34),Vector2i(39,35),Vector2i(40,36),Vector2i(39,37),Vector2i(38,32)]
+		for i in chest.size():
+			breastplate["HMASs"[i]]=idle.get_pixelv(chest[i]).lerp(accent,tint)
+		var ridge:=39 if slim else 38
+		var side:=[Vector2i(ridge,32),Vector2i(ridge,33),Vector2i(ridge,34),
+			Vector2i(38,35),Vector2i(38,39),Vector2i(38,40),Vector2i(37,41)]
+		for i in side.size():
+			profile["HMASCco"[i]]=idle.get_pixelv(side[i]+Vector2i(0,160)).lerp(accent,tint)
+
+
+func _pixels(x:int,y:int,lines:Array,palette:Dictionary=ink):
 	for i in lines.size():
 		var line: String = lines[i]
 		for j in line.length():
 			if line[j] != ".":
-				tile.set_pixel(x+j,y+i,ink[line[j]])
+				tile.set_pixel(x+j,y+i,palette[line[j]])
 
 
 func _stroke(a:Vector2, b:Vector2, key, width:=1):
@@ -137,7 +167,7 @@ func _body(row:int,k:Array):
 			var line:String=plate[i]
 			if slim and i>=2:
 				line=line.left(width-2)+"s"
-			_pixels(x,neck.y+i,[line])
+			_pixels(x,neck.y+i,[line],breastplate if row==0 and not breastplate.is_empty() else ink)
 	else:
 		var torso: Array = [FRONT,BACK,SIDE][row]
 		if k[11]==1:torso=PREP[row]
@@ -200,7 +230,7 @@ func _streak(row:int, key:int, tip:Vector2, grip:Vector2):
 func _sword_arm(row:int,n:int,grip:Vector2,tip:Vector2,pose:Array):
 	_streak(row,n,tip,grip)
 	blade.draw(tile,grip,tip)
-	_pixels(grip.x-pose[0],grip.y-pose[1],pose[2])
+	_pixels(grip.x-pose[0],grip.y-pose[1],pose[2],profile if row==2 else sleeve)
 
 
 func _frame(row:int, n:int, head:Array, k:Array):
@@ -223,7 +253,7 @@ func _frame(row:int, n:int, head:Array, k:Array):
 	if n<0:
 		_rear_idle_arm(origin)
 	else:
-		_pixels(origin.x,origin.y-int(elf),k[9])
+		_pixels(origin.x,origin.y-int(elf),k[9],sleeve)
 	if row!=0:
 		_body(row,k)
 	if not hidden:
