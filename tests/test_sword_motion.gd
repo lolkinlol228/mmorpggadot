@@ -50,6 +50,28 @@ func check_poses():
 						var pixel=motion.tile.get_pixel(pose[2]-int(plate[0].length()/2)+x,pose[3]+y)
 						assert(pixel.to_rgba32()==motion.ink[ink].to_rgba32(),"Armor stretched")
 
+func check_profile(atlas:Image,frames:Array,layout:Dictionary,sex:String):
+	# Pick an unobscured edge highlight in the idle pose after relic tint.
+	var idle=atlas.get_pixel(48,160+48).to_rgba32()
+	assert(atlas.get_pixel(48,160+48).a==1)
+	for index in range(1,frames.size()-1):
+		var col=frames[index]
+		var grip=layout.grips["%s:2:%d"%[sex,col]]
+		var key=preload("res://scripts/sword_keys.gd").SIDE[index-1]
+		var start=Vector2(grip[0],grip[1])
+		var axis=start.direction_to(Vector2(key[7],key[8]))
+		var hits=0
+		var extent=0.0
+		for y in range(6,66):
+			for x in range(42,79):
+				var delta=Vector2(x,y)-start
+				if absf(delta.cross(axis))>2.5 or delta.dot(axis)<6.0:continue
+				var c=atlas.get_pixel(col*80+x,160+y)
+				if c.to_rgba32()==idle:hits+=1
+				if c.a==1:extent=maxf(extent,delta.dot(axis))
+		assert(hits>=5,"Lost the equipped blade colour at %d"%col)
+		assert(absf(extent-Vector2(16,11).length())<1.2,"Blade length popped at %d"%col)
+
 func run():
 	assert(OS.get_cmdline_user_args().has("--autotest"))
 	check_poses()
@@ -67,6 +89,7 @@ func run():
 					if race in ["human","elf"]:
 						assert(clip.embedded_sweep and clip.frame_ms.reduce(func(a,b):return a+b)==240)
 						var frames=clip.columns
+						if row==2:check_profile(atlas,frames,sheet.get_meta("native_layout"),"male" if sex=="m" else "female")
 						if row==1:check_support(atlas,frames)
 						else:check_toes(atlas,row,frames)
 						for i in range(1,frames.size()-1):

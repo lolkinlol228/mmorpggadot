@@ -1,13 +1,16 @@
 extends RefCounted
 ## Плечо, локоть, кисть и кончик. На 48 px боковой разворот короче,
 ## на спине оружие уходит за силуэт и выходит у противоположного плеча.
+const Blade=preload("res://scripts/sword_sprite.gd")
+const TIMING := [34,60,19,23,58,46]
+const BACK_TIMING := [32,24,42,20,62,60]
 const KEYS := [
-	[[28,22,30,26,34,24,45,24],[28,21,32,23,35,19,40,6],[28,22,31,25,35,24,46,20],
+	[[28,22,30,26,33,25,45,28],[28,21,32,23,34,18,36,5],[28,22,31,25,33,24,46,20],
 	 [27,23,29,26,28,29,24,41],[25,23,22,26,19,28,7,33],[28,22,29,26,29,29,35,39]],
 	[[28,22,31,25,35,22,45,15],[28,21,32,22,35,18,43,7],[28,20,32,18,33,15,33,3],
-	 [27,20,31,18,32,14,24,2],[25,21,21,21,17,21,5,19],[28,22,30,24,32,22,42,15]],
-	[[23,22,24,26,28,25,41,23],[22,22,26,25,30,21,35,8],[25,22,28,24,32,21,41,10],
-	 [27,22,30,25,34,24,46,28],[27,23,28,27,32,29,41,38],[25,22,26,26,28,29,38,37]],
+	 [27,20,31,18,32,14,24,2],[25,21,21,21,17,21,5,19],[28,22,30,24,31,22,34,12]],
+	[[23,22,24,26,28,25,41,23],[22,22,26,25,31,21,32,7],[25,22,28,24,32,21,41,10],
+	 [27,22,30,25,33,24,46,28],[27,23,28,27,32,29,41,38],[25,22,26,26,28,29,38,37]],
 ]
 const LEAN := [[0,1,0,-1,-2,0],[0,1,0,-1,-2,0],[0,-1,0,2,2,0]]
 
@@ -54,20 +57,24 @@ static func draw(out:Image,layers:Dictionary,dy:int,w:int):
 	var cloth:=sample(layers.arms_front,0.6)
 	var steel:=sample(layers.weapon,0.9)
 	var dark:=Color("#242127")
-	var light:=steel.lerp(Color("#fffcea"),0.62)
+	var blade:=Blade.new(layers.weapon.get_region(Rect2i(0,96,48,48)),true)
 	for row in 3:
+		var previous_tip:=Vector2.ZERO
 		for i in 6:
 			var k:Array=KEYS[row][i]
 			var base:=Vector2((18+i)*48,row*48+dy)
 			var shoulder:=base+Vector2(k[0]+(0 if row==2 else w/2),k[1])
 			var elbow:=base+Vector2(k[2],k[3])
 			var fist:=base+Vector2(k[4],k[5])
-			var tip:=base+Vector2(k[6],k[7])
-			var axis:=fist.direction_to(tip)
-			var edge:=axis.orthogonal()
-			var guard:=fist+axis*3
+			var axis:=fist.direction_to(base+Vector2(k[6],k[7]))
+			var reach:=blade.length
+			if axis.x>0.0:reach=minf(reach,(46-k[4])/axis.x)
+			if axis.y<0.0:reach=minf(reach,(k[5]+dy-2)/-axis.y)
+			if axis.y>0.0:reach=minf(reach,(46-k[5]-dy)/axis.y)
+			if row==1 and i==5:reach=8.5
+			var tip:=fist+axis*reach
 			var cell:=Rect2i((18+i)*48,row*48,48,48)
-			var behind:=row==1 and i in [3,4]
+			var behind:=row==1 and i in [3,4,5]
 			var surface:=out.get_region(cell) if behind else null
 			for width in [5,3]:
 				var shade:=dark if width==5 else cloth
@@ -84,8 +91,7 @@ static func draw(out:Image,layers:Dictionary,dy:int,w:int):
 					if key!=".":out.set_pixelv(Vector2i(shoulder)+Vector2i(x-2,y-2),tones[key])
 			var phase:=i-(3 if row==1 else 2)
 			if phase in [0,1]:
-				var prev:Array=KEYS[row][i-1]
-				var tail:=base+Vector2(prev[6],prev[7])
+				var tail:=base+previous_tip
 				var control:Vector2=base+[
 					[Vector2(45,9),Vector2(46,40)],
 					[Vector2(28,1),Vector2(7,3)],
@@ -101,11 +107,8 @@ static func draw(out:Image,layers:Dictionary,dy:int,w:int):
 					line(ribbon,path,path.lerp(fist-Vector2(cell.position),t*0.42),Color(tint,0.42*fade))
 					line(ribbon,path,path,Color(tint,0.88*fade))
 				out.blend_rect(ribbon,Rect2i(0,0,48,48),cell.position)
-			line(out,guard,tip-axis,dark,3)
-			line(out,guard,tip,light)
-			line(out,guard-edge,tip-axis-edge,steel)
-			line(out,guard-edge*2,guard+edge*2,Color("#ad8654"),2)
-			line(out,fist-axis*2,fist+axis*2,dark,2)
+			previous_tip=tip-base
+			blade.draw(out,fist,tip)
 			line(out,fist,fist,skin.darkened(0.22),3)
 			line(out,fist-Vector2.ONE,fist+Vector2.UP,skin.lightened(0.18))
 			line(out,fist+Vector2.LEFT,fist,skin)

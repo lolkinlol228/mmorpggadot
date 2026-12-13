@@ -83,6 +83,7 @@ static func bake(equip: Dictionary,look: Dictionary)->Texture2D:
  var fingers=image(sex+"-fingers") if armed else null
  var trail=image(sex+"-trail") if armed else null
  var body_grade=rarity(equip.get("body"));var foot_grade=rarity(equip.get("feet"))
+ var idle_blade:Image
  var weapon_grade=rarity(equip.get("weapon"))
  var boot_keys=["563d2d","7b573b","a37b53","3e322c","594633","796248"]
  var boot_values=layout.boots[foot_grade].near+layout.boots[foot_grade].far
@@ -128,6 +129,7 @@ static func bake(equip: Dictionary,look: Dictionary)->Texture2D:
       if weapon in ["abyss_blade","acid_blade","shadow_fang"] and c.b>c.r*0.85:
        blade.set_pixel(x,y,c.lerp(Color("9d86c7" if weapon in ["abyss_blade","shadow_fang"] else "94b86d"),0.4))
     if family=="":stamp(cell,trail.get_region(rect),Vector2i(0,dy))
+    if family=="" and row==0 and col==0:idle_blade=blade
     stamp(cell,blade,Vector2i(0,dy))
     var hand=fingers.get_region(rect)
     for y in 80:
@@ -147,7 +149,7 @@ static func bake(equip: Dictionary,look: Dictionary)->Texture2D:
  var texture: Texture2D
  if weapon in ["sword","abyss_blade","acid_blade"]:
   var cut=preload("res://scripts/sword_motion.gd").new()
-  texture=cut.build(load("res://scripts/native_human_baker.gd"),out,Pose.bob_grips(motion),look,equip,outfit,weapon)
+  texture=cut.build(load("res://scripts/native_human_baker.gd"),out,Pose.bob_grips(motion),look,equip,outfit,weapon,idle_blade)
  else:
   texture=Pose.bind_layout(ImageTexture.create_from_image(out),Pose.bob_grips(motion))
  cache[key]=texture

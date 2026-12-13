@@ -26,15 +26,17 @@ const FOLD := [10,3,[
 	"...sSCco",
 	"....ooo",
 ]]
-const HIGH := [11,1,[
-	".ssss.....ofo",
-	"sHHMAs...oLffo",
-	"sMAAAs...oFfo",
-	".sAASss.sCCo",
-	"..sSSCsCMACo",
-	"...sCCACcco",
-	"....oSSco",
-	".....ooo",
+const LOAD := [10,1,[
+	".........ooo",
+	"........oLffo",
+	"........oFfo",
+	".ssss...sCCo",
+	"sHHMMs..sMAo",
+	"sMAAAs.sCAco",
+	".sAASssCMco",
+	"..sSCCAMco",
+	"...osScco",
+	"....oooo",
 ]]
 const LEAD := [11,1,[
 	"..........ofo",
@@ -55,19 +57,18 @@ const REACH := [12,4,[
 	"...osScccsooo",
 	"......ooo",
 ]]
-const END := [9,9,[
-	".sss",
-	"sHHMs",
+const FINISH := [9,9,[
+	".ssss",
+	"sHHMMs",
 	"sMAAAs",
 	"sAAASs",
-	".sASSs",
-	".sSCCs",
-	"..sCAMso",
-	"..oCCAMCo",
-	"...osCCoLfo",
-	".....oocffo",
+	".sSSCs",
+	"..sCAMs",
+	"..sCCMAs",
+	"...osCCCso",
+	".....osCLfo",
+	".......oFfo",
 	"........oFo",
-	".........o",
 ]]
 const DROP := [7,10,[
 	".sss",

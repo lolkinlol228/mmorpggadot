@@ -14,9 +14,10 @@ const PALETTE := {
 	"r":"986d55","b":"bd9071","l":"d7aa85","y":"a98a58","z":"593d28",
 }
 const BOOTS := ["563d2d","7b573b","a37b53","3e322c","594633","796248"]
-const METALS := ["35383d","59666c","8b969b","b2b9b8","d0d3c9","eeeee0"]
-const TIMING := [12,25,42,18,17,19,32,29,27,19]
-const BACK_TIMING := [12,19,18,31,18,17,19,29,24,18,17,18]
+const Blade = preload("res://scripts/sword_sprite.gd")
+var blade:Blade
+const TIMING := [12,18,18,47,17,17,48,25,21,17]
+const BACK_TIMING := [12,17,17,17,17,32,17,35,19,19,18,20]
 const ANGLES := [Keys.FRONT, Keys.BACK, Keys.SIDE]
 const LEGS := [Keys.FACE_ON, Keys.REAR, Keys.PROFILE]
 const FRONT := ["...oFfo...",".sHHHHHMs.","sHMMAAAMAs","sMAAAAAMAs","sAAAASAASs","sAASSSASSs",".sSSSSSSs.",".sCCCCCcs."]
@@ -83,9 +84,6 @@ func _colors(baker, look, equip, layout, outfit, weapon):
 	var accent: Color = baker.ACCENTS[grade] if grade else Color("#9cced6")
 	if weapon != "sword":
 		accent = Color("#b398de" if weapon == "abyss_blade" else "#98ca76")
-	for i in 6:
-		var steel := Color(METALS[i])
-		ink[i] = steel.lerp(accent,0.36 if weapon != "sword" else (0.2 if grade else 0.0))
 	trail = accent.lerp(Color("#d0ecea"),0.35)
 
 
@@ -159,31 +157,6 @@ func _body(row:int,k:Array):
 		_pixels(belt.x-6,belt.y+1,HEM)
 
 
-# Every pixel is measured against one line through the grip. Independent
-# rounding of the bevel, tip and guard used to offset them on diagonals.
-func _steel(grip:Vector2,tip:Vector2):
-	var axis:=grip.direction_to(tip)
-	var side:=axis.orthogonal()
-	if side.y>0 or (side.y==0 and side.x>0):side=-side
-	var length:=tip.distance_to(grip)
-	var low:=Vector2i(grip.min(tip))-Vector2i(7,7)
-	var high:=Vector2i(grip.max(tip))+Vector2i(7,7)
-	for y in range(maxi(0,low.y),mini(80,high.y)):
-		for x in range(maxi(0,low.x),mini(80,high.x)):
-			var offset:=Vector2(x,y)-grip
-			var along:=offset.dot(axis)
-			var across:=offset.dot(side)
-			var dist:=absf(across)
-			var left:=length-along
-			if absf(along-4.0)<=1.15 and dist<=3.6:
-				tile.set_pixel(x,y,ink["y"] if along>3.7 and dist<3.2 else ink["t"])
-			elif along>=4.0 and left>=-0.01 and dist<=minf(1.66,0.38+left*0.48):
-				var shade:=5 if across>0.48 or left<1.25 else (1 if across< -0.65 else 3)
-				tile.set_pixel(x,y,ink[shade])
-			elif along>=-4.25 and along<4.0 and dist<=1.2:
-				tile.set_pixel(x,y,ink["y"] if along< -3.1 else (ink["B"] if dist<0.65 else ink["t"]))
-
-
 # Outer edge and inner contour have independent control points. They meet at
 # the trailing tip. The broad end terminates on the moving blade.
 func _sweep(tail:Vector2, a:Vector2, b:Vector2, tip:Vector2, grip:Vector2, inset:Vector2):
@@ -209,9 +182,9 @@ func _streak(row:int, key:int, tip:Vector2, grip:Vector2):
 	var index:=key-(4 if row==1 else 3)
 	if index<0 or index>1:return
 	var curves = [
-		[[59,7,67,11,72,21, -8,0],[72,31,74,47,57,61, -3,-10]],
-		[[62,8,56,4,43,3, 1,7],[44,5,30,4,15,15, 8,2]],
-		[[47,8,52,7,57,8, -2,6],[60,11,70,16,76,30, -8,1]],
+		[[57,10,66,13,72,20, -8,0],[72,30,74,47,59,61, -3,-10]],
+		[[58,8,52,5,43,5, 1,7],[35,9,23,9,15,17, 8,2]],
+		[[44,11,50,10,55,11, -2,6],[60,13,70,17,75,29, -8,1]],
 	]
 	# Прозрачность следа не должна стирать силуэт под ним.
 	var actor:=tile
@@ -224,7 +197,7 @@ func _streak(row:int, key:int, tip:Vector2, grip:Vector2):
 
 func _sword_arm(row:int,n:int,grip:Vector2,tip:Vector2,pose:Array):
 	_streak(row,n,tip,grip)
-	_steel(grip,tip)
+	blade.draw(tile,grip,tip)
 	_pixels(grip.x-pose[0],grip.y-pose[1],pose[2])
 
 
@@ -232,7 +205,12 @@ func _frame(row:int, n:int, head:Array, k:Array):
 	tile = Image.create(80,80,false,Image.FORMAT_RGBA8)
 	var offset := Vector2i(k[2]-32,k[3]-23-int(elf))
 	var grip := Vector2(k[5],k[6])
-	var tip := Vector2(k[7],k[8])
+	# Keys choose the direction. Shorten only while turning into the depth
+	# of the frame, never as a side effect of moving the wrist.
+	var reach:=blade.length
+	if row==1 and n in [6,7]:reach=[16.0,12.0][n-6]
+	if row==0 and n in [4,7]:reach=17.5
+	var tip:=grip+grip.direction_to(Vector2(k[7],k[8]))*reach
 	var other := Vector2(k[9],k[10])
 	var free:Array=Keys.FREE[row][clampi(n,0,7)] if n>=0 else [35,33,32,36]
 	var back:=Vector2(free[0],free[1]-int(elf))
@@ -248,7 +226,9 @@ func _frame(row:int, n:int, head:Array, k:Array):
 	tile.blend_rect(head[0],Rect2i(0,0,64,64),offset)
 
 
-func build(baker, source:Image, layout:Dictionary, look:Dictionary, equip:Dictionary, outfit:String, weapon:String) -> Texture2D:
+func build(baker, source:Image, layout:Dictionary, look:Dictionary, equip:Dictionary, outfit:String, weapon:String, idle_blade:Image) -> Texture2D:
+	# Keep the exact rarity and relic colours from the dressed idle weapon.
+	blade=Blade.new(idle_blade)
 	_colors(baker,look,equip,layout,outfit,weapon)
 	var out := Image.create(4000,240,false,Image.FORMAT_RGBA8)
 	out.blit_rect(source,Rect2i(Vector2i.ZERO,source.get_size()),Vector2i.ZERO)
@@ -271,7 +251,7 @@ func build(baker, source:Image, layout:Dictionary, look:Dictionary, equip:Dictio
 		var poses: Array = ANGLES[row].duplicate()
 		if rear:
 			poses.insert(1,[41,41,41,32,Keys.Arm.BEND,53,32,72,20,34,39,1])
-			poses.append([40,40,40,31,Keys.Arm.DRAW,51,33,65,22,33,40,0])
+			poses.append([40,40,40,31,Keys.Arm.DRAW,49,33,61,18,33,40,0])
 		for i in poses.size():
 			var k: Array = poses[i]
 			var col: int = cols[i+1]

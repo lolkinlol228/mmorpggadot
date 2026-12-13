@@ -229,6 +229,9 @@ func _frame_col() -> int:
 		return WorkAnim.frame(self)
 	if swing_t > 0.0:
 		var progress := 1.0 - swing_t / swing_len
+		if style=="slash" and sheet!=null and sheet.has_meta("compact_slash"):
+			var times:=CharBaker.CompactSlash.BACK_TIMING if _swing_row==1 else CharBaker.CompactSlash.TIMING
+			return 18+NativePose.key_at(times,progress)
 		return NativePose.attack_column(sheet, style, _swing_row, progress, str(look.get("race","human"))) if NativePose.authored(sheet) else STYLES[style][0] + mini(5, int(progress * 6.0))
 	if parry_t > 0.0:
 		return 40 + (NativePose.key_at([120,120], 1.0-parry_t/Rules.PARRY.window) if NativePose.authored(sheet) else 0)

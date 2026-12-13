@@ -17,7 +17,8 @@ func run():
   if child.get_script() and "debug_autotest" in child.get_script().resource_path:child.queue_free()
  await process_frame
  var compact=OS.get_cmdline_user_args().has("--compact")
- var cuts_only=compact or OS.get_cmdline_user_args().has("--cuts-only")
+ var series=OS.get_cmdline_user_args().has("--series")
+ var cuts_only=series or compact or OS.get_cmdline_user_args().has("--cuts-only")
  if not cuts_only:
   game.ui.hud.show_combo("ДКД")
   await process_frame;await RenderingServer.frame_post_draw
@@ -41,6 +42,7 @@ func run():
  for i in (20 if compact else 16):
   var race="human" if i<8 else "elf"
   if compact:race=small[int(i/4)]
+  if series:race=["human","elf","human","orc"][int(i/4)]
   var actor=View.new();actor.is_me=true;actor.z_index=201
   actor.position=center+Vector2(-120+(i%4)*80,-91+int(i/4)*71);actor.target=actor.position
   if compact:
@@ -48,20 +50,22 @@ func run():
    actor.target=actor.position
   actor.look={"race":race,"sex":"m","hair":"short" if i<8 else "straight","hair_color":"brown","skin":"light"}
   actor.equip={"body":items.make("armor",0,"review",false),"weapon":items.make("sword",0,"review",false)}
+  if series:actor.equip.weapon=items.make(["sword","abyss_blade","acid_blade","sword"][int(i/4)], [0,5,3,0][int(i/4)],"review",false)
   game.entities.add_child(actor);actor.set_process(false);actor.overlay.hide()
   actor.move_dir=directions[i%4];actor.facing=actor.move_dir
-  if not compact and int(i/4)%2==0:
+  if not series and not compact and int(i/4)%2==0:
    var sheet=ImageTexture.create_from_image(Image.load_from_file(OUT+race+"-baseline.png"))
    actor.sheet=pose.bind_layout(sheet,JSON.parse_string(FileAccess.get_file_as_string(OUT+race+"-baseline.json")))
   actors.append(actor)
  for mode in ["normal","slow","run"]:
   if mode=="run" and cuts_only:break
-  var folder=OUT+("compact-" if compact else "")+mode+"-frames/"
+  if series and mode!="normal":break
+  var folder=OUT+("series-" if series else ("compact-" if compact else ""))+mode+"-frames/"
   DirAccess.make_dir_recursive_absolute(folder)
   var seen={}
   var dt=1.0/180 if mode=="slow" else 1.0/60
   var is_run=mode=="run"
-  for tick in (58 if is_run else 72):
+  for tick in (90 if series else (58 if is_run else 72)):
    for i in actors.size():
     var a=actors[i]
     if is_run:
@@ -74,8 +78,12 @@ func run():
      assert(a._dir_index()==2 and sign(a.move_dir.x)==sign(lanes[i%8].x))
      assert(a._frame_col() in range(10,18))
     else:
-     if tick==10:a.swing(directions[i%4])
-     if tick>=55:assert(a._frame_col()<2)
+     if series:
+      if tick%30==6:a.swing(directions[i%4])
+      if tick%30>=22:assert(a._frame_col()<2)
+     else:
+      if tick==10:a.swing(directions[i%4])
+      if tick>=55:assert(a._frame_col()<2)
     if is_run or a.swing_t>0:seen.get_or_add(i,{})[a._frame_col()]=true
     a.queue_redraw()
    await process_frame;await RenderingServer.frame_post_draw
