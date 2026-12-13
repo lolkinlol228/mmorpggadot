@@ -136,21 +136,6 @@ func _stroke(a:Vector2, b:Vector2, key, width:=1):
 			tile.fill_rect(Rect2i(pixel-Vector2i(pad,pad),Vector2i(width,width)),ink[key])
 
 
-func _rear_idle_arm(g: Vector2):
-	var s:=Vector2(35,33-int(elf))
-	var e:=Vector2(32,36)
-	_stroke(s,e,"s",5)
-	_stroke(e,g,"s",5)
-	_stroke(s,e,"S",3)
-	_stroke(e,g,"c",3)
-	_stroke(e+Vector2.UP,g+Vector2.UP,"c")
-	var cuff:=g.lerp(e,0.54)
-	var normal:=e.direction_to(g).orthogonal()
-	_stroke(cuff-normal,cuff+normal,"S")
-	_pixels(s.x-2,s.y-2,[".sss.","sAASs","sASSs","sSSss",".ccs."])
-	_pixels(g.x-2,g.y-1,[".ooo.","orllo",".rbo."])
-
-
 func _body(row:int,k:Array):
 	var belt := Vector2i(k[0],k[1])
 	var neck := Vector2i(k[2],k[3]-int(elf))
@@ -248,13 +233,10 @@ func _frame(row:int, n:int, head:Array, k:Array):
 	if hidden:
 		_sword_arm(row,n,grip,tip,k[4])
 	var origin:=Vector2i(k[10][0],k[10][1])
-	if row==0:
+	if row!=2:
 		_body(row,k)
-	if n<0:
-		_rear_idle_arm(origin)
-	else:
-		_pixels(origin.x,origin.y-int(elf),k[9],ink if row==1 else sleeve)
-	if row!=0:
+	_pixels(origin.x,origin.y-int(elf),k[9],ink if row==1 else sleeve)
+	if row==2:
 		_body(row,k)
 	if not hidden:
 		_sword_arm(row,n,grip,tip,k[4])
@@ -279,14 +261,10 @@ func build(baker, source:Image, layout:Dictionary, look:Dictionary, equip:Dictio
 		if row==1:
 			for col in [0,1,cols.front(),cols.back()]:
 				var dy:=int(col==1)
-				var ready:=[40,40+dy,40,31+dy,Keys.Arm.REST,52,34+dy,68,18+dy,null,[33,40+dy],0]
-				_frame(row,-1,head,ready)
+				_frame(row,-1,head,Keys.ready(dy))
 				out.blit_rect(tile,Rect2i(0,0,80,80),Vector2i(col*80,row*80))
 				motion.grips["%s:%d:%d"%[sex,row,col]]=[52,34+dy]
-		var poses: Array = ANGLES[row].duplicate()
-		if rear:
-			poses.insert(1,[41,41,41,32,Keys.Arm.BEND,53,32,72,20,Keys.Balance.BACK_BEND,[30,32],1])
-			poses.append([40,40,40,31,Keys.Arm.DRAW,49,33,61,18,Keys.Balance.BACK_LOW,[30,31],0])
+		var poses: Array = Keys.rear_poses(elf) if row==1 else ANGLES[row]
 		for i in poses.size():
 			var k: Array = poses[i]
 			var col: int = cols[i+1]

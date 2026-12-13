@@ -90,8 +90,7 @@ const RESTORE := [
 	"..ofo",
 ]
 
-# Со спины локоть остаётся виден, когда ладонь уходит за корпус.
-# Тёмный рукав (c), полоса манжеты (SSS) и кулак как в _rear_idle_arm.
+# Спина на малом листе 48 px.
 const BACK_LOW := [
 	"....ssss",
 	"...sAASs",
@@ -105,18 +104,6 @@ const BACK_LOW := [
 	".orllos",
 	"..rbos",
 	"..sss",
-]
-const BACK_BEND := [
-	".....ssss",
-	"....sAASs",
-	"...ssASSs",
-	"..sSsSSss",
-	".sccccss",
-	"scccSsoo",
-	"scccSorll",
-	".sccSSrbo",
-	"..ssccso",
-	"...sss",
 ]
 const BACK_LIFT := [
 	"......ssss",
@@ -156,20 +143,6 @@ const BACK_TRAIL := [
 	"sorlloss",
 	".srbos",
 	".sssss",
-]
-const BACK_SINK := [
-	".......ssss",
-	"......sAASs",
-	".....ssASSs",
-	"....sSsSSss",
-	"...sccccss",
-	"..sccccss",
-	"..sccccs",
-	".sSSScs",
-	".soooss",
-	".orllos",
-	".srbos",
-	"..ssss",
 ]
 
 # Профиль. Дальняя кисть показывается под локтем, затем за поясом.
@@ -260,4 +233,165 @@ const SIDE_IN := [
 	"olbos",
 	"orbo",
 	".oo",
+]
+
+# Спина на листе 80 px. Отдельные позы от наплечника до кисти.
+# Кромка наплечника перекрывает край спины. Локоть выходит за силуэт,
+# оставляя место для кисти при повороте корпуса.
+
+const REAR_REST := [
+	"...ssss",
+	"..sMMASs",
+	".sMAAASs",
+	".sASSss",
+	"sCCcss",
+	"sCcccs",
+	"sCcccs",
+	"sSSScs",
+	".sooos",
+	".orllo",
+	".srbos",
+	".sssss",
+]
+
+const REAR_START := [
+	"....sss",
+	"...sMMAss",
+	"..sMAAASs",
+	".sAASss",
+	"sCCcss",
+	"sCcccs",
+	"sCcccs",
+	"sSSScs",
+	".sooos",
+	".orllo",
+	".srbos",
+	".sssss",
+]
+
+const REAR_GATHER := [
+	".....sss",
+	"....sMMAs",
+	"...sMAAASs",
+	"..sAASsss",
+	".sCCcss",
+	"sCcccss",
+	"sCcSSso",
+	"sccSooo",
+	".sorllo",
+	"..srbos",
+	"..ssss",
+]
+
+const REAR_RAISE := [
+	".....ssss",
+	"....sMMAAs",
+	"...sMAAASs",
+	"..sAASsss",
+	".sCCcss",
+	"sCcccss",
+	"sCcSSooo",
+	"sccSorllo",
+	".sscsrbo",
+	"...ssss",
+]
+
+const REAR_LOAD := [
+	".....ssss",
+	"....sMMAAs",
+	"...sMAAASs",
+	"..sAASsss",
+	".sCCcss",
+	".sCccsooo",
+	"sCccSSorllo",
+	"sccSSsrbo",
+	".ssccsss",
+	"...sss",
+]
+
+const REAR_PEAK := [
+	"......sss",
+	".....sMMAs",
+	"....sMAAASs",
+	"..ssAASss",
+	".sCCcsss",
+	"sCccssooo",
+	"sCccSSorllo",
+	".scSSsrbo",
+	"..sccsss",
+	"...sss",
+]
+
+const REAR_TURN := [
+	"......sss",
+	".....sMMAs",
+	"....sMAAASs",
+	"...sAASss",
+	".ssCCcss",
+	"sCcccss",
+	"sCcccs",
+	"sSSScs",
+	".sooos",
+	".orllo",
+	".srbos",
+	"..sss",
+]
+
+const REAR_TRAIL := [
+	".........sss",
+	"........sMMAs",
+	".......sMAASs",
+	"......ssAASs",
+	".....sCCcsss",
+	"...ssCccccs",
+	".ssCCccccs",
+	".sSSSccss",
+	".orllo",
+	".srbos",
+	".sssss",
+]
+
+const REAR_SINK := [
+	".......sss",
+	"......sMMAs",
+	".....sMAASs",
+	"....ssAASss",
+	"...sCCCcss",
+	"..sCccccs",
+	".sCCcccss",
+	"sSSSccss",
+	".sooos",
+	".orllo",
+	".srbos",
+	"..sss",
+]
+
+const REAR_SETTLE := [
+	"......sss",
+	".....sMMAs",
+	"....sMAAASs",
+	"...sAASss",
+	"..sCCcss",
+	".sCcccs",
+	".sCcccs",
+	"sSSScs",
+	".sooos",
+	".orllo",
+	".srbos",
+	".sssss",
+]
+
+const REAR_RETURN := [
+	".....sss",
+	"....sMMAs",
+	"...sMAAASs",
+	"..sAASss",
+	".sCCcss",
+	"sCcccs",
+	"sCcccs",
+	"sSSScs",
+	".sooos",
+	".orllo",
+	".srbos",
+	".sssss",
 ]

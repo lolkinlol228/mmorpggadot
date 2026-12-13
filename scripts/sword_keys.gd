@@ -24,15 +24,26 @@ const FRONT := [
 	[40,41,39,32,Arm.RETURN,44,41,49,58,Balance.RESTORE,[29,32],0],
 ]
 const BACK := [
-	[40,41,41,31,Arm.DRAW,52,33,71,21,Balance.BACK_LOW,[30,31],0],
-	[41,41,42,32,Arm.RAISE,53,30,72,17,Balance.BACK_BEND,[31,32],1],
-	[41,40,42,31,Arm.RAISE,53,28,69,12,Balance.BACK_LIFT,[30,31],1],
-	[40,40,40,30,Arm.PEAK,51,26,58,6,Balance.BACK_LIFT,[28,30],2],
-	[39,40,39,29,Arm.ARC,46,24,34,8,Balance.BACK_TURN,[27,29],3],
-	[39,41,38,30,Arm.FAR,31,32,12,26,Balance.BACK_TRAIL,[24,31],3],
-	[39,41,38,31,Arm.FAR,37,34,21,33,Balance.BACK_SINK,[26,31],2],
-	[40,41,39,31,Arm.EASE,43,33,42,21,Balance.BACK_LOW,[29,31],0],
+	[40,41,41,31,Arm.DRAW,52,33,71,21,Balance.REAR_START,[30,31],0],
+	[41,41,42,32,Arm.RAISE,53,30,72,17,Balance.REAR_RAISE,[30,32],1],
+	[41,40,42,31,Arm.RAISE,53,28,69,12,Balance.REAR_LOAD,[29,31],1],
+	[40,40,40,30,Arm.PEAK,51,26,58,6,Balance.REAR_PEAK,[27,30],2],
+	[39,40,39,29,Arm.ARC,46,24,34,8,Balance.REAR_TURN,[26,29],3],
+	[39,41,38,30,Arm.FAR,31,32,12,26,Balance.REAR_TRAIL,[24,31],3],
+	[39,41,38,31,Arm.FAR,37,34,21,33,Balance.REAR_SINK,[25,31],2],
+	[40,41,39,31,Arm.EASE,43,33,42,21,Balance.REAR_SETTLE,[27,31],0],
 ]
+# Оба перехода к стойке используют ту же систему поз, что и удар.
+static func ready(dy:int=0)->Array:
+	return [40,40+dy,40,31+dy,Arm.REST,52,34+dy,68,18+dy,Balance.REAR_REST,[30,31+dy],0]
+
+static func rear_poses(elf:bool)->Array:
+	var poses:=BACK.duplicate()
+	if not elf:
+		poses.insert(1,[41,41,41,32,Arm.BEND,53,32,72,20,Balance.REAR_GATHER,[30,32],1])
+		poses.append([40,40,40,31,Arm.DRAW,49,33,61,18,Balance.REAR_RETURN,[29,31],0])
+	return poses
+
 # Носок заднего ботинка и передняя подошва остаются на земле.
 const PROFILE := [
 	["......quvvopPPo","......quvvvpPPPo","......quvvvoPPPo","......quvvvopPPPo","......quvvvqopPPPo","......qddddq.oTTTo","......qdEDdq.TKBTo","......qdEDdq.TKBTo","......qdDDdq.TKBTo","......qdDdq..TBTo","......qdDDddqoTBBTTo","......qqqqqqqooooooo"],

@@ -108,10 +108,10 @@ func check_sleeves(atlas:Image,sex:String,race:String):
 	# dark outline and three-pixel cuff still match the idle sleeve.
 	var rear_col:=43 if race=="human" else 47
 	var lift:=int(race=="elf")
-	var idle_hand:=atlas.get_region(Rect2i(31,80+40,5,3))
+	var idle_hand:=atlas.get_region(Rect2i(31,80+40-lift,5,3))
 	var hand:=atlas.get_region(Rect2i(rear_col*80+25,80+39-lift,5,3))
 	assert(hand.get_data()==idle_hand.get_data(),"Rear hand changed at contact")
-	var band:=atlas.get_region(Rect2i(31,80+38,3,1))
+	var band:=atlas.get_region(Rect2i(31,80+38-lift,3,1))
 	var cuff:=atlas.get_region(Rect2i(rear_col*80+26,80+38-lift,3,1))
 	assert(cuff.get_data()==band.get_data(),"Rear cuff disappeared")
 	if race=="human":
@@ -126,6 +126,41 @@ func check_sleeves(atlas:Image,sex:String,race:String):
 				if col>=0 and atlas.get_pixelv(origin+Vector2i(col,line))==ridge:
 					visible+=1
 			assert(visible>0,"Missing shoulder highlight in profile %d"%i)
+
+# Count the sleeve pixels which actually survived compositing. Checking the
+# pose alone misses a fist that has been painted over by the chest.
+func check_rear_volume(atlas:Image,frames:Array,gear:Dictionary,sex:String,race:String):
+	var motion=preload("res://scripts/sword_motion.gd").new()
+	var look=Baker.sanitize_look({"race":race,"sex":sex})
+	var baker=Baker.NativeElf if race=="elf" else Baker.NativeHuman
+	motion._colors(baker,look,gear,baker.layout,"armor",gear.weapon.base)
+	# Match the atlas format, including quantization of the rarity tint.
+	var swatch=Image.create(1,1,false,Image.FORMAT_RGBA8)
+	var palette:={}
+	for symbol in motion.ink:
+		swatch.set_pixel(0,0,motion.ink[symbol])
+		palette[symbol]=swatch.get_pixel(0,0)
+	var keys=motion.Keys.rear_poses(motion.elf)
+	keys.push_front(motion.Keys.ready())
+	keys.append(motion.Keys.ready())
+	var rest:=0
+	for i in frames.size():
+		var k=keys[i]
+		var corner=Vector2i(frames[i]*80+k[10][0],80+k[10][1]-int(motion.elf))
+		var area:=0
+		var skin:=0
+		for y in k[9].size():
+			var line:String=k[9][y]
+			for x in line.length():
+				var symbol:=line[x]
+				if symbol==".":continue
+				var pixel=atlas.get_pixelv(corner+Vector2i(x,y))
+				if pixel!=palette[symbol]:continue
+				area+=1
+				if symbol in "rbl":skin+=1
+		if i==0:rest=area
+		assert(skin==5,"Hidden rear hand at %s:%d"%[race,frames[i]])
+		assert(abs(area-rest)<=rest*0.1,"Rear sleeve changed volume at %s:%d"%[race,frames[i]])
 
 func run():
 	assert(OS.get_cmdline_user_args().has("--autotest"))
@@ -147,7 +182,9 @@ func run():
 						assert(clip.embedded_sweep and clip.frame_ms.reduce(func(a,b):return a+b)==240)
 						var frames=clip.columns
 						if row==2:check_profile(atlas,frames,sheet.get_meta("native_layout"),"male" if sex=="m" else "female")
-						if row==1:check_support(atlas,frames)
+						if row==1:
+							check_support(atlas,frames)
+							check_rear_volume(atlas,frames,gear,sex,race)
 						else:check_toes(atlas,row,frames)
 						for i in range(1,frames.size()-1):
 							var col=frames[i]
@@ -166,5 +203,5 @@ func run():
 							var bounds=cell.get_used_rect()
 							assert(bounds.end.x<48 and bounds.end.y<48,"Compact sweep clipped at %s %d:%d"%[race,row,col])
 							previous=cell.get_data()
-	print("OK ",count," sword views, grip/clip bounds, ready pose, compact sheets")
+	print("OK ",count," sword views, grip/clip bounds, rear arm volume, ready pose, compact sheets")
 	quit()
