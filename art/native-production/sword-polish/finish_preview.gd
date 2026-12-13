@@ -111,7 +111,9 @@ func live(game):
  var enemy=host.host_enemies.spawn_at("slime",hero.pos+Vector2(34,0))
  host.enemies[enemy].hp=1000;host.enemies[enemy].max_hp=1000
  game.enemy_views[enemy].max_hp=1000;game.enemy_views[enemy].hp=1000
- var folder=OUT+"finish-live-frames/"
+ var retreat=OS.get_cmdline_user_args().has("--retreat")
+ var folder=OUT+("retreat-frames/" if retreat else "finish-live-frames/")
+ if retreat:game.client_input.aim_override=Vector2.RIGHT*50
  DirAccess.make_dir_recursive_absolute(folder)
  var tick=0
  for code in ["КДД","ККК","ДДЗ"]:
@@ -129,6 +131,18 @@ func live(game):
     hit+=1
     if hit<3:next+= {"К":24,"Д":30,"З":47}[code[hit]]
     else:assert(actor.finish_move==["КДД","ККК","ДДЗ"].find(code))
+   if retreat and hit==3:
+    # Отступить в момент третьего удара и вернуться между сериями.
+    var age=elapsed-next
+    if age in [0,18,23,41]:
+     var ev=InputEventKey.new()
+     ev.keycode=KEY_A if age<20 else KEY_D
+     ev.physical_keycode=ev.keycode
+     ev.pressed=age in [0,23]
+     Input.parse_input_event(ev)
+     Input.flush_buffered_events()
+    game.client_input._move_local(1.0/60)
+    host.host_players.sync_local()
    await process_frame;await RenderingServer.frame_post_draw
    var shot=root.get_texture().get_image()
    shot.resize(1280,720,Image.INTERPOLATE_NEAREST)

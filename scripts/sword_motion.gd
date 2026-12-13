@@ -59,6 +59,8 @@ var ink := {}
 var breastplate: Dictionary
 var sleeve: Dictionary
 var profile: Dictionary
+var footing:=[]
+var stepping:=false
 var tile: Image
 var elf: bool
 var plated: bool
@@ -170,7 +172,7 @@ func _body(row:int,k:Array):
 	var strap := ["oTBBGTTTo","oTBBBGTTo","oTBBGTTTo","oTBGTTTTo"][k[11]] as String
 	if row==1:strap="oTTTBTTTo"
 	_pixels(belt.x-4,belt.y-1,["oTTTTTTTo",strap,"opPPPpppo"])
-	_pixels(30,42,LEGS[row][k[11]])
+	if not stepping:_pixels(30,42,LEGS[row][k[11]] if footing.is_empty() else footing)
 	if robe:
 		_pixels(belt.x-6,belt.y+1,HEM)
 
@@ -246,7 +248,13 @@ func _frame(row:int, n:int, head:Array, k:Array):
 	tile.blend_rect(head[0],Rect2i(0,0,64,64),offset)
 
 
-func build(baker, source:Image, layout:Dictionary, look:Dictionary, equip:Dictionary, outfit:String, weapon:String, idle_blade:Image) -> Texture2D:
+func _moving(stride,row:int,col:int,n:int,head:Array,key:Array):
+	stepping=true
+	_frame(row,n,head,key)
+	stride.add_top(tile,row,col)
+	stepping=false
+
+func build(baker, source:Image, layout:Dictionary, look:Dictionary, equip:Dictionary, outfit:String, weapon:String, idle_blade:Image,stride) -> Texture2D:
 	# Keep the exact rarity and relic colours from the dressed idle weapon.
 	blade=Blade.new(idle_blade)
 	_colors(baker,look,equip,layout,outfit,weapon)
@@ -264,6 +272,7 @@ func build(baker, source:Image, layout:Dictionary, look:Dictionary, equip:Dictio
 		# Match both rear endpoints and the two breaths to the same hand,
 		# not the old near-horizontal elf idle or the separate human weapon.
 		if row==1:
+			for col in [0,cols.front(),cols.back()]:_moving(stride,row,col,-1,head,Keys.ready())
 			for col in [0,1,cols.front(),cols.back()]:
 				var dy:=int(col==1)
 				_frame(row,-1,head,Keys.ready(dy))
@@ -276,11 +285,15 @@ func build(baker, source:Image, layout:Dictionary, look:Dictionary, equip:Dictio
 			_frame(row,i-1 if rear and i>0 else i,head,k)
 			out.blit_rect(tile,Rect2i(0,0,80,80),Vector2i(col*80,row*80))
 			motion.grips["%s:%d:%d"%[sex,row,col]] = [k[5],k[6]]
+			_moving(stride,row,col,i-1 if rear and i>0 else i,head,k)
 		motion.attacks["slash:%d"%row] = {"columns":cols,"frame_ms":BACK_TIMING if rear else TIMING,"embedded_sweep":true}
 		for move in Finish.POSES.size():
 			for i in 6:
+				footing=Finish.footing(move,row,i)
 				_frame(row,-2,head,Finish.POSES[move][row][i])
+				footing=[]
 				extra.blit_rect(tile,Rect2i(0,0,80,80),Vector2i((move*6+i)*80,row*80))
+				_moving(stride,row,stride.EXTRA+move*6+i,-2,head,Finish.POSES[move][row][i])
 	var texture:=ImageTexture.create_from_image(out)
 	texture.set_meta("sword_finish",ImageTexture.create_from_image(extra))
 	return preload("res://scripts/native_pose.gd").bind_layout(texture,motion)

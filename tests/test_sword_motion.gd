@@ -172,8 +172,14 @@ func check_finish(sheet:Texture2D,gear:Dictionary,sex:String,race:String):
 		var cols=range(move*6,move*6+6)
 		check_rear_volume(atlas,cols,gear,sex,race,move)
 		for row in 3:
-			if row==1:check_support(atlas,cols)
-			else:check_toes(atlas,row,cols)
+			if move==Finish.RISE:
+				if row==1:check_support(atlas,cols)
+				else:check_toes(atlas,row,cols)
+			else:
+				# One fixed contact remains while the other boot steps.
+				var anchor=[Vector2i(43,53),Vector2i(43,52),Vector2i(41,53)][row]
+				for col in cols:
+					assert(atlas.get_pixelv(Vector2i(col*80,row*80)+anchor).a==1,"Support foot lifted %d %d"%[row,col])
 			for i in 6:
 				var key=Finish.POSES[move][row][i]
 				var arm=key[4]

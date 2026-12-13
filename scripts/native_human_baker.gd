@@ -87,6 +87,8 @@ static func bake(equip: Dictionary,look: Dictionary)->Texture2D:
  var weapon_grade=rarity(equip.get("weapon"))
  var boot_keys=["563d2d","7b573b","a37b53","3e322c","594633","796248"]
  var boot_values=layout.boots[foot_grade].near+layout.boots[foot_grade].far
+ var sword=weapon in ["sword","abyss_blade","acid_blade"]
+ var stride=preload("res://scripts/attack_stride.gd").new(80,35 if sword else 12) if armed else null
  var out=Image.create(SIZE.x,SIZE.y,false,Image.FORMAT_RGBA8)
  for row in 3:
   var appearance=head(look,equip,row)
@@ -138,6 +140,8 @@ static func bake(equip: Dictionary,look: Dictionary)->Texture2D:
       if c.a>0:hand.set_pixel(x,y,skin_color(c,look.skin))
     stamp(cell,hand,Vector2i(0,dy))
    stamp(cell,appearance[0],at)
+   if armed and ((col>=2 and col<18) or (sword and col in [0,18,23]) or (not sword and col>=24 and col<36)):
+    stride.native(cell,body,flags,row,col)
    out.blit_rect(cell,Rect2i(0,0,80,80),Vector2i(col*80,row*80))
  var motion=layout
  if weapon in ["hammer","bell_hammer","mountain_hammer"]:
@@ -149,8 +153,9 @@ static func bake(equip: Dictionary,look: Dictionary)->Texture2D:
  var texture: Texture2D
  if weapon in ["sword","abyss_blade","acid_blade"]:
   var cut=preload("res://scripts/sword_motion.gd").new()
-  texture=cut.build(load("res://scripts/native_human_baker.gd"),out,Pose.bob_grips(motion),look,equip,outfit,weapon,idle_blade)
+  texture=cut.build(load("res://scripts/native_human_baker.gd"),out,Pose.bob_grips(motion),look,equip,outfit,weapon,idle_blade,stride)
  else:
   texture=Pose.bind_layout(ImageTexture.create_from_image(out),Pose.bob_grips(motion))
+ if armed:stride.bind(texture)
  cache[key]=texture
  return texture

@@ -133,6 +133,7 @@ static func bake(equip: Dictionary, look: Dictionary = {}) -> Texture2D:
 	var out := Image.create(SHEET_SIZE.x, SHEET_SIZE.y, false, Image.FORMAT_RGBA8)
 	var rect := Rect2i(Vector2i.ZERO, SHEET_SIZE)
 	var sword: bool = equip.get("weapon") is Dictionary and equip.weapon.get("base","") in ["sword","abyss_blade","acid_blade"]
+	var lower:=Image.create(SHEET_SIZE.x,SHEET_SIZE.y,false,Image.FORMAT_RGBA8) if equip.get("weapon") is Dictionary else null
 	var layers := {}
 	for p in parts:
 		if p[1] == "":
@@ -153,13 +154,16 @@ static func bake(equip: Dictionary, look: Dictionary = {}) -> Texture2D:
 			# Сначала подогнать кирасу по ширине, затем наклонить над поясом.
 			src = CompactSlash.mask_layer(src,p[0],true)
 		if p[0] in LOWER:
+			if lower:lower.blend_rect(src,rect,Vector2i.ZERO)
 			out.blend_rect(src, rect, Vector2i.ZERO)
 			if dy < 0 and p[0] == "legs":                 # эльф: ноги длиннее — без щели под туникой
 				out.blend_rect(src, rect, Vector2i(0, dy))
+				if lower:lower.blend_rect(src,rect,Vector2i(0,dy))
 		else:
 			out.blend_rect(src, rect, Vector2i(0, dy))
 	_recolor_eyes(out, EYES[look.eyes])
 	var tex := ImageTexture.create_from_image(out)
+	if lower:preload("res://scripts/attack_stride.gd").new(48,18).compact(tex,out,lower)
 	if sword:tex.set_meta("compact_slash",true)
 	_cache[sig] = tex
 	return tex

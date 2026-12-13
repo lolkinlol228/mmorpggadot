@@ -49,6 +49,10 @@ func run():
      v.position=pos;v._last_pos=pos;v.target=pos;v.speed=186
     var seen={}
     for f in 42:
+     if f==22:
+      for v in [hero,remote]:
+       v.swing(Vector2(-x,0))
+       v.finish_swing("sword","КДД")
      game.client_input._move_local(1.0/60.0)
      hero._process(1.0/60.0)
      if f%3==2:game.c_state([[123456,game.my_pos,game.my_facing,game.client_input.sprinting]],[])
@@ -56,8 +60,11 @@ func run():
      for v in [hero,remote]:
       if v==remote and f<2:continue
       assert(v._dir_index()==2 and sign(v.move_dir.x)==x and sign(v.move_dir.y)==y,"Direction "+str(dir)+" got "+str(v.move_dir))
-      assert(v._frame_col() in range(10,18),"Incorrect gait "+str(v.speed))
-      seen.get_or_add(v,{})[v._frame_col()]=true
+      if v.swing_t>0:
+       assert(v._swing_row==2 and sign(v.swing_dir.x)==-x and v.finish_move==0)
+       assert(v._gait_col() in range(10,18))
+      else:assert(v._frame_col() in range(10,18),"Incorrect gait "+str(v.speed))
+      seen.get_or_add(v,{})[v._gait_col()]=true
     assert(seen[hero].size()==8 and seen[remote].size()==8)
     key(KEY_SHIFT,false)
     game.client_input._move_local(1.0/60.0)

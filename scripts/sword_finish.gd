@@ -117,3 +117,33 @@ const CRUSH=[
 	 K.SIDE[7]],
 ]
 const POSES=[LUNGE,RISING,CRUSH]
+
+# Шаг внутри силуэта. Один ботинок остаётся на земле, второй перекатывается
+# через носок. Сетка 20 px с началом (30, 42). Положение героя не меняется.
+const TRANSFER=[
+	[".....opPPopquvvq","....opPPpo.quvvq","....opPPo..quvvq","....opPPo..quvvq",
+	 "....opPPo..quvvq","....oTTTo..qdddq","....oTKBTo.qdEDq",".....TKBTo.qdDDq",
+	 ".....TKBTo.qdDdq",".....TBBTo.qdDDq","....oTBBTo.qdddq",".....oooo...qqq"],
+	[".....opPPppuvq",".....pPPpoquvvq","....opPPo..quvvq","....opPpo..quvvq",
+	 "....opppo..quvvq","....oTTTo..qdddq","....oKBTo..qdEDq","....oBBTo..qdDDq",
+	 "....oTBTo..qdDdq","....oTTTo..qdddq",".....ooo....qqq"],
+	["......quvvopPPo","......quvvvoPPPo","......quvvvqopPPo","......quvvvq.opPPo",
+	 "......quvvq...pPPPo",".....qddddq...oTTTo",".....qdEDdq...oTKBTo",".....qdEDdq...oTKBTo",
+	 ".....qdDDdq...oTBTo",".....qdDdq....oTBBTTo","......qdDdddqo.oooooo",".......qqqqqq"],
+]
+const PLANT=[
+	["....opPPopquvvq","...opPPpo.quvvvq","...opPPo...quvvq","...pPPPo...quvvq",
+	 "...opPPo...quvvq","...opppo...qdddq","...oTTTTo..qdEDq","...oTKBTo..qdEDq",
+	 "....TKBTo..qdEDq","....TKBTo..qdDDq","....TBBTo.qdDDdq","...oTBBTTo..qqqq","....ooooo"],
+	[".....opPPppuvq","....opPPpouuvvq","....pPPpo.quvvq","...opPppo..quvvq",
+	 "...opppo...quvvq","...oTTTo...qdddq","...oKBTo...qdEDq","...oBBTo...qdDDq",
+	 "...oTBTo...qdDdq","...oTTTo...qdddq","....ooo.....qqq"],
+	[".......quvvopPPo",".......quvvvoPPPo","......quvvvqopPPPo","......quvvq..opPPPo",
+	 ".....quvvq....opPPPo","....qdddvq.....oTTTTo","....qdEDdq.....oTKKBTo","....qdEDdq.....oTKBTo",
+	 ".....qDDdq.....oTBTo","......qDDdq....oTBTo",".......qDDddqo.oTBBTTTo",".........qqqq..oooooooo"],
+]
+static func footing(move:int,row:int,key:int)->Array:
+	if move==RISE:return []
+	if key==2:return TRANSFER[row]
+	if key in [3,4]:return PLANT[row]
+	return []

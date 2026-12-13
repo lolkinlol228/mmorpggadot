@@ -265,6 +265,10 @@ func _frame_col() -> int:
 		return 38 + (NativePose.key_at([90,110],1.0-hurt_t/0.22) if NativePose.authored(sheet) else int(t * 12.0) % 2)
 	if use_t > 0.0:
 		return 36 + (NativePose.key_at([180,180],1.0-use_t/0.35) if NativePose.authored(sheet) else int(t * 4.0) % 2)
+	return _gait_col()
+
+
+func _gait_col() -> int:
 	if NativePose.authored(sheet):
 		if moving or dash_t > 0.0:
 			return (10 if _running() or dash_t > 0.0 else 2) + mini(7,int(_native_phase*8.0))   # бег — только с Shift
@@ -330,7 +334,13 @@ func _draw() -> void:
 	if extra>=0:
 		body=sheet.get_meta("sword_finish")
 		col=extra
-	draw_texture_rect_region(body, NativePose.body_rect(body_cell), Rect2(col * body_cell, dir * body_cell, body_cell, body_cell))
+	var stride=sheet.get_meta("attack_stride") if swing_t>0.0 and moving and dash_t<=0.0 and sheet.has_meta("attack_stride") else null
+	# Экипировка может смениться до окончания сетевого взмаха.
+	var slot:int=stride.EXTRA+extra if stride and extra>=0 else col
+	if stride and stride.slots.has(slot):
+		stride.draw(self,slot,dir,flip,_gait_col(),_view_row,move_dir.x<0)
+	else:
+		draw_texture_rect_region(body, NativePose.body_rect(body_cell), Rect2(col * body_cell, dir * body_cell, body_cell, body_cell))
 	draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
 	if swing_t > 0.0:
 		if not NativePose.has_sweep(sheet, style, _swing_row):

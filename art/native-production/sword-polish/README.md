@@ -118,6 +118,16 @@ godot --path . --fixed-fps 60 --disable-vsync --script res://art/native-producti
 
 [Полные серии на карте](finish-live.gif) показывают «Выпад», «Шквал», «Приговор» на неподвижной цели. Условия записи заданы в finish_preview.gd, включая длительность нажатий. [Обычная скорость](finish-normal.gif) и [замедление втрое](finish-slow.gif) показывают только третий удар в том же порядке сверху вниз. В [галерее](finish-gallery.gif) строки идут в порядке меч, кинжал, топор, молот, лук, посох и жезл. Столбцы слева направо идут в порядке ККК, ККД, ККЗ, КДК, КДД, КДЗ, ДКК, ДКД, ДКЗ, ДДК, ДДД, ДДЗ.
 
+## Движение во время серии
+
+Шаг в завершающих позах выпада и тяжёлого удара занимает несколько пикселей внутри спрайта. Во всех трёх ракурсах опора одной ноги остаётся на земле. Восходящий взмах сохраняет прежнюю стойку. Направление и расстояние перемещения задаёт управление игрока. Анимация не пишет в координаты героя и не меняет дальность атак.
+
+При движении [AttackStride](../../../scripts/attack_stride.gd) собирает слои шага и атаки из той же экипировки. У ног продолжается фаза ходьбы или бега. Если игрок идёт спиной вперёд, последовательность опор обратная. При боковом уходе направление ног выбирается отдельно от направления атаки. Рывок сохраняет собственное отображение. Для разделения поз использованы принципы ритма шага и многослойной экипировки из [Pixelblog 55 Raymond Schlitter](https://www.slynyrd.com/blog?offset=1748870220792). У героя остаются восемь фаз на цикл и исходная длина шага.
+
+[Отход во время третьего удара](retreat.gif) записан через события клавиатуры на тестовой цели. Клавиша A нажимается одновременно с завершающим ударом, D возвращает героя к цели после него. В [обзоре](stride-normal.gif) и [замедлении](stride-slow.gif) направление движения задано сценарием для сравнения силуэтов. Верхний ряд показывает меч, средний — топор, кинжал, посох и жезл, нижний — лук, меч, молот и меч у разных героев. Визуально проверены последовательности кадров обычной и замедленной записей.
+
+test_attack_stride.gd сравнивает 90 последовательных координат без атак и с каждой из трёх серий меча, включая смену направления и остановку. Слои проверяются для семи рас и семи видов оружия. input.gd моделирует ходьбу и бег с удалёнными обновлениями 20 Гц, включая удар в сторону, противоположную движению.
+
 ## Проверка в Godot 4.7.2
 
 Из корня проекта. Для сетевого прогона запустить два последних вызова в разных терминалах с интервалом около секунды. Все команды используют тестовые сохранения.
@@ -130,6 +140,9 @@ godot --path . --headless --script res://art/native-production/sword-polish/inpu
 godot --path . --fixed-fps 60 --disable-vsync --script res://art/native-production/sword-polish/play.gd -- --autotest --day
 godot --path . --fixed-fps 60 --disable-vsync --script res://art/native-production/sword-polish/finish_preview.gd -- --autotest --day
 godot --path . --fixed-fps 60 --disable-vsync --script res://art/native-production/sword-polish/finish_preview.gd -- --autotest --day --live
+godot --path . --fixed-fps 60 --disable-vsync --script res://art/native-production/sword-polish/finish_preview.gd -- --autotest --day --live --retreat
+godot --path . --fixed-fps 60 --disable-vsync --script res://art/native-production/sword-polish/stride_preview.gd -- --autotest --day --live
+godot --path . --headless --script res://tests/test_attack_stride.gd -- --autotest --day
 godot --path . --headless --script res://art/native-production/sword-polish/network.gd -- --autotest --day
 godot --path . --headless --script res://art/native-production/sword-polish/network.gd -- --autotest --day --guest
 ~~~
