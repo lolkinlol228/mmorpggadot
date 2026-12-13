@@ -104,6 +104,16 @@ func check_sleeves(atlas:Image,sex:String,race:String):
 	assert(atlas.get_pixel(42*80+34,y)==front,"Free shoulder lost its rim")
 	assert(atlas.get_pixel(42*80+32,y+4)==sleeve,"Sleeve changed material")
 	assert(atlas.get_pixel(47*80+28,y+4)==skin,"Front hand changed skin")
+	# Rear contact is foreshortened, but the three knuckles, thumb,
+	# dark outline and three-pixel cuff still match the idle sleeve.
+	var rear_col:=43 if race=="human" else 47
+	var lift:=int(race=="elf")
+	var idle_hand:=atlas.get_region(Rect2i(31,80+40,5,3))
+	var hand:=atlas.get_region(Rect2i(rear_col*80+25,80+39-lift,5,3))
+	assert(hand.get_data()==idle_hand.get_data(),"Rear hand changed at contact")
+	var band:=atlas.get_region(Rect2i(31,80+38,3,1))
+	var cuff:=atlas.get_region(Rect2i(rear_col*80+26,80+38-lift,3,1))
+	assert(cuff.get_data()==band.get_data(),"Rear cuff disappeared")
 	if race=="human":
 		var ridge:=atlas.get_pixel(39 if sex=="f" else 38,160+32)
 		for i in 8:

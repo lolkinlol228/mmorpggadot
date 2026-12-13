@@ -253,7 +253,7 @@ func _frame(row:int, n:int, head:Array, k:Array):
 	if n<0:
 		_rear_idle_arm(origin)
 	else:
-		_pixels(origin.x,origin.y-int(elf),k[9],sleeve)
+		_pixels(origin.x,origin.y-int(elf),k[9],ink if row==1 else sleeve)
 	if row!=0:
 		_body(row,k)
 	if not hidden:
