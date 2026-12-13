@@ -1,4 +1,5 @@
 extends SceneTree
+const Finish=preload("res://scripts/sword_finish.gd")
 const Pose=preload("res://scripts/native_pose.gd")
 const Baker=preload("res://scripts/char_baker.gd")
 func _initialize():call_deferred("run")
@@ -129,7 +130,7 @@ func check_sleeves(atlas:Image,sex:String,race:String):
 
 # Count the sleeve pixels which actually survived compositing. Checking the
 # pose alone misses a fist that has been painted over by the chest.
-func check_rear_volume(atlas:Image,frames:Array,gear:Dictionary,sex:String,race:String):
+func check_rear_volume(atlas:Image,frames:Array,gear:Dictionary,sex:String,race:String,move:=-1):
 	var motion=preload("res://scripts/sword_motion.gd").new()
 	var look=Baker.sanitize_look({"race":race,"sex":sex})
 	var baker=Baker.NativeElf if race=="elf" else Baker.NativeHuman
@@ -143,6 +144,7 @@ func check_rear_volume(atlas:Image,frames:Array,gear:Dictionary,sex:String,race:
 	var keys=motion.Keys.rear_poses(motion.elf)
 	keys.push_front(motion.Keys.ready())
 	keys.append(motion.Keys.ready())
+	if move>=0:keys=Finish.POSES[move][1]
 	var rest:=0
 	for i in frames.size():
 		var k=keys[i]
@@ -162,6 +164,25 @@ func check_rear_volume(atlas:Image,frames:Array,gear:Dictionary,sex:String,race:
 		assert(skin==5,"Hidden rear hand at %s:%d"%[race,frames[i]])
 		assert(abs(area-rest)<=rest*0.1,"Rear sleeve changed volume at %s:%d"%[race,frames[i]])
 
+func check_finish(sheet:Texture2D,gear:Dictionary,sex:String,race:String):
+	var atlas:Image=sheet.get_meta("sword_finish").get_image()
+	assert(atlas.get_size()==Vector2i(18*80,240))
+	for move in Finish.POSES.size():
+		assert(Finish.TIMES[move].reduce(func(a,b):return a+b)==240)
+		var cols=range(move*6,move*6+6)
+		check_rear_volume(atlas,cols,gear,sex,race,move)
+		for row in 3:
+			if row==1:check_support(atlas,cols)
+			else:check_toes(atlas,row,cols)
+			for i in 6:
+				var key=Finish.POSES[move][row][i]
+				var arm=key[4]
+				assert(arm[2][arm[1]][arm[0]] in "FfLrbl","Wrong grip %d %d %d"%[move,row,i])
+				var cell=atlas.get_region(Rect2i(cols[i]*80,row*80,80,80))
+				assert(cell.get_pixel(key[5],key[6]).a==1)
+				var rect=cell.get_used_rect()
+				assert(rect.position.x>0 and rect.end.x<80 and rect.position.y>0 and rect.end.y<80,"Clip %d %d %d"%[move,row,i])
+
 func run():
 	assert(OS.get_cmdline_user_args().has("--autotest"))
 	check_poses()
@@ -173,7 +194,9 @@ func run():
 				var gear={"weapon":items.make(base,3,"qa",false),"body":items.make("armor",1,"qa",false)}
 				var sheet=Baker.bake(gear,{"race":race,"sex":sex})
 				var atlas=sheet.get_image()
-				if race in ["human","elf"]:check_sleeves(atlas,sex,race)
+				if race in ["human","elf"]:
+					check_sleeves(atlas,sex,race)
+					check_finish(sheet,gear,sex,race)
 				for row in 3:
 					count+=1
 					var clip=Pose.clip_for(sheet,"slash",row)
@@ -203,5 +226,5 @@ func run():
 							var bounds=cell.get_used_rect()
 							assert(bounds.end.x<48 and bounds.end.y<48,"Compact sweep clipped at %s %d:%d"%[race,row,col])
 							previous=cell.get_data()
-	print("OK ",count," sword views, grip/clip bounds, rear arm volume, ready pose, compact sheets")
+	print("OK ",count," sword views, three finishers, grip/clip bounds, rear arm volume, ready pose, compact sheets")
 	quit()

@@ -2,6 +2,8 @@ extends SceneTree
 const Baker=preload("res://scripts/char_baker.gd")
 const Combo=preload("res://scripts/sword_combo.gd")
 const Book=Combo.Book
+const Fx=preload("res://scripts/combo_fx.gd")
+var events=[]
 var game
 var host
 var hero
@@ -46,6 +48,9 @@ func run():
 	var eid=host.host_enemies.spawn_at("slime",hero.pos+Vector2(44,0))
 	target=host.enemies[eid]
 	target.max_hp=100000;target.hp=100000
+	game.entities.child_entered_tree.connect(func(n):
+		if n.get_script()==Fx:events.append([n.family,n.form])
+	)
 	var count:=0
 	var win=game.ui.skillwin
 	win.toggle()
@@ -74,6 +79,8 @@ func run():
 				seq+=key
 				assert(game.ui.hud.chain==seq,kind+" "+seq+" got "+game.ui.hud.chain)
 				assert(target.hp<hp,kind+" no hit")
+				assert(events.size()==count+int(seq.length()==3),"Unexpected effect for "+kind+" "+seq)
+			assert(events.back()==[kind,Fx.FORMS[kind][Fx.CODES.find(code)]])
 			assert(not hero.has("_sword_chain"))
 			var effect=Book.SETS[kind][code]
 			if effect.has("res"):assert(hero.res>=effect.res)
@@ -85,20 +92,24 @@ func run():
 		fire("К")
 		fire("Д",Vector2.LEFT)
 		assert(game.ui.hud.chain=="" and not hero.has("_sword_chain"),"Miss "+kind)
+		assert(events.size()==count)
 		win.select_slot(0)
 		assert(win.rows.get_child_count()==4)
 	assert(count==84)
 	for base in ["moon_bow","soul_lantern","dawn_scepter","shadow_fang","acid_blade","abyss_blade","mountain_hammer","bell_hammer"]:
 		equip(base)
 		assert(Combo.weapon(hero)!="")
+		var before=events.size()
 		fire("К");fire("К");fire("З")
-		assert(game.ui.hud.chain=="ККЗ")
+		assert(game.ui.hud.chain=="ККЗ" and events.size()==before+1)
 	var other=host.host_enemies.spawn_at("slime",hero.pos+Vector2(70,0))
 	var extra=host.enemies[other]
 	equip("bow")
 	var prev=extra.hp
+	var before_aoe=events.size()
 	fire("К");fire("К");fire("Д")
 	assert(extra.hp<prev and game.ui.hud.chain=="ККД" and not hero.has("_sword_chain"))
+	assert(events.size()==before_aoe+1)
 	equip("staff")
 	extra.pos=hero.pos+Vector2(44,24)
 	prev=extra.hp
@@ -109,7 +120,8 @@ func run():
 	equip("wand")
 	host.shots.tick(1.0)
 	assert(game.ui.hud.chain=="" and not hero.has("_sword_chain"))
-	print("OK 84 finishers, 8 relics, HUD, skill tabs, melee and projectile misses, pierce, blast, stale flight")
+	assert(events.size()==before_aoe+2)
+	print("OK 84 finishers and their effects, 8 relics, HUD, skill tabs, melee and projectile misses, pierce, blast, stale flight")
 	await create_timer(1.2).timeout
 	root.get_node("Net").leave()
 	game.queue_free()

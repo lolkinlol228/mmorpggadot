@@ -27,6 +27,8 @@ var moving := false
 var move_dir := Vector2.DOWN
 var _view_row := 0
 var _swing_row := 2
+const Finish=preload("res://scripts/sword_finish.gd")
+var finish_move:=-1
 var swing_t := 0.0
 var swing_dir := Vector2.RIGHT
 var swing_len := 0.24
@@ -35,7 +37,7 @@ var speed := 0.0
 # Снимки сети сглаживают координаты. Режим шага передаётся отдельно от скорости.
 var gait := -1  # -1 — автономный спрайт, 0 — шаг, 1 — бег
 var dash_t := 0.0
-var trail: Array = []        # силуэты рывка: [позиция, кадр, направление, флип, время]
+var trail: Array = []        # силуэты рывка: [позиция, кадр, направление, флип, время, лист, размер]
 var use_t := 0.0
 var parry_t := 0.0          # стойка парирования: оружие поднято, перед героем серебряная дуга
 var hurt_t := 0.0
@@ -87,6 +89,7 @@ func _ready() -> void:
 
 func set_equip(e: Dictionary) -> void:
 	equip = e
+	finish_move=-1
 	_sheet_bare = null
 	sheet = CharBaker.bake(equip, look)
 	_update_label()
@@ -111,11 +114,30 @@ func work(kind: String, seconds: float, at: Vector2, tier: int = 1) -> void:
 
 
 func swing(dir: Vector2) -> void:
+	finish_move=-1
 	swing_dir = dir
 	_swing_row = ViewDirection.row(dir,_view_row)
 	style = style_for(equip)
 	swing_len = STYLES[style][1]
 	swing_t = swing_len
+
+
+func finish_swing(kind:String,code:String)->float:
+	if swing_t<=0.0:return 0.0
+	var contact:float={"slash":0.108,"stab":0.062,"chop":0.16}.get(style,0.0)
+	if kind=="sword" and style=="slash" and sheet.has_meta("sword_finish"):
+		finish_move=Finish.MOVES.get(code,-1)
+		if finish_move>=0:
+			var times:Array=Finish.TIMES[finish_move]
+			contact=(times[0]+times[1]+times[2]+times[3])*0.001
+	return maxf(0.0,contact-(swing_len-swing_t))
+
+
+func finish_column()->int:
+	if finish_move<0 or swing_t<=0.0:return -1
+	var phase:=NativePose.key_at(Finish.TIMES[finish_move],1.0-swing_t/swing_len)
+	if phase==0 or phase==7:return -1
+	return finish_move*6+phase-1
 
 
 func dash() -> void:
@@ -216,7 +238,10 @@ func _process(delta: float) -> void:
 	if dash_t > 0.0:
 		dash_t -= delta
 		if int(t * 60.0) % 3 == 0:
-			trail.append([position, _frame_col(), _swing_row if swing_t > 0.0 else _dir_index(), swing_dir.x < 0 if swing_t > 0.0 else move_dir.x < 0, 0.25])
+			var extra:=finish_column()
+			var tex:Texture2D=sheet.get_meta("sword_finish") if extra>=0 else sheet
+			trail.append([position, extra if extra>=0 else _frame_col(), _swing_row if swing_t > 0.0 else _dir_index(),
+				swing_dir.x < 0 if swing_t > 0.0 else move_dir.x < 0, 0.25, tex, NativePose.cell_size(sheet)])
 	for g in trail:
 		g[4] -= delta
 	trail = trail.filter(func(g): return g[4] > 0.0)
@@ -228,6 +253,7 @@ func _frame_col() -> int:
 	if work_kind != "" and swing_t <= 0.0:
 		return WorkAnim.frame(self)
 	if swing_t > 0.0:
+		if finish_move>=0:return 0
 		var progress := 1.0 - swing_t / swing_len
 		if style=="slash" and sheet!=null and sheet.has_meta("compact_slash"):
 			var times:=CharBaker.CompactSlash.BACK_TIMING if _swing_row==1 else CharBaker.CompactSlash.TIMING
@@ -261,7 +287,6 @@ func _draw() -> void:
 		draw_rect(Rect2(-1, -10, 2, 8), Color(0.2, 0.2, 0.25))
 		draw_rect(Rect2(-3, -8, 6, 2), Color(0.2, 0.2, 0.25))
 		return
-	var C := NativePose.cell_size(sheet)
 	var best := _best()
 	if not best.is_empty() and (int(best.rarity) >= 4 or best.shiny):
 		var c := Items.color(best)
@@ -276,7 +301,8 @@ func _draw() -> void:
 	for g in trail:                         # шлейф рывка: полупрозрачные силуэты
 		var gp: Vector2 = g[0] - position
 		draw_set_transform(gp, 0, Vector2(-1 if (g[2] == 2 and g[3]) else 1, 1))
-		draw_texture_rect_region(sheet, NativePose.body_rect(C), Rect2(g[1] * C, g[2] * C, C, C),
+		var C:int=g[6]
+		draw_texture_rect_region(g[5], NativePose.body_rect(C), Rect2(g[1] * C, g[2] * C, C, C),
 			Color(0.6, 0.8, 1.0, g[4] * 1.6))
 		draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
 	var dir := _dir_index()
@@ -300,6 +326,10 @@ func _draw() -> void:
 			_sheet_bare = CharBaker.bake(bare, self.look)
 		body = _sheet_bare
 	var body_cell := NativePose.cell_size(body)
+	var extra:=finish_column()
+	if extra>=0:
+		body=sheet.get_meta("sword_finish")
+		col=extra
 	draw_texture_rect_region(body, NativePose.body_rect(body_cell), Rect2(col * body_cell, dir * body_cell, body_cell, body_cell))
 	draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
 	if swing_t > 0.0:

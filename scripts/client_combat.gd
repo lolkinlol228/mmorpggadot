@@ -1,6 +1,7 @@
 extends RefCounted
 ## Обработчики боя и визуальных эффектов клиента.
 
+const Finish = preload("res://scripts/combo_fx.gd")
 const EnemyView := preload("res://scripts/enemy_view.gd")
 
 var game
@@ -127,6 +128,17 @@ func c_enemy_died(eid: int) -> void:
 		Sfx.play_at("enemy_die", v.position, game.my_pos)
 		v.die()                                   # анимация смерти; узел удалит себя сам
 		game.enemy_views.erase(eid)
+
+
+func c_finisher(pid:int, kind:String, code:String, point:Vector2) -> void:
+	var v=game.player_views.get(pid)
+	if not is_instance_valid(v):return
+	var wait:=0.0
+	# Дальняя серия определяется в момент попадания. К этому времени
+	# стрелок уже может начать новую атаку, её нельзя перезапускать.
+	if kind in ["sword","dagger","axe","hammer"]:
+		wait=v.finish_swing(kind,code)
+	Finish.play(game.entities,kind,code,point,point-v.position,wait)
 
 
 func c_swing(pid: int, dir: Vector2) -> void:

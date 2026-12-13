@@ -1,6 +1,7 @@
 extends RefCounted
 ## Дополнительный клип собирается один раз вместе с внешностью. Все координаты
 ## заданы на сетке спрайта. Шаг, бег и другие виды оружия используют исходные листы.
+const Finish = preload("res://scripts/sword_finish.gd")
 const Keys = preload("res://scripts/sword_keys.gd")
 const FABRICS := {
 	"armor": ["34383d","4f565e","7c8389","9a9da0","c4c2ba","35454f","50616c"],
@@ -193,11 +194,11 @@ func _sweep(tail:Vector2, a:Vector2, b:Vector2, tip:Vector2, grip:Vector2, inset
 		_stroke(p,p.lerp(q,0.16),"lit")
 
 
-func _streak(row:int, key:int, tip:Vector2, grip:Vector2):
+func _streak(row:int, key:int, tip:Vector2, grip:Vector2, curve:Array):
 	# На спине дуга проходит за головой. Она достигает левого края
 	# на ключ позже, когда клинок снова выходит из-за плеча.
 	var index:=key-(4 if row==1 else 3)
-	if index<0 or index>1:return
+	if curve.is_empty() and (index<0 or index>1):return
 	var curves = [
 		[[57,10,66,13,72,20, -8,0],[72,30,74,47,59,61, -3,-10]],
 		[[58,8,52,5,43,5, 1,7],[35,9,23,9,15,17, 8,2]],
@@ -206,14 +207,14 @@ func _streak(row:int, key:int, tip:Vector2, grip:Vector2):
 	# Прозрачность следа не должна стирать силуэт под ним.
 	var actor:=tile
 	tile=Image.create(80,80,false,Image.FORMAT_RGBA8)
-	var c:Array=curves[row][index]
+	var c:Array=curves[row][index] if curve.is_empty() else curve
 	_sweep(Vector2(c[0],c[1]),Vector2(c[2],c[3]),Vector2(c[4],c[5]),tip,grip,Vector2(c[6],c[7]))
 	actor.blend_rect(tile,Rect2i(0,0,80,80),Vector2i.ZERO)
 	tile=actor
 
 
-func _sword_arm(row:int,n:int,grip:Vector2,tip:Vector2,pose:Array):
-	_streak(row,n,tip,grip)
+func _sword_arm(row:int,n:int,grip:Vector2,tip:Vector2,pose:Array,curve:Array):
+	_streak(row,n,tip,grip,curve)
 	blade.draw(tile,grip,tip)
 	_pixels(grip.x-pose[0],grip.y-pose[1],pose[2],profile if row==2 else sleeve)
 
@@ -227,11 +228,13 @@ func _frame(row:int, n:int, head:Array, k:Array):
 	var reach:=blade.length
 	if row==1 and n in [6,7]:reach=[16.0,12.0][n-6]
 	if row==0 and n in [4,7]:reach=17.5
+	if k.size()>12 and k[12]>0:reach=k[12]
+	var curve:Array=k[13] if k.size()>13 else []
 	var tip:=grip+grip.direction_to(Vector2(k[7],k[8]))*reach
 	tile.blend_rect(head[1],Rect2i(0,0,64,64),offset)
 	var hidden:=row==1 and n in [4,5,6,7]
 	if hidden:
-		_sword_arm(row,n,grip,tip,k[4])
+		_sword_arm(row,n,grip,tip,k[4],curve)
 	var origin:=Vector2i(k[10][0],k[10][1])
 	if row!=2:
 		_body(row,k)
@@ -239,7 +242,7 @@ func _frame(row:int, n:int, head:Array, k:Array):
 	if row==2:
 		_body(row,k)
 	if not hidden:
-		_sword_arm(row,n,grip,tip,k[4])
+		_sword_arm(row,n,grip,tip,k[4],curve)
 	tile.blend_rect(head[0],Rect2i(0,0,64,64),offset)
 
 
@@ -247,6 +250,8 @@ func build(baker, source:Image, layout:Dictionary, look:Dictionary, equip:Dictio
 	# Keep the exact rarity and relic colours from the dressed idle weapon.
 	blade=Blade.new(idle_blade)
 	_colors(baker,look,equip,layout,outfit,weapon)
+	# Отдельный лист сохраняет номера обычных кадров и ширину текстур до 4096.
+	var extra:=Image.create(18*80,240,false,Image.FORMAT_RGBA8)
 	var out := Image.create(4000,240,false,Image.FORMAT_RGBA8)
 	out.blit_rect(source,Rect2i(Vector2i.ZERO,source.get_size()),Vector2i.ZERO)
 	var motion := layout.duplicate(true)
@@ -272,4 +277,10 @@ func build(baker, source:Image, layout:Dictionary, look:Dictionary, equip:Dictio
 			out.blit_rect(tile,Rect2i(0,0,80,80),Vector2i(col*80,row*80))
 			motion.grips["%s:%d:%d"%[sex,row,col]] = [k[5],k[6]]
 		motion.attacks["slash:%d"%row] = {"columns":cols,"frame_ms":BACK_TIMING if rear else TIMING,"embedded_sweep":true}
-	return preload("res://scripts/native_pose.gd").bind_layout(ImageTexture.create_from_image(out),motion)
+		for move in Finish.POSES.size():
+			for i in 6:
+				_frame(row,-2,head,Finish.POSES[move][row][i])
+				extra.blit_rect(tile,Rect2i(0,0,80,80),Vector2i((move*6+i)*80,row*80))
+	var texture:=ImageTexture.create_from_image(out)
+	texture.set_meta("sword_finish",ImageTexture.create_from_image(extra))
+	return preload("res://scripts/native_pose.gd").bind_layout(texture,motion)

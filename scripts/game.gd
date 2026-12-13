@@ -281,6 +281,10 @@ func c_combo(code: String) -> void:
 	ui.hud.show_combo(code)
 
 @rpc("authority", "call_remote", "reliable")
+func c_finisher(pid:int, kind:String, code:String, point:Vector2) -> void:
+	client_combat.c_finisher(pid,kind,code,point)
+
+@rpc("authority", "call_remote", "reliable")
 func c_swing(pid: int, dir: Vector2) -> void:
 	client_combat.c_swing(pid, dir)
 

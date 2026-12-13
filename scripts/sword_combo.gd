@@ -92,7 +92,7 @@ static func tag(p:Dictionary,key:String)->Dictionary:
 static func valid(p:Dictionary,tagged:Dictionary)->bool:
 	return not tagged.is_empty() and p.get("hp",0)>0 and p.get("_combo_generation")==tagged.generation and weapon(p)==tagged.uid
 
-static func report(host,pid:int,code:String,connected:bool):
+static func report(host,pid:int,code:String,connected:bool,point:=Vector2.INF):
 	var p:Dictionary=host.players[pid]
 	if p.hp<=0:return
 	var kind:=family(p)
@@ -101,6 +101,8 @@ static func report(host,pid:int,code:String,connected:bool):
 	host._to(pid,"c_combo",[code if connected else ""])
 	if not connected:return
 	var f:Dictionary=Book.SETS[kind].get(code,{})
+	if not f.is_empty() and point.is_finite():
+		host._all("c_finisher",[pid,kind,code,point])
 	if f.has("res"):host.skills.add_res(p,f.res)
 	if f.has("mend"):
 		var target:=-1
@@ -117,6 +119,8 @@ static func report(host,pid:int,code:String,connected:bool):
 			host.skills._heal(target,maxi(1,roundi(f.mend*host.players[target].max_hp)),true,pid)
 
 static func contact(host,pid:int,e:Dictionary,opts:Dictionary,now:int):
+	if opts.has("finish_pos") and opts.finish_pos==Vector2.INF:
+		opts.finish_pos=e.pos
 	if opts.has("sunder"):
 		var old:Array=e.get("sunder",[0,0])
 		if now>=int(old[1]) or float(old[0])<float(opts.sunder) or (old[0]==opts.sunder and old[1]<now+2000):

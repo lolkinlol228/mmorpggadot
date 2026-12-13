@@ -1,4 +1,6 @@
 extends SceneTree
+const Fx=preload("res://scripts/combo_fx.gd")
+var events=[]
 const PORT=17955
 const CASES={"sword":"ДКД","bow":"ККД","staff":"КДЗ","wand":"ККЗ"}
 func _initialize():call_deferred("run")
@@ -16,6 +18,9 @@ func run():
 	var game=load("res://scripts/game.gd").new()
 	game.name="ComboGame"
 	root.add_child(game)
+	game.entities.child_entered_tree.connect(func(n):
+		if n.get_script()==Fx:events.append([n.family,n.form])
+	)
 	for child in game.get_children():
 		if child.get_script() and "debug_autotest" in child.get_script().resource_path:child.queue_free()
 	if guest:
@@ -81,6 +86,11 @@ func run():
 				print("[host] ally healed 10 -> ",h.players[1].hp)
 			print("[host] OK 3 confirmed guest hits ",kind)
 			await create_timer(0.45).timeout
+	assert(events.size()==CASES.size())
+	for i in CASES.size():
+		var kind=CASES.keys()[i]
+		assert(events[i]==[kind,Fx.FORMS[kind][Fx.CODES.find(CASES[kind])]])
+	print("[finish] OK ",events)
 	net.leave()
 	game.queue_free()
 	await process_frame

@@ -101,11 +101,11 @@ func _hit_enemy(s: Dictionary) -> bool:
 		s.hit[eid] = true
 		if float(s.aoe) > 0.0:
 			host.skills.strike(pid, s.pos, float(s.aoe), float(s.mult), float(s.crit), s.opts)
-			if code!="":Combo.report(host,pid,code,s.opts.has("impact"))
+			if code!="":Combo.report(host,pid,code,s.opts.has("impact"),s.pos)
 			s.boom = float(s.aoe) * (host.gifts.factor(pid, "aoe") if s.opts.get("skill", false) else 1.0)
 			return true
 		host.skills.hit_enemy(pid, eid, float(s.mult), float(s.crit), s.opts)
-		if code!="":Combo.report(host,pid,code,s.opts.has("impact"))
+		if code!="":Combo.report(host,pid,code,s.opts.has("impact"),s.pos)
 		s.opts.pierced = eid
 		s.pierce = int(s.pierce) - 1
 		return int(s.pierce) <= 0

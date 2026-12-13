@@ -455,6 +455,7 @@ func basic_attack(pid: int, dir: Vector2, key := "") -> void:
 		else:
 			code = Combo.next(p,key,now)
 			opts = Combo.tune(st,code,Combo.family(p))
+			if code.length()==3: opts.finish_pos=Vector2.INF
 	else:
 		Combo.clear(p)
 	if Gifts.has_flag(p, "combo4"):
@@ -485,7 +486,7 @@ func basic_attack(pid: int, dir: Vector2, key := "") -> void:
 	else:
 		strike(pid, p.pos + dir * float(st[4]), float(st[2]), float(st[1]), float(st[3]), opts)
 	if code != "":
-		Combo.report(host,pid,code,opts.has("impact"))
+		Combo.report(host,pid,code,opts.has("impact"),opts.get("finish_pos",Vector2.INF))
 
 
 ## Накапливает дробное лечение до целого HP.
