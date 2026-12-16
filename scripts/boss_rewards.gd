@@ -30,12 +30,12 @@ func distribute(e: Dictionary, party: Array) -> void:
 		if e.kind == "golem":
 			p.quests.golem = true
 			host.host_players.journey(pid, "golem")
-			bases = ["golem_shard"]
+			bases = ["golem_shard", "gem"]
 		else:
 			preload("res://scripts/mine_quest.gd").progress(p.quests, "warden")
 		for base in bases:
 			var item: Dictionary = items.make(base, 0, p.name, false)
-			var message := "В сумке: " + str(items.BASES[base].name)
+			var message := ("В мешке: " if items.slot_of(item) == "material" else "В сумке: ") + str(items.BASES[base].name)
 			if not host.eco.add_item(p, item):
 				reserve(item, p.pos, pid, 60, true)
 				message = "%s у ваших ног. Первые 60 с видите и подбираете только вы." % items.BASES[base].name

@@ -49,7 +49,7 @@ func run():
 				game._input(ev)
 				seq+=key
 				await create_timer(0.245).timeout
-				print("[guest] ",kind," ",game.ui.hud.chain_label.text)
+				print("[guest] ",kind," ",game.ui.hud.cue.code)
 				assert(game.ui.hud.chain==seq)
 		print("[guest] OK four combos")
 	else:
@@ -58,10 +58,14 @@ func run():
 		var pid=h.players.keys().filter(func(id):return id!=1)[0]
 		var p=h.players[pid]
 		p.equip.weapon=root.get_node("Items").make("sword",0,"combo",false)
+		# Свободная диагональ для бега и союзник в радиусе лечения.
+		h.talents.travel(1,Vector2(620,1100))
+		h.talents.travel(pid,Vector2(650,1100))
 		h._after_equip(pid)
 		while not p.get("sprinting",false):await process_frame
 		await create_timer(0.08).timeout
 		var view=game.player_views[pid]
+		print("gait ",view.gait," dir ",view.move_dir," pos ",p.pos," target ",view.target)
 		assert(view.gait==1 and view._dir_index()==2 and view.move_dir.x<0 and view.move_dir.y<0)
 		while p.get("sprinting",false):await process_frame
 		print("[host] OK Shift+W+A, guest side run and Shift release")

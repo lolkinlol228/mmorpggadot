@@ -1,6 +1,13 @@
 extends Node2D
 ## Новые листы из art/redesign/production. Позицию присылает хост, здесь — плавность и анимация.
 
+const Crypt=preload("res://scripts/crypt_roles.gd")
+const Patterns=preload("res://scripts/field_patterns.gd")
+const MineArc := preload("res://scripts/mine_arc.gd")
+const CreatureArt=preload("res://scripts/creature_art.gd")
+var art_sheet:Texture2D
+var gait_clock:=0.0
+var idle_clock:=0.0
 const Motion := preload("res://scripts/enemy_motion.gd")
 const SPRITES := {
 	"slime": {"tex": preload("res://assets/custom/actors/slime.png"), "w": 30, "h": 26, "frames": 8, "fps": 8.0},
@@ -32,8 +39,9 @@ var phase := "":
 				windup(0.8,position+heading*(float(data.get("radius",12))+14.0))
 			elif phase == "windup":
 				windup_t = 0.0
-				if value == "open": lunge()
+				if value == "open" and not released: lunge()
 		phase = value
+var released := false
 var heading := Vector2.LEFT
 var elite := false
 var kind := "slime"
@@ -43,6 +51,7 @@ var max_hp := 1
 var target := Vector2.ZERO
 var t := 0.0
 var hit_t := 0.0
+var hold_t := 0.0             # пауза попадания
 var face := -1.0
 var moving := false
 static var hero_level := 1    # уровень своего героя — для цвета уровня врага
@@ -50,6 +59,8 @@ var level := 1
 var level_label: Label
 var windup_t := 0.0           # замах: сколько осталось и сколько всего
 var windup_dur := 0.4
+var hop_start:=Vector2.ZERO
+var warning_mode := "melee"
 var windup_point := Vector2.ZERO
 var lunge_t := 0.0            # выпад после замаха
 var lunge_dir := Vector2.ZERO
@@ -70,20 +81,35 @@ var death_t := 0.0
 ## Смерть: проиграть падение, полежать и раствориться (узел удаляет себя сам).
 func die() -> void:
 	dying = true
+	if title: title.hide()
 	death_t = 0.0
 	windup_t = 0.0
 	if level_label:
 		level_label.visible = false
 
 
-func windup(dur: float, point: Vector2) -> void:
+func windup(dur: float, point: Vector2, mode := "melee") -> void:
+	warning_mode = mode
+	hop_start=position
+	if mode=="cancel":
+		windup_t=0.0
+		lunge_t=0.0
+		released=true
+		queue_redraw()
+		return
+	released = false
+	lunge_t = 0.0
 	windup_dur = maxf(0.05, dur)
 	windup_t = windup_dur
 	windup_point = point
 	lunge_dir = (point - position).normalized()
+	if absf(lunge_dir.x)>0.05:face=signf(lunge_dir.x)
 
 
 func lunge() -> void:
+	if released or dying: return
+	released = true
+	windup_t = 0.0
 	lunge_t = 0.16
 
 
@@ -93,15 +119,34 @@ func evade(how: String) -> void:
 	evade_dir = Vector2.from_angle(randf() * TAU)
 
 
-func setup(k: String, pos: Vector2, h: int, mh: int) -> void:
+var role:="warrior"
+const Skeleton=preload("res://scripts/crypt_art.gd")
+
+func release_shot(dir:Vector2)->Vector2:
+	if absf(dir.x)>0.05:face=signf(dir.x)
+	windup_t=0
+	lunge_t=0.16
+	released=true
+	var scale_factor:=1.35 if elite else 1.0
+	var tip:Vector2=Skeleton.TIPS[role]-Vector2(16,35)
+	queue_redraw()
+	return position+Vector2(0,6)+tip*Vector2(-face,1)*scale_factor
+
+func setup(k: String, pos: Vector2, h: int, mh: int, archetype:="warrior") -> void:
+	role=archetype
 	kind = k
 	data = Items.ENEMIES[k]
+	art_sheet=Skeleton.new().build(role,SPRITES.undead) if k=="undead" else CreatureArt.new().build(k,SPRITES.get(k,SPRITES.slime))
+	idle_clock=randf()*3.6
 	position = pos
 	target = pos
 	hp = h
 	max_hp = mh
 
 
+var viewer:Node2D
+var title:Label
+var plate_y:=0.0
 var overlay: Node2D          # имя босса и полоска здоровья — поверх зданий
 
 
@@ -113,6 +158,7 @@ func _ready() -> void:
 	overlay.draw.connect(_draw_overlay)
 	if kind in ["golem", "warden"]:
 		var l := Label.new()
+		title=l
 		l.text = data.name
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		l.size = Vector2(160, 10)
@@ -124,7 +170,7 @@ func _ready() -> void:
 		overlay.add_child(l)
 	level_label = Label.new()
 	level_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	level_label.size = Vector2(40, 10)
+	level_label.size = Vector2(92 if kind=="undead" else 40, 10)
 	level_label.add_theme_font_size_override("font_size", 9)
 	level_label.add_theme_constant_override("shadow_offset_y", 1)
 	level_label.add_theme_color_override("font_shadow_color", Color.BLACK)
@@ -147,7 +193,16 @@ func flash() -> void:
 	hit_t = 0.12
 
 
+## Пауза попадания: вспышка и отдача стоят на месте, затем идут как обычно.
+func hold(sec: float) -> void:
+	hold_t = maxf(hold_t, sec)
+
+
 func _process(delta: float) -> void:
+	if hold_t > 0.0 and not dying:
+		hold_t = maxf(0.0, hold_t - delta)
+		queue_redraw()
+		return
 	t += delta
 	phase_elapsed += delta
 	if dying:
@@ -165,16 +220,40 @@ func _process(delta: float) -> void:
 	lunge_t = maxf(0.0, lunge_t - delta)
 	knock_t = maxf(0.0, knock_t - delta)
 	evade_t = maxf(0.0, evade_t - delta)
-	if level_label:
+	if title and is_instance_valid(viewer):
+		# Когда герой обходит босса с севера, табличка уходит выше обоих.
+		var offset:=viewer.position-position
+		var lift:=clampf(1.0-(absf(offset.x)-36.0)/34.0,0,1)
+		var dy:=clampf(1.0-(offset.y+18.0)/26.0,0,1)*clampf(1.0-(-offset.y-74.0)/32.0,0,1)
+		plate_y=roundf(minf(0,offset.y-26)*lift*dy)
+		title.position.y=-69+plate_y
+	if level_label and title:
+		level_label.hide()
+		title.text = "%s  ·  ур.%d" % [data.name, level]
+	elif level_label:
 		var s: Dictionary = SPRITES.get(kind, SPRITES.slime)
-		level_label.text = "ур.%d" % level
+		level_label.text = ("%s · %d" % [Crypt.NAMES[role],level]) if kind=="undead" else "ур.%d" % level
 		level_label.add_theme_color_override("font_color", level_color())
-		level_label.position = Vector2(-20, (12.0 if kind in ["golem", "warden"] else 6.0) - s.h - 16.0)
+		level_label.position = Vector2(-level_label.size.x/2, (12.0 if kind in ["golem", "warden"] else 6.0) - s.h - 16.0 + plate_y)
 	var dx := target.x - position.x
-	if absf(dx) > 0.5:
+	if absf(dx) > 0.5 and windup_t<=0.0 and lunge_t<=0.0:
 		face = signf(dx)
 	moving = position.distance_to(target) > 0.6
-	position = position.lerp(target, minf(1.0, delta * 10.0))
+	var previous:=position
+	# A committed step must land before the recovery pose. Only interpolate
+	# toward the position received from the host, never toward the warning.
+	if warning_mode=="burst" and windup_t>0:
+		position=hop_start.lerp(windup_point,Patterns.flight(1.0-windup_t/windup_dur))
+	elif warning_mode=="burst" and lunge_t>0:
+		position=windup_point
+	elif lunge_t>0 and warning_mode=="melee" and kind not in MINE_KINDS:
+		position = position.lerp(target, 1.0-exp(-36.0*delta))
+	else:
+		position = position.lerp(target, minf(1.0, delta * 10.0))
+	if moving:
+		gait_clock+=position.distance_to(previous)/maxf(1.0,float(data.get("speed",1)))
+		idle_clock=0.0
+	else:idle_clock+=delta
 	queue_redraw()
 	overlay.queue_redraw()
 
@@ -187,9 +266,13 @@ func _draw() -> void:
 	var frame := int(t * fps) % int(s.frames)
 	var row := 0
 	if kind in Motion.KINDS:
-		var pose := Motion.pose(kind,t,moving,dying,death_t,windup_t,windup_dur,lunge_t,maxf(hit_t,evade_t),phase,phase_elapsed)
+		var pose := Motion.pose(kind,gait_clock if moving and kind not in ["slime","bat","wasp"] else t,moving,dying,death_t,windup_t,windup_dur,lunge_t,maxf(hit_t,evade_t),phase,phase_elapsed)
 		frame = pose.x
 		row = pose.y
+		if not moving and row==0 and kind not in ["slime","bat","wasp"] and art_sheet:
+			var rest:=fmod(idle_clock,4.6)
+			row=art_sheet.get_height()/h-1
+			frame=1 if rest>3.5 and rest<3.72 else (2 if rest>=3.72 and rest<4.03 else (3 if rest>=4.03 and rest<4.13 else 0))
 	elif kind in POSED:                                    # боевые кадры важнее ходьбы
 		if dying:
 			row = 2
@@ -203,28 +286,38 @@ func _draw() -> void:
 		elif hit_t > 0.0 or evade_t > 0.0:
 			row = 2
 			frame = 0
+	if not dying and phase=="windup" and kind in ["shell","warden"]:
+		_draw_mine_warning(heading.angle())
+	if not dying and warning_mode in Patterns.REACH:
+		if windup_t>0:
+			Patterns.paint(self,warning_mode,windup_point-position,1.0-windup_t/windup_dur,false)
+		elif lunge_t>0:
+			Patterns.paint(self,warning_mode,windup_point-position,1.0-lunge_t/0.16,true)
 	var foot := 12.0 if kind in ["golem", "warden"] else 6.0
 	draw_set_transform(Vector2(0, foot), 0, Vector2(1, 0.35))
-	draw_circle(Vector2.ZERO, w * (0.25 if kind in FLYERS else 0.42), Color(0, 0, 0, 0.3))
+	var lift:=Patterns.lift(1.0-windup_t/windup_dur) if warning_mode=="burst" and windup_t>0 else 0.0
+	draw_circle(Vector2.ZERO, w * (0.25 if kind in FLYERS else 0.42)-lift*0.15, Color(0, 0, 0, 0.3-lift*0.005))
 	draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
 	if kind in FLYERS and not dying:
 		foot -= 12.0 + sin(t * 6.0) * 2.0                       # в воздухе над своей тенью
 	elif kind in FLYERS:
 		foot -= 12.0 * maxf(0.0, 1.0 - death_t / 0.25)          # убитый летун падает на землю
 	var tint := Color(1, 0.45, 0.45) if hit_t > 0.0 else (Color.PLUM if elite else Color.WHITE)
-	var off := Vector2.ZERO
+	var off := Vector2(0,-lift)
 	var squash := Vector2.ONE
 	if windup_t > 0.0:                                   # замах: присел, дрожит, наливается красным
 		var k := 1.0 - windup_t / windup_dur
 		if kind in Motion.KINDS:
-			off = -lunge_dir*1.5*k
+			if warning_mode!="burst" and kind!="undead":off = -lunge_dir*1.5*k
 		else:
 			squash = Vector2(1.0+0.12*k,1.0-0.12*k)
 			off = Vector2(sin(t*60.0)*k*1.2,0)-lunge_dir*3.0*k
 		tint = tint.lerp(Color(1.0, 0.5, 0.3), 0.6 * k)
-		_draw_warning(k)
-	if lunge_t > 0.0:
-		off += lunge_dir * 9.0 * sin(lunge_t / 0.16 * PI)
+		if kind not in ["warden","shell"] and warning_mode not in Patterns.REACH:_draw_warning(k)
+	if lunge_t > 0.0 and warning_mode not in Patterns.REACH and kind!="undead":
+		# Host already moves the enemy. Keep heavy contact poses planted.
+		var reach:=1.0 if kind in Motion.WEIGHTY else (3.0 if kind in Motion.QUICK else 2.0)
+		off += lunge_dir * reach * sin(lunge_t / 0.16 * PI)
 	if knock_t > 0.0:
 		off += knock_dir * (knock_t / 0.12)
 	if evade_t > 0.0:
@@ -236,41 +329,97 @@ func _draw() -> void:
 			tint = tint.lerp(Color(0.8, 0.85, 1.0), 0.5)
 	if kind in MINE_KINDS and hit_t <= 0.0 and phase == "open":
 		tint = Color(0.6, 1.0, 0.9)          # окно уязвимости после замаха
-	var right := heading.x > 0.0 if kind in ["shell", "warden"] else face > 0.0   # щит панцирника смотрит туда же, куда его броня
+	var right := heading.x > 0.0 if kind in MINE_KINDS else face > 0.0   # щит панцирника смотрит туда же, куда его броня
 	var big := 1.35 if elite else 1.0                         # вожак крупнее остальных
-	draw_set_transform(Vector2(0, foot) * (1.0 - big * squash.y) + off, 0, Vector2((-big if (kind in FACES_LEFT and right) else big) * squash.x, big * squash.y))
+	draw_set_transform(Vector2(0, foot) * (1.0 - big * squash.y) + off.round(), 0, Vector2((-big if (kind in FACES_LEFT and right) else big) * squash.x, big * squash.y))
 	if dying:
 		tint = Color(tint, clampf((DEATH_TIME - death_t) / 0.5, 0.0, 1.0))      # растворяется в конце
-	draw_texture_rect_region(s.tex, Rect2(-w / 2.0, foot - h + 3, w, h), Rect2(frame * w, row * h, w, h), tint)   # +3: запас холста
+	draw_texture_rect_region(art_sheet if art_sheet else s.tex, Rect2(-w / 2.0, foot - h + 3, w, h), Rect2(frame * w, row * h, w, h), tint)   # +3: запас холста
 	draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
 
 
 ## Красная метка там, куда придёт удар: дуга заполняется к концу замаха.
 func _draw_warning(k: float) -> void:
 	var at := windup_point - position
-	var r := float(data.radius) + 14.0
-	draw_set_transform(at, 0, Vector2(1, 0.5))
-	draw_circle(Vector2.ZERO, r * k, Color(1.0, 0.2, 0.15, 0.22))
-	draw_arc(Vector2.ZERO, r, 0, TAU, 24, Color(1.0, 0.3, 0.2, 0.7), 1.5)
-	draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
+	var fill:=Color(0.96,0.24,0.12,0.10+0.12*k)
+	var rim:=Color("eb6744")
+	var edge:=Color("ffca79")
+	if warning_mode=="melee":
+		var radius:=float(data.radius)+preload("res://scripts/enemy_combat.gd").HIT_RADIUS
+		draw_circle(at,radius,fill)
+		draw_arc(at,radius,0,TAU,48,rim,1.0)
+		draw_arc(at,radius,-PI/2,-PI/2+TAU*maxf(k,0.001),48,edge,2.0)
+		return
+	var shot:=warning_mode=="projectile"
+	var width:=preload("res://scripts/host_shots.gd").PLAYER_R if shot else float(data.radius)+10.0
+	if shot:at+=lunge_dir*60.0
+	var side:=at.normalized().orthogonal()*width
+	if side.is_zero_approx():return
+	draw_colored_polygon(PackedVector2Array([-side,side,at+side,at-side]),fill)
+	for offset in [side,-side]:
+		draw_line(offset,at+offset,rim,1)
+		draw_line(offset,at*k+offset,edge,2)
+	for t in [0.5,0.75,1.0]:
+		var tip:Vector2=at*t
+		for sign_x in [-1,1]:
+			draw_line(tip-lunge_dir*4+side.normalized()*sign_x*3,tip,edge if k>=t else rim,1)
 
 
 func _draw_overlay() -> void:
 	if dying:
 		return                                          # у павшего врага нет полоски здоровья
 	if phase == "ring":
-		var at := Vector2(0, -51)
-		overlay.draw_circle(at, 5, Color.GOLD)
-		overlay.draw_rect(Rect2(at + Vector2(-7, 0), Vector2(14, 3)), Color.GOLD)
-		overlay.draw_circle(at + Vector2(0, 5), 2, Color.ORANGE)
-	if kind in ["shell", "warden"] and phase != "open":
+		var marker:=Vector2(48,-55+plate_y) if kind=="warden" else Vector2(28,-37+plate_y)
+		_draw_bell(marker)
+	if kind in ["shell", "warden"] and phase not in ["open","windup"]:
 		var angle := heading.angle()
-		var windup := phase == "windup"
-		overlay.draw_arc(Vector2.ZERO, data.radius + (24 if windup else 4), angle - 1, angle + 1, 16, Color.ORANGE_RED if windup else Color.LIGHT_STEEL_BLUE, 3)
+		var half:=acos(MineArc.ARMOR_DOT)
+		overlay.draw_arc(Vector2.ZERO, data.radius+4, angle-half, angle+half, 16, Color.LIGHT_STEEL_BLUE, 2)
 	if hp < max_hp or kind in ["golem", "warden"]:
 		var s: Dictionary = SPRITES.get(kind, SPRITES.slime)
 		var bw: float = s.w * 0.9
 		var ratio := clampf(float(hp) / max_hp, 0.0, 1.0)
-		var y: float = (12.0 if kind in ["golem", "warden"] else 6.0) - s.h - 5.0
+		var y: float = (12.0 if kind in ["golem", "warden"] else 6.0) - s.h - 5.0 + plate_y
 		overlay.draw_rect(Rect2(-bw / 2, y, bw, 3), Color(0, 0, 0, 0.7))
 		overlay.draw_rect(Rect2(-bw / 2, y, bw * ratio, 3), Color(0.85, 0.22, 0.2))
+
+# Hand-drawn brass icon. Keep the clapper out of the health bar.
+const BELL=[
+ ".....kkk.....",
+ ".....kgk.....",
+ "....ktttk....",
+ "...kghgttk...",
+ "...khggttk...",
+ "...khgtttk...",
+ "...kggttbk...",
+ "..kgtttttbk..",
+ ".khgggggttbk.",
+ ".kkkkkkkkkkk."
+]
+static var bell_icon:Texture2D
+func _draw_bell(at:Vector2):
+	if not bell_icon:
+		var img:=Image.create(13,10,false,Image.FORMAT_RGBA8)
+		var palette={"k":Color("352535"),"h":Color("fff5bb"),"g":Color("ffda72"),"t":Color("d68a38"),"b":Color("965033")}
+		for y in BELL.size():
+			for x in 13:
+				if BELL[y][x]!=".":img.set_pixel(x,y,palette[BELL[y][x]])
+		bell_icon=ImageTexture.create_from_image(img)
+	var beat:=int(phase_elapsed*10)%8
+	overlay.draw_texture(bell_icon,at-Vector2(6,6))
+	overlay.draw_rect(Rect2(at+Vector2([-1,0,1,2,1,0,-1,-2][beat]-1,4),Vector2(3,2)),Color("ffce62"))
+	if beat%4<2:
+		var gap:=8+beat%4*2
+		for side in [-1,1]:
+			overlay.draw_rect(Rect2(at+Vector2(side*gap,-3),Vector2(1,4)),Color("ffdf98"))
+			for y in [-4,1]:
+				overlay.draw_rect(Rect2(at+Vector2(side*(gap-1),y),Vector2.ONE),Color("ffdf98"))
+
+
+func _draw_mine_warning(angle:float):
+	var area:=MineArc.sector(angle,data.radius)
+	var progress:=clampf(phase_elapsed/0.8,0.0,1.0)
+	draw_colored_polygon(area,Color(1.0,0.24,0.12,0.09+0.13*progress))
+	area.append(Vector2.ZERO)
+	draw_polyline(area,Color(1.0,0.37,0.19,0.86),1.0)
+	draw_arc(Vector2.ZERO,data.radius+MineArc.REACH,angle-acos(MineArc.STRIKE_DOT),angle+acos(MineArc.STRIKE_DOT)*(2.0*progress-1.0),24,Color("ffb65e"),2.0)

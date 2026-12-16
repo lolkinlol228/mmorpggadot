@@ -1,6 +1,7 @@
 extends RefCounted
 ## Жизненный цикл героя, позиции, восстановление здоровья и ресурсов.
 
+const Crypt=preload("res://scripts/crypt_roles.gd")
 const Journey := preload("res://scripts/journey.gd")
 var host
 
@@ -37,7 +38,7 @@ func register(data: Dictionary) -> void:
 	var es := []
 	for eid in host.enemies:
 		var e: Dictionary = host.enemies[eid]
-		es.append([eid, e.kind, e.pos, e.hp, e.max_hp, e.get("elite", false), int(e.get("level", 1))])
+		es.append(Crypt.pack(e))
 	var ls := []
 	for lid in host.loots:
 		var row: Array = host.rewards.visible(lid, id)

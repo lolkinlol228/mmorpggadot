@@ -5,7 +5,14 @@ extends Control
 signal clicked
 
 const Kit := preload("res://scripts/ui_kit.gd")
+const Icons := preload("res://scripts/ui_icons.gd")
 const SIZE := 26.0
+## Начало строки подсказки → значок и то, что остаётся от текста.
+const LINE_ICONS := [["К базовому урону ", Vector2i(1, 5), "Урон "], ["Броня +", Vector2i(1, 6), "Броня +"], ["Уровень предмета ", Vector2i(0, 2), "Уровень "],
+	["Один удар ", Vector2i(9, 5), "Удар "], ["По группе · ", Vector2i(12, 3), "По группе: "], ["3 попадания ЛКМ", Vector2i(11, 3), "3 попадания ЛКМ"],
+	["Для класса: ", Vector2i(7, 3), "Класс: "], ["Ковка Горна · ", Vector2i(4, 4), "Ковка: "], ["Цена у торговки: ", Vector2i(10, 12), "Цена: "],
+	["Найден: ", Vector2i(7, 10), "Найден: "],
+	["Где взять: ", Vector2i(7, 10), "Где взять: "], ["Нужно для: ", Vector2i(4, 10), "Нужно для: "]]
 
 static var _sb_normal: StyleBox
 static var _sb_hover: StyleBox
@@ -93,7 +100,7 @@ func _make_custom_tooltip(_for_text: String) -> Object:
 	return make_item_tooltip(item)
 
 
-static func make_item_tooltip(it: Dictionary) -> Control:
+static func make_item_tooltip(it: Dictionary, note := "") -> Control:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 1)
 	var lines := Items.tooltip(it).split("\n")
@@ -104,7 +111,7 @@ static func make_item_tooltip(it: Dictionary) -> Control:
 	v.add_child(Kit.divider())
 	for i in range(2, lines.size()):
 		var c := Kit.TEXT
-		if lines[i].begins_with("Урон") or lines[i].begins_with("Броня"):
+		if lines[i].begins_with("К базовому урону") or lines[i].begins_with("Броня"):
 			c = Color(0.6, 0.9, 0.55)
 		elif lines[i].begins_with("★") or lines[i].begins_with("Уникальный"):
 			c = Items.SHINY_COLOR
@@ -112,10 +119,51 @@ static func make_item_tooltip(it: Dictionary) -> Control:
 			c = Kit.DIM
 		elif lines[i].begins_with("Для класса"):
 			c = Color(0.6, 0.9, 0.55) if _fits_me(it) else Kit.RED
-		v.add_child(Kit.label(lines[i], 9, c))
+		v.add_child(_line(lines[i], c, Items.slot_of(it)))
 		if lines[i].begins_with("Для класса") and not _fits_me(it):
 			v.add_child(Kit.label("Чужой класс: только %d%% характеристик" % int(Rules.OFF_CLASS * 100), 9, Kit.RED))
+	_compare(v, it)
+	if note != "":
+		v.add_child(Kit.divider())
+		v.add_child(Kit.label(note, 9, Kit.GOLD))
+	for row in v.get_children():                 # длинные строки переносятся, а не растягивают окно
+		var l = row if row is Label else (row.get_child(-1) if row.get_child_count() > 0 else null)
+		if l is Label and l != name:
+			Kit.wrap(l, 9, 260.0)
 	return v
+
+
+## Сравнение с тем, что надето сейчас: «Урон 40 → 48 (+8)».
+static func _compare(v: VBoxContainer, it: Dictionary) -> void:
+	var scene = Engine.get_main_loop().current_scene
+	var slot := Items.slot_of(it)
+	if scene == null or not ("me" in scene) or scene.me.is_empty() or slot not in Items.SLOTS:
+		return
+	var worn = scene.me.get("equip", {}).get(slot)
+	if not worn is Dictionary or worn.is_empty() or worn.get("uid") == it.get("uid"):
+		return
+	v.add_child(Kit.divider())
+	v.add_child(Kit.label("Сейчас надето: " + Items.display_name(worn), 9, Items.color(worn)))
+	for d in [["dmg", "Урон"], ["armor", "Броня"]]:
+		var a := int(worn.get(d[0], 0))
+		var b := int(it.get(d[0], 0))
+		if a > 0 or b > 0:
+			v.add_child(Icons.chip(Items.icon_at(Icons.STAT[d[0]]), "%s %d → %d (%+d)" % [d[1], a, b, b - a], "",
+				Kit.DIM if a == b else (Kit.OK if b > a else Kit.RED), 12, 9))
+
+
+## Строка подсказки со значком: глаз находит урон, броню и бонусы, не читая.
+static func _line(text: String, color: Color, slot: String) -> Control:
+	if text.begins_with("◆ "):
+		for key in Icons.AFFIX:
+			if text == "◆ " + Icons.Affixes.DETAILS[key]:
+				return Icons.chip(Items.icon_at(Icons.AFFIX[key]), Icons.Affixes.DETAILS[key], "", color, 12, 9)
+	if Icons.SIGNATURE.has(slot) and text == "★ " + Icons.Affixes.SIGNATURE[slot]:
+		return Icons.chip(Items.icon_at(Icons.SIGNATURE[slot]), text.trim_prefix("★ "), "", color, 12, 9)
+	for row in LINE_ICONS:
+		if text.begins_with(row[0]):
+			return Icons.chip(Items.icon_at(row[1]), row[2] + text.trim_prefix(row[0]), "", color, 12, 9)
+	return Kit.label(text, 9, color)
 
 
 ## Свой ли предмет для героя этого игрока (в меню и вне игры — считаем своим).

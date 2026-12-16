@@ -38,7 +38,7 @@ var res_icon: TextureRect
 var st_text: Label
 var xp_text: Label
 const Combo := preload("res://scripts/sword_combo.gd")
-var chain_label: Label
+var cue
 var chain := ""
 var chain_until := 0
 var chain_uid := ""
@@ -55,20 +55,8 @@ func build() -> void:
 	skills.game = game
 	add_child(skills)
 	skills.build()
-	chain_label = Kit.label("", 10, Color("#fae8ba"))
-	chain_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	chain_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	chain_label.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	chain_label.offset_left = -80
-	chain_label.offset_right = 165
-	chain_label.offset_top = -57
-	chain_label.offset_bottom = -42
-	var bg := StyleBoxFlat.new()
-	bg.bg_color = Color("#161621e8")
-	bg.set_corner_radius_all(3)
-	chain_label.add_theme_stylebox_override("normal", bg)
-	chain_label.hide()
-	add_child(chain_label)
+	cue = preload("res://scripts/combo_cue.gd").new()
+	add_child(cue)
 	_build_banner()
 	_build_death()
 
@@ -86,9 +74,15 @@ func _build_portrait() -> void:
 	var profile := VBoxContainer.new()
 	root.add_child(profile)
 	profile.add_child(frame)
-	var book := Kit.button("Умения [K]", func(): ui.skillwin.toggle())
-	book.tooltip_text = "Выбрать умения и проверить ранги"
-	profile.add_child(book)
+	var Icons := preload("res://scripts/ui_icons.gd")
+	var books := VBoxContainer.new()
+	books.add_theme_constant_override("separation", 2)
+	profile.add_child(books)
+	books.add_child(Icons.button(Items.icon_at(Icons.BOOK), "Умения", "Умения [K]\nВыбрать умения и проверить ранги",
+		func(): ui.skillwin.toggle(), true, 12))
+	books.add_child(Icons.button(Items.icon_at(Vector2i(9, 5)), "Комбо", "Комбо надетого оружия\nK → Комбо", func():
+		if not ui.skillwin.panel.visible:ui.skillwin.toggle()
+		ui.skillwin._show_combos(), true, 12))
 	face = TextureRect.new()
 	face_tex.atlas = CharBaker.bake({})
 	face_tex.region = preload("res://scripts/native_pose.gd").portrait_region(face_tex.atlas)
@@ -413,34 +407,29 @@ func show_combo(code: String) -> void:
 	chain = code
 	chain_uid = Combo.weapon(game.me)
 	chain_until = Time.get_ticks_msec() + Combo.GAP
+	cue.confirm(code)
 
 
-func _update_combo() -> void:
+func _update_combo(delta: float) -> void:
 	var now := Time.get_ticks_msec()
 	var start: int = game.client_input.sword_start
-	if start < 0 and chain == "" and not chain_label.visible: return
-	if now > chain_until or game.me.get("hp",0) <= 0 or chain_uid != Combo.weapon(game.me) or chain_uid == "":
-		chain = ""
-	var text := chain
-	if start >= 0:
-		var hold := "Д · отпусти" if now-start >= Combo.HOLD else "К · зажми для Д"
-		if chain.length()==2 and now-start>=Combo.HOLD:
-			hold = "З · отпусти" if now-start>=Combo.CHARGE else "Д · держи для З"
-		text = (chain + "  " if chain.length() in [1,2] else "") + hold
-	elif chain.length()==3:
-		text += "   " + Combo.caption(chain,Combo.family(game.me))
-	elif chain.length()==2:
-		var choices:Dictionary = Combo.Book.SETS[Combo.family(game.me)]
-		for key in ["К","Д","З"]:
-			text += "    %s · %s" % [key, choices[chain+key].name]
-	elif chain != "":
-		text += "   " + "· ".repeat(3-chain.length())
-	chain_label.visible = text != ""
-	if chain_label.text != text: chain_label.text = text
+	if start<0 and chain=="" and not cue.visible:return
+	var uid:=Combo.weapon(game.me)
+	if game.me.get("hp",0)<=0 or uid=="" or (chain!="" and uid!=chain_uid):
+		chain=""
+		cue.clear()
+		return
+	if chain!="" and now>chain_until:
+		if chain.length()<3:cue.confirm("")
+		chain=""
+	var actor=game.player_views.get(game.my_id)
+	if not is_instance_valid(actor):return
+	cue.update_cue(delta,now-start if start>=0 else -1,chain_until-now)
+	cue.follow(actor)
 
 
 func _process(delta: float) -> void:
-	if chain_label != null: _update_combo()
+	if cue != null: _update_combo(delta)
 	zone_acc += delta
 	if zone_acc < 0.4 or game == null:
 		return

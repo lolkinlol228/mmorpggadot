@@ -331,7 +331,7 @@ func add_dot(pid: int, e: Dictionary, key: String, value: float, ctx: Dictionary
 	var expiry := now() + 4000
 	for dot in dots:
 		if dot.pid == pid and dot.key == key and key != "bleed_stack":
-			dot.expiry = expiry
+			dot.expiry = maxi(dot.expiry, expiry)
 			dot.dps = dps
 			return
 	if dots.size() >= Gifts.DOT_MAX_STACKS:
@@ -363,6 +363,7 @@ func tick_dots(time: int) -> void:
 func attack_factor(pid: int, eid: int, skill: bool, ctx: Dictionary) -> float:
 	var p: Dictionary = host.players[pid]
 	var multiplier := 1.0 + mod(pid, "dmg", ctx) + buff_value(p, "dmg") + buff_value(p, "stack_dmg")
+	multiplier += preload("res://scripts/gear_affixes.gd").damage(p, ctx.get("enemy", {}), skill, now())
 	if skill:
 		multiplier += mod(pid, "skill_dmg", ctx) + Rules.skill_power(p)
 		if Gifts.has_flag(p, "mana_scaling") and Rules.res_kind(p) == "mana":

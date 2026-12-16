@@ -133,6 +133,7 @@ static func bake(equip: Dictionary, look: Dictionary = {}) -> Texture2D:
 	var out := Image.create(SHEET_SIZE.x, SHEET_SIZE.y, false, Image.FORMAT_RGBA8)
 	var rect := Rect2i(Vector2i.ZERO, SHEET_SIZE)
 	var sword: bool = equip.get("weapon") is Dictionary and equip.weapon.get("base","") in ["sword","abyss_blade","acid_blade"]
+	var counter:Image
 	var lower:=Image.create(SHEET_SIZE.x,SHEET_SIZE.y,false,Image.FORMAT_RGBA8) if equip.get("weapon") is Dictionary else null
 	var layers := {}
 	for p in parts:
@@ -143,6 +144,8 @@ static func bake(equip: Dictionary, look: Dictionary = {}) -> Texture2D:
 			continue
 		if sword:
 			if p[0] == "head":
+				counter=out.duplicate()
+				CompactSlash.draw(counter,layers,dy,w,true)
 				CompactSlash.draw(out,layers,dy,w)
 			layers[p[0]] = src
 		var plate:bool=sword and p[0]=="torso" and equip.get("body") is Dictionary and equip.body.get("base","")=="armor"
@@ -161,9 +164,11 @@ static func bake(equip: Dictionary, look: Dictionary = {}) -> Texture2D:
 				if lower:lower.blend_rect(src,rect,Vector2i(0,dy))
 		else:
 			out.blend_rect(src, rect, Vector2i(0, dy))
+			if counter:counter.blend_rect(src,rect,Vector2i(0,dy))
+	if counter:_recolor_eyes(counter,EYES[look.eyes])
 	_recolor_eyes(out, EYES[look.eyes])
 	var tex := ImageTexture.create_from_image(out)
-	if lower:preload("res://scripts/attack_stride.gd").new(48,18).compact(tex,out,lower)
+	if lower:preload("res://scripts/attack_stride.gd").new(48,25 if sword else 19).compact(tex,out,lower,counter)
 	if sword:tex.set_meta("compact_slash",true)
 	_cache[sig] = tex
 	return tex

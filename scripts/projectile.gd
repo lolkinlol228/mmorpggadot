@@ -12,6 +12,7 @@ const LOOKS := {   # цвет ядра, цвет следа, толщина
 	"web": [Color(0.92, 0.92, 0.96), Color(0.8, 0.8, 0.88, 0.45), 2.5],
 }
 
+var launch_offset:=Vector2.ZERO
 var from := Vector2.ZERO
 var to := Vector2.ZERO
 var kind := "arcane"
@@ -53,12 +54,21 @@ func _draw() -> void:
 	var lk: Array = LOOKS.get(kind, LOOKS.arcane)
 	var k := clampf(t / dur, 0.0, 1.0)
 	var lift := Vector2(0, -12)                         # снаряд летит на уровне рук, а не по земле
-	var head := from.lerp(to, k) + lift
-	var tail := from.lerp(to, maxf(0.0, k - (0.35 if kind == "arrow" else 0.25))) + lift
+	var head := (from+launch_offset).lerp(to, k) + lift
+	var tail := (from+launch_offset).lerp(to, maxf(0.0, k - (0.35 if kind == "arrow" else 0.25))) + lift
 	if t < dur:
+		if kind=="arrow" and not launch_offset.is_zero_approx():
+			var axis:=(to-from-launch_offset).normalized()
+			var shaft:=head-axis*12.0
+			draw_line(shaft,head,Color("ce9453"),1)
+			for side in [-1,1]:
+				var fin:Vector2=axis.orthogonal()*side*1.6
+				draw_line(head-axis*3+fin,head,Color("ebe7c8"),1)
+				draw_line(shaft+fin,shaft+axis*3,Color("98bc83"),1)
+			return
 		draw_line(tail, head, lk[1], lk[2] + 1.0)
 		if kind == "arrow":
-			draw_line(head - (to - from).normalized() * 6.0, head, lk[0], 1.0)
+			draw_line(head - (head-tail).normalized() * minf(6.0,head.distance_to(tail)), head, lk[0], 1.0)
 		else:
 			draw_circle(head, lk[2], lk[0])
 	else:

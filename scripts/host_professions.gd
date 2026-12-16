@@ -4,6 +4,7 @@ extends RefCounted
 const Gifts := preload("res://scripts/gifts.gd")
 const Sites := preload("res://scripts/adventure_sites.gd")
 const GatherTools := preload("res://scripts/gather_tools.gd")
+const GearWork := preload("res://scripts/gear_work.gd")
 const NAMES := {"ore": "Железная руда", "coal": "Уголь", "ingot": "Железный слиток", "silver": "Серебряный слиток", "wood": "Берёзовая древесина", "cloth": "Льняное волокно", "hide": "Шкура", "fish": "Рыба", "herb": "Травы",
 	"rich_ore": "Серебряная руда", "oak": "Дубовая древесина", "rich_wood": "Сосновая древесина", "rich_cloth": "Тонкий шёлк", "rich_hide": "Крепкая шкура",
 	"rich_fish": "Крупная рыба", "rich_herb": "Редкие травы", "gem": "Самоцвет", "ancient_wood": "Древняя древесина",
@@ -27,6 +28,7 @@ const MAX_WEAR := 10.0
 const BASE_CARRY := 150
 const RESPAWN_MS := 25000
 const SMELT := {"ore": 2, "coal": 1}      # плавильня Горна: 2 куска руды + уголь → 1 слиток
+const GEM_CHANCE := 0.08            # самоцвет из жилы второго уровня и выше
 const SMELT_SILVER := {"rich_ore": 2, "coal": 1}   # серебряная руда (глубокие жилы, железная кирка) → серебряный слиток
 const NODE_RESPAWN_MS := {"ore": 60000, "coal": 60000, "wood": 75000, "cloth": 40000, "herb": 45000}   # жилы, деревья, ростки
 
@@ -57,8 +59,9 @@ func handle(pid: int, op: String, arg: String) -> void:
 		message = field(pid)
 	elif op == "map" and p.pos.distance_to(CARTOGRAPHER) <= 80.0:
 		message = order_map(pid, arg)
-	elif op in ["forge", "make", "repair", "salvage", "transmute", "relic"] and near_workshop(p):
+	elif op in ["forge", "make", "repair", "salvage", "transmute", "relic", "smith"] and near_workshop(p):
 		match op:
+			"smith": message = GearWork.apply(host, pid, arg)
 			"forge":
 				message = preload("res://scripts/weapon_forge.gd").apply(p, Items.style_of(p.equip.get("weapon")), arg)
 				host._all("c_equip", [pid, p.equip.duplicate(true)])
@@ -294,6 +297,8 @@ func finish_gather(pid: int, job: Dictionary) -> String:
 		additions[item] += 1
 	if GatherTools.tier(p, str(GatherTools.FOR_KIND.get(job.kind, "pick"))) >= 3 and randf() < 0.2:
 		additions[item] += 1                                 # серебряный инструмент: шанс двойной добычи
+	if job.kind == "ore" and int(job.tier) >= 2 and randf() < GEM_CHANCE:      # глубокие жилы и жилы перевала
+		additions["gem"] = int(additions.get("gem", 0)) + 1
 	if not add_materials(pid, additions):
 		return "Ресурсы слишком тяжёлые. Освободите место в мастерской."
 	if context.deplete:
@@ -452,6 +457,8 @@ func salvage(pid: int, uid: String) -> String:
 	var base: Dictionary = Items.BASES[item.base]
 	if base.slot not in Items.SLOTS:
 		return "Этот предмет нельзя разобрать."
+	if Items.is_relic(item):
+		return "Реликвии не разбираются."
 	var y := salvage_yield(item)
 	var key: String = y[0]
 	var amount := roundi(int(y[1]) * host.gifts.factor(pid, "salvage"))
@@ -490,14 +497,14 @@ static func salvage_yield(item: Dictionary) -> Array:
 	return [key, int(round(1 + int(item.rarity) / 2.0 + int(item.get("lvl", 1)) / 6.0))]
 
 
-## Разобрать все вещи из сумки разом (кроме надетых и реликвий). Итог — одной строкой.
+## Разобрать разом обычные и необычные вещи. Редкое, сияющее и обработанное Горном остаётся в сумке.
 func salvage_all(pid: int) -> String:
 	var p: Dictionary = host.players[pid]
 	var got := {}
 	var n := 0
 	var full := false
 	for it in p.inv.duplicate():
-		if Items.slot_of(it) in Items.SLOTS and not Items.is_relic(it):
+		if GearWork.bulk_allowed(it, Items):
 			var y := salvage_yield(it)
 			var amount := roundi(int(y[1]) * host.gifts.factor(pid, "salvage"))
 			if not add_materials(pid, {y[0]: amount}):
@@ -507,7 +514,7 @@ func salvage_all(pid: int) -> String:
 			got[y[0]] = int(got.get(y[0], 0)) + amount
 			n += 1
 	if n == 0:
-		return "Мешок ресурсов полон — сначала потрать или выложи ресурсы." if full else "Нечего разбирать (реликвии не разбираются)."
+		return "Мешок ресурсов полон — сначала потрать или выложи ресурсы." if full else "Обычных и необычных вещей для разбора нет."
 	var parts := PackedStringArray()
 	for k in got:
 		parts.append("%s ×%d" % [NAMES[k], got[k]])
@@ -564,7 +571,7 @@ func infuse(pid: int, uid: String) -> String:
 	if int(p.materials.get("gem", 0)) <= 0:
 		return "Нужен самоцвет."
 	p.materials.gem -= 1
-	p.inv[i].dmg += 1
+	p.inv[i].dmg += preload("res://scripts/gear_work.gd").gem_gain(p.inv[i])
 	p.inv[i].socketed = true
 	return "Самоцвет усилил оружие."
 

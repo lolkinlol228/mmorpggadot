@@ -5,9 +5,19 @@ extends Node
 const Kit := preload("res://scripts/ui_kit.gd")
 const Gifts := preload("res://scripts/gifts.gd")
 
-const W := 300.0
+const W := 344.0
 const STAT_ICONS := {"str": Vector2i(4, 1), "agi": Vector2i(12, 3), "vit": Vector2i(0, 1), "spi": Vector2i(0, 21),
 	"int": Vector2i(3, 1), "def": Vector2i(2, 6), "luk": Vector2i(13, 13), "spd": Vector2i(13, 3)}
+const SHORT := {"hp": "Здоровье", "res": "Ресурс", "res_regen": "Прирост", "dmg": "Удар", "skill": "Умения", "crit": "Крит",
+	"crit_dmg": "Сила крита", "aspd": "Темп атак", "armor": "Броня", "dodge": "Уклонение", "cd": "Откат", "heal": "Лечение", "leech": "Вампиризм",
+	"speed": "Бег", "stam": "Силы", "thorns": "Шипы", "loot": "Добыча", "find": "Находки", "coin": "Монеты", "xp": "Опыт"}
+## От чего растёт параметр — последняя строка подсказки.
+const GROWS := {"hp": "Живучесть, уровень, дары", "res": "Дух (для маны), дары", "res_regen": "дары", "dmg": "оружие, Сила, усиление у Горна",
+	"skill": "Интеллект, дары", "crit": "Ловкость, Удача, дары", "crit_dmg": "Удача, дары", "aspd": "Ловкость, дары", "armor": "вещи, Стойкость, усиление у Горна",
+	"dodge": "Скорость, дары", "cd": "Дух, дары", "heal": "Дух, дары", "leech": "дары и реликвии", "speed": "Скорость, дары", "stam": "Живучесть, дары",
+	"thorns": "дары и реликвии", "loot": "дары", "find": "Удача, дары", "coin": "раса, дары", "xp": "дары"}
+const GAIN_KEYS := {"hp": "здоровье", "dmg": "урон ", "skill": "урон умений", "crit": "крит", "armor": "броня", "cd": "перезарядка", "crit_dmg": "сила крита", "speed": "бег",
+	"aspd": "скорость атаки", "res": "мана", "stam": "выносливость", "find": "редкие находки", "heal": "лечение", "dodge": "уклонение"}
 const RES_ICONS := {"mana": Vector2i(1, 18), "rage": Vector2i(0, 18), "energy": Vector2i(3, 18)}
 
 var game
@@ -94,19 +104,21 @@ func build(parent: Control) -> void:
 		cell.add_theme_constant_override("separation", 3)
 		cell.mouse_filter = Control.MOUSE_FILTER_PASS
 		cell.add_child(Kit.icon(STAT_ICONS[s], 14))
+		cell.add_child(Kit.label(Rules.STAT_NAMES[s], 9, Kit.DIM))
 		var v := Kit.label("", 9, Color.WHITE)
 		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		v.mouse_filter = Control.MOUSE_FILTER_PASS
 		cell.add_child(v)
-		var preview := Kit.label("", 9, Kit.DIM)
-		preview.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		preview.custom_minimum_size.x = 72
+		var gain_icon := Kit.icon(Vector2i(6, 0), 12)      # что вырастет от очка: значок и прибавка
+		cell.add_child(gain_icon)
+		var preview := Kit.label("", 9, Color(0.6, 0.95, 0.6))
+		preview.custom_minimum_size.x = 34
 		cell.add_child(preview)
 		var b := Kit.button("+", func(): game.add_stat(s))
 		b.custom_minimum_size = Vector2(16, 14)
 		cell.add_child(b)
 		sgrid.add_child(cell)
-		stat_cells[s] = [v, b, cell, preview]
+		stat_cells[s] = [v, b, cell, preview, gain_icon]
 	body.add_child(Kit.divider())
 
 	# итоговые параметры: сетка 3 колонки, иконка + число
@@ -122,11 +134,13 @@ func build(parent: Control) -> void:
 		cell.mouse_filter = Control.MOUSE_FILTER_PASS
 		var ic := Kit.icon(d[1], 12)
 		cell.add_child(ic)
+		var caption := Kit.label(SHORT[d[0]], 9, Kit.DIM)
+		cell.add_child(caption)
 		var v := Kit.label("", 9, Kit.TEXT)
 		v.mouse_filter = Control.MOUSE_FILTER_PASS
 		cell.add_child(v)
 		grid.add_child(cell)
-		cells[d[0]] = [v, cell, ic]
+		cells[d[0]] = [v, cell, ic, caption]
 
 
 ## [ключ, иконка, название, пояснение]
@@ -219,6 +233,16 @@ func _preview(me: Dictionary, s: String) -> String:
 	return "\n".join(lines) if not lines.is_empty() else "  упирается в потолок"
 
 
+## «здоровье 100.0 → 110.0» → «+10». Полная строка остаётся в подсказке.
+func _gain(line: String) -> String:
+	var ends := line.split(" → ")
+	if ends.size() < 2:
+		return ""
+	var before := ends[0].get_slice(" ", ends[0].get_slice_count(" ") - 1)
+	var d := ends[1].to_float() - before.to_float()
+	return ("+" if d >= 0.0 else "−") + String.num(absf(d), 1).trim_suffix(".0") + ("%" if ends[1].ends_with("%") else "")
+
+
 func _pct(x: float) -> String:
 	return "%d%%" % roundi(x * 100.0)
 
@@ -252,28 +276,34 @@ func refresh(me: Dictionary) -> void:
 
 	var pts := int(me.get("points", 0))
 	var training = preload("res://scripts/character_training.gd")
+	reset_button.icon = Items.icon_at(Vector2i(6, 2))
+	reset_button.add_theme_constant_override("icon_max_width", 12)
 	reset_button.text = "Сброс · " + Items.format_coins(training.price(me))
 	reset_button.disabled = training.invested(me) == 0 or int(me.coins) < training.price(me) or not World.town.has_point(game.my_pos)
-	reset_button.tooltip_text = "В Пепельном Броде, вне боя. Вернёт вложенные очки, сохранив бонусы расы и класса."
+	reset_button.tooltip_text = "Сбросить характеристики. В Пепельном Броде, вне боя. Вернёт вложенные очки, сохранив бонусы расы и класса."
 	reset_dialog.dialog_text = "Вернуть %d очков за %s?\nБонусы расы и класса сохранятся." % [training.invested(me), Items.format_coins(training.price(me))]
 	points_label.text = "Очки: %d" % pts if pts > 0 else "Характеристики"
 	for s in Rules.STATS:
 		var bonus := int(r.stats.get(s, 0)) + int(c.stats.get(s, 0))
 		var cell: Array = stat_cells[s]
-		cell[0].text = str(Rules.stat(me, s)) + ("  (+%d)" % bonus if bonus > 0 else "")
+		cell[0].text = str(Rules.stat(me, s)) + (" (+%d)" % bonus if bonus > 0 else "")
 		cell[0].add_theme_color_override("font_color", Color(0.7, 1.0, 0.7) if bonus > 0 else Color.WHITE)
 		cell[1].visible = pts > 0
 		cell[1].disabled = s == "spd" and int(me.get("stats", {}).get("spd", 0)) >= Rules.speed_stat_limit(me)
 		cell[1].tooltip_text = "Максимум скорости бега +45%" if cell[1].disabled else "Вложить очко"
 		var preview_text := _preview(me, s).strip_edges()
 		var primary := preview_text.get_slice("\n", 0)
-		var preferred: String = {"spd":"бег, ед/с", "def":"урон от удара 100"}.get(s, "")
+		var preferred: String = {"spd":"бег, ед/с", "def":"броня"}.get(s, "")
 		if preferred != "":
 			for line in preview_text.split("\n"):
 				if line.begins_with(preferred):
 					primary = line
-		cell[3].text = "Максимум" if cell[1].disabled else primary
-		var tip := "%s — %s" % [Rules.STAT_NAMES[s], Rules.STAT_HELP[s]]
+		cell[3].text = "макс." if cell[1].disabled else _gain(primary)
+		cell[4].visible = not cell[1].disabled and "→" in primary
+		for d in _derived_defs():
+			if primary.begins_with(GAIN_KEYS.get(d[0], "?")):
+				cell[4].texture = Items.icon_at(d[1])
+		var tip := "%s\nДаёт: %s" % [Rules.STAT_NAMES[s], Rules.STAT_HELP[s]]
 		if bonus > 0:
 			tip += "\nРаса и класс: +%d" % bonus
 		tip += "\nСледующее очко:\n" + _preview(me, s)
@@ -312,15 +342,19 @@ func refresh(me: Dictionary) -> void:
 			name = Rules.RES_NAMES[rk] + ("" if d[0] == "res" else " — восстановление")
 		if d[0] == "res":
 			cell[2].texture = Items.icon_at(RES_ICONS.get(rk, RES_ICONS.mana))
+			cell[3].text = Rules.RES_NAMES[rk]
 		# нулевые и единичные бонусы — приглушённо, чтобы глаз цеплялся за то, что есть
 		var idle: bool = v in ["0%", "+0%", "−0%", "×1.00", "0"]
 		cell[0].add_theme_color_override("font_color", Kit.DIM if idle else Kit.TEXT)
-		cell[1].tooltip_text = "%s: %s\n%s" % [name, v, d[3]]
+		var extra := ""
+		if d[0] == "armor":
+			extra = "\nСейчас получаешь на %d%% меньше урона" % roundi(100.0 * Rules.armor(me) / (Rules.armor(me) + 60.0))
+		cell[1].tooltip_text = "%s: %s\n%s%s\nРастёт от: %s" % [name, v, d[3].left(1).to_upper() + d[3].substr(1), extra, GROWS[d[0]]]
 		cell[0].tooltip_text = cell[1].tooltip_text
 
 
 func _weapon_power(me: Dictionary) -> String:
 	var style := "stab" if not me.equip.has("weapon") and Gifts.has_flag(me, "fists") else Items.style_of(me.equip.get("weapon"))
-	var st: Array = Items.attack_profile(style)
+	var st: Array = Items.attack_profile(style, me.equip.get("weapon"))
 	var hit: float = Rules.damage(me) * float(st[1])
 	return "%.0f / %.0f" % [hit, hit * 1000.0 * Rules.attack_speed(me) / float(st[0])]

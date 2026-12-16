@@ -2,6 +2,7 @@ extends Control
 ## Простое окно рынка с поиском, размещением и получением выплат.
 
 const Kit := preload("res://scripts/ui_kit.gd")
+const Icons := preload("res://scripts/ui_icons.gd")
 const ItemSlot := preload("res://scripts/item_slot.gd")
 const Market := preload("res://scripts/host_market.gd")
 
@@ -20,18 +21,20 @@ var navigation: HBoxContainer
 var page_label: Label
 var previous: Button
 var next: Button
-var status: Label
+var status: HBoxContainer
 var sale: VBoxContainer
 var selected: Label
 var price: SpinBox
-var charges: Label
+var charges: HBoxContainer
 var post_button: Button
 var confirmation: PanelContainer
 var confirm_text: Label
 var confirm_button: Button
+var confirm_price: HBoxContainer
 var chosen := ""
 var pending := ""
 var tab := 0
+var tab_buttons: Array = []
 var data := {}
 var inventory_key := ""
 var posted_request := false
@@ -50,10 +53,14 @@ func build() -> void:
 	tabs = HBoxContainer.new()
 	body.add_child(tabs)
 	for i in 3:
-		tabs.add_child(Kit.button(["Купить", "Продать", "Мои лоты"][i], set_tab.bind(i)))
-	status = Kit.label("", 9, Kit.GOLD)
+		var b := Icons.button(Items.icon_at([Vector2i(11, 12), Icons.GIVE, Icons.CHEST][i]), ["Купить", "Продать", "Мои лоты"][i], "", set_tab.bind(i), true, 18)
+		b.toggle_mode = true
+		tab_buttons.append(b)
+		tabs.add_child(b)
+	status = HBoxContainer.new()
+	status.alignment = BoxContainer.ALIGNMENT_END
 	status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	status.mouse_filter = Control.MOUSE_FILTER_PASS
 	tabs.add_child(status)
 	build_filters()
 	build_sale()
@@ -101,7 +108,7 @@ func build_filters() -> void:
 	sort.add_item("Цена ↑")
 	sort.add_item("Цена ↓")
 	filter_row.add_child(sort)
-	filter_row.add_child(Kit.button("Найти", find))
+	filter_row.add_child(Icons.button(Items.icon_at(Icons.FIND), "Найти", "", find))
 
 
 ## Поля продажи отображают залог и предварительную комиссию.
@@ -113,7 +120,7 @@ func build_sale() -> void:
 	sale.add_child(selected)
 	var row := HBoxContainer.new()
 	sale.add_child(row)
-	row.add_child(Kit.label("Цена в медяках"))
+	row.add_child(Icons.chip(Items.coin_icon(3), "Цена в медяках", "", Kit.GOLD, 16, 9))
 	price = SpinBox.new()
 	price.min_value = 1
 	price.max_value = Market.MAX_PRICE
@@ -123,9 +130,11 @@ func build_sale() -> void:
 	price.custom_minimum_size.x = 130
 	price.value_changed.connect(func(_value): update_charges())
 	row.add_child(price)
-	post_button = Kit.button("Выставить", post)
+	post_button = Icons.button(Items.icon_at(Icons.GIVE), "Выставить", "", post, true, 18)
 	row.add_child(post_button)
-	charges = Kit.label("", 9, Kit.DIM)
+	charges = HBoxContainer.new()
+	charges.add_theme_constant_override("separation", 12)
+	charges.mouse_filter = Control.MOUSE_FILTER_PASS
 	charges.tooltip_text = "Залог не возвращается. Комиссия удерживается при продаже и учитывает дары продавца и покупателя."
 	sale.add_child(charges)
 
@@ -141,11 +150,14 @@ func build_confirmation() -> void:
 	confirm_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	confirm_text.custom_minimum_size.x = 400
 	built[1].add_child(confirm_text)
+	confirm_price = HBoxContainer.new()
+	confirm_price.mouse_filter = Control.MOUSE_FILTER_PASS
+	built[1].add_child(confirm_price)
 	var buttons := HBoxContainer.new()
 	built[1].add_child(buttons)
-	confirm_button = Kit.button("Купить", confirm_buy)
+	confirm_button = Icons.mark(true, "Купить", confirm_buy)
 	buttons.add_child(confirm_button)
-	buttons.add_child(Kit.button("Отмена", func(): confirmation.hide()))
+	buttons.add_child(Icons.mark(false, "Отмена", func(): confirmation.hide()))
 	confirmation.hide()
 
 
@@ -169,6 +181,9 @@ func close() -> void:
 ## Переключает вкладку с сохранением введённых цены и фильтров.
 func set_tab(value: int) -> void:
 	tab = value
+	for i in tab_buttons.size():
+		tab_buttons[i].button_pressed = i == tab
+		tab_buttons[i].modulate = Color(1, 1, 1, 1.0 if i == tab else 0.6)
 	confirmation.hide()
 	filter_row.visible = tab == 0
 	sale.visible = tab == 1
@@ -205,7 +220,7 @@ func receive(value: Dictionary) -> void:
 func refresh_inventory() -> void:
 	if not window.visible:
 		return
-	status.text = "Кошелёк %s" % Items.format_coins(int(game.me.get("coins", 0)))
+	Icons.money(int(game.me.get("coins", 0)), status, 16)
 	var key := JSON.stringify(game.me.get("inv", []))
 	if key != inventory_key:
 		inventory_key = key
@@ -220,13 +235,12 @@ func render() -> void:
 	for child in rows.get_children():
 		rows.remove_child(child)
 		child.queue_free()
-	status.text = "Кошелёк %s" % Items.format_coins(int(game.me.get("coins", 0)))
+	Icons.money(int(game.me.get("coins", 0)), status, 16)
 	if tab == 1:
 		for item in game.me.get("inv", []):
 			if item.base != "coins":
 				var last := Market.price_from_history(item, data.get("history", []))
-				var detail := "Продаж этой базы и редкости пока нет." if last <= 0 else "Последняя цена " + Items.format_coins(last)
-				add_item_row(item, detail, "Выбрать", select_item.bind(item))
+				add_item_row(item, [_last(last)], "Выбрать", select_item.bind(item))
 		update_charges()
 		return
 	if data.is_empty():
@@ -236,18 +250,22 @@ func render() -> void:
 	if tab == 2:
 		var summary := HBoxContainer.new()
 		rows.add_child(summary)
-		summary.add_child(Kit.label("Выплаты %s · Возвраты %d" % [Items.format_coins(int(data.payout)), int(data.returns)]))
-		summary.add_child(Kit.button("Забрать", collect))
+		summary.add_theme_constant_override("separation", 10)
+		var payout := Icons.money(int(data.payout), null, 16)
+		_named(payout, "Выплаты")
+		summary.add_child(payout)
+		summary.add_child(Icons.chip(Items.icon_at(Icons.BAG), "Возвраты %d" % int(data.returns), "Возвраты\nВещи из снятых и просроченных лотов.", Kit.TEXT, 16, 9))
+		summary.add_child(Icons.button(Items.icon_at(Icons.TAKE), "Забрать", "", collect, true, 18))
 	if listings.is_empty():
 		rows.add_child(Kit.label("Лотов нет.", 9, Kit.DIM))
 	for lot in listings:
 		var last := int(lot.get("last_price", 0))
-		var detail := "%s · %s" % [Items.format_coins(int(lot.price)), lot.seller]
+		var detail: Array = [Icons.money(int(lot.price)), Icons.chip(Items.icon_at(Icons.GIVE), str(lot.seller), "Продавец", Kit.DIM, 12, 9)]
 		if last > 0:
-			detail += " · Последняя цена " + Items.format_coins(last)
+			detail.append(_last(last))
 		if tab == 2:
 			var hours := maxf(0.0, (int(lot.posted_at) + Market.LIFETIME - Time.get_unix_time_from_system()) / 3600.0)
-			detail += " · Осталось %.1f ч" % hours
+			detail.append(Icons.chip(Items.icon_at(Icons.TIME), "Осталось %.1f ч" % hours, "", Kit.DIM, 12, 9))
 		add_item_row(lot.item, detail, "Купить" if tab == 0 else "Снять",
 			ask_buy.bind(lot) if tab == 0 else cancel.bind(lot.id), tab == 0 and lot.owned)
 	page_label.text = "%d / %d" % [int(data.page) + 1, int(data.pages)]
@@ -256,7 +274,7 @@ func render() -> void:
 
 
 ## Добавляет привычную ячейку с подсказкой Tips и читаемым именем вещи.
-func add_item_row(item: Dictionary, detail: String, action: String, callback: Callable, disabled: bool = false) -> void:
+func add_item_row(item: Dictionary, detail: Array, action: String, callback: Callable, disabled: bool = false) -> void:
 	var row := HBoxContainer.new()
 	rows.add_child(row)
 	var cell := ItemSlot.new()
@@ -270,12 +288,31 @@ func add_item_row(item: Dictionary, detail: String, action: String, callback: Ca
 	name_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	text.add_child(name_label)
 	if not detail.is_empty():
-		var info := Kit.label(detail, 9, Kit.DIM)
-		info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		var info := HFlowContainer.new()
+		info.add_theme_constant_override("h_separation", 12)
+		for part in detail:
+			info.add_child(part)
 		text.add_child(info)
-	var button := Kit.button(action, callback)
-	button.disabled = disabled
+	var button := Icons.button(Items.icon_at({"Купить": Vector2i(11, 12), "Снять": Icons.BACK}.get(action, Vector2i(2, 2))), action, "", callback, not disabled, 16)
 	row.add_child(button)
+
+
+## Цена последней такой продажи — приглушённо, со значком часов.
+func _last(amount: int) -> Control:
+	if amount <= 0:
+		return Icons.chip(Items.icon_at(Icons.TIME), "Продаж ещё не было", "", Kit.DIM, 12, 9)
+	var box := Icons.money(amount)
+	_named(box, "Прошлая цена")
+	box.add_child(Icons.picture(Items.icon_at(Icons.TIME), 12))
+	box.move_child(box.get_child(-1), 0)
+	box.modulate = Color(1, 1, 1, 0.65)
+	return box
+
+
+## Подпись перед монетами.
+func _named(box: HBoxContainer, text: String) -> void:
+	box.add_child(Kit.label(text, 9, Kit.DIM))
+	box.move_child(box.get_child(-1), 0)
 
 
 ## Выбирает только вещь из текущего инвентаря.
@@ -295,7 +332,16 @@ func update_charges() -> void:
 	var amount := int(price.value)
 	var rate := maxf(0.01, 0.05 * float(data.get("seller_factor", 1.0)))
 	var fee := Market.commission(amount, float(data.get("seller_factor", 1.0)), 1.0)
-	charges.text = "Залог %s · Комиссия %s (%.1f%%) × дары покупателя, минимум 1%%" % [Items.format_coins(Market.deposit(amount)), Items.format_coins(fee), rate * 100.0]
+	for child in charges.get_children():
+		charges.remove_child(child)
+		child.queue_free()
+	for part in [[Icons.CHEST, Market.deposit(amount), "Залог", "Залог\nНе возвращается."], [Icons.GIVE, fee, "Комиссия", "Комиссия %.1f%%\nУдержится при продаже. Учитывает дары продавца и покупателя, минимум 1%%." % (rate * 100.0)]]:
+		var sum := Icons.money(int(part[1]))
+		_named(sum, part[2])
+		sum.tooltip_text = part[3]
+		sum.add_child(Icons.picture(Items.icon_at(part[0]), 14))
+		sum.move_child(sum.get_child(-1), 0)
+		charges.add_child(sum)
 	post_button.disabled = item.is_empty() or posted_request or int(game.me.get("coins", 0)) < Market.deposit(amount)
 
 
@@ -312,7 +358,10 @@ func post() -> void:
 ## Запрашивает подтверждение покупки.
 func ask_buy(lot: Dictionary) -> void:
 	pending = str(lot.id)
-	confirm_text.text = "%s\nЦена %s" % [Items.display_name(lot.item), Items.format_coins(int(lot.price))]
+	confirm_text.text = Items.display_name(lot.item)
+	confirm_text.add_theme_color_override("font_color", Items.color(lot.item))
+	Icons.money(int(lot.price), confirm_price, 20)
+	_named(confirm_price, "Цена")
 	confirm_text.tooltip_text = Items.tooltip(lot.item)
 	confirmation.show()
 

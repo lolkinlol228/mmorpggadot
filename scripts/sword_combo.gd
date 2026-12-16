@@ -40,9 +40,11 @@ static func release(p:Dictionary,now:int)->String:
 
 # Одно раннее отпускание допускается в последние 120 мс восстановления.
 # Удар пройдёт через ту же проверку отката и состояния героя.
-static func buffer(p:Dictionary,key:String,dir:Vector2,now:int,wait_ms:int):
+static func buffer(p:Dictionary,key:String,dir:Vector2,now:int,wait_ms:int)->bool:
 	if key!="" and wait_ms<=BUFFER and not p.has("_sword_next"):
 		p._sword_next={"uid":weapon(p),"at":now+wait_ms,"key":key,"dir":dir}
+		return true
+	return false
 
 static func tick(host,now:int):
 	for id in host.players:

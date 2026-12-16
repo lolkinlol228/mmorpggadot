@@ -408,7 +408,8 @@ func cost_name(p: Dictionary) -> String:
 
 
 func skill_cost(p: Dictionary, id: String) -> int:
-	return int(ceil(float(SKILLS[id].get("cost", 0)) * (1.3 if heavy_caster(p) else 1.0) * (Gifts.factor(p, "mana_cost") if res_kind(p) == "mana" else 1.0)))
+	var discount := 0.75 if SKILLS[id].kind == "blink" and skill_focus(p, id) == "power" else 1.0
+	return int(ceil(float(SKILLS[id].get("cost", 0)) * discount * (1.3 if heavy_caster(p) else 1.0) * (Gifts.factor(p, "mana_cost") if res_kind(p) == "mana" else 1.0)))
 
 
 ## Ранг умения (1–5) по числу применений; сила +10% за ранг, перезарядка −5%.
@@ -416,12 +417,24 @@ func skill_rank(p: Dictionary, id: String) -> int:
 	return SkillBook.rank(int(p.get("skill_uses", {}).get(id, 0)))
 
 
+func skill_focus(p: Dictionary, id: String) -> String:
+	return str(p.get("skill_focus", {}).get(id, "")) if skill_rank(p, id) >= 2 else ""
+
+
+func focus_label(id: String) -> String:
+	match SKILLS[id].kind:
+		"blink": return "Цена −25%"
+		"buff": return "Время +15%"
+		"heal": return "Лечение +15%"
+	return "Урон +15%"
+
+
 func rank_power(p: Dictionary, id: String) -> float:
-	return 1.0 + SkillBook.RANK_POWER * (skill_rank(p, id) - 1)
+	return (1.0 + SkillBook.RANK_POWER * (skill_rank(p, id) - 1)) * (1.15 if skill_focus(p, id) == "power" and SKILLS[id].kind != "blink" else 1.0)
 
 
 func rank_cd(p: Dictionary, id: String) -> float:
-	return 1.0 - SkillBook.RANK_CD * (skill_rank(p, id) - 1)
+	return (1.0 - SkillBook.RANK_CD * (skill_rank(p, id) - 1)) * (0.85 if skill_focus(p, id) == "tempo" else 1.0)
 
 
 ## Слот (0–3), в котором стоит умение у класса героя; -1 — не из его класса.

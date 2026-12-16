@@ -20,7 +20,7 @@
     "art/grounded-refine face corrections",
     "art/grounded-animation articulated animation and flat weapon outputs"
   ],
-  "remaining": [
+  "remaining_at_initial_review": [
     "Baseline human/elf 42-pose sources complete; extend every action through remaining races and equipment layers",
     "Elf appearance source fitting complete for each existing option ID; remaining race bodies/heads and production customization fitting",
     "Equipment layers and held weapon/action sprites, all current tiers and relic aliases",
@@ -319,7 +319,8 @@
     "scripts/gather_tools.gd",
     "scripts/work_anim.gd"
   ],
-  "current_next": "Native ordinary and both existing relic hammers are installed for human/elf with original body poses preserved. Next: the remaining existing ranged weapon families, then other agreed race/tool/enemy/item art.",
+  "current_next": "Visual review of sword-polish/cast.md and four in-game previews. Shared human body keys for five races and layered enemy updates, not a separate redraw of every cel.",
+  "runtime_followup": "All seven races, both bows, shield, four material tiers for six tools, twelve enemy sheets. See sword-polish/cast.md for limitations and reproduction.",
   "completed_evidence_file": "art/native-production/evidence.json",
   "next_integration_notes": [
     "Main char_baker remains legacy; PlayerView/doll/HUD now accept 64px sheets and QA exercises all 42 keys.",

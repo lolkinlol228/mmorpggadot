@@ -12,7 +12,9 @@ const FREE := [
 	[[23,20,Balance.SIDE_LOW],[22,22,Balance.SIDE_UP],[22,20,Balance.SIDE_TUCK],
 	 [13,20,Balance.SIDE_SWEEP],[11,21,Balance.SIDE_END],[18,20,Balance.SIDE_IN]],
 ]
-const TIMING := [34,60,19,23,58,46]
+# Вынос 92 мс, два быстрых кадра, удержание конца 76 мс (Slynyrd: держать follow-through),
+# короткий возврат. Контакт 108 мс приходится на начало кадра удара — на нём и пауза попадания.
+const TIMING := [30,62,16,22,76,34]
 const BACK_TIMING := [32,24,42,20,62,60]
 const KEYS := [
 	[[28,22,30,26,33,25,45,28],[28,21,32,23,34,18,36,5],[28,22,31,25,33,24,46,20],
@@ -75,7 +77,24 @@ static func free_arm(out:Image,cell:Rect2i,row:int,i:int,dy:int,w:int,ink:Dictio
 			if row==0 or out.get_pixelv(pos).a==0:
 				out.set_pixelv(pos,ink[key])
 
-static func draw(out:Image,layers:Dictionary,dy:int,w:int):
+# Обратный удар из низкой позиции. Новые ключи локтя и кисти
+# сохраняют общий поворот кирасы на малых листах.
+const COUNTER=[
+	[[27,22,30,26,29,29,35,39],[27,22,29,25,24,28,15,39],[26,22,30,26,30,29,38,40],
+	 [27,22,32,25,34,24,46,20],[27,22,31,24,33,19,40,7],[28,21,30,25,33,22,43,12]],
+	[[28,22,30,24,31,22,40,15],[28,22,31,26,34,25,46,29],[28,22,32,24,35,22,46,17],
+	 [27,21,32,22,34,18,40,6],[27,20,31,21,32,16,33,3],[28,22,31,24,35,21,44,11]],
+	[[25,22,26,26,28,29,38,37],[24,22,25,26,27,29,31,42],[25,22,28,26,32,28,43,36],
+	 [26,21,30,24,34,23,46,19],[26,21,30,24,33,20,39,8],[25,22,27,26,31,23,42,14]],
+]
+const SWEEP=[
+	[Vector2(45,9),Vector2(46,40)],[Vector2(28,1),Vector2(7,3)],[Vector2(36,6),Vector2(46,15)],
+]
+const RISE=[
+	[Vector2(25,45),Vector2(46,32)],[Vector2(46,23),Vector2(46,10)],[Vector2(39,42),Vector2(46,31)],
+]
+
+static func draw(out:Image,layers:Dictionary,dy:int,w:int,counter:=false):
 	# В стойке верх рукава и манжета могут быть из разных материалов.
 	var skin:=sample(layers.hands,0.8,Rect2i(0,0,48,48))
 	var shoulder_band:=Rect2i(0,21,48,2)
@@ -95,7 +114,7 @@ static func draw(out:Image,layers:Dictionary,dy:int,w:int):
 	for row in 3:
 		var previous_tip:=Vector2.ZERO
 		for i in 6:
-			var k:Array=KEYS[row][i]
+			var k:Array=COUNTER[row][i] if counter else KEYS[row][i]
 			var base:=Vector2((18+i)*48,row*48+dy)
 			var shoulder:=base+Vector2(k[0]+(0 if row==2 else w/2),k[1])
 			var elbow:=base+Vector2(k[2],k[3])
@@ -105,11 +124,11 @@ static func draw(out:Image,layers:Dictionary,dy:int,w:int):
 			if axis.x>0.0:reach=minf(reach,(46-k[4])/axis.x)
 			if axis.y<0.0:reach=minf(reach,(k[5]+dy-2)/-axis.y)
 			if axis.y>0.0:reach=minf(reach,(46-k[5]-dy)/axis.y)
-			if row==1 and i==5:reach=8.5
+			if row==1 and i==(0 if counter else 5):reach=8.5
 			var tip:=fist+axis*reach
 			var cell:=Rect2i((18+i)*48,row*48,48,48)
 			free_arm(out,cell,row,i,dy,w,ink)
-			var behind:=row==1 and i in [3,4,5]
+			var behind:=row==1 and (i==0 if counter else i in [3,4,5])
 			var surface:=out.get_region(cell) if behind else null
 			for width in [5,3]:
 				var shade:=dark if width==5 else fold
@@ -123,14 +142,10 @@ static func draw(out:Image,layers:Dictionary,dy:int,w:int):
 				for x in 5:
 					var key:String=cap[y][x]
 					if key!=".":out.set_pixelv(Vector2i(shoulder)+Vector2i(x-2,y-2),ink[key])
-			var phase:=i-(3 if row==1 else 2)
+			var phase:=i-(3 if row==1 and not counter else 2)
 			if phase in [0,1]:
 				var tail:=base+previous_tip
-				var control:Vector2=base+[
-					[Vector2(45,9),Vector2(46,40)],
-					[Vector2(28,1),Vector2(7,3)],
-					[Vector2(36,6),Vector2(46,15)],
-				][row][phase]
+				var control:Vector2=base+(RISE if counter else SWEEP)[row][phase]
 				var ribbon:=Image.create(48,48,false,Image.FORMAT_RGBA8)
 				var tint:=steel.lerp(Color("#99cbd3"),0.62)
 				for j in 48:

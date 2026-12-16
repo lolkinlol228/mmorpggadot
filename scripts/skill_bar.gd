@@ -108,9 +108,17 @@ func _tip(id: String, me: Dictionary) -> String:
 	if not Rules.has_class_weapon(me):
 		lines.append("Нужно оружие своего класса")
 	lines.append(str(sk.desc))
+	var relic := preload("res://scripts/relic_skills.gd").hint(me, sk.kind)
+	if relic != "":
+		lines.append(relic)
+	if Rules.skill_rank(me, id) >= 2 and Rules.skill_slot(me, id) >= 0:
+		match Rules.skill_focus(me, id):
+			"power": lines.append("Усиление · " + Rules.focus_label(id))
+			"tempo": lines.append("Усиление · Перезарядка −15%")
+			_: lines.append("Выбери усиление [K]")
 	if Rules.skill_rank(me, id) > 1 and sk.kind != "blink":
 		var effect := "Лечение" if sk.kind == "heal" else ("Длительность" if sk.kind == "buff" else "Урон")
-		lines.append("Бонус ранга · %s +%d%%" % [effect, roundi((Rules.rank_power(me, id) - 1.0) * 100)])
+		lines.append("Итого · %s +%d%%" % [effect, roundi((Rules.rank_power(me, id) - 1.0) * 100)])
 	return "\n".join(lines)
 
 

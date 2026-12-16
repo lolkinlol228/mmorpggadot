@@ -143,7 +143,7 @@ func _shop(p: Dictionary, op: String, arg: String) -> String:
 	var special: bool = arg == "rare_shield" and host.gifts.has(p, "shop_extra")
 	if arg not in Items.SHOP_STOCK and not special:
 		return ""
-	var it := Items.make_potion(1) if arg == "potion" else Items.make("shield" if special else arg, 2 if special else 0, "Лавка Миры", false)
+	var it := Items.shop_item(arg)
 	var cost := Items.shop_price(p, it, true)
 	if int(p.coins) < cost:
 		return "Не хватает денег: нужно %s" % Items.format_coins(cost)

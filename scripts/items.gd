@@ -3,6 +3,7 @@ extends Node
 ## Все шансы собраны здесь — крути их, чтобы настроить "радость от дропа".
 
 const Gifts := preload("res://scripts/gifts.gd")
+const Affixes := preload("res://scripts/gear_affixes.gd")
 const DrawnIcons := preload("res://scripts/drawn_icons.gd")
 
 const MAX_INV := 24
@@ -318,8 +319,10 @@ func roll_drop(boss: bool, mods: Dictionary = {}, rarity_shift: int = 0) -> Dict
 func make(base: String, rarity: int, finder: String, shiny: bool) -> Dictionary:
 	var b: Dictionary = BASES[base]
 	var mult: float = RARITY_MULT[rarity] * (1.5 if shiny else 1.0) * randf_range(0.95, 1.05)   # узкий разброс: редкая не сильнее эпической
+	var uid := new_uid()
 	return {
-		"uid": new_uid(), "base": base, "rarity": rarity, "shiny": shiny,
+		"affixes": Affixes.roll(b.slot, rarity, uid),
+		"uid": uid, "base": base, "rarity": rarity, "shiny": shiny,
 		"dmg": int(round(b.dmg * mult)), "armor": int(round(b.armor * mult)),
 		"finder": finder, "found": Time.get_date_string_from_system(), "serial": 0, "count": 1,
 	}
@@ -332,15 +335,19 @@ func normalize(d) -> Dictionary:
 	var base := str(d.get("base", ""))
 	if not BASES.has(base):
 		return {}
+	var uid := str(d.get("uid", new_uid())).left(40)
+	var rarity := clampi(int(d.get("rarity", 0)), 0, 5)
 	return {
+		"affixes": Affixes.roll(BASES[base].slot, rarity, uid, d.get("affixes")),
 		"forge": _forge_of(base, d.get("forge", "")),
-		"uid": str(d.get("uid", new_uid())).left(40), "base": base,
-		"rarity": clampi(int(d.get("rarity", 0)), 0, 5), "shiny": bool(d.get("shiny", false)), "golden": bool(d.get("golden", false)), "socketed": bool(d.get("socketed", false)),
+		"uid": uid, "base": base,
+		"rarity": rarity, "shiny": bool(d.get("shiny", false)), "golden": bool(d.get("golden", false)), "socketed": bool(d.get("socketed", false)),
 		"dmg": clampi(int(d.get("dmg", 0)), 0, 999), "armor": clampi(int(d.get("armor", 0)), 0, 999),
 		"finder": str(d.get("finder", "")).left(20), "found": str(d.get("found", "")).left(12),
 		"serial": maxi(0, int(d.get("serial", 0))),
 		"count": clampi(int(d.get("count", 1)), 1, 99999999),
 		"lvl": clampi(int(d.get("lvl", 1)), 1, 99),
+		"temper": clampi(int(d.get("temper", 0)), 0, 3), "reforged": bool(d.get("reforged", false)),
 	}
 
 
@@ -353,6 +360,17 @@ func apply_level(it: Dictionary, lvl: int) -> Dictionary:
 	it.dmg = int(round(int(it.dmg) * k))
 	it.armor = int(round(int(it.armor) * k))
 	return it
+
+
+## Единственный редкий товар имеет те же свойства на витрине и при покупке.
+func shop_item(key: String) -> Dictionary:
+	if key == "potion":
+		return make_potion(1)
+	if key != "rare_shield":
+		return make(key, 0, "Лавка Миры", false)
+	var shield := make("shield", 2, "Лавка Миры", false)
+	shield.affixes = ["resolve", "harvest"]
+	return shield
 
 
 func _forge_of(base: String, value: Variant) -> String:
@@ -388,6 +406,8 @@ func display_name(it: Dictionary) -> String:
 		n = "Золотой трофей: " + n
 	if it.shiny:
 		n = "★ " + n
+	if int(it.get("temper", 0)) > 0:
+		n += " +%d" % int(it.temper)
 	if int(it.serial) > 0:
 		n += " #%d" % int(it.serial)
 	return n
@@ -406,9 +426,10 @@ func tooltip(it: Dictionary) -> String:
 	if it.base == "golem_shard":
 		lines.append("Рыбак у Пристани знает проход. Покажи осколок Горну для перековки оружия.")
 	if b.slot == "material":
-		lines.append("Ресурс ремёсел · мастерская Горна")
-		lines.append("В мешке ресурсов не занимает ячейки сумки")
-		lines.append("В сумке — клик, чтобы убрать в мешок; стопкой можно обменять или продать")
+		var guide = load("res://scripts/item_guide.gd")
+		lines.append("Ресурс ремёсел · хранится в мешке, места в сумке не занимает")
+		lines.append("Где взять: " + guide.source(it.base))
+		lines.append("Нужно для: " + guide.uses(it.base))
 		lines.append("Цена у торговки: %s за штуку" % format_coins(int(VALUE.get(it.base, 1))))
 		return "\n".join(lines)
 	if b.has("teaches"):
@@ -419,7 +440,8 @@ func tooltip(it: Dictionary) -> String:
 		return "\n".join(lines)
 	if b.slot == "trophy":
 		lines.append(("Компонент реликвии" if b.get("component", false) else "Трофей") + " · мастерская Горна")
-		lines.append("Нужен для: " + preload("res://scripts/relics.gd").used_in(it.base))
+		lines.append("Где взять: " + load("res://scripts/item_guide.gd").source(it.base))
+		lines.append("Нужно для: " + preload("res://scripts/relics.gd").used_in(it.base))
 		lines.append("Цена у торговки: %s" % format_coins(value(it)))
 		return "\n".join(lines)
 	if b.get("relic", false):
@@ -428,6 +450,9 @@ func tooltip(it: Dictionary) -> String:
 		for g in b.grants:
 			gifts.append(str(preload("res://scripts/gifts.gd").get_gift(g).get("name", g)))
 		lines.append("★ Дары реликвии: " + ", ".join(gifts))
+		var effect: String = preload("res://scripts/relic_skills.gd").TEXT.get(it.base, "")
+		if effect != "":
+			lines.append(effect)
 	lines.append("%s · %s%s" % [RARITY_NAMES[int(it.rarity)], SLOT_NAMES[b.slot],
 		(" · " + KIND_NAMES[b.kind]) if b.has("kind") else ""])
 	if b.slot in SLOTS:
@@ -444,13 +469,14 @@ func tooltip(it: Dictionary) -> String:
 	if int(it.dmg) > 0:
 		lines.append("К базовому урону +%d" % int(it.dmg))
 		if b.slot == "weapon":                          # тип оружия: сила одного удара и скорость
-			var st: Array = attack_profile(style_of(it))
+			var st: Array = attack_profile(style_of(it), it)
 			lines.append("Один удар ×%.2f · %.1f удара/с без бонусов" % [float(st[1]), 1000.0 / float(st[0])])
 			lines.append("3 попадания ЛКМ · Умения [K] → Комбо")
 			if style_of(it) in ["slash", "stab", "chop"] and it.get("forge") != "cleave":
 				lines.append("По группе · 2 цели по 63%, 3 по 45%, 5 по 29%")
 	if int(it.armor) > 0:
 		lines.append("Броня +%d" % int(it.armor))
+	lines.append_array(Affixes.describe(it, b.slot, BASES))
 	if str(it.finder) != "":
 		lines.append("Найден: %s, %s" % [it.finder, it.found])
 	if int(it.serial) > 0:
@@ -472,9 +498,10 @@ const TEMPO := {"slash":[340,1.0], "chop":[510,1.35], "stab":[250,0.67], "bolt":
 
 
 ## Время и сила базовой атаки общие для хоста и интерфейса. Геометрию и крит задаёт Rules.
-func attack_profile(style: String) -> Array:
+func attack_profile(style: String, weapon = null) -> Array:
 	var st: Array = Rules.ATTACKS[style]
-	return [TEMPO[style][0], TEMPO[style][1], st[2], st[3], st[4]]
+	var interval: int = 380 if style=="bolt" and weapon is Dictionary and weapon.get("base")=="wand" else TEMPO[style][0]
+	return [interval, TEMPO[style][1], st[2], st[3], st[4]]
 
 
 func style_of(it) -> String:

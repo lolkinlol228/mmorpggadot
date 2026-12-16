@@ -30,6 +30,7 @@ func live(game):
    for i in actors.size():
     var a=actors[i]
     var dir=aims[i%4]
+    a.facing=dir
     var time=tick*dt
     var base=center+Vector2(-240+(i%4)*160,-93+int(i/4)*114)
     var d=Vector2.LEFT if time<0.475 or time>=1.425 else Vector2.RIGHT
@@ -43,8 +44,8 @@ func live(game):
     a.position=pos;a.target=pos
     a._process(dt)
     if tick in ([21,104] if mode=="slow" else [7,35,65,92]):
-     a.swing(dir)
-     if i<4 and tick!=92:a.finish_swing("sword",("КДД" if tick in [7,21] else ("ДДЗ" if tick==65 else "ККК")))
+     a.swing(dir,1 if tick in [7,21] else (2 if tick in [35,104] else 3))
+     if i<4 and tick==65:a.finish_swing("sword","ДДЗ")
     assert(a.position==pos)
     a.queue_redraw()
    await process_frame;await RenderingServer.frame_post_draw

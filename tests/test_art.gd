@@ -21,16 +21,57 @@ func check(value: bool, message: String) -> void:
 func _initialize(): call_deferred("run")
 func run():
 	var items=root.get_node("Items")
+	var enemy=load("res://scripts/enemy_view.gd")
+	var boss=enemy.new()
+	boss.setup("warden",Vector2.ZERO,100,100)
+	root.add_child(boss)
+	boss.set_process(false)
+	boss.phase="windup"
+	for i in 49:boss._process(1.0/60.0)
+	boss._process(0.04)
+	var left=boss.lunge_t
+	boss.phase="open"
+	check(boss.lunge_t==left,"Повторный выпад по сетевому подтверждению")
+	boss.phase="windup"
+	boss.phase="open"
+	check(boss.lunge_t>0,"Раннее подтверждение удара")
+	boss.queue_free()
+	var work=load("res://scripts/work_anim.gd")
+	for action in work.KINDS:
+		var spec=work.KINDS[action]
+		var state={"work_kind":action,"work_t":work.STRIKE*spec[1]}
+		var contact=37 if action=="fish" else (33 if spec[4] in ["stab","sweep"] else 27)
+		check(work.frame(state)==contact,"Контакт "+action)
+		if action=="fish":continue
+		for tier in 4:
+			var pos=Vector2i(Tools.COLUMN[spec[0]]*28,tier*20)
+			check(work.CONTACT.get_image().get_region(Rect2i(pos,Vector2i(28,20))).get_used_rect().has_area(),"Пустой инструмент "+action)
+	check(Motion.pose("bear",0,false,false,0,0.3,1.0,0,0)!=Motion.pose("wolf",0,false,false,0,0.3,1.0,0,0),"Вес замаха")
 	var config: Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://art/redesign/production/enemies.json"))
 	for kind in Motion.KINDS:
 		var image:=image_at("res://assets/custom/actors/"+kind+".png")
 		var cell:=Vector2i(int(config[kind].w),int(config[kind].h))
 		check(image.get_size()==Vector2i(cell.x*8,cell.y*int(config[kind].rows)),"Размер врага "+kind)
+		var sheet=enemy.CreatureArt.new().build(kind,enemy.SPRITES[kind])
+		var rest=image.get_height()+(cell.y if kind=="warden" else 0)
+		check(sheet.get_height()==rest+cell.y,"Строка покоя "+kind)
+		for f in 4:
+			var idle=sheet.get_image().get_region(Rect2i(Vector2i(f*cell.x,rest),cell))
+			check(idle.get_used_rect().has_area(),"Пустая стойка "+kind)
 		for y in int(config[kind].rows):
 			for x in 8: check(image.get_region(Rect2i(Vector2i(x,y)*cell,cell)).get_used_rect().has_area(),"Пустая поза "+kind)
 		check(Motion.pose(kind,0,false,false,0,0.8,0.8,0,0)==Vector2i(0,1),"Начало замаха")
 		check(Motion.pose(kind,0,false,false,0,0,0.8,0.01,0)==Vector2i(7,1),"Завершение удара")
 		check(Motion.pose(kind,0,false,true,1.0,0,0,0,0)==Vector2i(7,2),"Последняя фаза смерти")
+		if kind=="warden":
+			var exposed:={}
+			for ms in [170,230,330,440,600,900,1320,1440]:
+				var pos=Motion.pose(kind,0,false,false,0,0,0,0,0.1,"open",ms/1000.0)
+				check(pos.y==4,"Открытый Страж сбросил позу от урона")
+				var pose=sheet.get_image().get_region(Rect2i(pos*cell,cell))
+				check(pose.get_used_rect().has_area(),"Пустой кадр Стража")
+				exposed[hash(pose.get_data())]=true
+			check(exposed.size()>=4,"Фазы открытия панциря")
 	for kind in ["ringer","warden"]:
 		check(Motion.pose(kind,0,false,false,0,0,0,0,0,"ring",0.3)==Vector2i(3,3),"Звон должен иметь собственную позу")
 	check(Motion.pose("shell",0,false,false,0,0,0,0,0,"open",0.3)==Vector2i(2,3),"Открытый панцирь")
@@ -133,6 +174,7 @@ func run():
 	view.speed=80.0
 	view.anim_t=0.4375
 	view.sheet=Baker.bake({},{"race":"orc"})
+	view._native_phase=0.9375
 	check(view._frame_col()==9,"Последний кадр ходьбы")
 	view.speed=200.0
 	view.anim_t=0.35

@@ -94,6 +94,8 @@ func on_hurt(pid: int) -> void:
 # ---------- удар по врагу ----------
 
 ## Один удар по одному врагу. opts: slow (сек), execute (порог здоровья для ×2), leech (доля урона в лечение).
+const Affixes := preload("res://scripts/gear_affixes.gd")
+const RelicSkills := preload("res://scripts/relic_skills.gd")
 const Forge := preload("res://scripts/weapon_forge.gd")
 
 func hit_enemy(pid: int, eid: int, mult: float, crit_bonus: float, opts: Dictionary = {}) -> void:
@@ -108,7 +110,7 @@ func hit_enemy(pid: int, eid: int, mult: float, crit_bonus: float, opts: Diction
 	var ctx := {"eid": eid, "enemy": e, "skill": skill}
 	var bonus := crit_bonus + float(gifts.mod(pid, "crit", ctx))
 	if skill:
-		bonus += float(gifts.mod(pid, "skill_crit", ctx))
+		bonus += float(gifts.mod(pid, "skill_crit", ctx)) + 0.02 * Affixes.stacks(p, "focus")
 	var crit := randf() < clampf(Rules.base_crit_chance(p) + bonus + float(p.get("gift_crit_chain", 0.0)), 0.0, Gifts.CAPS.crit)
 	if Forge.consume_critical(p, w):
 		crit = true
@@ -157,11 +159,16 @@ func hit_enemy(pid: int, eid: int, mult: float, crit_bonus: float, opts: Diction
 		host.mine.interrupt(e, pid, now_ms())
 	var dealt := mini(int(e.hp), d)
 	e.hp = maxi(0, int(e.hp) - d)
-	host._all("c_enemy_hit", [eid, e.hp, d, crit])
+	host._all("c_enemy_hit", [eid,e.hp,d,crit,pid] if opts.has("combo_swing") else [eid,e.hp,d,crit])
+	if crit and dealt > 0 and e.hp > 0:
+		Affixes.critical(host, p, e, now_ms())
+	var drain := 0.0
+	if skill and dealt > 0 and opts.get("cast_weapon", "") == RelicSkills.weapon(p):
+		drain = RelicSkills.contact(host, pid, eid, dealt, crit, now_ms())
 	if opts.has("slow"):
 		e.slow_factor = 0.5
 		e.slow_until = now_ms() + int(float(opts.slow) * 1000.0 * (Gifts.BOSS_RULES.cc_mult if e.kind in ["golem", "warden"] or e.get("elite", false) else 1.0))
-	var leech := clampf(float(opts.get("leech", 0.0)) + float(gifts.mod(pid, "lifesteal", ctx)), 0.0, Gifts.CAPS.lifesteal)
+	var leech := clampf(drain + float(opts.get("leech", 0.0)) + float(gifts.mod(pid, "lifesteal", ctx)), 0.0, Gifts.CAPS.lifesteal)
 	_heal(pid, int(dealt * leech))
 	if forge == "bleed" and e.hp > 0:
 		e.get_or_add("wounds", []).append({"pid": pid, "hid": p.hid, "start": now_ms(), "amount": dealt, "tick": 0})
@@ -209,8 +216,12 @@ func _heal(pid: int, amount: int, from_skill: bool = false, caster: int = -1) ->
 	var excess := maxi(0, int(p.hp) + amount - int(p.max_hp))
 	if excess > 0 and Gifts.has_flag(p, "overheal_shield"):
 		host.gifts.shield(pid, excess)
+	elif from_skill and excess > 0 and Affixes.has_signature(host, p, "head"):
+		Affixes.barrier(host, pid, floori(excess * 0.3), 0.1)
 	var restored := mini(int(p.max_hp) - int(p.hp), amount)
 	p.hp += restored
+	if from_skill:
+		RelicSkills.on_heal(host, caster, pid, restored)
 	if caster >= 0 and caster != pid and Gifts.has_flag(host.players[caster], "empath"):
 		_heal(caster, int(restored * 0.30), from_skill)
 	var health: float = host.gifts.ratio(p)
@@ -237,8 +248,8 @@ func _ally_at(point: Vector2, origin: Vector2, radius: float) -> int:
 
 
 ## Свойства умения, которые снаряд передаёт в удар: замедление, добивание, вампиризм.
-func _skill_opts(sk: Dictionary) -> Dictionary:
-	var o := {"skill": true}
+func _skill_opts(sk: Dictionary, p: Dictionary) -> Dictionary:
+	var o := {"skill": true, "cast_weapon": RelicSkills.weapon(p)}
 	for k in ["slow", "execute", "leech"]:
 		if sk.has(k):
 			o[k] = sk[k]
@@ -258,6 +269,20 @@ func set_loadout(slot: int, id: String) -> void:
 		return
 	lo[slot] = id
 	p.cds[id] = maxi(int(p.cds.get(id, 0)), now_ms() + int(Rules.skill_cooldown(p, id, host.gifts.mod(pid, "cd")) * 1000.0))
+	host._send_self(pid)
+
+
+func set_focus(id: String, choice: String) -> void:
+	var pid: int = host._sender()
+	var p = host.players.get(pid)
+	if p == null or choice not in ["power", "tempo"] or Rules.skill_slot(p, id) < 0:
+		return
+	if id not in Rules.class_skills(p) or not Rules.skill_unlocked(p, id) or Rules.skill_rank(p, id) < 2:
+		return
+	if int(p.cds.get(id, 0)) > now_ms():
+		host._to(pid, "c_announce", ["Дождись перезарядки умения", Color.GOLD])
+		return
+	p.get_or_add("skill_focus", {})[id] = choice
 	host._send_self(pid)
 
 
@@ -356,7 +381,8 @@ func use(id: String, dir: Vector2) -> void:
 	var before := Rules.skill_rank(p, id)
 	uses[id] = int(uses.get(id, 0)) + 1
 	if Rules.skill_rank(p, id) > before:
-		host._to(pid, "c_announce", ["%s — ранг %d! Перезарядка сократилась." % [Rules.SKILLS[id].name, Rules.skill_rank(p, id)], Color(1.0, 0.85, 0.4)])
+		var tip := "Выбери усиление [K]" if before == 1 and Rules.skill_slot(p, id) >= 0 else "Перезарядка сократилась."
+		host._to(pid, "c_announce", [("%s — ранг %d! " + tip) % [Rules.SKILLS[id].name, Rules.skill_rank(p, id)], Color(1.0, 0.85, 0.4)])
 	# В момент повышения ранга и сила, и время восстановления относятся к новому рангу.
 	p.cds[id] = now_ms() + int(Rules.skill_cooldown(p, id, host.gifts.mod(pid, "cd")) * 1000.0)
 	perform(pid, id, dir.normalized() if dir.length() > 0.01 else Vector2.RIGHT, false, dir)
@@ -369,10 +395,7 @@ func perform(pid: int, id: String, dir: Vector2, repeat: bool = false, aim: Vect
 	var sk: Dictionary = Rules.SKILLS[id]
 	match str(sk.kind):
 		"strike":
-			var opts := {"skill": true}
-			for k in ["slow", "execute", "leech"]:
-				if sk.has(k):
-					opts[k] = sk[k]
+			var opts := _skill_opts(sk, p)
 			var at := Rules.skill_point(sk, p.pos, dir, aim)
 			if sk.has("delay"):                           # метеор и град стрел падают не сразу
 				get_tree().create_timer(float(sk.delay)).timeout.connect(func():
@@ -381,12 +404,12 @@ func perform(pid: int, id: String, dir: Vector2, repeat: bool = false, aim: Vect
 			else:
 				strike(pid, at, float(sk.r), float(sk.mult) * Rules.rank_power(p, id), float(sk.crit), opts)
 		"bolt":
-			bolt(pid, dir, float(sk.range), float(sk.mult) * Rules.rank_power(p, id), float(sk.aoe), float(sk.crit), str(sk.fx), _skill_opts(sk))
+			bolt(pid, dir, float(sk.range), float(sk.mult) * Rules.rank_power(p, id), float(sk.aoe), float(sk.crit), str(sk.fx), _skill_opts(sk, p))
 		"multi":
 			var n := int(sk.count)
 			for i in n:
 				var a := (i - (n - 1) / 2.0) * float(sk.spread)
-				bolt(pid, dir.rotated(a), float(sk.range), float(sk.mult) * Rules.rank_power(p, id), 0.0, 0.0, str(sk.fx), _skill_opts(sk))
+				bolt(pid, dir.rotated(a), float(sk.range), float(sk.mult) * Rules.rank_power(p, id), 0.0, 0.0, str(sk.fx), _skill_opts(sk, p))
 		"heal":
 			host.talents.phoenix(pid, float(sk.get("radius", 120.0)))
 			var amount := int((float(sk.base) + Rules.stat(p, "spi") * float(sk.spi)) * (1.0 + Rules.stat(p, "spi") * 0.04) * host.gifts.factor(pid, "heal") * Rules.rank_power(p, id))
@@ -438,12 +461,12 @@ const Combo := preload("res://scripts/sword_combo.gd")
 func basic_attack(pid: int, dir: Vector2, key := "") -> void:
 	var p: Dictionary = host.players[pid]
 	var style := "stab" if not p.equip.has("weapon") and host.gifts.has(p, "fists") else Items.style_of(p.equip.get("weapon"))
-	var st: Array = Items.attack_profile(style)          # перезарядка, урон, радиус, шанс крита, дальность
+	var st: Array = Items.attack_profile(style, p.equip.get("weapon"))          # перезарядка, урон, радиус, шанс крита, дальность
 	var now := now_ms()
 	var speed := Rules.attack_speed(p, host.gifts.mod(pid, "aspd") + host.gifts.buff_value(p, "aspd"))
 	var remaining := int(p.get("atk_at", 0)) + int(float(st[0]) / speed) - now
 	if remaining > 0:
-		Combo.buffer(p,key,dir,now,remaining)
+		if not Combo.buffer(p,key,dir,now,remaining) and key!="":host._to(pid,"c_combo_early")
 		return
 	p.erase("_sword_next")
 	p.atk_at = now
@@ -455,6 +478,7 @@ func basic_attack(pid: int, dir: Vector2, key := "") -> void:
 		else:
 			code = Combo.next(p,key,now)
 			opts = Combo.tune(st,code,Combo.family(p))
+			opts.combo_swing=true
 			if code.length()==3: opts.finish_pos=Vector2.INF
 	else:
 		Combo.clear(p)
@@ -462,7 +486,9 @@ func basic_attack(pid: int, dir: Vector2, key := "") -> void:
 		p.gift_combo_count = int(p.get("gift_combo_count", 0)) + 1
 		p.gift_combo_attack = int(p.gift_combo_count) % 4 == 0
 	dir = dir.normalized() if dir.length() > 0.01 else Vector2.RIGHT
-	host._all("c_swing", [pid, dir])
+	var phase:=code.length()
+	if key!="" and phase==0:phase=Combo.next(p,key,now).length()
+	host._all("c_swing", [pid,dir,phase] if phase>0 else [pid,dir])
 	if style in ["bolt", "shot"]:
 		var w: Dictionary = p.equip.get("weapon", {})
 		var look := "arrow" if style == "shot" else ("holy" if Items.art_base(w.get("base", "")) == "wand" else "arcane")

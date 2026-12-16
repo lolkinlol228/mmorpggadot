@@ -369,6 +369,6 @@ func restore_item(raw: Dictionary) -> Dictionary:
 	var restored := raw.duplicate(true)
 	var normalized := Items.normalize(raw)
 	for key in normalized:
-		if restored.has(key):
+		if restored.has(key) or (key == "affixes" and not normalized[key].is_empty()):
 			restored[key] = normalized[key]
 	return restored

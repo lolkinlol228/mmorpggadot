@@ -1,4 +1,8 @@
-# Bow family: next unfinished action
+# Bow family
+
+Both variants now use the native sheets. See [runtime review](../sword-polish/cast.md).
+
+## Original study notes
 
 Existing IDs only: bow and moon_bow. The staff/lantern block is installed;
 bows are still using the complete prior renderer. No bow body, new bow icon,

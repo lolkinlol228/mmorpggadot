@@ -74,6 +74,17 @@ static func label(text: String, size := 9, color := TEXT) -> Label:
 	return l
 
 
+## Переносит надпись по словам, если она шире max_w. Меряем шрифтом темы: вне дерева у Label другой размер.
+static func wrap(l: Label, size: int, max_w: float) -> void:
+	var font := l.get_theme_font("font")
+	var wide := 0.0
+	for line in l.text.split("\n"):
+		wide = maxf(wide, font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x)
+	if wide > max_w:
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size.x = max_w
+
+
 static func button(text: String, cb: Callable) -> Button:
 	var b := Button.new()
 	b.text = text

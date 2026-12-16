@@ -1,0 +1,91 @@
+extends RefCounted
+## Справка для всплывающих подсказок: где взять вещь, на что она идёт, что даёт характеристика.
+## «На что идёт» собирается из самих рецептов, поэтому не расходится с игрой.
+
+const Professions := preload("res://scripts/host_professions.gd")
+const Relics := preload("res://scripts/relics.gd")
+const GatherTools := preload("res://scripts/gather_tools.gd")
+const GearWork := preload("res://scripts/gear_work.gd")
+
+const FROM := {
+	"ore": "железные жилы, кирка", "coal": "угольные жилы, кирка",
+	"rich_ore": "глубокие жилы, кирка рудокопа", "cobalt_ore": "Северный перевал, серебряная кирка",
+	"star_iron": "звёздная жила на Северном перевале, кобальтовая кирка",
+	"ingot": "плавильня: 2 железной руды и уголь", "silver": "плавильня: 2 серебряной руды и уголь",
+	"wood": "берёзы, топор", "rich_wood": "сосны в лесу, топор лесоруба", "oak": "дубы на Северном перевале, топор лесоруба",
+	"ironwood": "Северный перевал, серебряный топор", "ancient_wood": "древнее дерево на Северном перевале, кобальтовый топор",
+	"cloth": "лён, серп", "rich_cloth": "паучьи гнёзда, серп травника", "moon_silk": "лунный кокон на востоке леса, кобальтовый серп",
+	"herb": "травы, серп", "rich_herb": "травы, серп (иногда вместо обычных)", "frostleaf": "Северный перевал, серебряный серп",
+	"moonflower": "Северный перевал, кобальтовый серп",
+	"hide": "туши зверей, нож", "rich_hide": "туши медведей и элитных зверей, нож свежевальщика",
+	"thick_hide": "туши медведей от 10 уровня, серебряный нож", "prime_hide": "туша Северного Шатуна, кобальтовый нож",
+	"fish": "рыбалка, удочка", "rich_fish": "рыбалка у Пристани, удочка рыбака",
+	"gem": "Каменный Голем (всегда один), глубокие жилы и жилы перевала (8%), рынок",
+	"slime_gel": "слизни", "wolf_fang": "волки", "echo_dust": "нежить", "elite_mark": "элитные враги",
+	"golem_shard": "Каменный Голем", "bell_tongue": "Страж в шахте", "recipe_scrap": "любые враги, чаще Каменный Голем",
+}
+## Как сработает бонус и от чего он зависит.
+const AFFIX := {
+	"frost": "Работает, пока враг замедлен.",
+	"venom": "Работает, пока на враге висит яд.",
+	"blood": "Работает, пока у врага идёт кровь.",
+	"break": "Работает, пока враг оглушён.",
+	"finish": "Помогает быстрее добить раненого врага.",
+	"opening": "Усиливает первые удары по свежему врагу.",
+	"focus": "Обычные атаки не меняет, только умения.",
+	"harvest": "Срабатывает за каждого убитого тобой врага.",
+	"resolve": "Включается, когда ты ранен, и пропадает после лечения.",
+	"hunter": "На обычных врагов не действует.",
+	"cast": "Обычные атаки не меняет, только умения.",
+	"edge": "Умения не меняет, только обычные атаки.",
+}
+
+
+static func affix(key: String) -> String:
+	return "%s\n%s\nТакие же бонусы на других вещах складываются." % [str(GearWork.Affixes.DETAILS[key]).replace(" · ", "\n"), AFFIX[key]]
+
+
+static func stat(key: String, me: Dictionary) -> String:
+	if key == "dmg":
+		return "Урон\nСила обычного удара до брони врага и крита.\nСейчас у героя: %.0f\nРастёт от оружия, усиления у Горна и Силы." % Rules.damage(me)
+	var all := Rules.armor(me)
+	return "Броня\nСнижает получаемый урон.\nСейчас у героя: %d, это −%d%% урона\nРастёт от вещей, усиления у Горна и Стойкости." % [all, roundi(100.0 * all / (all + 60.0))]
+
+
+static func source(base: String) -> String:
+	if Relics.COMPONENTS.has(base):
+		return "мастерская Горна, вкладка «Реликвии»"
+	return FROM.get(base, "враги и рынок")
+
+
+static func uses(base: String) -> String:
+	var out := PackedStringArray()
+	for item in Professions.RECIPES:
+		if Professions.RECIPES[item][1] == base:
+			out.append(str(Items.BASES[item].name))
+	if Professions.SMELT.has(base):
+		out.append("Железный слиток")
+	if Professions.SMELT_SILVER.has(base):
+		out.append("Серебряный слиток")
+	for key in GearWork.TIERS:
+		if base in GearWork.TIERS[key]:
+			out.append("усиление вещей")
+	if base == "coal":
+		out.append("усиление вещей")
+	if base == "gem":
+		out.append_array(["вставка в оружие", "замена бонуса вещи"])
+	var tools := {"silver": "серебряные инструменты", "oak": "серебряные инструменты", "rich_wood": "серебряные инструменты",
+		"cobalt_ore": "кобальтовые инструменты", "ironwood": "кобальтовые инструменты"}
+	if tools.has(base):
+		out.append(tools[base])
+	for tool in GatherTools.TOOLS:
+		if GatherTools.TOOLS[tool].cost.has(base):
+			out.append("инструменты")
+			break
+	for table in [Relics.COMPONENTS, Relics.RELICS]:
+		for key in table:
+			if table[key].mats.has(base):
+				out.append(str(Items.BASES[key].name))
+	if Relics.SCRAP_RECIPE.mats.has(base):
+		out.append("рецепт реликвии")
+	return ", ".join(out) if not out.is_empty() else "продажи и обмена"

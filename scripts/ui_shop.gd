@@ -3,6 +3,7 @@ extends Control
 ## Пока открыто хранилище или лавка, клик по вещи в сумке кладёт её в хранилище / продаёт.
 
 const Kit := preload("res://scripts/ui_kit.gd")
+const Icons := preload("res://scripts/ui_icons.gd")
 const ItemSlot := preload("res://scripts/item_slot.gd")
 
 var game
@@ -135,7 +136,7 @@ func _build_bank() -> void:
 	bank_win = w[0]
 	var body: VBoxContainer = w[1]
 	_place_left(bank_win)
-	body.add_child(Kit.label("Клик по вещи в сумке — положить, здесь — забрать.", 9, Kit.DIM))
+	body.add_child(Icons.hint("Клик по вещи в сумке — положить, здесь — забрать."))
 	var grid := GridContainer.new()
 	grid.columns = 8
 	grid.add_theme_constant_override("h_separation", 0)
@@ -146,7 +147,8 @@ func _build_bank() -> void:
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	body.add_child(row)
-	row.add_child(Kit.button("Сложить всё из сумки", func(): game.eco("deposit_all")))
+	row.add_theme_constant_override("separation", 8)
+	row.add_child(Icons.button(Items.icon_at(Icons.CHEST), "Сложить всё из сумки", "", func(): game.eco("deposit_all"), true, 20))
 
 
 ## Добавляет ячейки хранилища для увеличенной вместимости.
@@ -181,14 +183,14 @@ func _build_shop() -> void:
 	shop_win = w[0]
 	var body: VBoxContainer = w[1]
 	_place_left(shop_win)
-	body.add_child(Kit.label("Клик по товару — купить. Клик по вещи в сумке — продать.", 9, Kit.DIM))
+	body.add_child(Icons.hint("Клик по товару — купить. Клик по вещи в сумке — продать."))
 	var grid := GridContainer.new()
 	grid.columns = 3
 	grid.add_theme_constant_override("h_separation", 6)
 	grid.add_theme_constant_override("v_separation", 2)
 	body.add_child(grid)
 	for base in Items.SHOP_STOCK + ["rare_shield"]:
-		var it := Items.make_potion(1) if base == "potion" else Items.make("shield" if base == "rare_shield" else base, 2 if base == "rare_shield" else 0, "Лавка Миры", false)
+		var it := Items.shop_item(base)
 		var cell := HBoxContainer.new()
 		var s = ItemSlot.new()
 		s.set_item(it)
@@ -196,11 +198,14 @@ func _build_shop() -> void:
 			Sfx.play("click")
 			game.eco("buy", base))
 		cell.add_child(s)
-		var v := VBoxContainer.new()
-		v.add_theme_constant_override("separation", -2)
-		v.add_child(Kit.label(Items.BASES[it.base].name + (" · редкий" if base == "rare_shield" else ""), 9))
-		var price := Kit.label("", 9, Kit.GOLD)
+		var price := HBoxContainer.new()
+		price.mouse_filter = Control.MOUSE_FILTER_PASS
+		price.custom_minimum_size.x = 56
 		buy_prices[base] = [it, price, cell]
+		var v := VBoxContainer.new()
+		v.add_theme_constant_override("separation", 0)
+		v.alignment = BoxContainer.ALIGNMENT_CENTER
+		v.add_child(Kit.label(str(Items.BASES[it.base].name), 9, Items.color(it)))
 		v.add_child(price)
 		cell.add_child(v)
 		grid.add_child(cell)
@@ -211,7 +216,7 @@ func _refresh_prices() -> void:
 	for key in buy_prices:
 		var entry: Array = buy_prices[key]
 		entry[2].visible = key != "rare_shield" or Rules.Gifts.has_flag(game.me, "shop_extra")
-		entry[1].text = Items.format_coins(Items.shop_price(game.me, entry[0], true))
+		Icons.money(Items.shop_price(game.me, entry[0], true), entry[1])
 
 
 # ---------- доска заказов ----------
@@ -226,30 +231,33 @@ func _build_board() -> void:
 func _refresh_board() -> void:
 	for c in board_list.get_children():
 		c.queue_free()
-	board_list.add_child(Kit.label("Куда идти и что добывать", 10, Kit.GOLD))
-	var guide := Kit.label(preload("res://scripts/progression_guide.gd").text(game.me), 10)
-	guide.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	guide.custom_minimum_size.x = 240
-	board_list.add_child(guide)
-	board_list.add_child(Kit.divider())
-	board_list.add_child(Kit.label("Затопленная шахта", 9, Kit.GOLD))
+	var guide: String = preload("res://scripts/progression_guide.gd").text(game.me)
+	board_list.add_child(Icons.chip(Items.icon_at(Vector2i(7, 10)), guide.get_slice("\n", 0).replace(" · рекомендуем", ","),
+		"Куда идти и что добывать\n" + guide, Kit.GOLD, 16, 11))
 	var quest := preload("res://scripts/mine_quest.gd")
-	board_list.add_child(Kit.label(quest.objective(game.me.quests) if game.me.mine_open else "Победите Каменного Голема", 9))
+	board_list.add_child(Icons.chip(Items.icon_at(Vector2i(2, 10)), "Шахта: " + quest.objective(game.me.quests) if game.me.mine_open else "Победите Каменного Голема",
+		"Затопленная шахта", Kit.TEXT, 16, 9))
+	board_list.add_child(Kit.divider())
 	var prog: Dictionary = game.me.get("bounties", {})
 	for b in Items.BOUNTIES:
 		var n := int(prog.get(b.id, 0))
 		var done := n >= int(b.need)
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 8)
+		var tip: String = "%s\n%s" % [b.title, b.text]
+		var trophy: String = {"slime": "slime_gel", "wolf": "wolf_fang", "golem": "golem_shard"}.get(b.kind, "elite_mark")
+		row.add_child(Icons.picture(Items.icon({"base": trophy, "rarity": 0}), 26))
 		var v := VBoxContainer.new()
-		v.add_theme_constant_override("separation", -2)
+		v.add_theme_constant_override("separation", 0)
 		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		v.add_child(Kit.label(b.title, 9, Kit.GOLD))
-		v.add_child(Kit.label("%s — %d / %d" % [b.text, n, b.need], 9, Color(0.6, 0.95, 0.55) if done else Kit.TEXT))
-		v.add_child(Kit.label("Награда: " + Items.format_coins(int(b.reward)), 9, Kit.DIM))
 		row.add_child(v)
-		var btn := Kit.button("Забрать" if done else "…", func(): game.eco("claim", b.id))
-		btn.disabled = not done
+		v.add_child(Kit.label(b.title, 9, Kit.GOLD))
+		v.add_child(Kit.label("%s · %d/%d" % [b.text, n, b.need], 9, Kit.OK if done else Kit.TEXT))
+		var reward := Icons.money(int(b.reward))
+		reward.add_child(Kit.label("Награда", 9, Kit.DIM))
+		reward.move_child(reward.get_child(-1), 0)
+		v.add_child(reward)
+		var btn := Icons.button(Items.icon_at(Icons.TAKE), "Забрать", "Забрать награду" if done else tip, func(): game.eco("claim", b.id), done, 18)
 		btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(btn)
 		board_list.add_child(row)

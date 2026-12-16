@@ -7,6 +7,7 @@ const ItemSlot := preload("res://scripts/item_slot.gd")
 const Hud := preload("res://scripts/hud.gd")
 const DollView := preload("res://scripts/doll_view.gd")
 const UiShop := preload("res://scripts/ui_shop.gd")
+const Icons := preload("res://scripts/ui_icons.gd")
 const CharWindow := preload("res://scripts/char_window.gd")
 
 var game
@@ -16,7 +17,7 @@ var inv_panel: PanelContainer
 var doll
 var equip_slots := {}
 var inv_slots: Array = []
-var stats_label: Label
+var bag_stats := {}          # значок → надпись с числом
 var trade_panel: PanelContainer
 var trade_title: Label
 var give_grid: GridContainer
@@ -104,8 +105,12 @@ func refresh() -> void:
 	for it in me.inv + me.equip.values():
 		if it is Dictionary and Items.is_jackpot(it):
 			jackpots += 1
-	stats_label.text = "База удара  %.0f\nБроня  %d\nМега-находки %d" % [
-		Rules.damage(me), Rules.armor(me), jackpots]
+	bag_stats.dmg.text = "%.0f" % Rules.damage(me)
+	bag_stats.armor.text = str(Rules.armor(me))
+	bag_stats.jackpot.text = str(jackpots)
+	for key in ["dmg", "armor"]:
+		bag_stats[key].get_parent().tooltip_text = preload("res://scripts/item_guide.gd").stat(key, me)
+	bag_stats.jackpot.get_parent().tooltip_text = "Мега-находки\nЛегендарные, мифические, сияющие и золотые вещи в сумке и на герое."
 	shop.refresh()
 	market.refresh_inventory()
 	adventure_panel.refresh()
@@ -132,25 +137,15 @@ func _refresh_resources(me: Dictionary) -> void:
 	while res_slots.size() < res_keys.size():
 		var s = ItemSlot.new()
 		s.clicked.connect(_on_res_pressed.bind(res_slots.size()))
-		var row := HBoxContainer.new()
-		res_grid.add_child(row)
-		row.add_child(s)
-		var label := Kit.label("", 10, Kit.TEXT)
-		label.custom_minimum_size.x = 65
-		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		row.add_child(label)
+		res_grid.add_child(s)
 		res_slots.append(s)
 	for i in res_slots.size():
-		res_slots[i].get_parent().visible = i < res_keys.size()
+		res_slots[i].visible = i < res_keys.size()
 		if i < res_keys.size():
-			res_slots[i].get_parent().get_child(1).text = Items.BASES[res_keys[i]].name
 			res_slots[i].set_item({"uid": "res:" + str(res_keys[i]), "base": res_keys[i], "rarity": 0, "shiny": false,
 				"dmg": 0, "armor": 0, "finder": "", "found": "", "serial": 0, "count": int(stock[res_keys[i]])})
 	var cap: int = floori(150 * Rules.Gifts.factor(me, "carry"))
-	if res_keys.is_empty():
-		res_label.text = "Ресурсы · пусто (собирай у источников: E)"
-	else:
-		res_label.text = "Ресурсы · %d / %d · клик — в сумку для торговли" % [total, cap]
+	res_label.text = "Ресурсы %d / %d" % [total, cap]
 
 
 func _on_res_pressed(i: int) -> void:
@@ -218,9 +213,14 @@ func _build_inventory() -> void:
 		s.clicked.connect(_on_equip_pressed.bind(slot))
 		paper.add_child(s)
 		equip_slots[slot] = s
-	stats_label = Kit.label("", 9)
-	stats_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	top.add_child(stats_label)
+	var numbers := VBoxContainer.new()
+	numbers.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	top.add_child(numbers)
+	for d in [["dmg", Icons.STAT.dmg, "Урон"], ["armor", Icons.STAT.armor, "Броня"], ["jackpot", Vector2i(5, 0), "Мега-находки"]]:
+		var line := Icons.chip(Items.icon_at(d[1]), d[2], "", Kit.DIM, 16, 9)
+		line.add_child(Kit.label("0", 11))
+		bag_stats[d[0]] = line.get_child(2)
+		numbers.add_child(line)
 	body.add_child(Kit.divider())
 	var grid := GridContainer.new()
 	grid.columns = 8
@@ -233,10 +233,12 @@ func _build_inventory() -> void:
 	bag_scroll.add_child(grid)
 	inv_grid = grid
 	_fill_inv_slots(Items.MAX_INV)
-	res_label = Kit.label("Ресурсы", 9, Kit.GOLD)
-	body.add_child(res_label)
+	var res_head := Icons.chip(Items.icon_at(Vector2i(6, 12)), "", "Мешок ресурсов\nСобирай у источников [E].\nНажми значок, чтобы переместить стопку между сумкой и мешком.", Kit.GOLD, 14)
+	res_label = Kit.label("", 9, Kit.GOLD)
+	res_head.add_child(res_label)
+	body.add_child(res_head)
 	res_grid = GridContainer.new()
-	res_grid.columns = 2
+	res_grid.columns = 8
 	res_grid.add_theme_constant_override("h_separation", 0)
 	res_grid.add_theme_constant_override("v_separation", 0)
 	var scroll := ScrollContainer.new()
@@ -244,11 +246,6 @@ func _build_inventory() -> void:
 	scroll.custom_minimum_size.y = 56
 	body.add_child(scroll)
 	scroll.add_child(res_grid)
-	var hint := Kit.label("Нажми значок, чтобы переместить стопку между сумкой и мешком.", 9, Kit.DIM)
-	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	hint.custom_minimum_size = Vector2(210, 0)
-	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	body.add_child(hint)
 
 
 ## Добавляет ячейки сумки на героев с увеличенной вместимостью.
@@ -316,10 +313,10 @@ func _build_trade() -> void:
 	var cols := HBoxContainer.new()
 	cols.add_theme_constant_override("separation", 10)
 	body.add_child(cols)
-	var a := _trade_column(cols, "Ты отдаёшь")
+	var a := _trade_column(cols, "Ты отдаёшь", Icons.GIVE)
 	give_grid = a[0]
 	my_status = a[1]
-	var b := _trade_column(cols, "Ты получаешь")
+	var b := _trade_column(cols, "Ты получаешь", Icons.TAKE)
 	get_grid = b[0]
 	their_status = b[1]
 	body.add_child(Kit.divider())
@@ -327,18 +324,16 @@ func _build_trade() -> void:
 	btns.alignment = BoxContainer.ALIGNMENT_CENTER
 	btns.add_theme_constant_override("separation", 6)
 	body.add_child(btns)
-	btns.add_child(Kit.button("Подтвердить", func(): game.confirm_trade()))
-	btns.add_child(Kit.button("Отмена", func(): game.cancel_trade()))
-	var hint := Kit.label("Клик по вещи в сумке — положить / убрать.\nЛюбое изменение снимает подтверждения.", 9, Kit.DIM)
-	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	body.add_child(hint)
+	btns.add_child(Icons.mark(true, "Подтвердить", func(): game.confirm_trade()))
+	btns.add_child(Icons.mark(false, "Отмена", func(): game.cancel_trade()))
+	body.add_child(Icons.hint("Клик по вещи в сумке — положить / убрать.\nЛюбое изменение снимает подтверждения."))
 
 
-func _trade_column(parent: Control, title: String) -> Array:
+func _trade_column(parent: Control, title: String, cell: Vector2i) -> Array:
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 2)
 	parent.add_child(col)
-	col.add_child(Kit.label(title, 9, Kit.DIM))
+	col.add_child(Icons.chip(Items.icon_at(cell), title, "", Kit.DIM, 18, 9))
 	var g := GridContainer.new()
 	g.columns = 4
 	g.add_theme_constant_override("h_separation", 0)
@@ -409,8 +404,8 @@ func _build_invite() -> void:
 	h.alignment = BoxContainer.ALIGNMENT_CENTER
 	h.add_theme_constant_override("separation", 6)
 	v.add_child(h)
-	h.add_child(Kit.button("Принять", func(): _answer(true)))
-	h.add_child(Kit.button("Отклонить", func(): _answer(false)))
+	h.add_child(Icons.mark(true, "Принять", func(): _answer(true)))
+	h.add_child(Icons.mark(false, "Отклонить", func(): _answer(false)))
 
 
 func show_invite(from: int, from_name: String) -> void:
@@ -435,12 +430,12 @@ func _build_menu() -> void:
 	menu_panel.offset_top = -50
 	menu_panel.visible = false
 	root.add_child(menu_panel)
-	body.add_child(Kit.button("Продолжить", toggle_menu))
+	body.add_child(Icons.button(Items.icon_at(Vector2i(2, 2)), "Продолжить", "", toggle_menu))
 	var settings: Control = preload("res://scripts/settings_panel.gd").build(root)
-	body.add_child(Kit.button("Настройки", func():
+	body.add_child(Icons.button(Items.icon_at(Vector2i(4, 10)), "Настройки", "", func():
 		menu_panel.visible = false
 		settings.visible = true))
-	body.add_child(Kit.button("Выйти в главное меню", func(): game.leave_game()))
+	body.add_child(Icons.button(Items.icon_at(Icons.PORTAL), "Выйти в главное меню", "", func(): game.leave_game()))
 
 
 func toggle_menu() -> void:

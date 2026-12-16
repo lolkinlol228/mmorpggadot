@@ -64,7 +64,7 @@ func check_profile(atlas:Image,frames:Array,layout:Dictionary,sex:String):
 		var hits=0
 		var extent=0.0
 		for y in range(6,66):
-			for x in range(42,79):
+			for x in range(2,79):   # на замахе клинок уходит назад за спину
 				var delta=Vector2(x,y)-start
 				if absf(delta.cross(axis))>2.5 or delta.dot(axis)<6.0:continue
 				var c=atlas.get_pixel(col*80+x,160+y)
@@ -76,12 +76,12 @@ func check_profile(atlas:Image,frames:Array,layout:Dictionary,sex:String):
 # At full extension the free hand must clear the torso. The same patch
 # is empty on the held anticipation, even for the widest armour.
 func check_free_hand(atlas:Image,frames:Array,race:String,row:int):
-	var native:=race in ["human","elf"]
+	var native:=atlas.get_height()==240
 	var cell:=80 if native else 48
 	var base:=Vector2i(0,row*cell)
 	var start:int=frames[3 if native else 1]
 	var end:int=frames[frames.size()-4 if native else 4]
-	if row==1 and race=="human":
+	if row==1 and native and race!="elf":
 		end=frames[7]
 	var hand:Vector2i
 	if native:
@@ -92,6 +92,12 @@ func check_free_hand(atlas:Image,frames:Array,race:String,row:int):
 		hand=[Vector2i(9,24),Vector2i(9,27),Vector2i(12,25)][row]
 		hand+=Vector2i(-int(info.get("w",0))/2,int(info.get("dy",0)))
 	var pixel:=base+hand
+	if row!=1:
+		# Спереди и в профиль свободная рука прижата к телу, кулак у бедра:
+		# на выносе она не отлетает в сторону (бывшее место кисти и дальше пусто).
+		for dx in range(1,5):
+			assert(atlas.get_pixelv(pixel+Vector2i(end*cell-dx-2,0)).a==0,"Flung free hand %s:%d"%[race,row])
+		return
 	assert(atlas.get_pixelv(pixel+Vector2i(end*cell,0)).a==1,"Missing free hand %s:%d"%[race,row])
 	assert(atlas.get_pixelv(pixel+Vector2i(start*cell,0)).a==0,"Frozen free hand %s:%d"%[race,row])
 
@@ -104,7 +110,7 @@ func check_sleeves(atlas:Image,sex:String,race:String):
 	assert(front.a==1 and sleeve.a==1 and skin.a==1)
 	assert(atlas.get_pixel(42*80+34,y)==front,"Free shoulder lost its rim")
 	assert(atlas.get_pixel(42*80+32,y+4)==sleeve,"Sleeve changed material")
-	assert(atlas.get_pixel(47*80+28,y+4)==skin,"Front hand changed skin")
+	assert(atlas.get_pixel(47*80+36,y+10)==skin,"Front hand changed skin")  # кулак у бедра
 	# Rear contact is foreshortened, but the three knuckles, thumb,
 	# dark outline and three-pixel cuff still match the idle sleeve.
 	var rear_col:=43 if race=="human" else 47
@@ -196,18 +202,22 @@ func run():
 	var count=0
 	for race in Baker.RACE_NAMES:
 		for sex in ["m","f"]:
-			for base in ["sword","acid_blade","abyss_blade"]:
+			for base in ["sword","acid_blade","abyss_blade","fallback"]:
+				var fallback:bool=base=="fallback"
+				if fallback:base="sword"
 				var gear={"weapon":items.make(base,3,"qa",false),"body":items.make("armor",1,"qa",false)}
+				if fallback:gear.offhand={"base":"test"}
 				var sheet=Baker.bake(gear,{"race":race,"sex":sex})
+				assert(Pose.cell_size(sheet)==(48 if fallback else 80))
 				var atlas=sheet.get_image()
-				if race in ["human","elf"]:
+				if not fallback and race in ["human","elf"]:
 					check_sleeves(atlas,sex,race)
 					check_finish(sheet,gear,sex,race)
 				for row in 3:
 					count+=1
 					var clip=Pose.clip_for(sheet,"slash",row)
 					check_free_hand(atlas,clip.get("columns",range(18,24)),race,row)
-					if race in ["human","elf"]:
+					if Pose.cell_size(sheet)==80:
 						assert(clip.embedded_sweep and clip.frame_ms.reduce(func(a,b):return a+b)==240)
 						var frames=clip.columns
 						if row==2:check_profile(atlas,frames,sheet.get_meta("native_layout"),"male" if sex=="m" else "female")

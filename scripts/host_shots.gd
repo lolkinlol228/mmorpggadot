@@ -36,7 +36,7 @@ func _spawn(s: Dictionary) -> void:
 	_next += 1
 	s.id = _next
 	shots[_next] = s
-	host._all("c_shot_fly", [s.id, s.pos, s.dir, s.speed, s.left, s.look])
+	host._all("c_shot_fly", [s.id, s.pos, s.dir, s.speed, s.left, s.look, int(s.get("eid",-1))])
 
 
 func tick(delta: float) -> void:

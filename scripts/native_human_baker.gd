@@ -1,9 +1,12 @@
 extends RefCounted
 ## Native human poses assembled from independent appearance/material layers.
+const Folk=preload("res://scripts/folk_art.gd")
+const Bow=preload("res://scripts/bow_art.gd")
 const Pose=preload("res://scripts/native_pose.gd")
 const DIR="res://assets/custom/native_human/"
 const SIZE=Vector2i(3840,240)
-const PARTS=["body","head","feet","weapon"]
+const Shield=preload("res://scripts/shield_art.gd")
+const PARTS=["body","head","feet","weapon","offhand"]
 const ACCENTS=[Color("b2b9b8"),Color("85a078"),Color("7393b0"),Color("9a80af"),Color("c2a46a"),Color("bd8199")]
 static var images={}
 static var cache={}
@@ -19,14 +22,14 @@ static func image(name: String)->Image:
 static func art(item)->String:
  if not item is Dictionary:return ""
  var key=str(item.get("base",""))
- if key in ["sword","abyss_blade","acid_blade","axe","dagger","shadow_fang","hammer","bell_hammer","mountain_hammer","dawn_scepter","soul_lantern","armor","jerkin","robe","boots","helm","hood","dawn_crown"]:return key
+ if key in ["bow","moon_bow","sword","abyss_blade","acid_blade","axe","dagger","shadow_fang","hammer","bell_hammer","mountain_hammer","dawn_scepter","soul_lantern","armor","jerkin","robe","boots","helm","hood","dawn_crown"]:return key
  var items=Engine.get_main_loop().root.get_node_or_null("Items")
  if items!=null:key=str(items.BASES.get(key,{}).get("art",key))
  return key
 static func supported(equip: Dictionary,look: Dictionary)->bool:
- if look.get("race","human")!="human":return false
- if equip.get("offhand") is Dictionary:return false
- return art(equip.get("body")) in ["","armor","jerkin","robe"] and art(equip.get("feet")) in ["","boots"] and art(equip.get("head")) in ["","helm","hood","dawn_crown"] and art(equip.get("weapon")) in ["","sword","abyss_blade","acid_blade","axe","dagger","shadow_fang","hammer","bell_hammer","mountain_hammer","wand","dawn_scepter","staff","soul_lantern"]
+ if look.get("race","human")!="human" and look.race not in Folk.RACES:return false
+ if equip.get("offhand") is Dictionary and art(equip.offhand)!="shield":return false
+ return art(equip.get("body")) in ["","armor","jerkin","robe"] and art(equip.get("feet")) in ["","boots"] and art(equip.get("head")) in ["","helm","hood","dawn_crown"] and art(equip.get("weapon")) in ["","bow","moon_bow","sword","abyss_blade","acid_blade","axe","dagger","shadow_fang","hammer","bell_hammer","mountain_hammer","wand","dawn_scepter","staff","soul_lantern"]
 static func rarity(item)->int:
  return clampi(int(item.get("rarity",0)),0,5) if item is Dictionary else 0
 static func skin_color(c: Color,tone: String)->Color:
@@ -45,7 +48,13 @@ static func static_part(name: String,row: int,sex: int,shared=false)->Image:
  return image(name).get_region(Rect2i(row*64,0 if shared else sex*64,64,64))
 static func head(look: Dictionary,equip: Dictionary,row: int)->Array:
  var sex=0 if look.sex=="m" else 1
- var face=static_part("face/face-"+look.skin,row,sex)
+ var special=look.skin in Folk.SKINS
+ var face=static_part("face/face-"+("light" if special else look.skin),row,sex)
+ if special:
+  for y in range(13,23):
+   for x in range(24,40):
+    var c=face.get_pixel(x,y)
+    if c.a>0:face.set_pixel(x,y,skin_color(c,look.skin))
  var eyes=static_part("eyes/"+look.eyes,row,sex)
  stamp(face,eyes,Vector2i.ZERO)
  if look.marks!="none":stamp(face,static_part("marks/"+look.marks,row,sex),Vector2i.ZERO)
@@ -56,6 +65,7 @@ static func head(look: Dictionary,equip: Dictionary,row: int)->Array:
  if helmet not in ["helm","hood"]:
   stamp(face,static_part("hair/"+hair,row,0,true),Vector2i.ZERO)
  if helmet!="helm":back=static_part("back/"+hair,row,0,true)
+ if look.race in Folk.RACES:Folk.features(face,look,row,layout,helmet in ["helm","hood"])
  if helmet!="":
   var gear=static_part(("male" if sex==0 else "female")+"-"+helmet,row,0,true)
   var grade=5 if helmet=="dawn_crown" else rarity(equip.get("head"))
@@ -68,7 +78,10 @@ static func head(look: Dictionary,equip: Dictionary,row: int)->Array:
  return [face,back]
 static func bake(equip: Dictionary,look: Dictionary)->Texture2D:
  assert(supported(equip,look))
- if layout.is_empty():layout=JSON.parse_string(FileAccess.get_file_as_string(DIR+"layout.json"))
+ if layout.is_empty():
+  layout=JSON.parse_string(FileAccess.get_file_as_string(DIR+"layout.json"))
+  for tone in Folk.SKINS:layout.skin.tones[tone]={"ramp":Folk.SKINS[tone].split(" ")}
+ var shield=rarity(equip.offhand) if equip.get("offhand") is Dictionary else -1
  var signature=[look]
  for slot in PARTS:signature.append([art(equip.get(slot)),rarity(equip.get(slot))])
  var key=str(signature)
@@ -77,10 +90,13 @@ static func bake(equip: Dictionary,look: Dictionary)->Texture2D:
  var weapon=art(equip.get("weapon"));var armed=weapon!=""
  var outfit=art(equip.get("body"));outfit="base" if outfit=="" else outfit
  var prefix=sex+"-"+outfit+("-armed" if armed else "-bare")
+ var bow=weapon in ["bow","moon_bow"]
+ if bow:prefix+="-bow"
  var source=image(prefix);var mask=image(prefix+"-mask")
  var family=weapon if weapon in ["hammer","bell_hammer","mountain_hammer","wand","dawn_scepter","staff","soul_lantern"] else ("axe" if weapon=="axe" else ("dagger" if weapon in ["dagger","shadow_fang"] else ""))
+ if bow:family="bow"
  var weapons=image(sex+"-weapon"+("-"+family if family!="" else "")) if armed else null
- var fingers=image(sex+"-fingers") if armed else null
+ var fingers=image(sex+("-fingers-bow" if bow else "-fingers")) if armed else null
  var trail=image(sex+"-trail") if armed else null
  var body_grade=rarity(equip.get("body"));var foot_grade=rarity(equip.get("feet"))
  var idle_blade:Image
@@ -88,7 +104,7 @@ static func bake(equip: Dictionary,look: Dictionary)->Texture2D:
  var boot_keys=["563d2d","7b573b","a37b53","3e322c","594633","796248"]
  var boot_values=layout.boots[foot_grade].near+layout.boots[foot_grade].far
  var sword=weapon in ["sword","abyss_blade","acid_blade"]
- var stride=preload("res://scripts/attack_stride.gd").new(80,35 if sword else 12) if armed else null
+ var stride=preload("res://scripts/attack_stride.gd").new(80,49 if sword else 13) if armed else null
  var out=Image.create(SIZE.x,SIZE.y,false,Image.FORMAT_RGBA8)
  for row in 3:
   var appearance=head(look,equip,row)
@@ -98,7 +114,7 @@ static func bake(equip: Dictionary,look: Dictionary)->Texture2D:
    if source.get_region(rect).get_used_rect().size==Vector2i.ZERO:
     out.blit_rect(cell,Rect2i(0,0,80,80),Vector2i(col*80,row*80));continue   # пустой кадр — без висящей головы
    var dy=Pose.bob(col)                                           # пружинка корпуса в этом кадре
-   var at=Vector2i(8,8)+Vector2i(0,dy)   # голова идёт за корпусом (плечи в листах всегда на одной высоте)
+   var at=Vector2i(8,8+Folk.stature(look.race))+Vector2i(0,dy)   # голова идёт за корпусом (плечи в листах всегда на одной высоте)
    stamp(cell,appearance[1],at-Vector2i(0,dy-Pose.bob_lag(col)))      # волосы сзади отстают на кадр
    var body=source.get_region(rect);var flags=mask.get_region(rect)
    var used=body.get_used_rect()
@@ -112,9 +128,13 @@ static func bake(equip: Dictionary,look: Dictionary)->Texture2D:
       if index>=0:c=Color("#"+boot_values[index])
      elif flag.b>0 and body_grade>0:c=c.lerp(Color(ACCENTS[body_grade],c.a),0.16)
      body.set_pixel(x,y,c)
+   Folk.shoulders(cell,look.race,row,Vector2i(40,31+dy),outfit)
+   if row==2:Shield.paint(cell,row,Vector2i(40,31+dy),shield)
    stamp(cell,Pose.bob_body(body,dy,42),Vector2i.ZERO)
+   if row==1:Shield.paint(cell,row,Vector2i(40,31+dy),shield)
    if armed:
     var blade=weapons.get_region(rect)
+    if bow:Bow.finish(blade,weapon=="moon_bow",Color(ACCENTS[weapon_grade]),weapon_grade)
     if family=="" and row==2 and col in [40,41]:
      blade=preload("res://scripts/native_guard.gd").side_sword(col)
     for y in 80:
@@ -126,7 +146,7 @@ static func bake(equip: Dictionary,look: Dictionary)->Texture2D:
       if weapon in ["bell_hammer","mountain_hammer","dawn_scepter","soul_lantern"]:metal=false
       if weapon=="staff":metal=c.to_html(false) in ["48525b","84949c","bec8c5","405d73","668eab","9dbbcc","dee2cf"]
       if weapon=="wand":metal=c.to_html(false) in ["665c4b","a69b7c","c8b88b","4f706c","719b8c","a4c0a6","e1e2bd"]
-      if weapon_grade>0 and metal:
+      if not bow and weapon_grade>0 and metal:
        c=c.lerp(Color(ACCENTS[weapon_grade],c.a),0.2);blade.set_pixel(x,y,c)
       if weapon in ["abyss_blade","acid_blade","shadow_fang"] and c.b>c.r*0.85:
        blade.set_pixel(x,y,c.lerp(Color("9d86c7" if weapon in ["abyss_blade","shadow_fang"] else "94b86d"),0.4))
@@ -140,7 +160,8 @@ static func bake(equip: Dictionary,look: Dictionary)->Texture2D:
       if c.a>0:hand.set_pixel(x,y,skin_color(c,look.skin))
     stamp(cell,hand,Vector2i(0,dy))
    stamp(cell,appearance[0],at)
-   if armed and ((col>=2 and col<18) or (sword and col in [0,18,23]) or (not sword and col>=24 and col<36)):
+   if look.race=="felin":Folk.tail(cell,row,col,look.hair_color)
+   if armed and (col==0 or (col>=2 and col<18) or (sword and col in [18,23]) or (not sword and col>=24 and col<36)):
     stride.native(cell,body,flags,row,col)
    out.blit_rect(cell,Rect2i(0,0,80,80),Vector2i(col*80,row*80))
  var motion=layout
@@ -150,12 +171,19 @@ static func bake(equip: Dictionary,look: Dictionary)->Texture2D:
  if weapon in ["wand","dawn_scepter","staff","soul_lantern"]:
   motion=layout.duplicate(true)
   for row in 3:motion.attacks["bolt:%d"%row]={"columns":[30,31,32,33,34,35],"frame_ms":Pose.timings("stab"),"embedded_sweep":true}
+ if bow:motion=Bow.layout(layout,DIR)
+ if look.race!="human":
+  motion=motion.duplicate(true)
+  motion.race=look.race
  var texture: Texture2D
  if weapon in ["sword","abyss_blade","acid_blade"]:
   var cut=preload("res://scripts/sword_motion.gd").new()
   texture=cut.build(load("res://scripts/native_human_baker.gd"),out,Pose.bob_grips(motion),look,equip,outfit,weapon,idle_blade,stride)
  else:
   texture=Pose.bind_layout(ImageTexture.create_from_image(out),Pose.bob_grips(motion))
- if armed:stride.bind(texture)
+ if armed:
+  preload("res://scripts/combat_feet.gd").paint(stride.stride,layout,equip.get("feet"),sword)
+  stride.bind(texture)
+ if cache.size()>=20:cache.erase(cache.keys()[0])
  cache[key]=texture
  return texture

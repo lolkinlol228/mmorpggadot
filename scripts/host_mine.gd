@@ -1,5 +1,6 @@
 extends RefCounted
 
+const MineArc := preload("res://scripts/mine_arc.gd")
 const Sites := preload("res://scripts/adventure_sites.gd")
 const Quest := preload("res://scripts/mine_quest.gd")
 const MAX_REINFORCEMENTS := 2
@@ -106,7 +107,7 @@ static func armor(e: Dictionary, from: Vector2, damage: int, now: int) -> int:
 	if now < int(e.get("open_until", 0)):
 		return damage * 2
 	var facing: Vector2 = e.get("facing", Vector2.LEFT)
-	if facing.dot(e.pos.direction_to(from)) >= 0.55:
+	if facing.dot(e.pos.direction_to(from)) >= MineArc.ARMOR_DOT:
 		return maxi(1, roundi(damage * 0.2))
 	return damage
 
@@ -162,7 +163,7 @@ func brain(e: Dictionary, target: int, stats: Dictionary, delta: float, now: int
 			e.cd = stats.cooldown
 			for pid in host.players:
 				var pos: Vector2 = host.players[pid].pos
-				if e.pos.distance_to(pos) <= stats.radius + 26 and e.facing.dot(e.pos.direction_to(pos)) >= 0.35:
+				if MineArc.hits(e.pos, e.facing, stats.radius, pos):
 					host._hurt_player(pid, stats.dmg, e.id)
 		return
 	if target < 0 or now < int(e.get("open_until", 0)):

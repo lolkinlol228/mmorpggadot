@@ -4,10 +4,10 @@ extends RefCounted
 const Arm = preload("res://scripts/sword_arm.gd")
 const Balance = preload("res://scripts/sword_balance.gd")
 const SIDE := [
-	[40,41,39,31,Arm.LIFT,43,38,62,41,Balance.SIDE_LOW,[39,31],0],
-	[39,42,38,32,Arm.FOLD,45,35,60,22,Balance.SIDE_BEND,[38,33],1],
-	[39,42,37,32,Arm.LOAD,48,30,44,11,Balance.SIDE_UP,[39,34],1],
-	[41,41,42,31,Arm.LEAD,52,31,60,13,Balance.SIDE_TUCK,[40,31],2],
+	[40,41,39,31,Arm.LIFT,43,38,58,52,Balance.SIDE_LOW,[39,31],0],
+	[39,42,39,32,Arm.COCK,39,38,24,40,Balance.SIDE_TUCK,[38,33],1],
+	[39,42,38,32,Arm.COCK,37,36,22,30,Balance.SIDE_TUCK,[38,33],1],
+	[39,42,37,32,Arm.COCK,36,35,21,25,Balance.SIDE_TUCK,[38,33],1],
 	[42,42,45,33,Arm.REACH,56,36,75,40,Balance.SIDE_SWEEP,[32,32],3],
 	[42,42,45,34,Arm.FINISH,53,42,64,58,Balance.SIDE_END,[31,33],3],
 	[41,42,43,33,Arm.DROP,49,43,58,60,Balance.SIDE_DROP,[31,33],2],

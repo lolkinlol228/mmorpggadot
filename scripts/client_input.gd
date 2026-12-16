@@ -26,6 +26,7 @@ const SKILL_KEYS := {KEY_1: 0, KEY_2: 1, KEY_3: 2, KEY_4: 3, KEY_5: 4}
 
 func _move_local(delta: float) -> void:
 	if sword_start >= 0 and (not game.get_window().has_focus() or game.ui.is_typing() or game.me.get("hp",0)<=0 or Combo.weapon(game.me)!=sword_uid or Time.get_ticks_msec()-sword_start>Combo.MAX_HOLD):
+		if Time.get_ticks_msec()-sword_start>Combo.MAX_HOLD:game.ui.hud.show_combo("")
 		sword_start = -1
 	game.explore.reveal(game.my_pos)                       # туман войны: открыть клетки вокруг героя
 	if game.me.is_empty() or int(game.me.hp) <= 0 or game.ui.is_typing() or Time.get_ticks_msec() < stun_local_until:
@@ -203,7 +204,7 @@ func attack() -> void:
 		return
 	var now := Time.get_ticks_msec()
 	var style: String = "stab" if not game.me.equip.has("weapon") and Rules.Gifts.has_flag(game.me, "fists") else Items.style_of(game.me.equip.get("weapon"))
-	if now - last_attack < 15 + int(float(Items.attack_profile(style)[0]) / GiftMotion.attack_speed(game.me, game.ui.hud)):
+	if now - last_attack < 15 + int(float(Items.attack_profile(style, game.me.equip.get("weapon"))[0]) / GiftMotion.attack_speed(game.me, game.ui.hud)):
 		return
 	last_attack = now
 	game._to_host("h_attack", [game.my_facing])

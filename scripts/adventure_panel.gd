@@ -67,22 +67,22 @@ func refresh() -> void:
 		_workshop_page(p)
 		return
 	rows.add_child(Kit.label("E — взаимодействие · R — помощь союзнику", 9, Kit.DIM))
-	add_action("Поднять ближайшего павшего союзника", "rescue")
-	add_action("Разделать ближайшую тушу", "field")
+	add_action("Поднять ближайшего павшего союзника", "rescue", "", true, Items.icon_at(Vector2i(5, 3)))
+	add_action("Разделать ближайшую тушу", "field", "", true, Items.icon_at(Vector2i(1, 15)))
 	if Gifts.has_flag(p, "tame"):
-		add_action("Приручить ослабленного волка", "tame")
+		add_action("Приручить ослабленного волка", "tame", "", true, Items.icon_at(Vector2i(8, 8)))
 	if Gifts.has_flag(p, "time_stop"):
-		add_action("Замедлить время", "time_stop")
+		add_action("Замедлить время", "time_stop", "", true, Items.icon_at(Vector2i(15, 10)))
 	if Gifts.has_flag(p, "copy_gift"):
-		add_action("Скопировать дар ближайшего союзника", "copy")
+		add_action("Скопировать дар ближайшего союзника", "copy", "", true, Items.icon_at(Vector2i(1, 11)))
 	if Gifts.has_flag(p, "recall300"):
 		for camp in p.get("visited", {}):
-			add_action("Переместиться: " + str(Sites.CAMP_NAMES[camp]), "recall", camp)
+			add_action("Переместиться: " + str(Sites.CAMP_NAMES[camp]), "recall", camp, true, Items.icon_at(Vector2i(14, 3)))
 	if Gifts.has_flag(p, "cross_skill"):
 		for id in Rules.SKILLS:
 			if id not in Rules.class_of(p).skills:
 				var active := " ✓" if p.get("cross_skill", "") == id else ""
-				add_action("Вспомнить: " + str(Rules.SKILLS[id].name) + active, "cross", id)
+				add_action("Вспомнить: " + str(Rules.SKILLS[id].name) + active, "cross", id, true, Items.icon_at(Rules.SKILLS[id].icon))
 
 
 const MAT_ICONS := {"ore": Vector2i(1, 17), "coal": Vector2i(11, 15), "ingot": Vector2i(3, 17), "silver": Vector2i(4, 17), "wood": Vector2i(0, 17), "cloth": Vector2i(5, 17), "hide": Vector2i(8, 17),

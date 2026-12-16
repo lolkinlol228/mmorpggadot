@@ -45,7 +45,9 @@ func _process(delta: float) -> void:
 		wait = DELAY
 		shown_text = ""
 		panel.visible = false
-	if source == null:
+	if not is_instance_valid(source):        # окно перестроилось, элемента под курсором больше нет
+		source = null
+		panel.visible = false
 		return
 	if wait > 0.0:
 		wait -= delta
@@ -72,15 +74,23 @@ func _fill(text: String) -> bool:
 	if content == null:
 		if text == "":
 			return false
-		var l := Kit.label(text, 9)
-		if l.get_minimum_size().x > MAX_W:
-			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			l.custom_minimum_size.x = MAX_W
-		content = l
+		content = VBoxContainer.new()
+		content.add_theme_constant_override("separation", 2)
+		var head := text.get_slice("\n", 0)
+		if "\n" in text:                       # первая строка — название, остальное — пояснение
+			content.add_child(_wrapped(head, 11, Kit.GOLD))
+			text = text.substr(head.length() + 1)
+		content.add_child(_wrapped(text, 9, Kit.TEXT))
 	content.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.add_child(content)
 	panel.reset_size()
 	return true
+
+
+func _wrapped(text: String, size: int, color: Color) -> Label:
+	var l := Kit.label(text, size, color)
+	Kit.wrap(l, size, MAX_W)
+	return l
 
 
 ## Под элементом → над ним → в пределах экрана.

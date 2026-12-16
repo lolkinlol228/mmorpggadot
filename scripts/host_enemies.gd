@@ -2,6 +2,7 @@ extends RefCounted
 ## Создание врагов, ИИ, смерть и выдача добычи на хосте.
 
 var host
+const Crypt=preload("res://scripts/crypt_roles.gd")
 const ROCK := {"cd": 3200, "min": 70.0, "max": 240.0, "delay": 600, "r": 34.0, "mult": 0.8}
 
 
@@ -80,7 +81,8 @@ func spawn_in_camp(i: int, initial: bool) -> bool:
 			continue
 		if host.Sites.on_road(p) or World.exits.any(func(g): return g.rect.grow(70).has_point(p)):
 			continue
-		var eid := spawn_at(str(c.kind), p, int(c.get("level", 0)))
+		var role:=Crypt.missing(host.enemies,i,c.leader!="") if c.kind=="undead" else ""
+		var eid := spawn_at(str(c.kind), p, int(c.get("level", 0)),role)
 		var e: Dictionary = host.enemies[eid]
 		e.camp = i
 		e.roam = float(c.r)
@@ -96,14 +98,15 @@ func spawn_in_camp(i: int, initial: bool) -> bool:
 	return false
 
 
-func spawn_at(kind: String, pos: Vector2, level := 0) -> int:
+func spawn_at(kind: String, pos: Vector2, level := 0, role := "warrior") -> int:
 	var k: Dictionary = Items.ENEMIES[kind]
 	var eid = host._nid()
 	host.enemies[eid] = {"id": eid, "kind": kind, "pos": pos, "hp": k.hp, "max_hp": k.hp, "cd": 0.0,
 		"wander": Vector2.ZERO, "wander_t": 0.0, "home": pos, "fly": k.get("fly", false)}
 	var e: Dictionary = host.enemies[eid]
+	if kind=="undead":e.role=role
 	host.combat.setup(e, level)                                    # уровень и здоровье по уровню
-	host._all("c_enemy_spawn", [[eid, kind, pos, e.hp, e.max_hp, false, int(e.get("level", 1))]])
+	host._all("c_enemy_spawn", [Crypt.pack(e)])
 	return eid
 
 
@@ -118,10 +121,12 @@ func _enemy_ai(delta: float) -> void:
 			host.mine.brain(e, host.enemy_gift_ai.target(e, k), k, delta, Time.get_ticks_msec())
 			continue
 		if int(e.get("stun_until", 0)) > Time.get_ticks_msec():
+			host.combat.cancel(e)
 			continue                                        # оглушён (парирование): стоит и не бьёт
 		if e.kind == "golem":
 			rock_tick(e, k)
 		var target: int = host.enemy_gift_ai.target(e, k)
+		if target == -1:host.combat.cancel(e)
 		if e.kind == "golem" and target == -1 and e.pos.distance_to(e.get("home", e.pos)) > 24.0:
 			_go_home(e, k, delta)                           # все ушли с арены — назад к центру круга
 		elif target != -1:
@@ -227,6 +232,7 @@ func _kill(eid: int, killer: int) -> void:
 		var p: Dictionary = host.players[killer]
 		host.eco.on_kill(killer, e.kind)
 		host.talents.killed(killer, e, ctx)
+		preload("res://scripts/gear_affixes.gd").kill(host, killer)
 		if Rules.Gifts.has_flag(p, "kill_streak"):
 			p.get_or_add("gift_kills", []).append(host.gifts.now())
 		ctx.coin_mult = float(Rules.race_of(p).get("coin_mult", 1.0)) * host.gifts.factor(killer, "coin", ctx)

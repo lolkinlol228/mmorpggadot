@@ -10,7 +10,8 @@ func run():
  var atlas=ImageTexture.create_from_image(pixels("res://art/native-production/elf-master/male.png"))
  var View=load("res://scripts/player_view.gd")
  var view=View.new();view.look={"race":"orc"};root.add_child(view);view.set_process(false)
- var legacy=view.sheet
+ assert(Pose.cell_size(view.sheet)==80)
+ var legacy=load("res://scripts/char_baker.gd").bake({"offhand":{"base":"test"}},view.look)
  assert(not Pose.authored(legacy));assert(Pose.cell_size(legacy)==48)
  assert(Pose.body_rect(48)==Rect2(-24,-38,48,48))
  assert(Pose.body_rect(64)==Rect2(-32,-46,64,64))

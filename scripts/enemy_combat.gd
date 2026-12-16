@@ -9,6 +9,7 @@ extends RefCounted
 ## - Поводок: далеко от своего лагеря враг бросает погоню, уходит домой и лечится.
 
 # уровни по зонам: Тихие луга (у города) 1–4 — для новичков, Волчий лес 5–8, Пещера эха 9–10, голем 12
+const Crypt=preload("res://scripts/crypt_roles.gd")
 const LEVELS := {"slime": 1, "wasp": 2, "boar": 4, "wolf": 6, "spider": 6, "bear": 8, "bat": 9, "undead": 10, "golem": 12}
 const HP_PER_LEVEL := 0.30          # здоровье врага +30% за уровень сверх первого
 const DMG_PER_LEVEL := 0.20         # урон +20% за уровень
@@ -17,13 +18,15 @@ const HP_BASE := 2.2                # все обычные враги креп�
 const XP_PER_LEVEL := 0.25
 const GREY_GAP := 4                 # враг на 4+ уровня слабее героя — почти без опыта
 # секунд замаха перед ударом
-const WINDUP := {"slime": 0.5, "wasp": 0.35, "boar": 0.6, "wolf": 0.35, "spider": 0.45, "bear": 0.75, "bat": 0.3,
+const WINDUP := {"slime": 0.68, "wasp": 0.42, "boar": 0.6, "wolf": 0.35, "spider": 0.65, "bear": 0.75, "bat": 0.5,
 	"undead": 0.5, "golem": 0.8}
 # [шанс уклониться, шанс блока, доля урона в блоке]
 const EVADE := {"wolf": [0.15, 0.0, 1.0], "boar": [0.0, 0.25, 0.35], "spider": [0.12, 0.0, 1.0], "bat": [0.22, 0.0, 1.0],
 	"wasp": [0.18, 0.0, 1.0], "bear": [0.0, 0.2, 0.4], "undead": [0.08, 0.1, 0.5], "golem": [0.0, 0.15, 0.5]}
 # выпад на ударе: на сколько шагов зверь прыгает к точке удара (к упреждённому месту героя)
-const LUNGE := {"wolf": 72.0, "bear": 46.0, "slime": 58.0, "spider": 52.0, "undead": 36.0, "wasp": 60.0, "bat": 60.0, "golem": 30.0}
+const LUNGE := {"wolf":72.0}
+const Patterns=preload("res://scripts/field_patterns.gd")
+const Sites=preload("res://scripts/adventure_sites.gd")
 const HIT_RADIUS := 30.0            # насколько близко к зверю после выпада надо быть, чтобы получить удар
 const LEAD := 1.0                  # насколько зверь упреждает бег героя (1 — идеально)
 const AGGRO_MAX := 180.0            # дальше этого обычный зверь героя не замечает
@@ -145,6 +148,53 @@ func leashed(e: Dictionary) -> bool:
 
 # ---------- атака ----------
 
+## Прогноз использует те же столкновения, что и фактический выпад.
+func landing(e: Dictionary, stats: Dictionary, aim: Vector2) -> Vector2:
+	var probe := {"pos": e.pos, "home": e.get("home",e.pos)}
+	var jump := minf(float(LUNGE.get(e.kind,24.0)),maxf(0.0,e.pos.distance_to(aim)-float(stats.radius)*0.6))
+	var steps := ceili(jump / 6.0)
+	var dir: Vector2 = e.pos.direction_to(aim)
+	for i in steps:
+		host._step(probe,dir*(jump/steps),stats)
+	return probe.pos
+
+
+# Stop at the last clear point. A slide along a wall would cut a corner in flight.
+func hop_target(e:Dictionary, stats:Dictionary, aim:Vector2)->Vector2:
+	var start:Vector2=e.pos
+	var travel:Vector2=(aim-start).limit_length(Patterns.HOP_RANGE)
+	var steps:=ceili(travel.length()/3.0)
+	var probe:={"pos":start,"home":e.get("home",start)}
+	for i in steps:
+		var last:Vector2=probe.pos
+		host._step(probe,travel/steps,stats)
+		if probe.pos.distance_to(start+travel*(float(i+1)/steps))>0.01:return last
+	return probe.pos
+
+
+func cancel(e: Dictionary) -> void:
+	if e.has("windup"):
+		e.erase("windup")
+		host._all("c_enemy_windup",[e.id,0.0,e.pos,"cancel"])
+	e.erase("charge")
+
+
+func resolve_area(e:Dictionary,stats:Dictionary,w:Dictionary,power:float):
+	var world=Engine.get_main_loop().root.get_node("World")
+	var melee:bool=w.mode in ["claw","slam","cut","sting"]
+	var amount:=maxi(1,roundi(float(stats.dmg)*power))
+	var struck:=false
+	for id in host.players.keys():
+		var hero:Dictionary=host.players.get(id,{})
+		if hero.get("hp",0)<=0 or not Patterns.hits(w.mode,e.pos,w.point,hero.pos):continue
+		if Sites.is_safe(world,hero.pos) or world.region_at(hero.pos)!=world.region_at(e.pos):continue
+		struck=true
+		host._hurt_player(id,amount,e.id,"melee" if melee else "ranged")
+		if not host.enemies.has(e.id):break
+	if struck:counts.strike+=1
+	else:counts.miss+=1
+
+
 ## Шаг боя рядом с целью. true — бой обработан здесь (замах, таран, отступление), движение не нужно.
 func tick(eid: int, pid: int, stats: Dictionary, delta: float, distance: float, reach: float, power: float) -> bool:
 	var e: Dictionary = host.enemies[eid]
@@ -152,8 +202,7 @@ func tick(eid: int, pid: int, stats: Dictionary, delta: float, distance: float, 
 	var home: Vector2 = e.get("home", e.pos)
 	if e.kind != "golem" and e.pos.distance_to(home) > minf(LEASH, float(e.get("roam", LEASH)) + 95.0):     # поводок: назад и лечиться
 		e.leash_until = now() + 3500
-		e.erase("charge")
-		e.erase("windup")
+		cancel(e)
 		e.hp = e.max_hp
 		host._all("c_enemy_hit", [eid, e.hp, 0, false])
 		return true
@@ -167,6 +216,7 @@ func tick(eid: int, pid: int, stats: Dictionary, delta: float, distance: float, 
 			e.erase("charge")
 		return true
 	if e.kind in FLEE and not e.get("fled", false) and float(e.hp) < float(e.max_hp) * 0.25:
+		cancel(e)
 		e.fled = true                                    # раненый зверь уходит
 		e.flee_until = now() + 2200
 	if int(e.get("flee_until", 0)) > now():
@@ -174,6 +224,9 @@ func tick(eid: int, pid: int, stats: Dictionary, delta: float, distance: float, 
 		return true
 	if e.has("windup"):
 		var w: Dictionary = e.windup
+		if w.get("mode","")=="burst":
+			var progress:=1.0-maxi(0,int(w.at)-now())/float(w.duration)
+			e.pos=Vector2(w.origin).lerp(w.point,Patterns.flight(progress))
 		if now() < int(w.at):
 			return true                                  # стоит, замахнувшись
 		e.erase("windup")
@@ -181,29 +234,50 @@ func tick(eid: int, pid: int, stats: Dictionary, delta: float, distance: float, 
 			e.cd = float(stats.cooldown)
 			e.charge = {"dir": (w.point - e.pos).normalized(), "until": now() + int(CHARGE_TIME * 1000.0)}
 			return true
+		if w.get("mode","") in Patterns.REACH:
+			if w.mode=="burst":e.pos=w.point
+			var slow:=float(e.get("slow_factor",0.5)) if int(e.get("slow_until",0))>now() else 1.0
+			e.cd=float(stats.cooldown)/maxf(0.1,slow)
+			if e.kind=="golem":e.outer=w.mode=="slam"
+			e.recover_until=now()+int({"bear":380,"golem":480,"slime":300}.get(e.kind,160))
+			if e.kind=="wasp":e.retreat=e.recover_until+290
+			resolve_area(e,stats,w,power)
+			return true
 		if not w.ranged:                                 # выпад в упреждённую точку: кружить бесполезно
-			var to: Vector2 = w.point
-			var jump := minf(float(LUNGE.get(e.kind, 24.0)), maxf(0.0, e.pos.distance_to(to) - float(stats.radius) * 0.6))
-			var dir: Vector2 = (to - e.pos).normalized()
-			var steps := int(ceil(jump / 6.0))
-			for i in steps:
-				host._step(e, dir * (jump / float(maxi(1, steps))), stats)
+			e.pos = landing(e,stats,w.point)
 			var close: bool = e.pos.distance_to(p.pos) <= float(stats.radius) + HIT_RADIUS
 			if not close:
 				e.cd = float(stats.cooldown)
 				host._all("c_enemy_miss", [eid])       # ушёл рывком или сменил направление — промах
 				counts.miss += 1
 				return true
-		e.strike_now = true
+		e.strike_now = w
 		counts.strike += 1
 		return false                                     # удар: выполнит engage()
+	if now()<int(e.get("recover_until",0)):return true
+	if e.kind=="wasp" and now()<int(e.get("retreat",0)):
+		host._step(e,p.pos.direction_to(e.pos)*float(stats.speed)*delta,stats)
+		return true
 	velocity(p)
-	if distance <= reach + float(LUNGE.get(e.kind, 0.0)) * 0.6 and e.cd <= 0.0:   # замахивается уже издали — выпад дотянется
-		var dur := float(WINDUP.get(e.kind, 0.4)) * (0.8 if e.get("elite", false) else 1.0)
-		var ranged: bool = distance > float(stats.radius) + 20.0 and e.kind in ["undead", "spider"]
-		var aim: Vector2 = p.pos if ranged else predict(p, dur)   # куда герой прибежит к концу замаха
-		e.windup = {"at": now() + int(dur * 1000.0), "point": aim, "ranged": ranged}
-		host._all("c_enemy_windup", [eid, dur, aim])     # красная метка — там, куда придёт удар
+	var mode:=Patterns.mode(e,distance)
+	var threshold:=Patterns.trigger(mode) if mode in Patterns.REACH else reach+float(LUNGE.get(e.kind,0.0))*0.6
+	if distance<=threshold and e.cd<=0.0:
+		var dur := float(Crypt.WINDUP.get(e.get("role",""),WINDUP.get(e.kind,0.4))) * (0.8 if e.get("elite", false) else 1.0)
+		var ranged:=mode=="projectile"
+		var aim:Vector2=predict(p,dur) if mode in ["charge","melee"] else p.pos
+		if aim.is_equal_approx(e.pos) and mode!="web":aim=e.pos+Vector2.RIGHT
+		e.windup={"at":now()+int(dur*1000.0),"point":aim,"ranged":ranged,"mode":mode}
+		if mode=="burst":
+			e.windup.origin=e.pos
+			e.windup.duration=int(dur*1000.0)
+			aim=hop_target(e,stats,p.pos)
+			e.windup.point=aim
+		var mark := aim
+		if mode=="melee":
+			mark=landing(e,stats,aim)
+		elif mode=="charge":
+			mark=e.pos+e.pos.direction_to(aim)*float(stats.speed)*CHARGE_SPEED*CHARGE_TIME
+		host._all("c_enemy_windup", [eid,dur,mark,mode])
 		counts.windup += 1
 		return true
 	return false

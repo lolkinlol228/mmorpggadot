@@ -1,6 +1,7 @@
 extends Node
 ## Четыре варианта одной клавиши. Выбор подтверждает хост через c_self.
 const Kit := preload("res://scripts/ui_kit.gd")
+const Icons := preload("res://scripts/ui_icons.gd")
 const Book := preload("res://scripts/skill_book.gd")
 
 var game
@@ -32,12 +33,14 @@ func build(parent: Control) -> void:
 	var keys := HBoxContainer.new()
 	w[1].add_child(keys)
 	for i in 4:
-		var b := Kit.button("", select_slot.bind(i))
+		var b := Icons.button(null, "", "", select_slot.bind(i), true, 18)
+		b.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.add_theme_color_override("icon_disabled_color", Color.WHITE)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.add_theme_font_size_override("font_size", 11)
 		keys.add_child(b)
 		tabs.append(b)
-	combo_tab = Kit.button("Комбо", _show_combos)
+	combo_tab = Icons.button(Items.icon_at(Vector2i(9, 5)), "Комбо", "Комбо\nСерии ударов надетого оружия.", _show_combos, true, 14)
 	combo_tab.custom_minimum_size.x = 51
 	combo_tab.add_theme_font_size_override("font_size", 12)
 	combo_tab.add_theme_color_override("font_disabled_color", Kit.GOLD)
@@ -81,20 +84,24 @@ func refresh(me: Dictionary) -> void:
 	var options: Array = Book.OPTIONS[Rules.class_id(me)][slot]
 	var current: String = Rules.class_skills(me)[slot]
 	var level := int(me.get("level", 1))
-	var view := [slot, current, level, Rules.cost_name(me), Rules.cd_mult(me)]
+	var view := [slot, Rules.class_skills(me).duplicate(), level, Rules.cost_name(me), Rules.cd_mult(me)]
 	for id in options:
-		view.append([id, Rules.skill_cost(me, id), me.get("skill_uses", {}).get(id, 0)])
+		view.append([id, Rules.skill_cost(me, id), me.get("skill_uses", {}).get(id, 0), Rules.skill_focus(me, id)])
 	if view == last_view:
 		return
 	last_view = view
 	for i in 4:
 		var b := tabs[i]
-		b.text = "Слот %d" % (i + 1) if level >= Rules.SKILL_LEVELS[i] else "%d · ур. %d" % [i + 1, Rules.SKILL_LEVELS[i]]
+		var open: bool = level >= Rules.SKILL_LEVELS[i]
+		var chosen: Dictionary = Rules.SKILLS[Rules.class_skills(me)[i]]
+		b.icon = Items.icon_at(chosen.icon)
+		b.text = str(i + 1) if open else "ур. %d" % Rules.SKILL_LEVELS[i]
+		b.tooltip_text = "Клавиша %d: %s" % [i + 1, chosen.name]
 		b.disabled = i == slot
 		b.add_theme_color_override("font_disabled_color", Kit.GOLD)
 		b.add_theme_stylebox_override("disabled", Kit.box("button_pressed", 2))
 	var lvl: int = Rules.SKILL_LEVELS[slot]
-	hint.text = "Выбери умение заранее · откроется на %d уровне" % lvl if level < lvl else "Клавиши 1–4 переключают слоты. Ранг растёт за применения."
+	hint.text = "Выбери умение заранее · откроется на %d уровне" % lvl if level < lvl else "С ранга 2 выбери один бонус. Смена после перезарядки."
 	for ch in rows.get_children():
 		rows.remove_child(ch)
 		ch.queue_free()
@@ -128,7 +135,7 @@ func _combo_rows(me:Dictionary) -> void:
 		ch.queue_free()
 	rows.get_parent().scroll_vertical = 0
 	hint.text = "ЛКМ    К  коротко     Д  от 0,26 с     З  заряд от 0,62 с на третьем ударе"
-	note.text = "Попади 3 раза подряд. Пауза до 1,1 с. Промах сбивает серию."
+	note.text = "3 попадания · пауза до 1,1 с · крест — срыв · две черты — рано"
 	var header := HBoxContainer.new()
 	rows.add_child(header)
 	header.add_child(Kit.button("<", _page.bind(-1)))
@@ -145,7 +152,12 @@ func _combo_rows(me:Dictionary) -> void:
 	for code in Combos.SETS[viewed]:
 		var f:Dictionary=Combos.SETS[viewed][code]
 		var color:=Kit.GOLD if code.ends_with("З") else Color("#a4d5eb")
-		grid.add_child(Kit.label(" ".join(code.split("")),13,color))
+		var keys:=HBoxContainer.new()
+		var glyphs=preload("res://scripts/combo_cue.gd").new()
+		glyphs.recipe(code)
+		keys.add_child(glyphs)
+		keys.add_child(Kit.label(code,12,color))
+		grid.add_child(keys)
 		grid.add_child(Kit.label(f.name,13,Kit.TEXT))
 		var info:=Kit.label(Combos.effects(f),12,Kit.DIM)
 		info.size_flags_horizontal=Control.SIZE_EXPAND_FILL
@@ -186,27 +198,49 @@ func _option(me: Dictionary, id: String, active: bool) -> void:
 	var name_label := Kit.label(sk.name, 12, Kit.GOLD if active else Color.WHITE)
 	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	line.add_child(name_label)
-	var select := Kit.button("Выбрано" if active else "Выбрать", _choose.bind(slot, id))
-	select.disabled = active
-	select.add_theme_font_size_override("font_size", 10)
-	select.add_theme_color_override("font_disabled_color", Kit.OK)
-	line.add_child(select)
+	if active and rank >= 2 and Rules.skill_unlocked(me, id):
+		for choice in ["power", "tempo"]:
+			var label := Rules.focus_label(id) if choice == "power" else "КД −15%"
+			var cell: Vector2i = Icons.TIME if choice == "tempo" else {"blink": Vector2i(10, 0), "buff": Vector2i(8, 21), "heal": Vector2i(5, 3)}.get(sk.kind, Icons.STAT.dmg)
+			var button := Icons.button(Items.icon_at(cell), label, "", _focus.bind(id, choice), true, 12)
+			button.disabled = Rules.skill_focus(me, id) == choice
+			button.tooltip_text = "Сокращает перезарядку на 15%" if choice == "tempo" else label
+			button.add_theme_font_size_override("font_size", 10)
+			button.add_theme_color_override("font_disabled_color", Kit.OK)
+			button.add_theme_stylebox_override("disabled", Kit.box("button_pressed", 2))
+			line.add_child(button)
+	else:
+		var select := Kit.button("✓ Выбрано" if active else "Выбрать", _choose.bind(slot, id))
+		select.disabled = active
+		select.add_theme_font_size_override("font_size", 10)
+		select.add_theme_color_override("font_disabled_color", Kit.OK)
+		line.add_child(select)
 	var desc := Kit.label(sk.desc, 11, Kit.TEXT)
 	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	stack.add_child(desc)
+	var bonus: Control = null
 	if rank > 1 and sk.kind != "blink":
 		var effect := "Лечение" if sk.kind == "heal" else ("Длительность" if sk.kind == "buff" else "Урон")
-		stack.add_child(Kit.label("Бонус ранга · %s +%d%%" % [effect, roundi((Rules.rank_power(me, id) - 1.0) * 100)], 10, Kit.OK))
+		bonus = Icons.chip(Items.icon_at(Icons.UP), "%s +%d%%" % [effect, roundi((Rules.rank_power(me, id) - 1.0) * 100)], effect + "\nПрибавка за ранг и выбранный бонус.", Kit.OK, 12, 10)
 	var stats := HBoxContainer.new()
 	stack.add_child(stats)
-	var cost := Kit.label("%s %d   ·   Перезарядка %.1f с" % [Rules.cost_name(me), Rules.skill_cost(me, id), Rules.skill_cooldown(me, id)], 10, Color("#a4d5eb"))
-	cost.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	stats.add_child(cost)
-	var progress := "Ранг %d  ·  %d/%d" % [rank, uses, need] if need else "Ранг %d  ·  максимум" % rank
-	var rank_label := Kit.label(progress, 10, Kit.GOLD if rank > 1 else Kit.DIM)
-	rank_label.mouse_filter = Control.MOUSE_FILTER_PASS
-	rank_label.tooltip_text = "За ранг −5% перезарядки и +10% урона, лечения или длительности усиления."
+	stats.add_theme_constant_override("separation", 12)
+	var res: Vector2i = preload("res://scripts/char_window.gd").RES_ICONS.get(Rules.res_kind(me), Vector2i(1, 18))
+	stats.add_child(Icons.chip(Items.icon_at(res), "%s %d" % [Rules.cost_name(me), Rules.skill_cost(me, id)], "Цена умения\nСписывается при каждом применении.", Color("#a4d5eb"), 12, 10))
+	stats.add_child(Icons.chip(Items.icon_at(Icons.TIME), "Откат %.1f с" % Rules.skill_cooldown(me, id), "Перезарядка\nВремя до следующего применения. Сокращают Дух, ранг и дары.", Color("#a4d5eb"), 12, 10))
+	if bonus != null:
+		stats.add_child(bonus)
+	var gap := Control.new()
+	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	stats.add_child(gap)
+	var progress := "Ранг %d · %d/%d" % [rank, uses, need] if need else "Ранг %d · макс." % rank
+	var rank_label := Icons.chip(Items.icon_at(Vector2i(5, 0)), progress, "", Kit.GOLD if rank > 1 else Kit.DIM, 12, 10)
+	rank_label.tooltip_text = "Ранг умения\nПрименяй умение, чтобы повысить ранг. За ранг −5% перезарядки и +10% урона, лечения или длительности усиления."
 	stats.add_child(rank_label)
+
+
+func _focus(id: String, choice: String) -> void:
+	game._to_host("h_skill_focus", [id, choice])
 
 
 func _choose(index: int, id: String) -> void:

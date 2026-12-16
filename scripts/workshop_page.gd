@@ -8,37 +8,45 @@ const GatherTools := preload("res://scripts/gather_tools.gd")
 const Professions := preload("res://scripts/host_professions.gd")
 const Relics := preload("res://scripts/relics.gd")
 const Gifts := preload("res://scripts/gifts.gd")
+const ItemTip := preload("res://scripts/item_tip.gd")
+const HELP := {"Создать": "Создать\nМатериалы спишутся, вещь появится в сумке.",
+	"Из лучшего": "Из лучшего материала\nВещь выйдет выше уровнем.",
+	"Разобрать": "Разобрать\nВещь исчезнет навсегда, материалы уйдут в мешок.",
+	"Самоцвет": "Вставить самоцвет\n+5% урона оружия, не меньше +1. Вставить можно один раз.",
+	"Вковать": "Вковать\nНовое свойство заменит прежнюю ковку этого оружия.",
+	"Починить": "Починить\nСнимает износ со всех инструментов.",
+	"Выковать": "Выковать\nИнструмент заменится на следующий."}
+const Icons := preload("res://scripts/ui_icons.gd")
+const GearWork := preload("res://scripts/gear_work.gd")
 
-const TABS := [["gear", "Снаряжение"], ["supplies", "Расходники"], ["smelt", "Плавильня"], ["tools", "Инструменты"],
+const TABS := [["gear", "Снаряжение"], ["smith", "Улучшение"], ["supplies", "Расходники"], ["smelt", "Плавильня"], ["tools", "Инструменты"],
 	["relics", "Реликвии"], ["misc", "Перековка и разбор"]]
+const TAB_ICONS := {"gear": Vector2i(5, 7), "smith": Vector2i(4, 4), "supplies": Vector2i(0, 9), "smelt": Vector2i(8, 19),
+	"tools": Vector2i(2, 10), "relics": Vector2i(5, 8), "misc": Vector2i(6, 2)}
 const HINTS := {
 	"gear": "Оружие и броня из материалов. Из лучших материалов вещь выходит выше уровнем и чаще редкой.",
+	"smith": "Сделай надетую вещь сильнее или поменяй её бонусы. Неудач не бывает.",
 	"supplies": "Еда, свитки и книги. Карты местности рисует картограф Лина у колодца.",
 	"smelt": "Руда и уголь превращаются в слитки — из них куются оружие и инструменты.",
 	"tools": "Простой → железный → серебряный → кобальтовый. Каждый тир открывает свои источники. Кобальт и железное дерево добываются серебряными инструментами; древнее дерево требует кобальтового.",
 	"relics": "Трофеи с врагов → компонент → реликвия. Для реликвии нужен изученный рецепт.",
 	"misc": "Разобрать ненужные вещи на материалы, вставить самоцвет, перековать оружие.",
 }
-const MAT_ICONS := {"ore": Vector2i(1, 17), "coal": Vector2i(11, 15), "ingot": Vector2i(3, 17), "silver": Vector2i(4, 17),
-	"wood": Vector2i(0, 17), "cloth": Vector2i(5, 17), "hide": Vector2i(8, 17), "fish": Vector2i(3, 16), "herb": Vector2i(13, 11),
-	"gem": Vector2i(15, 12), "star_iron": Vector2i(2, 17), "ancient_wood": Vector2i(0, 17), "moon_silk": Vector2i(6, 17),
-	"prime_hide": Vector2i(8, 17), "rich_ore": Vector2i(1, 17), "oak": Vector2i(0, 17), "rich_wood": Vector2i(0, 17), "rich_cloth": Vector2i(6, 17),
-	"rich_hide": Vector2i(8, 17), "rich_fish": Vector2i(3, 16), "rich_herb": Vector2i(13, 11)}
 const FINE := {"ingot": "star_iron", "wood": "ancient_wood", "cloth": "moon_silk", "hide": "prime_hide"}
 const RED := Color(1.0, 0.5, 0.45)
 
 var owner          # adventure_panel.gd: game, rows
 var tab := "gear"
+var smith := preload("res://scripts/smith_page.gd").new()
 
 
 func build(p: Dictionary) -> void:
 	_tabs()
-	var hint := Kit.label(HINTS[tab], 11, Kit.DIM)
-	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	hint.custom_minimum_size = Vector2(320, 0)
-	owner.head.add_child(hint)
 	match tab:
 		"gear": _gear(p, false)
+		"smith":
+			smith.shop = self
+			smith.build(p)
 		"supplies": _gear(p, true)
 		"smelt": _smelt(p)
 		"tools": _tools(p)
@@ -52,11 +60,11 @@ func _tabs() -> void:
 	flow.add_theme_constant_override("h_separation", 2)
 	flow.add_theme_constant_override("v_separation", 2)
 	for t in TABS:
-		var b := Kit.button(t[1], func(): _open(t[0]))
+		var b := Icons.button(Items.icon_at(TAB_ICONS[t[0]]), t[1], t[1] + "\n" + HINTS[t[0]], func(): _open(t[0]), true, 16)
 		b.toggle_mode = true
 		b.button_pressed = t[0] == tab
-		if t[0] == tab:
-			b.add_theme_color_override("font_pressed_color", Kit.GOLD)
+		if t[0] != tab:
+			b.modulate = Color(1, 1, 1, 0.6)
 		flow.add_child(b)
 	owner.head.add_child(flow)
 
@@ -68,72 +76,75 @@ func _open(t: String) -> void:
 
 # ---------- карточка ----------
 
-## pairs: [[имя, иконка (Texture2D|null), есть, нужно]]; buttons: [[надпись, операция, аргумент, можно]]
-func card(icon: Texture2D, title: String, sub: String, pairs: Array, buttons: Array, title_color: Color = Kit.TEXT) -> void:
+## pairs: [[имя, иконка (Texture2D|null), есть, нужно]]; buttons: [[надпись, операция, аргумент, можно]];
+## facts: [[пояснение, иконка, число]]. Подробности sub — во всплывающей подсказке карточки.
+func card(icon: Texture2D, title: String, sub: String, pairs: Array, buttons: Array, title_color: Color = Kit.TEXT, facts: Array = [], made := {}) -> void:
 	var box := PanelContainer.new()
 	box.add_theme_stylebox_override("panel", Kit.box("slot", 3))
+	if made.is_empty():
+		box.tooltip_text = title + ("\n" + sub if sub != "" else "")
+	else:
+		box.set_script(ItemTip)
+		box.setup(made, sub)
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 6)
+	h.mouse_filter = Control.MOUSE_FILTER_PASS
 	box.add_child(h)
-	var ic := TextureRect.new()
-	ic.texture = icon
-	ic.custom_minimum_size = Vector2(24, 24)
-	ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	h.add_child(ic)
+	h.add_child(Icons.picture(icon, 28))
 	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 1)
+	v.add_theme_constant_override("separation", 2)
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.mouse_filter = Control.MOUSE_FILTER_PASS
 	h.add_child(v)
 	var heading := Kit.label(title, 11, title_color.lightened(0.25))
 	heading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(heading)
-	if sub != "":
-		var s := Kit.label(sub, 11, Kit.DIM)
-		s.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		s.custom_minimum_size = Vector2(170, 0)
-		v.add_child(s)
-	if not pairs.is_empty():
+	if not pairs.is_empty() or not facts.is_empty():
 		var flow := HFlowContainer.new()
-		flow.add_theme_constant_override("h_separation", 8)
+		flow.add_theme_constant_override("h_separation", 10)
+		flow.mouse_filter = Control.MOUSE_FILTER_PASS
+		for f in facts:
+			flow.add_child(Icons.chip(f[1], str(f[2]), str(f[0]), Kit.GOLD, 14, 9))
 		for pr in pairs:
-			var chip := HBoxContainer.new()
-			chip.add_theme_constant_override("separation", 2)
-			chip.tooltip_text = str(pr[0])
-			chip.mouse_filter = Control.MOUSE_FILTER_PASS
-			if pr[1] != null:
-				var t := TextureRect.new()
-				t.texture = pr[1]
-				t.custom_minimum_size = Vector2(12, 12)
-				t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-				t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-				t.mouse_filter = Control.MOUSE_FILTER_IGNORE
-				chip.add_child(t)
-			chip.add_child(Kit.label(str(pr[0]), 11, Kit.TEXT))
-			chip.add_child(Kit.label("%d/%d" % [int(pr[2]), int(pr[3])], 11, Kit.OK if int(pr[2]) >= int(pr[3]) else RED))
-			flow.add_child(chip)
+			flow.add_child(need(pr))
 		v.add_child(flow)
-	var bv := VBoxContainer.new()
-	bv.add_theme_constant_override("separation", 2)
-	bv.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	for b in buttons:
-		var btn := Kit.button(b[0], func(): owner.game.adventure(b[1], b[2]))
-		btn.add_theme_font_size_override("font_size", 11)
-		btn.disabled = not b[3]
-		btn.custom_minimum_size = Vector2(62, 0)
-		bv.add_child(btn)
-	h.add_child(bv)
+		var known: bool = Icons.ACTION.has(b[0])
+		var btn := Icons.button(Items.icon_at(Icons.ACTION[b[0]]) if known else null, b[0], HELP.get(b[0], "") if b[3] else b[0] + "\nСейчас недоступно: проверь материалы на карточке.",
+			func(): owner.game.adventure(b[1], b[2]), b[3], 16)
+		btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		h.add_child(btn)
 	owner.rows.add_child(box)
 
 
+## Материал: картинка, название и «есть/нужно». При наведении — где взять и на что ещё идёт.
+func need(pr: Array, size := 14) -> Control:
+	var enough: bool = int(pr[2]) >= int(pr[3])
+	var note := "Есть %d, нужно %d" % [int(pr[2]), int(pr[3])]
+	var h := Icons.chip(pr[1], "%s %d/%d" % [pr[0], int(pr[2]), int(pr[3])], "%s\n%s" % [pr[0], note], Kit.OK if enough else RED, size, 9)
+	if pr.size() > 4:
+		h.set_script(ItemTip)
+		h.setup(sample(pr[4]), note)
+	return h
+
+
+## Образец вещи для подсказки: обычная, у реликвии — её собственная редкость.
+func sample(base: String) -> Dictionary:
+	var b: Dictionary = Items.BASES[base]
+	var rarity: int = Relics.RELIC_RARITY if b.get("relic", false) else 0
+	var mult: float = Items.RARITY_MULT[rarity]
+	return {"base": base, "uid": "sample:" + base, "rarity": rarity, "shiny": false, "dmg": roundi(b.dmg * mult),
+		"armor": roundi(b.armor * mult), "finder": "", "found": "", "serial": 0, "count": 1}
+
+
 func mat(p: Dictionary, key: String, need: int) -> Array:
-	return [Professions.NAMES.get(key, key), Items.icon_at(MAT_ICONS.get(key, Vector2i(1, 17))),
-		int(p.get("materials", {}).get(key, 0)), need]
+	return [Professions.NAMES.get(key, key), icon_of(key),
+		int(p.get("materials", {}).get(key, 0)), need, key]
 
 
 func item_need(p: Dictionary, base: String, need: int) -> Array:
-	return [Items.BASES[base].name, Items.icon({"base": base, "rarity": 0}), Relics.count(p.inv, base), need]
+	return [Items.BASES[base].name, Items.icon({"base": base, "rarity": 0}), Relics.count(p.inv, base), need, base]
 
 
 func icon_of(base: String) -> Texture2D:
@@ -163,20 +174,19 @@ func _gear(p: Dictionary, supplies: bool) -> void:
 			if int(stock.get(best, 0)) >= need:
 				buttons.append(["Из лучшего", "make", base + ":fine", true])
 				pairs.append(mat(p, best, need))
-		var who: String = Rules.classes_for(base)
-		card(icon_of(base), str(b.name), ("Классы · " + who) if who != "" else "", pairs, buttons)
+		card(icon_of(base), str(b.name), "", pairs, buttons, Kit.TEXT, [], sample(base))
 
 
 func _smelt(p: Dictionary) -> void:
 	var stock: Dictionary = p.get("materials", {})
 	var iron := mini(int(stock.get("ore", 0)) / 2, int(stock.get("coal", 0)))
-	card(Items.icon_at(MAT_ICONS.ingot), "Железный слиток", "2 железной руды + 1 уголь",
+	card(icon_of("ingot"), "Железный слиток", "2 железной руды + 1 уголь",
 		[mat(p, "ore", 2), mat(p, "coal", 1)],
 		[["×1", "make", "smelt:1", iron >= 1], ["Всё (%d)" % iron, "make", "smelt:%d" % maxi(1, iron), iron > 1]])
 	var silver := 99
 	for m in Professions.SMELT_SILVER:
 		silver = mini(silver, int(stock.get(m, 0)) / int(Professions.SMELT_SILVER[m]))
-	card(Items.icon_at(MAT_ICONS.silver), "Серебряный слиток", "2 серебряной руды + 1 уголь. Серебро — в глубоких жилах (железная кирка)",
+	card(icon_of("silver"), "Серебряный слиток", "2 серебряной руды + 1 уголь. Серебро — в глубоких жилах (железная кирка)",
 		[mat(p, "rich_ore", 2), mat(p, "coal", 1)],
 		[["×1", "make", "smelt_silver:1", silver >= 1], ["Всё (%d)" % silver, "make", "smelt_silver:%d" % maxi(1, silver), silver > 1]])
 
@@ -189,15 +199,16 @@ func _tools(p: Dictionary) -> void:
 		var w := GatherTools.wear(p, tool)
 		var cost := GatherTools.forge_cost(p, tool)
 		var state := "износ %.0f / %d%s" % [w, int(Professions.MAX_WEAR), " — сломан, почини" if w >= Professions.MAX_WEAR else ""]
+		var worn: Array = [[state, Items.icon_at(Vector2i(15, 10)), "Износ %.0f/%d" % [w, int(Professions.MAX_WEAR)]]]
 		if cost.is_empty():
-			card(GatherTools.icon(tool, 2), GatherTools.title(p, tool), state + " · лучший тир", [], [], Kit.GOLD)
+			card(GatherTools.icon(tool, 2), GatherTools.title(p, tool), state + " · лучший тир", [], [], Kit.GOLD, worn)
 			continue
 		var pairs: Array = [["медяки", Items.coin_icon(3), coins, int(cost.coins)]]
 		for m in cost.mats:
 			pairs.append(mat(p, m, int(cost.mats[m])))
 		var extra := " · " + str({1:GatherTools.TOOLS[tool].unlocks,2:"дуб или сосна для рукояти; откроет кобальт, железное дерево, морозник и толстые шкуры",3:"откроет звёздную жилу, древнее дерево, луноцвет и шкуры вожака"}.get(GatherTools.tier(p,tool),""))
 		card(GatherTools.icon(tool, GatherTools.tier(p, tool)), "%s → %s" % [GatherTools.title(p, tool), cost.name],
-			state + extra, pairs, [["Выковать", "make", "tool:" + tool, GatherTools.can_forge(p, tool)]])
+			state + extra, pairs, [["Выковать", "make", "tool:" + tool, GatherTools.can_forge(p, tool)]], Kit.TEXT, worn)
 
 
 func _relics(p: Dictionary) -> void:
@@ -229,7 +240,8 @@ func _relic_card(p: Dictionary, key: String) -> void:
 	if b.get("relic", false):
 		sub = "рецепт изучен" if known else "нет рецепта: с голема, элиты или из обрывков"
 	card(icon_of(key), ("★ " if b.get("relic", false) else "") + str(b.name), sub, pairs,
-		[["Создать", "relic", key, Relics.can_make(p, key)]], Items.color({"base": key, "rarity": 4, "shiny": false}) if b.get("relic", false) else Kit.TEXT)
+		[["Создать", "relic", key, Relics.can_make(p, key)]], Items.color({"base": key, "rarity": 4, "shiny": false}) if b.get("relic", false) else Kit.TEXT,
+		[[sub, Items.icon_at(Vector2i(11, 13)), "рецепт изучен" if known else "нет рецепта"]] if sub != "" else [], sample(key))
 
 
 func _misc(p: Dictionary) -> void:
@@ -251,21 +263,24 @@ func _misc(p: Dictionary) -> void:
 		hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		owner.rows.add_child(hint)
 	var gear: Array = p.inv.filter(func(it): return Items.slot_of(it) in Items.SLOTS)
-	owner.rows.add_child(Kit.label("Разобрать на материалы — выход идёт в мешок ресурсов", 9, Kit.GOLD))
 	if gear.is_empty():
 		owner.rows.add_child(Kit.label("в сумке нет вещей для разбора", 9, Kit.DIM))
 	else:
-		card(GatherTools.icon("hammer", 2), "Разобрать всё", "все вещи из сумки, кроме реликвий", [], [["Разобрать всё", "salvage", "*", true]])
+		var bulk := gear.filter(func(it): return GearWork.bulk_allowed(it, Items)).size()
+		card(GatherTools.icon("hammer", 2), "Разобрать всё простое · %d" % bulk, "Обычные и необычные вещи. Редкие, сияющие и улучшенные останутся", [], [["Разобрать", "salvage", "*", bulk > 0]])
 	for it in gear:
 		var y: Array = Professions.salvage_yield(it)
+		var facts: Array = [["После разбора: " + str(Professions.NAMES[y[0]]), icon_of(y[0]), "%s +%d" % [Professions.NAMES[y[0]], int(y[1])]]]
 		var buttons: Array = [["Разобрать", "salvage", it.uid, not Items.is_relic(it)]]
 		if Items.slot_of(it) == "weapon" and not it.get("socketed", false) and int(stock.get("gem", 0)) > 0:
 			buttons.append(["Самоцвет", "make", "gem:" + str(it.uid), true])
+			facts.append(["Если вставить самоцвет", icon_of("gem"), "Урон %d → %d" % [int(it.dmg), int(it.dmg) + GearWork.gem_gain(it)]])
 		card(Items.icon(it), Items.display_name(it), "%s · ур. %d · даст: %s ×%d" % [Items.RARITY_NAMES[int(it.rarity)],
-			int(it.get("lvl", 1)), Professions.NAMES[y[0]], int(y[1])], [], buttons, Items.color(it))
+			int(it.get("lvl", 1)), Professions.NAMES[y[0]], int(y[1])], [], buttons, Items.color(it),
+			facts, it)
 	if Gifts.has_flag(p, "transmute"):
 		owner.rows.add_child(Kit.label("Преобразование (дар)", 9, Kit.GOLD))
 		for key in stock:
 			if Professions.NAMES.has("rich_" + str(key)):
-				card(Items.icon_at(MAT_ICONS.get(key, Vector2i(1, 17))), "5 × %s → %s" % [Professions.NAMES[key], Professions.NAMES["rich_" + str(key)]],
+				card(icon_of("rich_" + str(key)), "5 × %s → %s" % [Professions.NAMES[key], Professions.NAMES["rich_" + str(key)]],
 					"", [mat(p, key, 5)], [["Преобразовать", "transmute", key, int(stock[key]) >= 5]])

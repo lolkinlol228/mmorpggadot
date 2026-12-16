@@ -40,7 +40,7 @@ var look_rows := {}
 var race_info: Label
 # класс и судьба
 var cls := "warrior"
-var fate := {}                 # {gifts: [...], rerolls: N} — пока герой не создан
+var fate := {}                 # {gifts: [...], cls: ...} — пока герой не создан
 var cls_label: Label
 var cls_info: Label
 var cls_buttons: Array = []
@@ -162,7 +162,7 @@ func _build_fate(parent: Control) -> void:
 	gifts_box = VBoxContainer.new()
 	gifts_box.add_theme_constant_override("separation", 1)
 	v.add_child(gifts_box)
-	reroll_btn = Kit.button("Перебросить", _reroll)
+	reroll_btn = Kit.button("Перебросить дары", _reroll)
 	v.add_child(reroll_btn)
 	lock_label = Kit.label("", 9, Kit.DIM)
 	lock_label.autowrap_mode = TextServer.AUTOWRAP_WORD
@@ -172,8 +172,9 @@ func _build_fate(parent: Control) -> void:
 	new_hero_btn.tooltip_text = "Свободное имя — снова можно выбрать класс и перебросить дары"
 	v.add_child(new_hero_btn)
 	fate = Save.load_fate()
+	fate.erase("rerolls")
 	if not (fate.get("gifts") is Array) or Gifts.sanitize(fate.gifts).is_empty():
-		fate = {"gifts": Gifts.roll_fate(), "rerolls": Gifts.REROLLS}
+		fate = {"gifts": Gifts.roll_fate()}
 		Save.store_fate(fate)
 	cls = str(fate.get("cls", "warrior")) if Rules.CLASSES.has(str(fate.get("cls", ""))) else "warrior"
 
@@ -201,9 +202,8 @@ func _new_hero() -> void:
 
 
 func _reroll() -> void:
-	if locked or int(fate.get("rerolls", 0)) <= 0:
+	if locked:
 		return
-	fate.rerolls = int(fate.rerolls) - 1
 	fate.gifts = Gifts.roll_fate()
 	Save.store_fate(fate)
 	Sfx.play("open")
@@ -241,10 +241,8 @@ func _refresh_fate() -> void:
 		d.custom_minimum_size = Vector2(160, 0)
 		gifts_box.add_child(d)
 	reroll_btn.visible = not locked
-	reroll_btn.disabled = int(fate.get("rerolls", 0)) <= 0
-	reroll_btn.text = "Перебросить (осталось %d)" % int(fate.get("rerolls", 0))
 	lock_label.text = "Герой «%s» уже создан: класс и дары закреплены. Другое имя — новый герой." % name_edit.text.strip_edges() \
-		if locked else "Класс и дары выбираются один раз — при входе в мир."
+		if locked else "Перебросы без лимита. При входе класс и дары закрепятся."
 	new_hero_btn.visible = locked
 	Net.player_class = show_cls
 	Net.player_gifts = gifts

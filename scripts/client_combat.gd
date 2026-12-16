@@ -66,9 +66,12 @@ func c_shot(from: Vector2, to: Vector2, kind: String, boom: float) -> void:
 
 
 ## Летящий снаряд хоста: летит сам, пока хост не скажет, где он кончился (c_shot_end).
-func c_shot_fly(id: int, from: Vector2, dir: Vector2, speed: float, reach: float, kind: String) -> void:
+func c_shot_fly(id: int, from: Vector2, dir: Vector2, speed: float, reach: float, kind: String, shooter := -1) -> void:
 	var pr = preload("res://scripts/projectile.gd").new()
 	pr.from = from
+	var source=game.enemy_views.get(shooter)
+	if is_instance_valid(source) and source.kind=="undead" and source.role in source.Crypt.SHOTS:
+		pr.launch_offset=source.release_shot(dir)-from-Vector2(0,-12)
 	pr.to = from + dir * reach
 	pr.kind = kind
 	pr.speed = speed
@@ -100,19 +103,28 @@ func c_levelup(pid: int, level: int) -> void:
 
 func c_enemy_spawn(d: Array) -> void:
 	var v = EnemyView.new()
-	v.setup(d[1], d[2], d[3], d[4])
+	v.setup(d[1], d[2], d[3], d[4],str(d[7]) if d.size()>7 else "warrior")
+	if d[1] in ["golem","warden"]:v.viewer=game.player_views.get(game.my_id)
 	v.elite = d.size() > 5 and bool(d[5])
 	v.level = int(d[6]) if d.size() > 6 else 1
 	game.entities.add_child(v)
 	game.enemy_views[d[0]] = v
 
 
-func c_enemy_hit(eid: int, hp: int, dmg: int, crit: bool) -> void:
+func c_enemy_hit(eid: int, hp: int, dmg: int, crit: bool, attacker:=0) -> void:
 	var v = game.enemy_views.get(eid)
 	if v:
 		v.hp = hp
 		if dmg <= 0:
 			return
+		# Часы позы общие для искры, звука и паузы. Урон уже посчитан.
+		var source=game.player_views.get(attacker) if attacker else null
+		if hp>0 and is_instance_valid(source) and source.swing_t>0 and source.style in ["slash","chop","stab"]:
+			var stop:=0.08 if crit else 0.05
+			source.schedule_contact(stop)
+			await source.contact_reached
+			if not is_instance_valid(game) or not is_instance_valid(v) or v.dying:return
+			v.hold(stop)
 		v.flash()
 		skill_fx.game = game
 		skill_fx.enemy_hit(v, crit)
@@ -141,10 +153,10 @@ func c_finisher(pid:int, kind:String, code:String, point:Vector2) -> void:
 	Finish.play(game.entities,kind,code,point,point-v.position,wait)
 
 
-func c_swing(pid: int, dir: Vector2) -> void:
+func c_swing(pid: int, dir: Vector2, phase:=0) -> void:
 	var v = game.player_views.get(pid)
 	if v:
-		v.swing(dir)
+		v.swing(dir,phase)
 		skill_fx.game = game
 		skill_fx.swing(v, dir)
 		Sfx.play_at("swing", v.position, game.my_pos)
@@ -216,10 +228,10 @@ func c_enemy_level(eid: int, level: int) -> void:
 
 
 ## Враг замахнулся: подсветка и предупреждение на земле — есть время уйти рывком или парировать.
-func c_enemy_windup(eid: int, dur: float, point: Vector2) -> void:
+func c_enemy_windup(eid: int, dur: float, point: Vector2, mode := "melee") -> void:
 	var view = game.enemy_views.get(eid)
 	if view:
-		view.windup(dur, point)
+		view.windup(dur, point, mode)
 
 
 func c_enemy_miss(eid: int) -> void:

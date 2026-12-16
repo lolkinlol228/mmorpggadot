@@ -78,6 +78,7 @@ func run():
 				fire(key)
 				seq+=key
 				assert(game.ui.hud.chain==seq,kind+" "+seq+" got "+game.ui.hud.chain)
+				assert(game.ui.hud.cue.code==seq and game.ui.hud.cue.broken==0)
 				assert(target.hp<hp,kind+" no hit")
 				assert(events.size()==count+int(seq.length()==3),"Unexpected effect for "+kind+" "+seq)
 			assert(events.back()==[kind,Fx.FORMS[kind][Fx.CODES.find(code)]])
@@ -93,6 +94,7 @@ func run():
 		fire("Д",Vector2.LEFT)
 		assert(game.ui.hud.chain=="" and not hero.has("_sword_chain"),"Miss "+kind)
 		assert(events.size()==count)
+		assert(game.ui.hud.cue.broken>0)
 		win.select_slot(0)
 		assert(win.rows.get_child_count()==4)
 	assert(count==84)
@@ -121,6 +123,7 @@ func run():
 	host.shots.tick(1.0)
 	assert(game.ui.hud.chain=="" and not hero.has("_sword_chain"))
 	assert(events.size()==before_aoe+2)
+	check_feedback()
 	print("OK 84 finishers and their effects, 8 relics, HUD, skill tabs, melee and projectile misses, pierce, blast, stale flight")
 	await create_timer(1.2).timeout
 	root.get_node("Net").leave()
@@ -128,3 +131,35 @@ func run():
 	await process_frame
 	await process_frame
 	quit()
+
+func check_feedback():
+	var hud=game.ui.hud
+	var cue=hud.cue
+	equip("sword")
+	fire("К")
+	host.skills.basic_attack(1,Vector2.RIGHT,"К")
+	assert(cue.blocked>0 and hud.chain=="К" and hero._sword_chain.keys_so_far=="К")
+	cue.update_cue(0.3,620,400)
+	assert(cue.preview=="Д" and cue.blocked==0)
+	fire("Д")
+	for ms in [259,260,619,620]:
+		cue.update_cue(0.01,ms,200)
+		assert(cue.preview=={259:"К",260:"Д",619:"Д",620:"З"}[ms])
+		assert(cue.code=="КД")
+	fire("З")
+	assert(cue.code=="КДЗ" and cue.visible and cue.broken==0)
+	cue.update_cue(0.7,-1,400)
+	assert(not cue.visible)
+	fire("Д")
+	hud.chain_until=Time.get_ticks_msec()-1
+	hud._update_combo(0.01)
+	assert(hud.chain=="" and cue.broken>0 and cue.visible)
+	hud._update_combo(0.5)
+	assert(not cue.visible and game.player_views[1].label.visible)
+	fire("К")
+	fire("К",Vector2.LEFT)
+	hud._update_combo(0.01)
+	assert(cue.broken>0 and hud.chain=="")
+	hud._update_combo(0.5)
+	assert(not cue.visible and cue.code=="")
+	print("OK input preview, early release, hit, timeout, miss and recovery")

@@ -19,7 +19,7 @@ class LocalGame:
 	func c_announce(message: String, _color: Color) -> void: messages.append(message)
 	func c_self(_data: Dictionary) -> void: pass
 	func c_shot(_from: Vector2, _to: Vector2, _kind: String, _aoe: float) -> void: pass
-	func c_shot_fly(_id: int, _from: Vector2, _dir: Vector2, _speed: float, _reach: float, _kind: String) -> void: pass
+	func c_shot_fly(_id: int, _from: Vector2, _dir: Vector2, _speed: float, _reach: float, _kind: String, _shooter := -1) -> void: pass
 	func c_shot_end(_id: int, _at: Vector2, _boom: float) -> void: pass
 	func c_levelup(_pid: int, _level: int) -> void: pass
 	func c_teleport(_pos: Vector2, _snap: bool) -> void: pass
@@ -59,6 +59,16 @@ func encounters() -> bool:
 	check(host.enemies.size() == 6, "Шесть мест встречи")
 	var e: Dictionary = host.enemies[m.occupants[0]]
 	e.facing = Vector2.RIGHT
+	var arc=preload("res://scripts/mine_arc.gd")
+	for angle in [0.0, PI*0.25, -PI*0.5, PI]:
+		var edge=arc.sector(angle,20.0)
+		var dir=Vector2.from_angle(angle)
+		check(arc.hits(Vector2.ZERO,dir,20,edge[13]*0.999),"Край предупреждения")
+		check(not arc.hits(Vector2.ZERO,dir,20,edge[13]*1.001),"Вне дальности")
+		for side in [-1,1]:
+			var ray=edge[1 if side<0 else 25]*0.8
+			check(arc.hits(Vector2.ZERO,dir,20,ray.rotated(-side*0.01)),"Внутри сектора")
+			check(not arc.hits(Vector2.ZERO,dir,20,ray.rotated(side*0.01)),"За краем сектора")
 	check(m.armor(e, e.pos + Vector2.RIGHT, 100, 10) == 20 and m.armor(e, e.pos + Vector2.LEFT, 100, 10) == 100, "Лицевая броня")
 	e.open_until = 1510
 	check(m.armor(e, e.pos + Vector2.RIGHT, 100, 1509) == 200 and m.armor(e, e.pos + Vector2.RIGHT, 100, 1510) == 20, "Время уязвимости")
@@ -193,6 +203,7 @@ func properties() -> bool:
 	var e: Dictionary = targets[0]
 	var w: Dictionary = items.make("sword", 2, "", false)
 	p.equip.weapon = w
+	w.affixes = []   # случайные свойства не должны сдвигать точные множители
 	w.dmg = 100
 	var base := swing(e)
 	w.forge = "riposte"

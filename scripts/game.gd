@@ -222,8 +222,8 @@ func c_shot(from: Vector2, to: Vector2, kind: String, boom: float) -> void:
 	client_combat.c_shot(from, to, kind, boom)
 
 @rpc("authority", "call_remote", "reliable")
-func c_shot_fly(id: int, from: Vector2, dir: Vector2, speed: float, reach: float, kind: String) -> void:
-	client_combat.c_shot_fly(id, from, dir, speed, reach, kind)
+func c_shot_fly(id: int, from: Vector2, dir: Vector2, speed: float, reach: float, kind: String, shooter := -1) -> void:
+	client_combat.c_shot_fly(id, from, dir, speed, reach, kind, shooter)
 
 @rpc("authority", "call_remote", "reliable")
 func c_shot_end(id: int, at: Vector2, boom: float) -> void:
@@ -269,12 +269,16 @@ func c_enemy_spawn(d: Array) -> void:
 	client_combat.c_enemy_spawn(d)
 
 @rpc("authority", "call_remote", "reliable")
-func c_enemy_hit(eid: int, hp: int, dmg: int, crit: bool) -> void:
-	client_combat.c_enemy_hit(eid, hp, dmg, crit)
+func c_enemy_hit(eid: int, hp: int, dmg: int, crit: bool, attacker:=0) -> void:
+	client_combat.c_enemy_hit(eid, hp, dmg, crit, attacker)
 
 @rpc("authority", "call_remote", "reliable")
 func c_enemy_died(eid: int) -> void:
 	client_combat.c_enemy_died(eid)
+
+@rpc("authority", "call_remote", "reliable")
+func c_combo_early() -> void:
+	ui.hud.cue.early()
 
 @rpc("authority", "call_remote", "reliable")
 func c_combo(code: String) -> void:
@@ -285,8 +289,8 @@ func c_finisher(pid:int, kind:String, code:String, point:Vector2) -> void:
 	client_combat.c_finisher(pid,kind,code,point)
 
 @rpc("authority", "call_remote", "reliable")
-func c_swing(pid: int, dir: Vector2) -> void:
-	client_combat.c_swing(pid, dir)
+func c_swing(pid: int, dir: Vector2, phase:=0) -> void:
+	client_combat.c_swing(pid, dir, phase)
 
 @rpc("authority", "call_remote", "reliable")
 func c_hp(pid: int, hp: int, max_hp: int, dealt: int) -> void:
@@ -354,6 +358,11 @@ func adventure(op: String, arg: String = "") -> void:
 	client_adventure.adventure(op, arg)
 
 @rpc("any_peer", "call_remote", "reliable")
+func h_skill_focus(id: String, choice: String) -> void:
+	if host:
+		host.skills.set_focus(id, choice)
+
+@rpc("any_peer", "call_remote", "reliable")
 func h_loadout(slot: int, id: String) -> void:
 	if host:
 		host.skills.set_loadout(slot, id)
@@ -401,8 +410,8 @@ func c_enemy_level(eid: int, level: int) -> void:
 	client_combat.c_enemy_level(eid, level)
 
 @rpc("authority", "call_remote", "reliable")
-func c_enemy_windup(eid: int, dur: float, point: Vector2) -> void:
-	client_combat.c_enemy_windup(eid, dur, point)
+func c_enemy_windup(eid: int, dur: float, point: Vector2, mode := "melee") -> void:
+	client_combat.c_enemy_windup(eid, dur, point, mode)
 
 @rpc("authority", "call_remote", "reliable")
 func c_enemy_miss(eid: int) -> void:

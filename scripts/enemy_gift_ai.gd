@@ -1,6 +1,7 @@
 extends RefCounted
 ## Реакции врагов на дары, элитные враги и дальние атаки.
 
+const Crypt=preload("res://scripts/crypt_roles.gd")
 const Sites := preload("res://scripts/adventure_sites.gd")
 var host
 
@@ -56,9 +57,10 @@ func engage(eid: int, pid: int, stats: Dictionary, delta: float) -> void:
 	var go: Vector2 = host.combat.approach_point(e, point)               # волки заходят с боков
 	var velocity: Vector2 = host.nav.dir(e, go, float(stats.radius) * 0.5) * float(stats.speed) * 1.2 * slowdown * delta   # в обход деревьев; в погоне быстрее, чем бродит
 	if e.kind == "wolf" and not e.get("elite", false) and host.gifts.has(p, "fear_weak") and float(p.max_hp) > float(e.max_hp):
+		host.combat.cancel(e)
 		host._step(e, -velocity, stats)
 		return
-	var ranged: bool = e.kind in ["undead", "spider"] and distance > 35.0
+	var ranged: bool = Crypt.ranged(e) or (e.kind=="spider" and distance>35.0)
 	var reach: float = 120.0 if ranged else float(stats.radius) + 16.0
 	var weaken: Array = e.get("weaken", [0.0, 0])
 	var power := maxf(0.0, 1.0 - float(weaken[0])) if now < int(weaken[1]) else 1.0
@@ -66,17 +68,21 @@ func engage(eid: int, pid: int, stats: Dictionary, delta: float) -> void:
 	power *= 1.35 if e.get("elite", false) else 1.0
 	power *= host.combat.dmg_mult(e)                                    # уровень врага
 	e.target = pid
+	if decoy:host.combat.cancel(e)
 	if not decoy and host.combat.tick(eid, pid, stats, delta, distance, reach, power):
 		return                                                          # замах, таран или отступление
-	if distance > reach and not e.get("strike_now", false):
+	if distance > reach and not e.has("strike_now"):
 		host._step(e, velocity, stats)
 	elif e.cd <= 0.0 or decoy:
+		if e.has("strike_now"):
+			ranged=e.strike_now.ranged
+			point=e.strike_now.point
 		e.erase("strike_now")
 		e.cd = float(stats.cooldown) / slowdown
 		if decoy:
 			host._all("c_world_pulse", [point, 12.0, Color.LIGHT_STEEL_BLUE])
 			return
 		if ranged:                                    # сгусток летит — от него можно уйти
-			host.shots.enemy_shot(eid, e.pos, point, maxi(1, roundi(float(stats.dmg) * power)), "web" if e.kind == "spider" else "arcane")
+			host.shots.enemy_shot(eid, e.pos, point, maxi(1, roundi(float(stats.dmg) * power)), Crypt.SHOTS.get(e.get("role",""),"web"))
 			return
 		host._hurt_player(pid, maxi(1, roundi(float(stats.dmg) * power)), eid, "melee")

@@ -7,6 +7,7 @@ const ViewDirection := preload("res://scripts/view_direction.gd")
 const NativePose := preload("res://scripts/native_pose.gd")
 # стиль удара по оружию: первый кадр в листе и длительность
 const STYLES := {"slash": [18, 0.24], "chop": [24, 0.34], "stab": [30, 0.16], "bolt": [30, 0.22], "shot": [30, 0.22]}
+const ARC_SWING := false   # проба: тело идёт обычным шагом, удар показывает дуга, а не перерисованные руки
 const RUN_SPEED := 150.0   # быстрее — играем анимацию бега
 
 var pid := 0
@@ -23,13 +24,22 @@ var npc := false             # житель города: без полоски 
 var t := 0.0
 var anim_t := 0.0
 var _native_phase := 0.0
+var _support_phase:=0.0
 var moving := false
 var move_dir := Vector2.DOWN
 var _view_row := 0
 var _swing_row := 2
+const Flow=preload("res://scripts/sword_flow.gd")
+var swing_phase:=0
+var guard_time:=0.0
+var combat_gait:=false
+var guard_row:=0
 const Finish=preload("res://scripts/sword_finish.gd")
 var finish_move:=-1
 var swing_t := 0.0
+signal contact_reached
+var pending_stop:=0.0
+var hitstop_t := 0.0          # пауза попадания: взмах стоит на месте
 var swing_dir := Vector2.RIGHT
 var swing_len := 0.24
 var style := "slash"
@@ -89,6 +99,8 @@ func _ready() -> void:
 
 func set_equip(e: Dictionary) -> void:
 	equip = e
+	guard_time=0.0
+	swing_phase=0
 	finish_move=-1
 	_sheet_bare = null
 	sheet = CharBaker.bake(equip, look)
@@ -113,23 +125,43 @@ func work(kind: String, seconds: float, at: Vector2, tier: int = 1) -> void:
 		work_side = -1.0 if dx < -1.0 else (1.0 if dx > 1.0 else (1.0 if facing.x >= 0.0 else -1.0))
 
 
-func swing(dir: Vector2) -> void:
+func swing(dir: Vector2,phase:=0) -> void:
+	if pending_stop>0.0:contact_reached.emit()
+	pending_stop=0.0
+	hitstop_t=0.0
+	combat_gait=moving or (phase>1 and combat_gait and guard_time>0)
+	swing_phase=phase
 	finish_move=-1
 	swing_dir = dir
 	_swing_row = ViewDirection.row(dir,_view_row)
+	guard_row=_swing_row
 	style = style_for(equip)
 	swing_len = STYLES[style][1]
 	swing_t = swing_len
+	guard_time=preload("res://scripts/sword_combo.gd").GAP*0.001 if phase in [1,2] else swing_len+0.16
 
 
 func finish_swing(kind:String,code:String)->float:
 	if swing_t<=0.0:return 0.0
-	var contact:float={"slash":0.108,"stab":0.062,"chop":0.16}.get(style,0.0)
 	if kind=="sword" and style=="slash" and sheet.has_meta("sword_finish"):
+		swing_phase=3
+		guard_time=swing_t+0.16
 		finish_move=Finish.MOVES.get(code,-1)
-		if finish_move>=0:
-			var times:Array=Finish.TIMES[finish_move]
-			contact=(times[0]+times[1]+times[2]+times[3])*0.001
+	return impact_delay()
+
+
+func impact_delay()->float:
+	var contact:float={"slash":0.108,"stab":0.062,"chop":0.16}.get(style,0.0)
+	if combat_gait:
+		contact={"stab":0.049 if swing_phase==2 else 0.057,"chop":0.131}.get(style,contact)
+		if style=="slash" and sheet and sheet.has_meta("sword_finish"):
+			var timing:Array=Flow.UP_MS if swing_phase==2 else Flow.DOWN_MS
+			contact=(timing[0]+timing[1]+timing[2])*0.001
+		elif style=="slash" and swing_phase==2:
+			contact=0.1
+	if finish_move>=0:
+		var times:Array=Flow.IMPACT_MS[finish_move] if combat_gait else Finish.TIMES[finish_move]
+		contact=(times[0]+times[1]+times[2]+(0 if combat_gait else times[3]))*0.001
 	return maxf(0.0,contact-(swing_len-swing_t))
 
 
@@ -138,6 +170,29 @@ func finish_column()->int:
 	var phase:=NativePose.key_at(Finish.TIMES[finish_move],1.0-swing_t/swing_len)
 	if phase==0 or phase==7:return -1
 	return finish_move*6+phase-1
+
+
+# Удар подтверждён. Концовка может прийти чуть позже в том же пакете.
+func schedule_contact(sec:float):
+	pending_stop=maxf(pending_stop,sec)
+
+
+func _advance_swing(delta:float):
+	if hitstop_t>0.0:
+		var held:=minf(delta,hitstop_t)
+		hitstop_t-=held
+		delta-=held
+		if delta<=0.0:return
+	if pending_stop>0.0:
+		var left:=impact_delay()
+		if left<=delta:
+			# Попадаем внутрь нужной позы даже при пропуске кадра.
+			swing_t=maxf(0.0,swing_t-left-0.00001-maxf(0.0,delta-left-pending_stop))
+			hitstop_t=maxf(0.0,pending_stop-(delta-left))
+			pending_stop=0.0
+			contact_reached.emit()
+			return
+	swing_t=maxf(0.0,swing_t-delta)
 
 
 func dash() -> void:
@@ -214,7 +269,9 @@ func _process(delta: float) -> void:
 		work_kind = ""                                    # ушёл — работа прервана (хост подтвердит)
 	WorkAnim.tick(self, delta)
 	work_hit_t = maxf(0.0, work_hit_t - delta)
-	swing_t = maxf(0.0, swing_t - delta)
+	_advance_swing(delta)
+	guard_time=maxf(0.0,guard_time-delta)
+	if hp<=0 or dash_t>0 or work_kind!="" or parry_t>0 or use_t>0 or hurt_t>0:guard_time=0.0
 	use_t = maxf(0.0, use_t - delta)
 	parry_t = maxf(0.0, parry_t - delta)
 	hurt_t = maxf(0.0, hurt_t - delta)
@@ -228,11 +285,12 @@ func _process(delta: float) -> void:
 	var d := position - _last_pos
 	_last_pos = position
 	moving = d.length() > 20.0 * delta
+	if moving and (swing_t>0 or guard_time>0):combat_gait=true
 	speed = lerpf(speed, d.length() / maxf(delta, 0.001), minf(1.0, delta * 10.0))
 	if moving:
 		if NativePose.authored(sheet):
 			# цикл из 8 кадров на длину шага: ходьба ~36 px, бег ~60 px — ноги не «семенят» и не скользят
-			_native_phase = fmod(_native_phase + d.length() / (60.0 if _running() or dash_t > 0.0 else 36.0), 1.0)
+			_stride_distance(d)
 		move_dir = d.normalized()
 		anim_t += delta * (1.35 if _running() else 1.0)
 	if dash_t > 0.0:
@@ -268,6 +326,29 @@ func _frame_col() -> int:
 	return _gait_col()
 
 
+# Разворот меняет направление следующего шага, а не текущую опору.
+func _stride_distance(d:Vector2):
+	var distance:=d.length()/(60.0 if _running() or dash_t>0.0 else 36.0)
+	var reverse:=false
+	if (swing_t>0 or guard_time>0) and dash_t<=0.0:
+		var aim:=swing_dir if swing_t>0 or facing.length_squared()<0.01 else facing
+		var row:=_swing_row if swing_t>0 else ViewDirection.row(aim,guard_row)
+		var travel:=ViewDirection.row(d,_view_row)
+		if (travel==2)!=(row==2):
+			reverse=d.x<0 if travel==2 else d.y<0
+		else:
+			reverse=d.x*aim.x<0 if row==2 else d.y*aim.y<0
+	else:
+		_support_phase=_native_phase
+	_support_phase=fposmod(_support_phase+(-distance if reverse else distance),1.0)
+	_native_phase=fposmod(_native_phase+distance,1.0)
+
+
+func _support_col()->int:
+	if not moving:return 0
+	return (10 if _running() else 2)+mini(7,int(_support_phase*8.0))
+
+
 func _gait_col() -> int:
 	if NativePose.authored(sheet):
 		if moving or dash_t > 0.0:
@@ -283,6 +364,19 @@ func _gait_col() -> int:
 func _dir_index() -> int:
 	_view_row = ViewDirection.row(move_dir,_view_row)
 	return _view_row
+
+
+func _combat_col(base:int)->int:
+	var progress:=1.0-swing_t/swing_len
+	if sheet.has_meta("compact_slash") and swing_phase==2:
+		return Flow.UP+NativePose.key_at([39,40,21,26,62,52],progress)
+	if style=="shot" and sheet.has_meta("native_layout"):return base if swing_t>0.0 else 35
+	if not sheet.has_meta("sword_finish") or style!="slash":
+		return Flow.carry(style,progress,swing_phase,base)
+	if finish_move>=0:
+		return 50+finish_move*6+NativePose.key_at(Flow.IMPACT_MS[finish_move],progress)
+	if swing_phase==2:return Flow.UP+NativePose.key_at(Flow.UP_MS,progress)
+	return Flow.START+NativePose.key_at(Flow.DOWN_MS,progress)
 
 
 func _draw() -> void:
@@ -312,9 +406,17 @@ func _draw() -> void:
 	var dir := _dir_index()
 	var look := move_dir
 	var col := _frame_col()
-	if swing_t > 0.0:                       # направление фиксируется на весь удар
+	var arc:=ARC_SWING and style=="slash" and swing_t>0.0
+	if arc:
+		col=_gait_col()
+	var combat_step:=not (ARC_SWING and style=="slash") and combat_gait and dash_t<=0.0 and (swing_t>0.0 or guard_time>0.0) and sheet.has_meta("attack_stride")
+	if swing_t > 0.0 or combat_step:         # взгляд остаётся на цели между ударами
 		look = swing_dir
 		dir = _swing_row
+		if swing_t<=0.0 and facing.length_squared()>0.01:
+			guard_row=ViewDirection.row(facing,guard_row)
+			look=facing
+			dir=guard_row
 	elif work_kind != "":                   # добыча и ремесло — всегда боком, лицом к источнику
 		look = Vector2(work_side, 0.0)
 		dir = 2
@@ -330,19 +432,25 @@ func _draw() -> void:
 			_sheet_bare = CharBaker.bake(bare, self.look)
 		body = _sheet_bare
 	var body_cell := NativePose.cell_size(body)
-	var extra:=finish_column()
+	var extra:=-1 if arc else finish_column()
+	var arc_back:=arc and look.y<-0.5
+	if arc_back:
+		draw_set_transform(Vector2.ZERO,0,Vector2.ONE)
+		_draw_arc_swing()
+		if flip:draw_set_transform(Vector2.ZERO,0,Vector2(-1,1))
 	if extra>=0:
 		body=sheet.get_meta("sword_finish")
 		col=extra
-	var stride=sheet.get_meta("attack_stride") if swing_t>0.0 and moving and dash_t<=0.0 and sheet.has_meta("attack_stride") else null
-	# Экипировка может смениться до окончания сетевого взмаха.
-	var slot:int=stride.EXTRA+extra if stride and extra>=0 else col
+	var stride=sheet.get_meta("attack_stride") if combat_step else null
+	var slot:=_combat_col(col) if combat_step else col
 	if stride and stride.slots.has(slot):
-		stride.draw(self,slot,dir,flip,_gait_col(),_view_row,move_dir.x<0)
+		stride.draw(self,slot,dir,flip,_support_col() if stride.cell==80 else _gait_col(),_view_row,move_dir.x<0)
 	else:
 		draw_texture_rect_region(body, NativePose.body_rect(body_cell), Rect2(col * body_cell, dir * body_cell, body_cell, body_cell))
 	draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
-	if swing_t > 0.0:
+	if arc:
+		if not arc_back:_draw_arc_swing()
+	elif swing_t > 0.0:
 		if not NativePose.has_sweep(sheet, style, _swing_row):
 			_draw_swing_fx()
 	elif work_kind != "":
@@ -445,3 +553,37 @@ func _draw_swing_fx() -> void:
 				var from := swing_dir * 8.0 + Vector2(0, -12)
 				draw_line(from, from + swing_dir * 20.0, Color(col, 0.8 * (1.0 - k)), 1.5)
 				draw_line(from + Vector2(0, 2), from + swing_dir * 14.0 + Vector2(0, 2), Color(col, 0.4 * (1.0 - k)), 1.0)
+
+
+## Полумесяц удара: широкая залитая дуга перед героем, как в Hades и Hyper Light Drifter.
+## Направление чередуется в серии, добивание — шире и больше.
+func _draw_arc_swing() -> void:
+	var w = equip.get("weapon")
+	var tint := Items.color(w) if w is Dictionary and int(w.rarity) >= 1 else Color(0.85, 0.93, 1.0)
+	var k := 1.0 - swing_t / swing_len
+	var big := swing_phase >= 3
+	var spread := 3.6 if big else 2.7
+	var outer := 24.0 if big else 19.0
+	var dir_sign := -1.0 if swing_phase % 2 == 1 else 1.0
+	var head := clampf(k / 0.3, 0.0, 1.0)              # фронт дуги пробегает за ~70 мс
+	var tail := clampf((k - 0.3) / 0.45, 0.0, 1.0)     # хвост догоняет и гасит след
+	if head <= 0.0 or tail >= 1.0:
+		return
+	var a := swing_dir.angle()
+	var center := Vector2(0, -12 - 5.0 * absf(swing_dir.y)) + swing_dir * 5.0   # спереди и сзади дуга на уровне пояса, а не у ног
+	var steps := 16
+	var pts_out := PackedVector2Array()
+	var pts_in := PackedVector2Array()
+	for i in steps + 1:
+		var u := lerpf(tail, head, float(i) / steps)
+		var ang := a + dir_sign * (u - 0.5) * spread
+		var thick := sin(float(i) / steps * PI * 0.5) * (8.0 if big else 6.0)
+		var d := Vector2(cos(ang), sin(ang) * 0.75)
+		pts_out.append((center + d * outer).round())
+		pts_in.append((center + d * (outer - thick)).round())
+	var poly := pts_out.duplicate()
+	for i in range(steps, -1, -1):
+		poly.append(pts_in[i])
+	var alpha := 1.0 - tail * 0.7
+	draw_colored_polygon(poly, Color(tint, 0.55 * alpha))
+	draw_polyline(pts_out, Color(1, 1, 1, 0.95 * alpha), 1.0)

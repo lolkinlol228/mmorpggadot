@@ -63,11 +63,12 @@ static func bleed(host, now: int) -> void:
 	for eid in host.enemies.keys():
 		var e: Dictionary = host.enemies.get(eid, {})
 		for wound in e.get("wounds", []).duplicate():
-			while wound.tick < 3 and now >= wound.start + (wound.tick + 1) * 1000:
+			var ticks := int(wound.get("ticks", 3))
+			while wound.tick < ticks and now >= wound.start + (wound.tick + 1) * 1000:
 				var before := roundi(wound.amount * wound.tick * 0.1)
 				wound.tick += 1
 				var dmg := roundi(wound.amount * wound.tick * 0.1) - before
 				if host.players.get(wound.pid, {}).get("hid") == wound.hid:
 					host.gifts.deal(wound.pid, eid, dmg, true)
-			if wound.tick == 3:
+			if wound.tick == ticks:
 				e.wounds.erase(wound)

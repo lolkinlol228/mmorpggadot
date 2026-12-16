@@ -1,6 +1,7 @@
 extends RefCounted
 ## Дополнительный клип собирается один раз вместе с внешностью. Все координаты
 ## заданы на сетке спрайта. Шаг, бег и другие виды оружия используют исходные листы.
+const Flow=preload("res://scripts/sword_flow.gd")
 const Finish = preload("res://scripts/sword_finish.gd")
 const Keys = preload("res://scripts/sword_keys.gd")
 const FABRICS := {
@@ -17,7 +18,8 @@ const PALETTE := {
 const BOOTS := ["563d2d","7b573b","a37b53","3e322c","594633","796248"]
 const Blade = preload("res://scripts/sword_sprite.gd")
 var blade:Blade
-const TIMING := [12,18,18,47,17,17,48,25,21,17]
+# Конечная поза держится 62 мс (было 48): вес клинка читается в удержании, а не в возврате.
+const TIMING := [12,18,18,47,17,17,62,20,16,13]
 const BACK_TIMING := [12,17,17,17,17,32,17,35,19,19,18,20]
 const ANGLES := [Keys.FRONT, Keys.BACK, Keys.SIDE]
 const LEGS := [Keys.FACE_ON, Keys.REAR, Keys.PROFILE]
@@ -62,6 +64,12 @@ var profile: Dictionary
 var footing:=[]
 var stepping:=false
 var tile: Image
+const Folk=preload("res://scripts/folk_art.gd")
+const Shield=preload("res://scripts/shield_art.gd")
+var shield:=-1
+var tail_hair:=""
+var species:="human"
+var garment:="base"
 var elf: bool
 var plated: bool
 var robe: bool
@@ -71,6 +79,10 @@ var trail: Color
 
 func _colors(baker, look, equip, layout, outfit, weapon):
 	elf = look.race == "elf"
+	shield=baker.rarity(equip.offhand) if equip.get("offhand") is Dictionary else -1
+	species=look.race
+	garment=outfit
+	tail_hair=look.hair_color if look.race=="felin" else ""
 	robe = outfit == "robe"
 	plated = outfit == "armor"
 	slim = look.sex == "f"
@@ -199,12 +211,12 @@ func _sweep(tail:Vector2, a:Vector2, b:Vector2, tip:Vector2, grip:Vector2, inset
 func _streak(row:int, key:int, tip:Vector2, grip:Vector2, curve:Array):
 	# На спине дуга проходит за головой. Она достигает левого края
 	# на ключ позже, когда клинок снова выходит из-за плеча.
-	var index:=key-(4 if row==1 else 3)
+	var index:=key-(4 if row!=0 else 3)   # профиль: на замахе следа нет, дуга с выноса
 	if curve.is_empty() and (index<0 or index>1):return
 	var curves = [
 		[[57,10,66,13,72,20, -8,0],[72,30,74,47,59,61, -3,-10]],
 		[[58,8,52,5,43,5, 1,7],[35,9,23,9,15,17, 8,2]],
-		[[44,11,50,10,55,11, -2,6],[60,13,70,17,75,29, -8,1]],
+		[[22,25,46,4,74,32, -8,0],[75,40,74,52,60,62, -3,-10]],
 	]
 	# Прозрачность следа не должна стирать силуэт под ним.
 	var actor:=tile
@@ -223,7 +235,7 @@ func _sword_arm(row:int,n:int,grip:Vector2,tip:Vector2,pose:Array,curve:Array):
 
 func _frame(row:int, n:int, head:Array, k:Array):
 	tile = Image.create(80,80,false,Image.FORMAT_RGBA8)
-	var offset := Vector2i(k[2]-32,k[3]-23-int(elf))
+	var offset := Vector2i(k[2]-32,k[3]-23-int(elf)+Folk.stature(species))
 	var grip := Vector2(k[5],k[6])
 	# Keys choose the direction. Shorten only while turning into the depth
 	# of the frame, never as a side effect of moving the wrist.
@@ -234,18 +246,22 @@ func _frame(row:int, n:int, head:Array, k:Array):
 	var curve:Array=k[13] if k.size()>13 else []
 	var tip:=grip+grip.direction_to(Vector2(k[7],k[8]))*reach
 	tile.blend_rect(head[1],Rect2i(0,0,64,64),offset)
-	var hidden:=row==1 and n in [4,5,6,7]
+	Folk.shoulders(tile,species,row,Vector2i(k[2],k[3]),garment)
+	var hidden:=row==1 and n in [-3,4,5,6,7]
 	if hidden:
 		_sword_arm(row,n,grip,tip,k[4],curve)
 	var origin:=Vector2i(k[10][0],k[10][1])
 	if row!=2:
 		_body(row,k)
+	Shield.paint(tile,row,Vector2i(k[2],k[3]-int(elf)),shield)
+	if tail_hair!="" and row==1:Folk.tail(tile,row,18,tail_hair)
 	_pixels(origin.x,origin.y-int(elf),k[9],ink if row==1 else sleeve)
 	if row==2:
 		_body(row,k)
 	if not hidden:
 		_sword_arm(row,n,grip,tip,k[4],curve)
 	tile.blend_rect(head[0],Rect2i(0,0,64,64),offset)
+	if tail_hair!="" and row!=1:Folk.tail(tile,row,18,tail_hair)
 
 
 func _moving(stride,row:int,col:int,n:int,head:Array,key:Array):
@@ -293,7 +309,10 @@ func build(baker, source:Image, layout:Dictionary, look:Dictionary, equip:Dictio
 				_frame(row,-2,head,Finish.POSES[move][row][i])
 				footing=[]
 				extra.blit_rect(tile,Rect2i(0,0,80,80),Vector2i((move*6+i)*80,row*80))
-				_moving(stride,row,stride.EXTRA+move*6+i,-2,head,Finish.POSES[move][row][i])
+				_moving(stride,row,stride.EXTRA+move*6+i,-2,head,Flow.END[move][row][i])
+		for i in 8:
+			_moving(stride,row,Flow.START+i,-3 if i in [2,3,4,5,6] else -2,head,Flow.OPEN[row][i])
+			_moving(stride,row,Flow.UP+i,-2,head,Flow.RETURN[row][i])
 	var texture:=ImageTexture.create_from_image(out)
 	texture.set_meta("sword_finish",ImageTexture.create_from_image(extra))
 	return preload("res://scripts/native_pose.gd").bind_layout(texture,motion)

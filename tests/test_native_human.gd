@@ -49,12 +49,31 @@ func run():
   view.queue_free()
  for race in ["dwarf","orc","undead","felin","goblin"]:
   var look=Baker.sanitize_look({"race":race})
-  assert(not Native.supported({},look))
-  assert(Pose.cell_size(Baker.bake({},look))==48,"Incomplete race silently substituted")
+  var fitted=Baker.bake({},look)
+  assert(Native.supported({},look) and Pose.cell_size(fitted)==80)
+  assert(fitted.get_meta("native_layout").race==race)
+  var legacy=Baker.bake({"offhand":{"base":"test"}},look)
+  assert(Pose.cell_size(legacy)==48)
+ for race in Baker.RACE_NAMES:
+  var hero={"race":race}
+  var gear={"weapon":items.make("sword",0,"test",false)}
+  var bare=Baker.bake(gear,hero)
+  gear.offhand=items.make("shield",2,"test",false)
+  var armored=Baker.bake(gear,hero)
+  assert(Pose.cell_size(armored)==80 and armored.has_meta("sword_finish") and armored.has_meta("attack_stride"))
+  var back=Rect2i(33,110,14,15)
+  assert(armored.get_image().get_region(back).get_data()!=bare.get_image().get_region(back).get_data())
+  gear.erase("offhand")
+  assert(Baker.bake(gear,hero)==bare)
  for weapon in ["bow","moon_bow"]:
   var equip={"weapon":items.make(weapon,0,"test",false)}
-  assert(not Native.supported(equip,Baker.sanitize_look({})))
-  assert(Pose.cell_size(Baker.bake(equip,{}))==48)
+  for race in Baker.RACE_NAMES:
+   var fitted=Baker.bake(equip,{"race":race})
+   assert(Pose.cell_size(fitted)==80)
+   for row in 3:
+    var shot=Pose.clip_for(fitted,"shot",row)
+    assert(shot.columns==[30,31,32,33,34,35])
+    assert(shot.frame_ms.reduce(func(a,b):return a+b)==220)
  # A fitted headgear preview must never freeze a whole body over the action.
  var sword={"weapon":items.make("sword",0,"test",false)}
  var naked_head=Baker.bake(sword,{}).get_image()
@@ -86,6 +105,6 @@ func run():
   var common=Baker.bake({slot:items.make(base,0,"test",false)},{}).get_image().get_data()
   for grade in range(1,6):
    assert(Baker.bake({slot:items.make(base,grade,"test",false)},{}).get_image().get_data()!=common,"Rarity lost in "+slot)
- print("OK: production CharBaker/PlayerView, ",count," outfits/sex cases, rear 12 keys, four attack directions, idle return, every human appearance category, gear slots, unchanged combat duration and explicit unsupported-race/weapon fallback")
+ print("OK: production CharBaker/PlayerView, ",count," outfits/sex cases, rear 12 keys, four attack directions, idle return, every human appearance category, gear slots, unchanged combat duration and native races, both bows and offhand fallback")
  await process_frame
  quit()
