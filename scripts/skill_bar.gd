@@ -116,6 +116,11 @@ func _tip(id: String, me: Dictionary) -> String:
 			"power": lines.append("Усиление · " + Rules.focus_label(id))
 			"tempo": lines.append("Усиление · Перезарядка −15%")
 			_: lines.append("Выбери усиление [K]")
+	var form := Rules.skill_form(me, id)
+	if form != "":
+		lines.append("Действие · " + Rules.SkillForms.INFO[form].label)
+	elif Rules.skill_rank(me, id) >= Rules.SkillForms.RANK and Rules.skill_slot(me, id) >= 0:
+		lines.append("Выбери новое действие [K]")
 	if Rules.skill_rank(me, id) > 1 and sk.kind != "blink":
 		var effect := "Лечение" if sk.kind == "heal" else ("Длительность" if sk.kind == "buff" else "Урон")
 		lines.append("Итого · %s +%d%%" % [effect, roundi((Rules.rank_power(me, id) - 1.0) * 100)])

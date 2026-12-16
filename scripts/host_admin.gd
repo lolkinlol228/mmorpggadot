@@ -33,6 +33,7 @@ func handle(op: String, a: Dictionary) -> void:
 				p.get_or_add("skill_uses", {})[id] = 150 if a.maxed else 0
 				if not a.maxed:
 					p.get("skill_focus", {}).erase(id)
+					p.get("skill_form", {}).erase(id)
 			msg = "Ранги выбранных умений изменены"
 		"take":
 			var remaining := clampi(int(a.count), 1, 999)

@@ -11,8 +11,8 @@ var game
 
 
 ## Умение героя v: id и aim (вектор от героя к прицелу, как прислал хост).
-func skill(v, id: String, aim: Vector2) -> void:
-	var sk: Dictionary = Rules.SKILLS[id]
+func skill(v, id: String, aim: Vector2, form := "") -> void:
+	var sk: Dictionary = Rules.SkillForms.tune(Rules.SKILLS[id], form)
 	var dir := aim.normalized() if aim.length() > 0.01 else Vector2.RIGHT
 	var pos: Vector2 = v.position
 	var at := Rules.skill_point(sk, pos, dir, aim)
@@ -69,6 +69,15 @@ func skill(v, id: String, aim: Vector2) -> void:
 						Vfx.play(game, "holy_pillar", pos, {"anchor": "bottom", "add": true})
 
 
+## Волна от формы умения: эхо, ударная волна усиления, удар на выходе из рывка.
+func wave(id: String, at: Vector2, mine: bool) -> void:
+	var r: float = Rules.SkillForms.wave_radius(Rules.SKILLS[id])
+	Vfx.play(game, "shockwave", at, {"scale": r / 40.0, "color": Color(1, 0.88, 0.6)})
+	Vfx.play(game, "ring", at, {"scale": r / 40.0, "color": Color(1, 0.8, 0.45), "add": true})
+	Sfx.play_at("hit", at, game.my_pos)
+	_shake(mine, 0.12)
+
+
 ## Метеор: тень растёт на земле, камень падает из неба, потом взрыв, волна и тряска.
 func _meteor(at: Vector2, r: float, delay: float, mine: bool) -> void:
 	var start := at + Vector2(-110, -190)
@@ -102,6 +111,8 @@ func _arrow_rain(at: Vector2, r: float, delay: float) -> void:
 
 ## Конец полёта снаряда: взрыв, столп света или искры — по виду снаряда.
 func impact(kind: String, at: Vector2, boom: float) -> void:
+	if boom > 0.0 and kind != "fire":                  # взрыв стрелы или луча виден кругом
+		Vfx.play(game, "shockwave", at, {"scale": boom / 40.0})
 	match kind:
 		"fire":
 			Vfx.play(game, "fire_burst", at + Vector2(0, -12), {"scale": 0.8 + boom / 26.0})

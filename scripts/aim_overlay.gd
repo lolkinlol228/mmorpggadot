@@ -57,7 +57,7 @@ func _draw_feet_arrow(pos: Vector2, dir: Vector2) -> void:
 
 
 func _draw_skill_aim(id: String, pos: Vector2, dir: Vector2, aim: Vector2) -> void:
-	var sk: Dictionary = Rules.SKILLS[id]
+	var sk: Dictionary = Rules.skill_data(game.me, id)
 	var ok: bool = game.ui.hud.skills.cd_left(id) <= 0.0 and float(game.me.get("res", 0)) >= Rules.skill_cost(game.me, id)
 	var col := Color(GOLD, 0.85) if ok else Color(0.6, 0.6, 0.7, 0.6)
 	var hand := pos + Vector2(0, -12)

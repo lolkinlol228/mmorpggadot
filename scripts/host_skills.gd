@@ -96,6 +96,7 @@ func on_hurt(pid: int) -> void:
 ## Один удар по одному врагу. opts: slow (сек), execute (порог здоровья для ×2), leech (доля урона в лечение).
 const Affixes := preload("res://scripts/gear_affixes.gd")
 const RelicSkills := preload("res://scripts/relic_skills.gd")
+const Forms := preload("res://scripts/skill_forms.gd")
 const Forge := preload("res://scripts/weapon_forge.gd")
 
 func hit_enemy(pid: int, eid: int, mult: float, crit_bonus: float, opts: Dictionary = {}) -> void:
@@ -272,6 +273,21 @@ func set_loadout(slot: int, id: String) -> void:
 	host._send_self(pid)
 
 
+## Выбор действия умения с ранга 3. Условия те же, что у усиления.
+func set_form(id: String, form: String) -> void:
+	var pid: int = host._sender()
+	var p = host.players.get(pid)
+	if p == null or Rules.skill_slot(p, id) < 0 or not Forms.valid(str(Rules.SKILLS[id].kind), form):
+		return
+	if id not in Rules.class_skills(p) or not Rules.skill_unlocked(p, id) or Rules.skill_rank(p, id) < Forms.RANK:
+		return
+	if int(p.cds.get(id, 0)) > now_ms():
+		host._to(pid, "c_announce", ["Дождись перезарядки умения", Color.GOLD])
+		return
+	p.get_or_add("skill_form", {})[id] = form
+	host._send_self(pid)
+
+
 func set_focus(id: String, choice: String) -> void:
 	var pid: int = host._sender()
 	var p = host.players.get(pid)
@@ -381,7 +397,7 @@ func use(id: String, dir: Vector2) -> void:
 	var before := Rules.skill_rank(p, id)
 	uses[id] = int(uses.get(id, 0)) + 1
 	if Rules.skill_rank(p, id) > before:
-		var tip := "Выбери усиление [K]" if before == 1 and Rules.skill_slot(p, id) >= 0 else "Перезарядка сократилась."
+		var tip := "Выбери новое действие [K]" if before == Forms.RANK - 1 and Rules.skill_slot(p, id) >= 0 else "Выбери усиление [K]" if before == 1 and Rules.skill_slot(p, id) >= 0 else "Перезарядка сократилась."
 		host._to(pid, "c_announce", [("%s — ранг %d! " + tip) % [Rules.SKILLS[id].name, Rules.skill_rank(p, id)], Color(1.0, 0.85, 0.4)])
 	# В момент повышения ранга и сила, и время восстановления относятся к новому рангу.
 	p.cds[id] = now_ms() + int(Rules.skill_cooldown(p, id, host.gifts.mod(pid, "cd")) * 1000.0)
@@ -392,34 +408,36 @@ func use(id: String, dir: Vector2) -> void:
 ## aim — вектор от героя к курсору (для умений по точке и лечения союзника под курсором).
 func perform(pid: int, id: String, dir: Vector2, repeat: bool = false, aim: Vector2 = Vector2.ZERO) -> void:
 	var p: Dictionary = host.players[pid]
-	var sk: Dictionary = Rules.SKILLS[id]
+	var form := Rules.skill_form(p, id)
+	var sk: Dictionary = Rules.skill_data(p, id)
+	var power := Rules.rank_power(p, id)
 	match str(sk.kind):
 		"strike":
 			var opts := _skill_opts(sk, p)
 			var at := Rules.skill_point(sk, p.pos, dir, aim)
+			if form == "echo":
+				Forms.echo(self, pid, id, sk, at, float(sk.mult) * power, _skill_opts(sk, p))
 			if sk.has("delay"):                           # метеор и град стрел падают не сразу
 				get_tree().create_timer(float(sk.delay)).timeout.connect(func():
 					if host.players.has(pid):
-						strike(pid, at, float(sk.r), float(sk.mult) * Rules.rank_power(p, id), float(sk.crit), opts))
+						strike(pid, at, float(sk.r), float(sk.mult) * power, float(sk.crit), opts))
 			else:
-				strike(pid, at, float(sk.r), float(sk.mult) * Rules.rank_power(p, id), float(sk.crit), opts)
-		"bolt":
-			bolt(pid, dir, float(sk.range), float(sk.mult) * Rules.rank_power(p, id), float(sk.aoe), float(sk.crit), str(sk.fx), _skill_opts(sk, p))
-		"multi":
-			var n := int(sk.count)
+				strike(pid, at, float(sk.r), float(sk.mult) * power, float(sk.crit), opts)
+		"bolt", "multi":
+			var n := int(sk.get("count", 1))
 			for i in n:
-				var a := (i - (n - 1) / 2.0) * float(sk.spread)
-				bolt(pid, dir.rotated(a), float(sk.range), float(sk.mult) * Rules.rank_power(p, id), 0.0, 0.0, str(sk.fx), _skill_opts(sk, p))
+				var a := (i - (n - 1) / 2.0) * float(sk.get("spread", 0.0))
+				bolt(pid, dir.rotated(a), float(sk.range), float(sk.mult) * power, float(sk.get("aoe", 0.0)), float(sk.get("crit", 0.0)), str(sk.fx), _skill_opts(sk, p))
 		"heal":
 			host.talents.phoenix(pid, float(sk.get("radius", 120.0)))
 			var amount := int((float(sk.base) + Rules.stat(p, "spi") * float(sk.spi)) * (1.0 + Rules.stat(p, "spi") * 0.04) * host.gifts.factor(pid, "heal") * Rules.rank_power(p, id))
 			var target := "allies" if Gifts.has_flag(p, "heal_splash") else str(sk.target)
 			match target:
 				"self":
-					_heal(pid, amount, true, pid)
+					Forms.heal(self, pid, pid, amount, form)
 				"allies":
 					for other in _allies_near(p.pos, float(sk.get("radius", 120.0)) * host.gifts.factor(pid, "aoe")):
-						_heal(other, amount, true, pid)
+						Forms.heal(self, pid, other, amount, form)
 				"lowest":
 					var best := pid
 					var worst := 2.0
@@ -433,13 +451,19 @@ func perform(pid: int, id: String, dir: Vector2, repeat: bool = false, aim: Vect
 						if ratio < worst:
 							worst = ratio
 							best = other
-					_heal(best, amount, true, pid)
+					Forms.heal(self, pid, best, amount, form)
 		"buff":
+			if form == "burst":                              # до усиления: волна не тратит гарантированный крит
+				var opts := _skill_opts(sk, p)
+				opts.slow = 1.5
+				Forms.wave(self, pid, id, sk, p.pos, power, opts)
 			var targets: Array = [pid] if float(sk.allies) <= 0.0 else _allies_near(p.pos, float(sk.allies))
 			for other in targets:
 				var powers: Dictionary = host.players[other].get_or_add("gift_buff_power", {})
 				powers[sk.buff] = host.gifts.factor(pid, "buff_power")
 				host.players[other].buffs[sk.buff] = now_ms() + int(float(sk.dur) * Rules.rank_power(p, id) * host.gifts.factor(pid, "buff_dur") * 1000.0)
+				if form == "mend":
+					_heal(other, roundi(float(host.players[other].max_hp) * 0.1), true, pid)
 				if other != pid:
 					host._to(other, "c_announce", ["%s: %s!" % [p.name, sk.name], Color(1, 0.75, 0.4)])
 					host._send_self(other)
@@ -448,7 +472,11 @@ func perform(pid: int, id: String, dir: Vector2, repeat: bool = false, aim: Vect
 				p.pos = World.move(p.pos, dir * 5.0)
 			p.moved_at = now_ms()
 			host._to(pid, "c_teleport", [p.pos, true])
-	host._all("c_skill_fx", [pid, id, aim if aim.length() > 1.0 else dir])
+			if form == "arrive":
+				Forms.wave(self, pid, id, sk, p.pos, 1.3 * power, _skill_opts(sk, p))
+			elif form == "guard":
+				Forms.top_up(self, pid, float(p.max_hp) * 0.12, 0.12)
+	host._all("c_skill_fx", [pid, id, aim if aim.length() > 1.0 else dir, form])
 	if not repeat:
 		host.talents.skill(pid, dir)
 		host.gifts.fire(pid, "skill", {"id": id, "dir": dir})

@@ -79,7 +79,7 @@ func store_char(data: Dictionary) -> void:
 func sanitize_char(d) -> Dictionary:
 	var out := {"hid": "", "name": "Игрок", "coins": 0, "inv": [], "equip": {}, "look": {}, "bank": [], "bounties": {},
 		"level": 1, "xp": 0, "points": 0, "stats": {}, "cls": "warrior", "gifts": [], "gift_state": {"fate_blade": 0, "devourer": 0, "pet": false},
-		"materials": {}, "professions": {}, "visited": {"ford": true}, "tools": preload("res://scripts/gather_tools.gd").sanitize({}), "cross_skill": "", "recipes": [], "loadout": [], "skill_uses": {}, "skill_focus": {}, "maps": [], "explored": {}}
+		"materials": {}, "professions": {}, "visited": {"ford": true}, "tools": preload("res://scripts/gather_tools.gd").sanitize({}), "cross_skill": "", "recipes": [], "loadout": [], "skill_uses": {}, "skill_focus": {}, "skill_form": {}, "maps": [], "explored": {}}
 	if not (d is Dictionary):
 		return out
 	var hid = d.get("hid", "")
@@ -142,6 +142,12 @@ func sanitize_char(d) -> Dictionary:
 		for id in out.skill_uses:
 			if Rules.skill_slot(out, id) >= 0 and Rules.skill_rank(out, id) >= 2 and choices.get(id) in ["power", "tempo"]:
 				out.skill_focus[id] = choices[id]
+	var forms = d.get("skill_form", {})
+	if forms is Dictionary:
+		for id in out.skill_uses:
+			if Rules.skill_slot(out, id) >= 0 and Rules.skill_rank(out, id) >= Rules.SkillForms.RANK and forms.get(id) is String \
+					and Rules.SkillForms.valid(str(Rules.SKILLS[id].kind), forms[id]):
+				out.skill_form[id] = forms[id]
 	var extra := str(d.get("cross_skill", ""))
 	if Rules.SKILLS.has(extra):
 		out.cross_skill = extra

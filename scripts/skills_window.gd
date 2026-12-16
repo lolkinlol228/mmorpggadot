@@ -86,7 +86,7 @@ func refresh(me: Dictionary) -> void:
 	var level := int(me.get("level", 1))
 	var view := [slot, Rules.class_skills(me).duplicate(), level, Rules.cost_name(me), Rules.cd_mult(me)]
 	for id in options:
-		view.append([id, Rules.skill_cost(me, id), me.get("skill_uses", {}).get(id, 0), Rules.skill_focus(me, id)])
+		view.append([id, Rules.skill_cost(me, id), me.get("skill_uses", {}).get(id, 0), Rules.skill_focus(me, id), Rules.skill_form(me, id)])
 	if view == last_view:
 		return
 	last_view = view
@@ -101,7 +101,7 @@ func refresh(me: Dictionary) -> void:
 		b.add_theme_color_override("font_disabled_color", Kit.GOLD)
 		b.add_theme_stylebox_override("disabled", Kit.box("button_pressed", 2))
 	var lvl: int = Rules.SKILL_LEVELS[slot]
-	hint.text = "Выбери умение заранее · откроется на %d уровне" % lvl if level < lvl else "С ранга 2 выбери один бонус. Смена после перезарядки."
+	hint.text = "Выбери умение заранее · откроется на %d уровне" % lvl if level < lvl else "Ранг 2: сила или откат. Ранг 3: новое действие. Смена после перезарядки."
 	for ch in rows.get_children():
 		rows.remove_child(ch)
 		ch.queue_free()
@@ -218,6 +218,8 @@ func _option(me: Dictionary, id: String, active: bool) -> void:
 	var desc := Kit.label(sk.desc, 11, Kit.TEXT)
 	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	stack.add_child(desc)
+	if active and Rules.skill_unlocked(me, id):
+		stack.add_child(_forms(me, id, rank))
 	var bonus: Control = null
 	if rank > 1 and sk.kind != "blink":
 		var effect := "Лечение" if sk.kind == "heal" else ("Длительность" if sk.kind == "buff" else "Урон")
@@ -237,6 +239,31 @@ func _option(me: Dictionary, id: String, active: bool) -> void:
 	var rank_label := Icons.chip(Items.icon_at(Vector2i(5, 0)), progress, "", Kit.GOLD if rank > 1 else Kit.DIM, 12, 10)
 	rank_label.tooltip_text = "Ранг умения\nПрименяй умение, чтобы повысить ранг. За ранг −5% перезарядки и +10% урона, лечения или длительности усиления."
 	stats.add_child(rank_label)
+
+
+## Две формы умения. До ранга 3 видны, но закрыты: понятно, ради чего качать.
+func _forms(me: Dictionary, id: String, rank: int) -> HBoxContainer:
+	var line := HBoxContainer.new()
+	line.add_theme_constant_override("separation", 4)
+	var locked: bool = rank < Rules.SkillForms.RANK
+	for form in Rules.SkillForms.OPTIONS[Rules.SKILLS[id].kind]:
+		var info: Dictionary = Rules.SkillForms.INFO[form]
+		var on: bool = Rules.skill_form(me, id) == form
+		var button := Icons.button(Items.icon_at(info.icon), info.label, info.text + ("\nОткроется на ранге %d." % Rules.SkillForms.RANK if locked else ("\nВыбрано." if on else "\nНажми, чтобы выбрать.")),
+			_form.bind(id, form), not locked, 12)
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		if on:
+			button.disabled = true
+			button.add_theme_color_override("font_disabled_color", Kit.OK)
+			button.add_theme_color_override("icon_disabled_color", Color.WHITE)
+			button.add_theme_stylebox_override("disabled", Kit.box("button_pressed", 2))
+		line.add_child(button)
+	return line
+
+
+func _form(id: String, form: String) -> void:
+	Sfx.play("toggle")
+	game._to_host("h_skill_form", [id, form])
 
 
 func _focus(id: String, choice: String) -> void:

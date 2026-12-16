@@ -195,6 +195,7 @@ func class_of(p: Dictionary) -> Dictionary:
 
 
 ## Все умения: основные + замены из книги умений (skill_book.gd).
+const SkillForms := preload("res://scripts/skill_forms.gd")
 var SKILLS: Dictionary = BASE_SKILLS.merged(SkillBook.ALT)
 
 
@@ -419,6 +420,17 @@ func skill_rank(p: Dictionary, id: String) -> int:
 
 func skill_focus(p: Dictionary, id: String) -> String:
 	return str(p.get("skill_focus", {}).get(id, "")) if skill_rank(p, id) >= 2 else ""
+
+
+## Форма умения с ранга 3 (skill_forms.gd); "" — не выбрана.
+func skill_form(p: Dictionary, id: String) -> String:
+	var form := str(p.get("skill_form", {}).get(id, "")) if skill_rank(p, id) >= SkillForms.RANK else ""
+	return form if SkillForms.valid(str(SKILLS[id].kind), form) else ""
+
+
+## Данные умения героя с учётом выбранной формы.
+func skill_data(p: Dictionary, id: String) -> Dictionary:
+	return SkillForms.tune(SKILLS[id], skill_form(p, id))
 
 
 func focus_label(id: String) -> String:

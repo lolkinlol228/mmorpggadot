@@ -34,11 +34,14 @@ func c_dash(pid: int) -> void:
 		v.dash()
 
 
-func c_skill_fx(pid: int, id: String, dir: Vector2) -> void:
+func c_skill_fx(pid: int, id: String, dir: Vector2, form := "") -> void:
 	var v = game.player_views.get(pid)
 	if v:
 		skill_fx.game = game
-		skill_fx.skill(v, id, dir)                    # dir — вектор прицела от хоста
+		if form == "wave":                           # второй удар или волна: dir — точка на земле
+			skill_fx.wave(id, dir, pid == game.my_id)
+			return
+		skill_fx.skill(v, id, dir, form)                    # dir — вектор прицела от хоста
 		dir = dir.normalized() if dir.length() > 0.01 else Vector2.RIGHT
 		v.skill(id, dir)
 		Sfx.play_at({"heal": "shimmer", "buff": "bell", "blink": "swing", "bolt": "swing", "multi": "swing"}.get(str(Rules.SKILLS[id].kind), "swing"), v.position, game.my_pos)

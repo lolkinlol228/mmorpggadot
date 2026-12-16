@@ -210,8 +210,8 @@ func h_stat(s: String) -> void:
 	if host: host.skills.add_stat(s)
 
 @rpc("authority", "call_remote", "reliable")
-func c_skill_fx(pid: int, id: String, dir: Vector2) -> void:
-	client_combat.c_skill_fx(pid, id, dir)
+func c_skill_fx(pid: int, id: String, dir: Vector2, form := "") -> void:
+	client_combat.c_skill_fx(pid, id, dir, form)
 
 @rpc("authority", "call_remote", "unreliable_ordered")
 func c_res(value: int, max_value: int) -> void:
@@ -361,6 +361,11 @@ func adventure(op: String, arg: String = "") -> void:
 func h_skill_focus(id: String, choice: String) -> void:
 	if host:
 		host.skills.set_focus(id, choice)
+
+@rpc("any_peer", "call_remote", "reliable")
+func h_skill_form(id: String, form: String) -> void:
+	if host:
+		host.skills.set_form(id, form)
 
 @rpc("any_peer", "call_remote", "reliable")
 func h_loadout(slot: int, id: String) -> void:

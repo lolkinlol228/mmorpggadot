@@ -23,7 +23,7 @@ func c_self(priv: Dictionary) -> void:
 		"cls": game.me.get("cls", "warrior"), "gifts": game.me.get("gifts", []), "gift_state": game.me.get("gift_state", {}), "materials": game.me.get("materials", {}), "professions": game.me.get("professions", {}),
 		"tools": game.me.get("tools", {}), "visited": game.me.get("visited", {}), "cross_skill": game.me.get("cross_skill", ""),
 		"recipes": game.me.get("recipes", []), "loadout": game.me.get("loadout", []), "skill_uses": game.me.get("skill_uses", {}),
-		"skill_focus": game.me.get("skill_focus", {}),
+		"skill_focus": game.me.get("skill_focus", {}), "skill_form": game.me.get("skill_form", {}),
 		"maps": game.me.get("maps", []), "explored": game.explore.dump()})
 
 
