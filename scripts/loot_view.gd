@@ -1,8 +1,12 @@
 extends Node2D
 ## Предмет на земле. Чем реже — тем выше столб света. Сияющие крутят искры.
 
+const Slot := preload("res://scripts/item_slot.gd")
+
 var item := {}
+var upgrade := false       # лучше надетого: стрелка и название видны даже у обычной вещи
 var t := 0.0
+var check_t := 0.5
 
 
 func _ready() -> void:
@@ -14,7 +18,8 @@ var caption: Label
 
 func update_label(value: Dictionary) -> void:
 	item = value
-	var show_name := int(item.rarity) >= 1 or bool(item.shiny) or item.has("reserved_for")
+	upgrade = not item.get("reserved_other", false) and Slot.is_upgrade(item)
+	var show_name := int(item.rarity) >= 1 or bool(item.shiny) or item.has("reserved_for") or upgrade
 	if not show_name:
 		if caption:
 			caption.hide()
@@ -39,6 +44,10 @@ func update_label(value: Dictionary) -> void:
 
 
 func _process(delta: float) -> void:
+	check_t -= delta
+	if check_t <= 0.0:
+		check_t = 0.5
+		update_label(item)
 	t += delta
 	queue_redraw()
 
@@ -58,6 +67,8 @@ func _draw() -> void:
 	draw_circle(Vector2.ZERO, 8, Color(0, 0, 0, 0.3))
 	draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
 	draw_texture_rect(Items.icon(item), Rect2(-8, -8 + bob, 16, 16), false)
+	if upgrade:
+		Slot.draw_arrow(self, Vector2(11, bob - 5))
 	if item.shiny:
 		for i in 4:
 			var a := t * 2.0 + i * TAU / 4.0

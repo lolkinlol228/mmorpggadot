@@ -43,11 +43,16 @@ func distribute(e: Dictionary, party: Array) -> void:
 		host._send_self(pid)
 
 
+## Чья очередь получить следующую редкую вещь с босса.
+func next(party: Array) -> int:
+	return party[turn % party.size()]
+
+
 func equipment(item: Dictionary, pos: Vector2, party: Array) -> void:
 	if party.is_empty() or (item.rarity < 2 and not host.get_node("/root/Items").is_jackpot(item)):
 		host.drop(item, pos)
 		return
-	var pid: int = party[turn % party.size()]
+	var pid := next(party)
 	turn += 1
 	reserve(item, pos, pid, 30, false)
 

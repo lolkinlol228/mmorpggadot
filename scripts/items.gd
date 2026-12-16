@@ -34,7 +34,7 @@ const BASES := {
 	"bow": {"name": "Лук", "slot": "weapon", "dmg": 5, "armor": 0, "icon": Vector2i(3, 6)},
 	"hammer": {"name": "Боевой молот", "slot": "weapon", "dmg": 6, "armor": 0, "icon": Vector2i(11, 5)},
 	"helm": {"name": "Шлем", "slot": "head", "dmg": 0, "armor": 2, "kind": "plate", "icon": Vector2i(1, 7)},
-	"hood": {"name": "Капюшон", "slot": "head", "dmg": 1, "armor": 1, "kind": "leather", "icon": Vector2i(2, 7)},
+	"hood": {"name": "Капюшон", "slot": "head", "dmg": 1, "armor": 1, "kind": "leather", "also": "cloth", "icon": Vector2i(2, 7)},
 	"armor": {"name": "Кираса", "slot": "body", "dmg": 0, "armor": 4, "kind": "plate", "icon": Vector2i(5, 7)},
 	"jerkin": {"name": "Кожаная куртка", "slot": "body", "dmg": 1, "armor": 3, "kind": "leather", "icon": Vector2i(6, 7)},
 	"robe": {"name": "Мантия", "slot": "body", "dmg": 2, "armor": 2, "kind": "cloth", "icon": Vector2i(14, 7)},
@@ -164,7 +164,9 @@ const SHINY_COLOR := Color(1.0, 0.88, 0.3)
 # Веса редкостей на 100 000 бросков.
 const MOB_WEIGHTS := [70000, 22000, 6500, 1300, 180, 20]   # мифик ≈ 1 из 5000 дропов
 const BOSS_WEIGHTS := [0, 35000, 40000, 20000, 4500, 500]  # мифик ≈ 1 из 200 дропов
-const MOB_DROP_CHANCE := 0.06      # вещь с обычного врага — примерно 1 из 16 (было почти с каждого); элита и боссы — всегда
+const LEADER_WEIGHTS := [0, 56000, 32000, 10500, 1400, 100]   # вожак лагеря: вещь всегда не хуже необычной
+const OWN_CLASS_CHANCE := 0.6      # доля находок для класса получателя; остальное — случайное, на обмен и продажу
+const MOB_DROP_CHANCE := 0.08      # вещь с обычного врага — примерно 1 из 12 (было почти с каждого); элита и боссы — всегда
 const BOSS_DROPS := 4
 const SHINY_CHANCE := 0.001          # "сияющая" версия любого предмета: 1 из 1000
 const BOSS_UNIQUE_CHANCE := 0.0025   # уникальный предмет босса: ~1% за убийство голема
@@ -299,11 +301,22 @@ func roll_rarity(weights: Array) -> int:
 	return 0
 
 
-func roll_drop(boss: bool, mods: Dictionary = {}, rarity_shift: int = 0) -> Dictionary:
+## Вещи, которые носит этот класс: своё оружие, своя броня, обувь, латникам — ещё и щит.
+func class_bases(cls: String) -> Array:
+	var c: Dictionary = Rules.CLASSES.get(cls, {})
+	if c.is_empty():
+		return COMMON_BASES
+	var own := COMMON_BASES.filter(func(base): return base in c.weapons if BASES[base].slot == "weapon" else Rules.kind_fits(c, BASES[base]))
+	if "plate" in c.armor:
+		own.append("shield")
+	return own
+
+
+func roll_drop(boss: bool, mods: Dictionary = {}, rarity_shift: int = 0, cls := "", leader := false) -> Dictionary:
 	var shiny := randf() < SHINY_CHANCE
 	if boss and randf() < BOSS_UNIQUE_CHANCE:
 		return make(UNIQUE_BASES.pick_random(), 5, "", shiny)
-	var weights: Array = (BOSS_WEIGHTS if boss else MOB_WEIGHTS).duplicate()
+	var weights: Array = (BOSS_WEIGHTS if boss else LEADER_WEIGHTS if leader else MOB_WEIGHTS).duplicate()
 	for i in weights.size():
 		var bonus := float(mods.get("rare_find", 0.0)) if i >= 2 else 0.0
 		var weight := float(weights[i]) * maxf(0.0, 1.0 + bonus)
@@ -313,7 +326,8 @@ func roll_drop(boss: bool, mods: Dictionary = {}, rarity_shift: int = 0) -> Dict
 			weight *= 1.0 + float(mods.get("mythic_find", 0.0))
 		weights[i] = roundi(weight * 100.0)
 	var rarity := clampi(roll_rarity(weights) + rarity_shift, 0, 5)
-	return make(COMMON_BASES.pick_random(), rarity, "", shiny)
+	var bases := class_bases(cls) if randf() < OWN_CLASS_CHANCE else COMMON_BASES
+	return make(bases.pick_random(), rarity, "", shiny)
 
 
 func make(base: String, rarity: int, finder: String, shiny: bool) -> Dictionary:
@@ -454,7 +468,7 @@ func tooltip(it: Dictionary) -> String:
 		if effect != "":
 			lines.append(effect)
 	lines.append("%s · %s%s" % [RARITY_NAMES[int(it.rarity)], SLOT_NAMES[b.slot],
-		(" · " + KIND_NAMES[b.kind]) if b.has("kind") else ""])
+		(" · " + KIND_NAMES[b.kind] + (" и " + KIND_NAMES[b.also] if b.has("also") else "")) if b.has("kind") else ""])
 	if b.slot in SLOTS:
 		lines.append("Уровень предмета %d" % int(it.get("lvl", 1)))
 	var who: String = Rules.classes_for(it.base)

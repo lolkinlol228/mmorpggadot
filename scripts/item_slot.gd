@@ -19,8 +19,10 @@ static var _sb_hover: StyleBox
 
 var item = null              # Dictionary или null
 var placeholder: Texture2D   # бледная иконка пустого слота снаряжения
+var upgrade := false         # лучше того, что надето: зелёная стрелка
 var marked := false          # предмет выложен в обмен
 var hovered := false
+var check_t := 0.0
 var t := 0.0
 
 
@@ -43,12 +45,20 @@ func _init() -> void:
 func set_item(it, mark := false) -> void:
 	item = it if (it is Dictionary and not it.is_empty()) else null
 	marked = mark
+	upgrade = is_upgrade(item)
 	# текст зависит от самой вещи: Tips перестраивает подсказку, когда в ячейке оказался другой предмет
 	tooltip_text = "item:%d" % hash(item) if item != null else ""
 	queue_redraw()
 
 
 func _process(delta: float) -> void:
+	check_t -= delta
+	if check_t <= 0.0 and item != null and is_visible_in_tree():   # надел другое — стрелки обновились
+		check_t = 0.5
+		var better := is_upgrade(item)
+		if better != upgrade:
+			upgrade = better
+			queue_redraw()
 	if item != null and (Items.is_jackpot(item) or int(item.rarity) >= 3):
 		t += delta
 		queue_redraw()
@@ -80,6 +90,8 @@ func _draw() -> void:
 	if rar >= 1:
 		var n := 3.0 + rar
 		draw_colored_polygon(PackedVector2Array([Vector2(1, 1), Vector2(1 + n, 1), Vector2(1, 1 + n)]), c)
+	if upgrade:
+		draw_arrow(self, Vector2(size.x - 6, 6))
 	if item.shiny:
 		for i in 3:
 			var a := t * 2.0 + i * TAU / 3.0
@@ -133,20 +145,26 @@ static func make_item_tooltip(it: Dictionary, note := "") -> Control:
 	return v
 
 
-## Сравнение с тем, что надето сейчас: «Урон 40 → 48 (+8)».
+## Сравнение с тем, что надето сейчас: «Броня 40 → 48 (+8)».
 static func _compare(v: VBoxContainer, it: Dictionary) -> void:
 	var scene = Engine.get_main_loop().current_scene
 	var slot := Items.slot_of(it)
 	if scene == null or not ("me" in scene) or scene.me.is_empty() or slot not in Items.SLOTS:
 		return
 	var worn = scene.me.get("equip", {}).get(slot)
-	if not worn is Dictionary or worn.is_empty() or worn.get("uid") == it.get("uid"):
+	var empty: bool = not worn is Dictionary or worn.is_empty()
+	if is_upgrade(it):
+		v.add_child(Kit.label("▲ Место свободно: можно надеть" if empty else "▲ Лучше надетой вещи", 9, Kit.OK))
+	if empty or worn.get("uid") == it.get("uid"):
 		return
 	v.add_child(Kit.divider())
 	v.add_child(Kit.label("Сейчас надето: " + Items.display_name(worn), 9, Items.color(worn)))
-	for d in [["dmg", "Урон"], ["armor", "Броня"]]:
+	for d in [["dmg", "Урон в секунду" if slot == "weapon" else "Урон"], ["armor", "Броня"]]:
 		var a := int(worn.get(d[0], 0))
 		var b := int(it.get(d[0], 0))
+		if slot == "weapon" and d[0] == "dmg":      # быстрый меч может быть лучше тяжёлого топора
+			a = roundi(Rules.gear_power(scene.me, worn))
+			b = roundi(Rules.gear_power(scene.me, it))
 		if a > 0 or b > 0:
 			v.add_child(Icons.chip(Items.icon_at(Icons.STAT[d[0]]), "%s %d → %d (%+d)" % [d[1], a, b, b - a], "",
 				Kit.DIM if a == b else (Kit.OK if b > a else Kit.RED), 12, 9))
@@ -164,6 +182,20 @@ static func _line(text: String, color: Color, slot: String) -> Control:
 		if text.begins_with(row[0]):
 			return Icons.chip(Items.icon_at(row[1]), row[2] + text.trim_prefix(row[0]), "", color, 12, 9)
 	return Kit.label(text, 9, color)
+
+
+static func is_upgrade(it) -> bool:
+	var scene = Engine.get_main_loop().current_scene
+	return scene != null and "me" in scene and Rules.is_upgrade(scene.me, it)
+
+
+## Стрелка «вещь лучше надетой» — одна и та же в сумке и на земле.
+static func draw_arrow(canvas: CanvasItem, at: Vector2) -> void:
+	for grow in [1.0, 0.0]:
+		var c: Color = Color(0.05, 0.12, 0.05) if grow > 0.0 else Color(0.4, 1.0, 0.4)
+		canvas.draw_rect(Rect2(at + Vector2(-1, -1), Vector2(2, 5)).grow(grow), c)
+		for i in 3:
+			canvas.draw_rect(Rect2(at + Vector2(-1 - i, -3 + i), Vector2(2 + i * 2, 1)).grow(grow), c)
 
 
 ## Свой ли предмет для героя этого игрока (в меню и вне игры — считаем своим).

@@ -230,7 +230,7 @@ func classes_for(base: String) -> String:
 		return ""
 	var names := PackedStringArray()
 	for c in CLASSES.values():
-		if (b.slot == "weapon" and Items.art_base(base) in c.weapons) or (kind != "" and kind in c.armor):
+		if (b.slot == "weapon" and Items.art_base(base) in c.weapons) or (kind != "" and kind_fits(c, b)):
 			names.append(c.name)
 	return ", ".join(names)
 
@@ -244,8 +244,35 @@ func fits(p: Dictionary, it) -> bool:
 		return true
 	if b.slot == "weapon":
 		return Items.art_base(it.base) in class_of(p).weapons or Gifts.has_flag(p, "any_weapon")
-	var kind := str(b.get("kind", ""))
-	return kind == "" or kind in class_of(p).armor
+	return kind_fits(class_of(p), b)
+
+
+## Броня своего типа; капюшон подходит и коже, и ткани.
+func kind_fits(c: Dictionary, b: Dictionary) -> bool:
+	return not b.has("kind") or b.kind in c.armor or b.get("also", "") in c.armor
+
+
+## Сила вещи для сравнения: оружие — урон в секунду вместе с Силой, остальное — броня и урон.
+func gear_power(p: Dictionary, it: Dictionary) -> float:
+	var part := 1.0 if fits(p, it) else OFF_CLASS
+	if Items.slot_of(it) == "weapon":
+		var st: Array = Items.attack_profile(Items.style_of(it), it)
+		return (4.0 + stat(p, "str") * STAT_PER.str_dmg + float(it.get("dmg", 0)) * part) * float(st[1]) / float(st[0]) * 1000.0
+	return (float(it.get("armor", 0)) + float(it.get("dmg", 0)) * 1.5) * part
+
+
+## Стоит ли надеть вместо нынешней. Реликвию с её дарами по одним числам не сравнить.
+func is_upgrade(p: Dictionary, it) -> bool:
+	if p.is_empty() or not it is Dictionary or it.is_empty() or Items.slot_of(it) not in Items.SLOTS or not fits(p, it):
+		return false
+	var equip: Dictionary = p.get("equip", {})
+	var slot := Items.slot_of(it)
+	if slot == "offhand" and two_handed(equip.get("weapon", {})) and not Gifts.has_flag(p, "titan_grip"):
+		return false
+	var worn = equip.get(slot)
+	if not worn is Dictionary or worn.is_empty():
+		return true
+	return worn.get("uid") != it.get("uid") and not Items.is_relic(worn) and gear_power(p, it) > gear_power(p, worn) * 1.01
 
 
 ## Парировать можно только оружием ближнего боя (меч, топор, кинжал, молот).

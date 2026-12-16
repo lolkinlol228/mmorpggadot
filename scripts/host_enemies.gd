@@ -253,7 +253,9 @@ func _kill(eid: int, killer: int) -> void:
 		if host.gifts.has(owner, "rarity_gamble"):
 			shift = int(owner.get("gift_rarity_shift", 1))
 			owner.gift_rarity_shift = -shift
-		var item_ctx := {"enemy": e, "item": Items.apply_level(Items.roll_drop(boss, drop_mods, shift), int(e.get("level", 1)))}
+		var taker: Dictionary = host.players[host.rewards.next(party)] if not party.is_empty() else owner
+		var found := Items.roll_drop(boss, drop_mods, shift, str(taker.get("cls", "")), e.has("leader"))
+		var item_ctx := {"enemy": e, "item": Items.apply_level(found, int(e.get("level", 1)))}
 		host.gifts.fire(killer, "loot", item_ctx)
 		var point: Vector2 = e.pos + Vector2(randf_range(-36, 36), randf_range(-36, 36))
 		if boss:
