@@ -25,6 +25,7 @@ class LocalGame:
 	func c_teleport(_pos: Vector2, _snap: bool) -> void: pass
 	func c_hp(_pid: int, _hp: int, _max: int, _damage: int) -> void: pass
 	func c_enemy_spawn(_row: Array) -> void: pass
+	func c_enemy_elite(_id: int, _hp: int, _max: int, _elite := true) -> void: pass
 	func c_equip(_pid: int, _equip: Dictionary) -> void: pass
 	func c_loot(_id: int, _item: Dictionary, _pos: Vector2) -> void: pass
 	func c_loot_gone(_id: int) -> void: pass
@@ -288,6 +289,13 @@ func rewards() -> bool:
 	var reward = host.rewards
 	var party: Array = reward.participants(e, 1)
 	check(party.size() == 3 and 1 in party and 2 in party and 3 in party, "В радиусе, удалённый боец и поднятие союзника")
+	var boss := {"id": 900, "kind": "warden", "pos": at, "max_hp": 1000, "hp": 500}
+	for pid in [1, 2, 2, 3]:
+		host.combat.join_boss(boss, str(host.players[pid].hid))
+	check(boss.max_hp == 2200 and boss.hp == 1100, "Босс крепче на 60% за каждого следующего героя")
+	for i in 20:
+		host.combat.regen(boss, 1.0)
+	check(boss.max_hp == 1000 and boss.hp == 1000 and not boss.has("contributors"), "После отдыха бой с боссом начинается заново")
 	var items := root.get_node("Items")
 	var helper: Dictionary = host.players[3]
 	for i in items.bag_capacity(helper):

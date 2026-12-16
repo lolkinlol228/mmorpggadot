@@ -254,12 +254,12 @@ func c_enemy_evade(eid: int, how: String) -> void:
 		Sfx.play_at("swing" if how == "dodge" else "hit_stone", view.position, game.my_pos)
 
 
-func c_enemy_elite(eid: int, hp: int, maximum: int) -> void:
+func c_enemy_elite(eid: int, hp: int, maximum: int, elite := true) -> void:
 	var view = game.enemy_views.get(eid)
 	if view:
 		view.hp = hp
 		view.max_hp = maximum
-		view.elite = true
+		view.elite = view.elite or elite
 
 
 func c_dash_reset() -> void:

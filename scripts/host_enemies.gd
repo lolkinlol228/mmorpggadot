@@ -91,7 +91,7 @@ func spawn_in_camp(i: int, initial: bool) -> bool:
 		if str(c.leader) != "" and not has_leader:
 			e.leader = str(c.leader)
 			e.elite = true
-			host.combat.leader(e)                       # вожак: +2 уровня, втрое крепче
+			host.combat.leader(e)                       # вожак: +2 уровня, намного крепче
 			host._all("c_enemy_elite", [eid, e.hp, e.max_hp])
 			host._all("c_enemy_level", [eid, int(e.level)])
 		return true

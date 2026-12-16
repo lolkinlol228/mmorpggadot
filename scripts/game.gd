@@ -407,8 +407,8 @@ func c_world_pulse(pos: Vector2, radius: float, color: Color) -> void:
 	client_adventure.c_world_pulse(pos, radius, color)
 
 @rpc("authority", "call_remote", "reliable")
-func c_enemy_elite(eid: int, hp: int, maximum: int) -> void:
-	client_combat.c_enemy_elite(eid, hp, maximum)
+func c_enemy_elite(eid: int, hp: int, maximum: int, elite := true) -> void:
+	client_combat.c_enemy_elite(eid, hp, maximum, elite)
 
 @rpc("authority", "call_remote", "reliable")
 func c_enemy_level(eid: int, level: int) -> void:

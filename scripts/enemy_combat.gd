@@ -16,6 +16,8 @@ const DMG_PER_LEVEL := 0.20         # урон +20% за уровень
 const DMG_BASE := 1.5               # звери бьют ощутимо: слизень 1 ур. ~8, волк 6 ур. ~30 (было: урон почти съедала броня)
 const HP_BASE := 2.2                # все обычные враги крепче, чем были (кроме боссов шахты — у них своя механика)
 const XP_PER_LEVEL := 0.25
+const LEADER_HP := 4.5              # вожак лагеря крепче обычного зверя во столько раз
+const BOSS_PER_HERO := 0.6          # каждый следующий участник боя добавляет боссу 60% здоровья
 const GREY_GAP := 4                 # враг на 4+ уровня слабее героя — почти без опыта
 # секунд замаха перед ударом
 const WINDUP := {"slime": 0.68, "wasp": 0.42, "boar": 0.6, "wolf": 0.35, "spider": 0.65, "bear": 0.75, "bat": 0.5,
@@ -65,8 +67,26 @@ func leader(e: Dictionary) -> void:
 
 func _scale_hp(e: Dictionary) -> void:
 	var base := float(Items.ENEMIES[e.kind].hp) * (1.0 if e.kind == "golem" else HP_BASE)
-	e.max_hp = int(base * (1.0 + HP_PER_LEVEL * (int(e.level) - 1)) * (3.0 if e.has("leader") else 1.0))
+	e.max_hp = int(base * (1.0 + HP_PER_LEVEL * (int(e.level) - 1)) * (LEADER_HP if e.has("leader") else 1.0))
 	e.hp = e.max_hp
+
+
+## Герой вступил в бой с боссом. Со второго участника босс становится крепче, доля здоровья сохраняется.
+func join_boss(e: Dictionary, hid: String) -> void:
+	var party: Dictionary = e.get_or_add("contributors", {})
+	if party.has(hid):
+		return
+	party[hid] = true
+	if party.size() > 1 and e.has("hp"):
+		_boss_hp(e, party.size())
+
+
+func _boss_hp(e: Dictionary, heroes: int) -> void:
+	var base: int = e.get_or_add("solo_hp", int(e.max_hp))
+	var part := float(e.hp) / maxf(1.0, float(e.max_hp))
+	e.max_hp = roundi(base * (1.0 + BOSS_PER_HERO * (heroes - 1)))
+	e.hp = maxi(1, roundi(part * e.max_hp))
+	host._all("c_enemy_elite", [e.id, e.hp, e.max_hp, false])
 
 
 func dmg_mult(e: Dictionary) -> float:
@@ -78,7 +98,7 @@ func dmg_mult(e: Dictionary) -> float:
 ## Опыт за врага с учётом его уровня и разницы с героем.
 func xp_for(e: Dictionary, base: int, hero_level: int) -> int:
 	var lvl := int(e.get("level", 1))
-	var amount := float(base) * (1.0 + XP_PER_LEVEL * (lvl - 1)) * (3.0 if e.get("leader", "") != "" else 1.0)
+	var amount := float(base) * (1.0 + XP_PER_LEVEL * (lvl - 1)) * (4.0 if e.get("leader", "") != "" else 1.0)
 	var gap := hero_level - lvl
 	if gap >= GREY_GAP:
 		amount *= 0.1
@@ -125,12 +145,16 @@ func aggro_range(e: Dictionary, base: float) -> float:
 
 ## Без цели и без тревоги зверь залечивает раны (15% в секунду): «ткнул и убежал» не работает.
 func regen(e: Dictionary, delta: float) -> void:
-	if int(e.hp) >= int(e.max_hp) or int(e.get("alert_until", 0)) > now() or e.kind in ["shell", "ringer", "warden"]:
+	if int(e.hp) >= int(e.max_hp) or int(e.get("alert_until", 0)) > now() or e.kind in ["shell", "ringer"]:
 		return
 	e._regen = float(e.get("_regen", 0.0)) + float(e.max_hp) * 0.15 * delta
 	if e._regen >= 1.0:
 		e.hp = mini(int(e.max_hp), int(e.hp) + int(e._regen))
 		e._regen = fmod(e._regen, 1.0)
+		if int(e.hp) >= int(e.max_hp) and e.has("contributors"):   # босс отдохнул: следующий бой считается заново
+			e.erase("contributors")
+			if e.has("solo_hp"):
+				_boss_hp(e, 1)
 		if now() - int(e.get("_regen_sent", 0)) > 400:
 			e._regen_sent = now()
 			host._all("c_enemy_hit", [e.id, e.hp, 0, false])

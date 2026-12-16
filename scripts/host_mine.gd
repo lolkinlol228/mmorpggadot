@@ -4,6 +4,7 @@ const MineArc := preload("res://scripts/mine_arc.gd")
 const Sites := preload("res://scripts/adventure_sites.gd")
 const Quest := preload("res://scripts/mine_quest.gd")
 const MAX_REINFORCEMENTS := 2
+const WARDEN_INTERRUPT := 0.04     # доля здоровья Стража, которую надо снять одним ударом, чтобы сбить звон
 const POSTS := [
 	["shell", Vector2(2760, 785)], ["ringer", Vector2(2955, 678)],
 	["shell", Vector2(3090, 496)], ["ringer", Vector2(3145, 472)],
@@ -115,10 +116,10 @@ static func armor(e: Dictionary, from: Vector2, damage: int, now: int) -> int:
 func damage(pid: int, e: Dictionary, amount: int, silence := false, wound := false) -> int:
 	var now := Time.get_ticks_msec()
 	if e.kind in ["golem", "warden"] and host.players.has(pid):
-		e.get_or_add("contributors", {})[host.players[pid].hid] = true
+		host.combat.join_boss(e, str(host.players[pid].hid))
 	if host.players.has(pid) and not wound:
 		amount = armor(e, host.players[pid].pos, amount, now)
-	if silence or amount >= float(e.max_hp) * 0.15:
+	if silence or amount >= float(e.max_hp) * (WARDEN_INTERRUPT if e.kind == "warden" else 0.15):
 		interrupt(e, pid, now)
 	return amount
 
@@ -166,7 +167,11 @@ func brain(e: Dictionary, target: int, stats: Dictionary, delta: float, now: int
 				if MineArc.hits(e.pos, e.facing, stats.radius, pos):
 					host._hurt_player(pid, stats.dmg, e.id)
 		return
-	if target < 0 or now < int(e.get("open_until", 0)):
+	if target < 0:
+		if e.kind == "warden":
+			host.combat.regen(e, delta)            # все ушли или погибли — Страж залечивает раны
+		return
+	if now < int(e.get("open_until", 0)):
 		return
 	var player: Dictionary = host.players[target]
 	var dir: Vector2 = e.pos.direction_to(player.pos)

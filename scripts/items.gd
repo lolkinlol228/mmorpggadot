@@ -170,11 +170,11 @@ const SHINY_CHANCE := 0.001          # "сияющая" версия любог�
 const BOSS_UNIQUE_CHANCE := 0.0025   # уникальный предмет босса: ~1% за убийство голема
 
 const ENEMIES := {
-	"shell": {"name": "Панцирник", "hp": 210, "dmg": 32, "speed": 62.0, "radius": 16.0,
+	"shell": {"name": "Панцирник", "hp": 560, "dmg": 52, "speed": 62.0, "radius": 16.0,
 		"aggro": 142.0, "cooldown": 2.4, "color": Color.SLATE_GRAY},
-	"ringer": {"name": "Звонарь", "hp": 76, "dmg": 15, "speed": 61.0, "radius": 12.0,
+	"ringer": {"name": "Звонарь", "hp": 330, "dmg": 32, "speed": 61.0, "radius": 12.0,
 		"aggro": 146.0, "cooldown": 2.5, "color": Color.GOLDENROD},
-	"warden": {"name": "Колокольный Страж", "hp": 1600, "dmg": 46, "speed": 66.0, "radius": 30.0,
+	"warden": {"name": "Колокольный Страж", "hp": 6200, "dmg": 80, "speed": 66.0, "radius": 30.0,
 		"aggro": 190.0, "cooldown": 2.8, "color": Color.DARK_GOLDENROD},
 	"undead": {"name": "Пещерный мертвец", "hp": 58, "dmg": 14, "speed": 95.0, "radius": 15.0,
 		"aggro": 180.0, "cooldown": 1.6, "color": Color(0.5, 0.75, 0.55)},
@@ -192,7 +192,7 @@ const ENEMIES := {
 		"aggro": 170.0, "cooldown": 1.8, "color": Color(0.4, 0.28, 0.18)},
 	"bat": {"name": "Пещерная мышь", "hp": 22, "dmg": 7, "speed": 150.0, "radius": 10.0, "fly": true,
 		"aggro": 220.0, "cooldown": 0.9, "color": Color(0.35, 0.3, 0.4)},
-	"golem": {"name": "Каменный Голем", "hp": 900, "dmg": 26, "speed": 78.0, "radius": 34.0,
+	"golem": {"name": "Каменный Голем", "hp": 1500, "dmg": 22, "speed": 78.0, "radius": 34.0,
 		"aggro": 420.0, "cooldown": 1.4, "color": Color(0.55, 0.43, 0.32)},
 }
 
