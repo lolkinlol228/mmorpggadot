@@ -262,7 +262,7 @@ func _awakening(p: Dictionary) -> void:
 ## Лишняя находка становится пылью, пять порций пыли — любой находкой на выбор.
 func _finds(p: Dictionary) -> void:
 	var dust := Relics.count(p.inv, Finds.DUST)
-	var own: Array = Finds.OF.values().filter(func(b): return Relics.count(p.inv, b) > 0)
+	var own: Array = Finds.OF.values().filter(func(b): return not Finds.wearable(b) and Relics.count(p.inv, b) > 0)
 	if own.is_empty() and dust == 0:
 		return
 	owner.rows.add_child(Kit.label("Редкие находки", 9, Kit.GOLD))
@@ -273,7 +273,7 @@ func _finds(p: Dictionary) -> void:
 			[["В пыль", "relic", "dust:" + base, not shut]], Items.color(stack), [["Нужна для", Items.icon_at(Vector2i(5, 8)), Guide.find_use(base)]], stack)
 	if dust == 0:
 		return
-	for base in Finds.OF.values():
+	for base in Finds.OF.values().filter(func(b): return not Finds.wearable(b)):
 		card(icon_of(base), str(Items.BASES[base].name), "", [item_need(p, Finds.DUST, Finds.PRICE)],
 			[["Обменять", "relic", "find:" + base, dust >= Finds.PRICE]], Items.color({"base": base}), [["Нужна для", Items.icon_at(Vector2i(5, 8)), Guide.find_use(base)]], sample(base))
 

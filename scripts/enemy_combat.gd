@@ -10,7 +10,7 @@ extends RefCounted
 
 # уровни по зонам: Тихие луга (у города) 1–4 — для новичков, Волчий лес 5–8, Пещера эха 9–10, голем 12
 const Crypt=preload("res://scripts/crypt_roles.gd")
-const LEVELS := {"looter": 3, "ember_dog": 4, "arsonist": 3, "slime": 1, "wasp": 2, "boar": 4, "wolf": 6, "spider": 6, "bear": 8, "bat": 9, "undead": 10, "golem": 12}
+const LEVELS := {"looter": 3, "ember_dog": 4, "arsonist": 3, "slime": 1, "wasp": 2, "boar": 4, "wolf": 6, "spider": 6, "bear": 8, "bat": 9, "undead": 10, "golem": 12, "shade": 6}
 const HP_PER_LEVEL := 0.30          # здоровье врага +30% за уровень сверх первого
 const DMG_PER_LEVEL := 0.20         # урон +20% за уровень
 const DMG_BASE := 1.5               # звери бьют ощутимо: слизень 1 ур. ~8, волк 6 ур. ~30 (было: урон почти съедала броня)

@@ -127,13 +127,15 @@ static func armor(e: Dictionary, from: Vector2, damage: int, now: int) -> int:
 
 func damage(pid: int, e: Dictionary, amount: int, silence := false, wound := false) -> int:
 	var now := Time.get_ticks_msec()
-	if e.kind in ["golem", "warden"] and host.players.has(pid):
+	if e.kind in ["golem", "warden", "shade"] and host.players.has(pid):
 		host.combat.join_boss(e, str(host.players[pid].hid))
 	if host.players.has(pid) and not wound:
 		amount = armor(e, host.players[pid].pos, amount, now)
 		amount = maxi(1, roundi(amount * host.moves.guard(e, host.players[pid].pos)))
 	if silence or amount >= float(e.max_hp) * (WARDEN_INTERRUPT if e.kind == "warden" else 0.15):
 		interrupt(e, pid, now)
+	if int(e.get("hp_floor", 0)) > 0:                    # Тень теряет здоровье не больше трети за одно правило
+		amount = clampi(amount, 0, maxi(0, int(e.hp) - int(e.hp_floor)))
 	return amount
 
 

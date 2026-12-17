@@ -161,6 +161,9 @@ const BASES := {
 		"grants": ["juggernaut", "unbending"], "glow": Color(0.6, 0.85, 1.0), "icon": Vector2i(5, 7)},
 	"deep_shield": {"name": "Щит Глубин", "slot": "offhand", "dmg": 0, "armor": 5, "art": "shield", "relic": true,
 		"grants": ["blade_dancer", "shield_born"], "glow": Color(0.95, 0.8, 0.4), "icon": Vector2i(7, 7)},
+	# добыча из Разлома: не куётся, выпадает с Тени (finds.gd, spare_minute.gd)
+	"spare_minute": {"name": "Запасная минута", "slot": "neck", "dmg": 0, "armor": 1, "stuff": "ingot", "relic": true, "find": true,
+		"grants": ["time_flow", "quick_cast"], "glow": Color(0.72, 0.55, 1.0), "icon": Vector2i(15, 10)},
 }
 
 # ---- деньги: всё хранится в медяках, показывается номиналами ----
@@ -173,7 +176,7 @@ const VALUE := {"map_meadow": 10, "map_burnt": 15, "family_locket": 1500, "live_
 	"ore": 3, "coal": 2, "ingot": 10, "silver": 40, "wood": 2, "cloth": 2, "hide": 3, "fish": 2, "herb": 2, "rich_ore": 12, "oak": 10, "rich_wood": 8, "rich_cloth": 12, "rich_hide": 12, "rich_fish": 8, "rich_herb": 8, "cobalt_ore": 24, "ironwood": 20, "thick_hide": 24, "frostleaf": 12, "moonflower": 25, "frost_potion": 30, "moon_potion": 60, "gem": 60, "ancient_wood": 45, "moon_silk": 45, "prime_hide": 45, "star_iron": 60,
 	"bell_tongue": 65, "recipe_bell_hammer": 1500, "bell_hammer": 4500, "recipe_scrap": 25, "recipe_acid_blade": 700, "recipe_moon_bow": 900, "recipe_mountain_hammer": 1500,
 	"recipe_soul_lantern": 1100, "recipe_shadow_fang": 1100, "recipe_dawn_scepter": 1200,
-	"tusk_axe": 3800, "recipe_tusk_axe": 1200, "silent_dagger": 3800, "recipe_silent_dagger": 1200, "weaver_cloak": 3500, "recipe_weaver_cloak": 1100, "hive_amulet": 3500, "recipe_hive_amulet": 1100, "winter_plate": 4200, "recipe_winter_plate": 1400, "deep_shield": 4200, "recipe_deep_shield": 1400,
+	"tusk_axe": 3800, "recipe_tusk_axe": 1200, "silent_dagger": 3800, "recipe_silent_dagger": 1200, "weaver_cloak": 3500, "recipe_weaver_cloak": 1100, "hive_amulet": 3500, "spare_minute": 4200, "recipe_hive_amulet": 1100, "winter_plate": 4200, "recipe_winter_plate": 1400, "deep_shield": 4200, "recipe_deep_shield": 1400,
 	"slime_gel": 2, "wolf_fang": 6, "golem_shard": 40, "echo_dust": 5, "elite_mark": 30,
 	"acid_essence": 60, "pack_charm": 120, "golem_heart": 300, "lantern_soul": 150, "champion_seal": 260,
 	"acid_blade": 2500, "moon_bow": 3000, "mountain_hammer": 4500, "soul_lantern": 3500, "shadow_fang": 3500, "dawn_scepter": 3800,
@@ -183,7 +186,7 @@ const VALUE := {"map_meadow": 10, "map_burnt": 15, "family_locket": 1500, "live_
 	"boots": 6, "potion": 8, "abyss_blade": 6000, "dawn_crown": 6000}
 const LEVEL_VALUE := 0.25          # цена снаряжения: +25% за каждый уровень предмета сверх первого
 const RARITY_VALUE := [1, 3, 10, 40, 220, 1500]
-const COIN_DROPS := {"looter": [6, 16], "ember_dog": [3, 9], "arsonist": [40, 70], "shell": [12, 22], "ringer": [8, 15], "warden": [600, 950], "slime": [2, 7], "wolf": [8, 34], "boar": [5, 16], "spider": [7, 20], "wasp": [2, 6], "bear": [25, 60], "bat": [5, 12], "golem": [450, 900], "undead": [12, 30]}
+const COIN_DROPS := {"shade": [30, 60], "looter": [6, 16], "ember_dog": [3, 9], "arsonist": [40, 70], "shell": [12, 22], "ringer": [8, 15], "warden": [600, 950], "slime": [2, 7], "wolf": [8, 34], "boar": [5, 16], "spider": [7, 20], "wasp": [2, 6], "bear": [25, 60], "bat": [5, 12], "golem": [450, 900], "undead": [12, 30]}
 const ICON_SHEET := preload("res://assets/icons/shikashi_icons.png")
 # Своё оружие (tools/art/gen_art.py): строки — тип, столбцы — редкость 0..5.
 const WEAPON_SHEET := preload("res://assets/custom/weapons.png")
@@ -247,6 +250,8 @@ const ENEMIES := {
 		"aggro": 170.0, "cooldown": 1.8, "color": Color(0.4, 0.28, 0.18)},
 	"bat": {"name": "Пещерная мышь", "hp": 22, "dmg": 7, "speed": 150.0, "radius": 10.0, "fly": true,
 		"aggro": 220.0, "cooldown": 0.9, "color": Color(0.35, 0.3, 0.4)},
+	"shade": {"name": "Тень", "hp": 2300, "dmg": 6, "speed": 120.0, "radius": 13.0,
+		"aggro": 300.0, "cooldown": 1.2, "color": Color(0.5, 0.36, 0.82)},
 	"golem": {"name": "Каменный Голем", "hp": 1500, "dmg": 22, "speed": 78.0, "radius": 34.0,
 		"aggro": 420.0, "cooldown": 1.4, "color": Color(0.55, 0.43, 0.32)},
 }

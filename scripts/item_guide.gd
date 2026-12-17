@@ -59,6 +59,8 @@ static func find_use(base: String) -> String:
 		return "%d порций меняются у Горна на любую находку" % Finds.PRICE
 	if base == "severin_seal":
 		return "пробуждение любой реликвии у Горна"
+	if Finds.wearable(base):
+		return "тебя самого: раз за бой спасает от смерти"
 	return Relics.used_in(base)
 
 
@@ -70,7 +72,7 @@ static func source(base: String) -> String:
 		for kind in Finds.OF:
 			if Finds.OF[kind] == base:
 				who.append(str(Items.ENEMIES[kind].name))
-		return "%s, раз на сотни побед. Счёт — в книге врагов [B]" % ", ".join(who)
+		return "%s, %s. Счёт — в книге врагов [B]" % [", ".join(who), "событие «Разлом»: точно на пятнадцатой победе" if base == "spare_minute" else "раз на сотни побед"]
 	if Relics.COMPONENTS.has(base):
 		return "мастерская Горна, вкладка «Реликвии»"
 	return FROM.get(base, "враги и рынок")

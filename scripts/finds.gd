@@ -5,19 +5,28 @@ extends RefCounted
 const OF := {"slime": "slime_tear", "wasp": "wasp_amber", "boar": "split_tusk", "wolf": "silver_fang", "spider": "live_thread",
 	"bear": "bear_claw", "bat": "mute_throat", "undead": "name_plate", "shell": "bell_bronze", "ringer": "cracked_bell",
 	"golem": "core_spark", "warden": "severin_seal",
-	"looter": "family_locket", "ember_dog": "live_ember", "arsonist": "live_ember"}
+	"looter": "family_locket", "ember_dog": "live_ember", "arsonist": "live_ember",
+	"shade": "spare_minute"}
 const SURE := 600                # на этом счёте находка выпадает точно
 const ODDS := 300.0              # обычный враг: 1 к 300
 const WARM := 300                # с этого счёта шанс растёт
 const LEADER := 12               # вожак стоит двенадцати врагов: 1 к 25, точно на пятидесятом
 const BOSS := 24                 # босс: примерно 1 к 12, точно на двадцать пятом
+const SHADE := 40                # Тень из Разлома: примерно 1 к 7, точно на пятнадцатой
 const DUST := "luck_dust"
 const PRICE := 5                 # порций пыли за любую находку на выбор
 const HOLD := 180                # секунд находку поднимает только её герой
 
 
 static func weight(e: Dictionary) -> int:
+	if e.kind == "shade":
+		return SHADE
 	return BOSS if e.kind in ["golem", "warden"] else (LEADER if e.has("leader") or e.get("gold", false) else 1)
+
+
+## Находка, которую носят: в пыль не идёт и на пыль не меняется.
+static func wearable(base: String) -> bool:
+	return not Items.BASES[base].has("stack")
 
 
 ## Шанс этого броска. luck — счёт до броска.
@@ -48,7 +57,9 @@ static func on_kill(host, e: Dictionary, party: Array) -> void:
 
 static func give(host, pid: int, e: Dictionary) -> void:
 	var p: Dictionary = host.players[pid]
-	var item: Dictionary = Items.make(OF[e.kind], 0, p.name, false)
+	var base: String = OF[e.kind]
+	var item: Dictionary = Items.make(base, load("res://scripts/relics.gd").RELIC_RARITY if wearable(base) else 0, p.name, false)
+	load("res://scripts/item_guard.gd").fit(item, int(p.level))
 	host.rewards.reserve(item, e.pos, pid, HOLD, false)
 	host._all("c_world_pulse", [e.pos, 90.0, Items.color(item)])
 	host._all("c_announce", ["Редчайшая находка! %s: %s" % [p.name, Items.BASES[item.base].name], Items.color(item)])
@@ -59,7 +70,7 @@ static func craft(host, pid: int, key: String) -> String:
 	var p: Dictionary = host.players[pid]
 	var relics := load("res://scripts/relics.gd")
 	var base := key.get_slice(":", 1)
-	if base not in OF.values():
+	if base not in OF.values() or wearable(base):
 		return ""
 	var to_dust := key.begins_with("dust:")
 	if to_dust:

@@ -90,7 +90,7 @@ func _run() -> void:
 		check(ResourceLoader.exists("res://assets/custom/redesign/items/%s.png" % key) and ResourceLoader.exists("res://assets/custom/redesign/items/recipe_%s.png" % key), key + " рисунок")
 	check(Relics.RELICS.size() == 13, "тринадцать")
 	for kind in Finds.OF:
-		check(used.has(Finds.OF[kind]) or Finds.OF[kind] == Awake.SEAL, "находке нужно дело: " + Finds.OF[kind])
+		check(used.has(Finds.OF[kind]) or Finds.OF[kind] == Awake.SEAL or Finds.wearable(Finds.OF[kind]), "находке нужно дело: " + Finds.OF[kind])
 	var texts := {}
 	for t in Skills.TEXT.values() + Awake.TEXT.values():
 		check(not texts.has(t), "эффекты не повторяются")

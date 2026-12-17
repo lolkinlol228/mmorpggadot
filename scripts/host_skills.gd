@@ -135,7 +135,7 @@ func hit_enemy(pid: int, eid: int, mult: float, crit_bonus: float, opts: Diction
 		host._send_self(pid)
 	if Gifts.has_flag(p, "crit_chain"):
 		p.gift_crit_chain = minf(Gifts.CAPS.crit, float(p.get("gift_crit_chain", 0.0)) + 0.10) if crit else 0.0
-	dmg *= host.land.ambush(pid)                            # первый удар из зарослей
+	dmg *= host.land.ambush(pid) * host.events.rift.power(pid)                            # первый удар из зарослей
 	if has_buff(p, "warcry"):
 		dmg *= 1.0 + 0.4 * float(p.get("gift_buff_power", {}).get("warcry", 1.0))
 	if int(p.get("riposte_until", 0)) > now_ms():          # ответный удар после парирования
@@ -170,7 +170,7 @@ func hit_enemy(pid: int, eid: int, mult: float, crit_bonus: float, opts: Diction
 	if opts.has("slow"):
 		e.slow_factor = 0.5
 		e.slow_until = now_ms() + int(float(opts.slow) * 1000.0 * (Gifts.BOSS_RULES.cc_mult if e.kind in ["golem", "warden"] or e.get("elite", false) else 1.0))
-	var leech := clampf(drain + float(opts.get("leech", 0.0)) + float(gifts.mod(pid, "lifesteal", ctx)), 0.0, Gifts.CAPS.lifesteal)
+	var leech := clampf(drain + float(opts.get("leech", 0.0)) + host.events.rift.leech(pid) + float(gifts.mod(pid, "lifesteal", ctx)), 0.0, Gifts.CAPS.lifesteal)
 	_heal(pid, int(dealt * leech))
 	if forge == "bleed" and e.hp > 0:
 		e.get_or_add("wounds", []).append({"pid": pid, "hid": p.hid, "start": now_ms(), "amount": dealt, "tick": 0})
@@ -409,6 +409,7 @@ func use(id: String, dir: Vector2) -> void:
 		host._to(pid, "c_announce", [("%s — ранг %d! " + tip) % [Rules.SKILLS[id].name, Rules.skill_rank(p, id)], Color(1.0, 0.85, 0.4)])
 	# В момент повышения ранга и сила, и время восстановления относятся к новому рангу.
 	p.cds[id] = now_ms() + int(Rules.skill_cooldown(p, id, host.gifts.mod(pid, "cd")) * 1000.0)
+	host.events.rift.blow(pid, "skill", id)
 	perform(pid, id, dir.normalized() if dir.length() > 0.01 else Vector2.RIGHT, false, dir)
 
 
@@ -508,6 +509,7 @@ func basic_attack(pid: int, dir: Vector2, key := "") -> void:
 		return
 	p.erase("_sword_next")
 	p.atk_at = now
+	host.events.rift.blow(pid, "shot" if style in ["bolt", "shot"] else "hit")
 	var code := ""
 	var opts := {}
 	if key != "" and Combo.weapon(p) != "":

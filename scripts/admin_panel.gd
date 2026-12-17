@@ -123,7 +123,7 @@ func build(parent: Control) -> void:
 	_line(v, enemy, "", Callable(), enemy_count)
 	_row(v, [["Призвать у курсора", func(): _send("spawn", {"kind": _enemies[enemy.selected], "n": int(enemy_count.value),
 		"pos": game.get_global_mouse_position()})], ["Убить всех рядом", func(): _send("kill_near", {})]])
-	_row(v, [["Слизень", func(): _send("event", {"kind": "gold"})], ["Звезда", func(): _send("event", {"kind": "star"})], ["Набег", func(): _send("event", {"kind": "pier"})]])
+	_row(v, [["Слизень", func(): _send("event", {"kind": "gold"})], ["Звезда", func(): _send("event", {"kind": "star"})], ["Набег", func(): _send("event", {"kind": "pier"})], ["Разлом", func(): _send("event", {"kind": "rift"})]])
 	v.add_child(Kit.button("Телепорт к курсору", func(): _send("teleport", {"pos": game.get_global_mouse_position()})))
 
 

@@ -4,8 +4,9 @@ extends Node2D
 const Kit := preload("res://scripts/ui_kit.gd")
 const Icons := preload("res://scripts/ui_icons.gd")
 const Events := preload("res://scripts/world_events.gd")
-const ICON := {"gold": Vector2i(10, 12), "star": Vector2i(5, 0), "pier": Vector2i(7, 7), "fire": Vector2i(2, 4)}
-const FILL := {"gold": Color(1.0, 0.8, 0.3), "star": Color(0.55, 0.85, 1.0), "pier": Color(0.45, 0.85, 0.5), "fire": Color(0.45, 0.75, 1.0)}
+const ICON := {"gold": Vector2i(10, 12), "star": Vector2i(5, 0), "pier": Vector2i(7, 7), "fire": Vector2i(2, 4), "rift": Vector2i(14, 3)}
+const FILL := {"gold": Color(1.0, 0.8, 0.3), "star": Color(0.55, 0.85, 1.0), "pier": Color(0.45, 0.85, 0.5), "fire": Color(0.45, 0.75, 1.0), "rift": Color(0.72, 0.55, 1.0)}
+const Rift := preload("res://scripts/rift_host.gd")
 const WIDTH := 196.0
 
 var game
@@ -54,6 +55,9 @@ func build(hud: Control) -> void:
 	arrow.draw.connect(_draw_arrow)
 	row.add_child(arrow)
 	row.hide()
+	var ground := preload("res://scripts/rift_view.gd").new()
+	ground.view = self
+	add_child(ground)
 
 
 func _line(parent: Control, px: int, color: Color) -> Label:
@@ -106,6 +110,8 @@ func _process(delta: float) -> void:
 	fill.size.x = (WIDTH - 2.0) * clampf(float(state.progress), 0.0, 1.0)
 	fill.color = FILL[state.kind]
 	arrow.queue_redraw()
+	if state.kind == "rift":
+		_rift()
 	if state.kind == "star":
 		queue_redraw()
 
@@ -120,10 +126,35 @@ func _hint() -> String:
 		if int(state.phase) == 0:
 			return "Беги к месту падения: %d шагов" % ceili(far / 16.0) if far > Events.STAR_R else "Сейчас упадёт!"
 		return "Остывает. Не выходи из круга" if far <= Events.STAR_R else "Встань в круг, чтобы она остывала"
+	if state.kind == "rift":
+		if int(state.phase) == 0:
+			return "Войди в трещину, и она откроется" if far > Rift.DOOR else "Открывается!"
+		if far > Rift.R:
+			return "Вернись в круг: без тебя Тень лечится"
+		var law: Dictionary = Rift.RULES[rule_now()]
+		var beat := ceili(float(state.beat) - since)
+		return "%s: %s%s" % [law.name, str(law.text)[0].to_lower() + str(law.text).substr(1), " · %d" % maxi(0, beat) if law.has("beat") else ""]
 	if state.kind == "fire":
 		var water := int(game.me.get("quarter", {}).get("bucket", 0))
 		return "Очагов %d · воды %d. %s" % [state.fires.size(), water, "Залей огонь (E)" if water > 0 else "Набери в колодце (E)"]
 	return "Не пускай врагов к причалу · волна %d из %d" % [maxi(1, int(state.phase)), Events.PIER_WAVES.size()]
+
+
+func rule_now() -> String:
+	return str(state.rules[int(state.phase) - 1]) if state.get("kind", "") == "rift" and int(state.phase) > 0 else ""
+
+
+## Разлом: значок и номер правила в строке, звери Разлома подкрашены, чтобы не путать с обычными.
+func _rift() -> void:
+	if int(state.phase) > 0:
+		icon.texture = Items.icon_at(Rift.RULES[rule_now()].icon)
+		title.text = title.text.replace(" · ", " · правило %d из 3 · " % int(state.phase))
+	else:
+		fill.size.x = WIDTH - 2.0
+	for id in state.get("beasts", []):
+		var v = game.enemy_views.get(int(id))
+		if v != null:
+			v.modulate = Color(0.82, 0.68, 1.15)
 
 
 ## Куда показывает стрелка: пустые вёдра — к колодцу, полные — к ближнему очагу.

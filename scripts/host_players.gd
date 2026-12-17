@@ -105,6 +105,7 @@ func _players_tick(delta: float) -> void:
 		var p: Dictionary = host.players[pid]
 		host.talents.update_revive(pid)
 		Progress.tick(host, pid, delta)
+		host.SpareMinute.tick(host, pid)
 		if int(p.hp) <= 0:
 			p.dead_t = float(p.get("dead_t", host.RESPAWN_TIME)) - delta
 			if p.dead_t <= 0.0:

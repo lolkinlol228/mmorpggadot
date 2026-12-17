@@ -225,6 +225,8 @@ func intervene(pid: int, incoming: int) -> int:
 		if host.gifts.has(ally, "share_dmg30"):
 			var transferred := mini(incoming, roundi(incoming * 0.30))
 			incoming -= transferred
+			if transferred >= int(ally.hp) and host.SpareMinute.save(host, other):
+				break
 			ally.hp = maxi(0, int(ally.hp) - transferred)
 			ally.hurt_at = host.gifts.now()
 			host.gifts.health_events(other, {"damage": transferred})

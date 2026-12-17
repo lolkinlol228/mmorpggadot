@@ -3,16 +3,17 @@ extends RefCounted
 ##   gold — золотой слизень: не дерётся, убегает и роняет монеты;
 ##   star — падающая звезда: стоять рядом, пока она остывает, а на свет сбегаются звери;
 ##   fire — пожар в Сгоревшем квартале: воду из колодца на очаги, пока не разрослись (burnt_host.gd);
+##   rift — разлом: Тень повторяет удары героя, правила боя меняются трижды (rift_host.gd);
 ##   pier — набег на Пристань: три волны и вожак, нельзя подпустить врагов к причалу.
 ## Проиграть можно, потерять от этого нельзя ничего.
 
 const Sites := preload("res://scripts/adventure_sites.gd")
 const FIRST := 240.0                 # секунд до первого события после входа в мир
 const GAP := [420.0, 660.0]
-const XP := {"gold": 5, "star": 10, "pier": 15, "fire": 13}        # награда в «врагах» уровня места
-const COINS := {"gold": 14, "star": 9, "pier": 14, "fire": 14}     # медяков за уровень места
+const XP := {"gold": 5, "star": 10, "pier": 15, "fire": 13, "rift": 18}        # награда в «врагах» уровня места
+const COINS := {"gold": 14, "star": 9, "pier": 14, "fire": 14, "rift": 16}     # медяков за уровень места
 const FIELDS := ["meadow", "forest", "highlands", "burnt"]
-const NAMES := {"gold": "Золотой слизень", "star": "Падающая звезда", "pier": "Набег на Пристань", "fire": "Пожар"}
+const NAMES := {"gold": "Золотой слизень", "star": "Падающая звезда", "pier": "Набег на Пристань", "fire": "Пожар", "rift": "Разлом"}
 const GOLD_TIME := 55.0
 const GOLD_SPEED := 108.0            # шагом почти не догнать, бегом можно
 const STAR_FALL := 22.0              # столько летит: успеть добежать
@@ -21,12 +22,17 @@ const STAR_COOL := 40.0              # столько секунд рядом д
 const STAR_TIME := 150.0
 const STAR_WAVE := 10.0
 const PIER_LEVEL := 5
+const RIFT_LEVEL := 3                # новичку Тень не по силам
 const PIER_TIME := 260.0
 const PIER_WAVES := [["wolf", "wolf", "spider"], ["spider", "wolf", "spider", "wolf"], ["bear", "wolf", "spider"]]
 const PIER_BREAK := 3.0              # прочность, которую один враг ломает за секунду, пока его никто не отвлёк
 const PIER_R := 52.0
 
-var host
+var host:
+	set(value):
+		host = value
+		rift.host = value
+var rift = preload("res://scripts/rift_host.gd").new()
 var event := {}
 var last := ""
 var wait := FIRST
@@ -49,6 +55,7 @@ func tick(delta: float) -> void:
 		"star": _star(delta)
 		"pier": _pier(delta)
 		"fire": host.burnt.fire_tick(event, delta)
+		"rift": rift.tick(event, delta)
 	send_in -= delta
 	if send_in <= 0.0 and not event.is_empty():
 		send_in = 0.5
@@ -71,6 +78,8 @@ func begin(kind := "", pid := -1) -> bool:
 		pool.append("pier")
 	if heroes.any(func(id): return World.region_at(host.players[id].pos) == "burnt"):
 		pool.append("fire")
+	if region in FIELDS and int(p.level) >= RIFT_LEVEL:
+		pool.append("rift")
 	pool.erase(last)
 	if kind == "":
 		kind = pool.pick_random()
@@ -80,7 +89,7 @@ func begin(kind := "", pid := -1) -> bool:
 		region = "forest" if kind == "pier" else "burnt"
 	elif region not in FIELDS:
 		return false
-	var at: Vector2 = Sites.CAMPS.east if kind == "pier" else host.burnt.Quarter.WELL if kind == "fire" else spot(p.pos, region, 150.0, 300.0)
+	var at: Vector2 = Sites.CAMPS.east if kind == "pier" else host.burnt.Quarter.WELL if kind == "fire" else spot(p.pos, region, 150.0, 450.0, rift.R + 60.0) if kind == "rift" else spot(p.pos, region, 150.0, 300.0)
 	if at == Vector2.INF:
 		return false
 	last = kind
@@ -99,6 +108,8 @@ func begin(kind := "", pid := -1) -> bool:
 			event.left = STAR_FALL
 		"fire":
 			host.burnt.fire_begin(event)
+		"rift":
+			rift.begin(event, int(p.level))
 		"pier":
 			event.left = PIER_TIME
 			event.progress = 1.0
@@ -110,11 +121,13 @@ func begin(kind := "", pid := -1) -> bool:
 
 
 ## Открытая точка неподалёку, не в поселении и не в воде.
-func spot(near_to: Vector2, region: String, from: float, to: float) -> Vector2:
+## clear — сколько места нужно до перехода в другую местность: из боя нельзя вывалиться случайно.
+func spot(near_to: Vector2, region: String, from: float, to: float, clear := 0.0) -> Vector2:
 	for i in 80:
 		var at := near_to + Vector2.from_angle(randf() * TAU) * randf_range(from, to)
 		if World.region_at(at) == region and World.region_rect(at).grow(-130.0).has_point(at) and at.distance_to(Sites.CAMPS.east) > 170.0 \
-				and not World.in_town(at, 60.0) and _open(at, region) and _reachable(near_to, at, region):
+				and not World.in_town(at, 60.0) and not (clear > 0.0 and World.exits.any(func(x): return x.rect.grow(clear).has_point(at))) \
+				and _open(at, region) and _reachable(near_to, at, region):
 			return at
 	return Vector2.INF
 
@@ -164,8 +177,8 @@ func near(radius: float) -> Array:
 	return host.players.keys().filter(func(id): return int(host.players[id].hp) > 0 and World.region_at(host.players[id].pos) == event.region and host.players[id].pos.distance_to(event.pos) <= radius)
 
 
-func _foe(kind: String, at: Vector2) -> Dictionary:
-	var e: Dictionary = host.enemies[host.host_enemies.spawn_at(kind, at, int(event.level))]
+func _foe(kind: String, at: Vector2, level := 0) -> Dictionary:
+	var e: Dictionary = host.enemies[host.host_enemies.spawn_at(kind, at, level if level > 0 else int(event.level))]
 	e.home = event.pos
 	e.roam = 30.0
 	e.leash = 300.0                                      # рождаются вдали от места: иначе сочли бы, что убежали
@@ -236,6 +249,7 @@ func _escape(e: Dictionary, scare: Vector2) -> Vector2:
 func killed(e: Dictionary, party: Array) -> void:
 	if e.get("gold", false) and not event.is_empty() and event.eid == e.id:
 		finish(true, "Золотой слизень пойман!", party)
+	rift.killed(e, party)
 
 
 # ---------- падающая звезда ----------
@@ -317,6 +331,8 @@ func _wave(index: int, heroes: int) -> void:
 
 func finish(won: bool, text: String, party: Array = []) -> void:
 	var done := event
+	if done.kind == "rift":
+		rift.close(done)
 	event = {}
 	wait = randf_range(GAP[0], GAP[1])
 	Sites.siege = false
@@ -367,6 +383,8 @@ func state() -> Dictionary:
 		out[key] = event[key]
 	if event.has("fires"):
 		out.fires = event.fires.duplicate()
+	if event.kind == "rift":
+		rift.state(event, out)
 	return out
 
 

@@ -108,7 +108,8 @@ func c_levelup(pid: int, level: int) -> void:
 
 
 func c_enemy_spawn(d: Array) -> void:
-	var v = EnemyView.new()
+	var v = EnemyView.new() if d[1] != "shade" else load("res://scripts/shade_view.gd").new()
+	if d[1] == "shade": v.game = game
 	v.setup(d[1], d[2], d[3], d[4],str(d[7]) if d.size()>7 else "warrior")
 	if d[1] in ["golem","warden"]:v.viewer=game.player_views.get(game.my_id)
 	v.elite = d.size() > 5 and bool(d[5])

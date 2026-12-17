@@ -30,6 +30,7 @@ const SPRITES := {
 	"looter": {"tex": preload("res://assets/custom/actors/looter.png"), "w": 32, "h": 38, "frames": 8, "fps": 9.0},
 	"ember_dog": {"tex": preload("res://assets/custom/actors/ember_dog.png"), "w": 40, "h": 26, "frames": 8, "fps": 12.0},
 	"arsonist": {"tex": preload("res://assets/custom/actors/boss_arsonist.png"), "w": 64, "h": 72, "frames": 8, "fps": 9.0},
+	"shade": {"tex": preload("res://assets/custom/actors/shade.png"), "w": 32, "h": 38, "frames": 1, "fps": 0.0},   # портрет; в бою — shade_view.gd
 }
 
 const MINE_KINDS := ["shell", "ringer", "warden"]

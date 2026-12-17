@@ -200,7 +200,7 @@ func _players_tick(delta: float) -> void:
 
 
 const RelicWorn := preload("res://scripts/relic_worn.gd")
-
+const SpareMinute := preload("res://scripts/spare_minute.gd")
 
 func dash(dir: Vector2) -> void:
 	var id := _sender()
@@ -226,6 +226,7 @@ func dash(dir: Vector2) -> void:
 				break
 	gifts.fire(id, "dash", {"from": from, "end": end})
 	RelicWorn.dash(self, id, from, Time.get_ticks_msec())
+	events.rift.dash(id, from)
 
 
 ## Парирование: открывает окно, в которое удар врага полностью гасится (см. _hurt_player).
@@ -282,9 +283,10 @@ func _hurt_player(pid: int, dmg: int, eid: int = -1, kind: String = "melee") -> 
 		return
 	var floor_dmg := maxi(1, int(dmg * Rules.ENEMY_MIN_DMG))
 	var armor := float(Rules.armor(p, gifts.factor(pid, "armor", ctx)))
-	mult = maxf(Rules.MIN_DMG_TAKEN, mult * gifts.factor(pid, "dmg_taken_" + kind, ctx) * talents.resistance(pid, str(ctx.enemy.get("kind", ""))))
+	mult = maxf(Rules.MIN_DMG_TAKEN, mult * gifts.factor(pid, "dmg_taken_" + kind, ctx) * talents.resistance(pid, str(ctx.enemy.get("kind", "")))) * events.rift.power(pid)
 	var dealt: int = gifts.protect(pid, maxi(floor_dmg, int(dmg * (1.0 - armor / (armor + 60.0)) * mult)), floor_dmg)   # броня режет долю, а не вычитает
 	dealt = talents.intervene(pid, dealt)
+	if dealt >= int(p.hp) and SpareMinute.save(self, pid, eid): return
 	skills.on_hurt(pid)
 	ctx.damage = mini(int(p.hp), dealt)
 	p.hp = maxi(0, int(p.hp) - dealt)
@@ -320,8 +322,6 @@ func _broadcast_state() -> void:
 			for i in range(0, maxi(1, nearby.size()), 10):
 				game.rpc_id(pid, "c_state", ps if i == 0 else [], nearby.slice(i, i + 10))
 	game.c_state(ps, es)
-
-
 
 func _count(kind: String) -> int:
 	return host_enemies._count(kind)

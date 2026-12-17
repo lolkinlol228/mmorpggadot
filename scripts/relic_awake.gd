@@ -5,6 +5,7 @@ const POWER := 1.1                # пробуждённая реликвия с
 const SEAL := "severin_seal"
 const HITS := 40                  # попаданий умениями по элите, вожакам и боссам
 const USES := 12                  # срабатываний для плаща, амулета, лат и щита
+const FEWER := {"spare_minute": 3}        # срабатывает раз за бой: столько раз и нужно
 const TEXT := {
 	"acid_blade": "Отравленный враг, умирая, травит всех\nв радиусе 80.",
 	"moon_bow": "Каждое пятое попадание умением зовёт призрачного волка:\nон кусает до трёх врагов рядом, по 50% урона.",
@@ -19,6 +20,7 @@ const TEXT := {
 	"winter_plate": "Вместе со щитом бьёт стужа: 80% урона и замедление\nна 2 с всем в радиусе 80.",
 	"silent_dagger": "Сорванный замах сокращает перезарядку умений на 1,5 с.",
 	"deep_shield": "Звон даёт союзникам рядом щит 6% здоровья, до 12%.",
+	"spare_minute": "Там, откуда тебя вернуло, время лопается:\n120% урона всем в радиусе 80.",
 }
 
 
@@ -27,7 +29,7 @@ static func strong(e: Dictionary) -> bool:
 
 
 static func need(it: Dictionary) -> int:
-	return HITS if Items.slot_of(it) == "weapon" else USES
+	return FEWER[it.base] if FEWER.has(it.base) else HITS if Items.slot_of(it) == "weapon" else USES
 
 
 static func trial(it: Dictionary) -> Array:

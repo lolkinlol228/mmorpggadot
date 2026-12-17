@@ -126,6 +126,9 @@ func _enemy_ai(delta: float) -> void:
 		if e.get("gold", false):
 			host.events.run(e, k, delta)
 			continue
+		if e.kind == "shade":
+			host.events.rift.brain(e, delta)
+			continue
 		if e.kind in ["shell", "ringer", "warden"]:
 			host.mine.brain(e, host.enemy_gift_ai.target(e, k), k, delta, Time.get_ticks_msec())
 			continue
