@@ -145,7 +145,7 @@ static func _echo(host, pid: int, p: Dictionary, w: Dictionary, t: int) -> void:
 			host._to(pid, "c_announce", ["Удар ушёл эхом по пещере. Замри.", Color(0.6, 0.75, 0.9)])
 		return
 	var start := int(w.echo)
-	if hit > start or int(p.get("moved_at", 0)) > start + 150 or int(p.get("hurt_at", 0)) > start:
+	if hit > start or int(p.get("moved_at", NEVER)) > start + 150 or int(p.get("hurt_at", NEVER)) > start:
 		w.erase("echo")
 		host._to(pid, "c_announce", ["Эхо сбилось. Ударь ещё раз и не двигайся.", Color.ORANGE])
 	elif t - start >= ECHO:

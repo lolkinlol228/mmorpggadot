@@ -81,7 +81,7 @@ func build(parent: Control) -> void:
 	var v := Kit.window("Путевой камень", close)
 	stone_win = v[0]
 	parent.add_child(stone_win)
-	_center(stone_win, 270)
+	_center(stone_win, 330)
 	stone_list = v[1]
 
 
@@ -229,7 +229,7 @@ func _sig() -> int:
 	var sig := int(notes().get("stone", 0))
 	for id in Stones.STONES:
 		sig = sig * 2 + int(Stones.awake(game.me, id))
-	return sig
+	return (sig * 4 + notes().get("flowers", []).size()) * 64 + ceili(ember_left)   # счётчики в окне тоже обновляются
 
 
 # ---------- портрет ----------
@@ -278,24 +278,41 @@ func open_stone(id: String) -> void:
 	stone_list.add_child(Icons.hint("Куда перейти? Три секунды стоя, бесплатно. Из боя не уйти." if here else "Камень спит."))
 	if not here:
 		_how(_secret() if id == "burnt" else str(Stones.STONES[id].how) + ".")
-	var grid := GridContainer.new()             # девять камней: две колонки, проснувшиеся сначала
-	grid.columns = 2
-	grid.add_theme_constant_override("h_separation", 3)
-	grid.add_theme_constant_override("v_separation", 3)
-	stone_list.add_child(grid)
-	var order: Array = Stones.STONES.keys().filter(func(k): return k != id)
-	order.sort_custom(func(a, b): return int(Stones.awake(game.me, a)) > int(Stones.awake(game.me, b)))
-	for to in order:
-		var s: Dictionary = Stones.STONES[to]
-		var ready := Stones.awake(game.me, to)
-		var b := Icons.button(STONE_LIT if ready else STONE, str(s.name) + ("" if ready else " · спит"),
-			"%s\n%s" % [s.name, "Перейти к этому камню" if ready else "Спит. " + str(s.how) + "."], func():
-				game.adventure("burnt", "travel:" + str(to))
-				close(), ready and here, 11)
-		b.custom_minimum_size = Vector2(124, 20)
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		grid.add_child(b)
+	if not here:
+		stone_list.add_child(_need(id))
+	var map := preload("res://scripts/stone_map.gd").new()      # камни на карте мира, а не списком
+	map.setup(game.me, id, func(to: String):
+		game.adventure("burnt", "travel:" + to)
+		close())
+	stone_list.add_child(map)
+	var awake := Stones.STONES.keys().filter(func(k): return Stones.awake(game.me, k)).size()
+	stone_list.add_child(Icons.chip(STONE_LIT, "Проснулось камней: %d из %d" % [awake, Stones.STONES.size()], "Светлые камни на карте проснулись. Наведи на камень, чтобы узнать, как его разбудить.", Kit.GOLD, 14, 9))
 	stone_win.show()
+
+
+## Что просит спящий камень: значок, коротко и сколько уже сделано.
+func _need(id: String) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	var how := str(Stones.STONES[id].how) + "."
+	var parts: Array = []
+	match id:
+		"meadow":
+			var have: int = notes().get("flowers", []).size()
+			parts = [[ICONS.flower, "Цветы %d/3" % have, Kit.GOLD if have >= 3 else Kit.TEXT]]
+		"highlands":
+			parts = [[ICONS.fire, ("Огонь %d с" % ceili(ember_left)) if ember_left > 0.0 else "Огонь: возьми у костра", Kit.GOLD if ember_left > 0.0 else Kit.TEXT], [Icons.STAT.armor, "Без ран", Kit.TEXT]]
+		"forest":
+			parts = [[Icons.TIME, "Ночью", Kit.GOLD if World.night > 0.5 else Kit.TEXT], [Icons.STAT.dmg, "Не бить 12 с", Kit.TEXT]]
+		"cave":
+			parts = [[Icons.STAT.dmg, "1 удар", Kit.TEXT], [Icons.TIME, "Замри 6 с", Kit.TEXT]]
+		"arena":
+			parts = [[Icons.FIND, "Победи Голема", Kit.TEXT]]
+		"mine":
+			parts = [[Icons.FIND, "Победи панцирников", Kit.TEXT]]
+	for p in parts:
+		row.add_child(Icons.chip(Items.icon_at(p[0]), p[1], how, p[2], 16, 10))
+	return row
 
 
 func _how(text: String) -> void:

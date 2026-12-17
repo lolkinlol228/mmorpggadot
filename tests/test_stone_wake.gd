@@ -58,6 +58,7 @@ func run() -> void:
 	bosses()
 	friend()
 	travel()
+	await window(game)
 	saves()
 	print("OK stone wake: %d" % n if bad == 0 else "BAD %d of %d" % [bad, n])
 	quit(0 if bad == 0 else 1)
@@ -219,7 +220,7 @@ func cave() -> void:
 	Wake.tick(h)
 	Wake.state(p).echo = Time.get_ticks_msec() - Wake.ECHO
 	p.atk_at = int(Wake.state(p).echo)
-	p.moved_at = 0
+	p.moved_at = int(Wake.state(p).echo) - 1          # часы теста могут быть меньше шести секунд
 	Wake.tick(h)
 	check(Stones.awake(p, "cave"), "замер до тишины: камень пещеры проснулся")
 
@@ -269,6 +270,33 @@ func travel() -> void:
 	p.firsts.erase("stone:forest")
 	h.burnt.handle(1, "travel:forest")
 	check(not p.has("trip"), "к спящему камню не перейти")
+
+
+## Окно камня: карта с девятью камнями, у каждого подпись и подсказка, нажатие на проснувшийся ведёт туда.
+func window(game) -> void:
+	heal()
+	p.pos = Stones.STONES.cave.pos + Vector2(0, 20)
+	game.my_pos = p.pos
+	h._send_self(1)
+	await create_timer(0.1).timeout
+	game.burnt_view.open_stone("cave")
+	var map: Control = game.burnt_view.stone_list.get_children().filter(func(c): return c.has_method("to_map"))[0]
+	var buttons: Array = map.get_children().filter(func(c): return c is TextureButton)
+	check(buttons.size() == Stones.STONES.size(), "на карте все камни")
+	check(buttons.all(func(b): return b.tooltip_text != ""), "у каждого камня подсказка")
+	check(map.get_children().filter(func(c): return c is Label).size() == Stones.STONES.size(), "у каждого камня подпись")
+	for b in buttons:
+		check(Rect2(Vector2.ZERO, map.custom_minimum_size).has_point(b.position + b.size * 0.5), "камень внутри карты")
+	var meadow: TextureButton = buttons[Stones.STONES.keys().find("meadow")]
+	check(not meadow.disabled and "Перейти" in meadow.tooltip_text, "проснувшийся камень можно нажать")
+	meadow.pressed.emit()
+	await create_timer(0.1).timeout
+	check(p.has("trip") and p.trip.to == "meadow", "нажатие на камень начинает переход")
+	p.erase("trip")
+	var forest: TextureButton = buttons[Stones.STONES.keys().find("forest")]
+	check("спит" in forest.tooltip_text and "вой" in forest.tooltip_text, "у спящего камня написано, как разбудить")
+	game.burnt_view.open_stone("highlands")
+	check(game.burnt_view.stone_list.get_child(2) is HBoxContainer, "у спящего камня значки: что он просит")
 
 
 func saves() -> void:
