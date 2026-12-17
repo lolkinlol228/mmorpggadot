@@ -26,6 +26,8 @@ var professions
 var enemy_gift_ai
 var admin                    # host_admin.gd: команды админки (F1), только для хоста
 var combat                   # enemy_combat.gd: уровни, замахи, блок/уклонение, стая
+var fights                   # boss_fights.gd: поле боя меняется вместе с боссом
+var moves                    # enemy_moves.gd: особые атаки врагов и опасные зоны
 var host_enemies
 var host_players
 var skills                   # host_skills.gd
@@ -64,6 +66,10 @@ func _ready() -> void:
 	enemy_gift_ai.host = self
 	combat = preload("res://scripts/enemy_combat.gd").new()
 	combat.host = self
+	moves = preload("res://scripts/enemy_moves.gd").new()
+	moves.host = self
+	fights = preload("res://scripts/boss_fights.gd").new()
+	fights.host = self
 	admin = preload("res://scripts/host_admin.gd").new()
 	admin.host = self
 	trader = preload("res://scripts/host_trade.gd").new()
@@ -116,11 +122,11 @@ func _public(pid: int) -> Dictionary:
 func _private(pid: int) -> Dictionary:
 	var p: Dictionary = players[pid]
 	return {"mine_open": mine.opened, "quests": p.quests.duplicate(), "hid": p.hid, "inv": p.inv.duplicate(true), "equip": p.equip.duplicate(true), "coins": p.coins, "look": p.look,
-		"offers": preload("res://scripts/shop_stock.gd").offers(Items, p).duplicate(true), "bank": p.bank.duplicate(true), "bounties": p.bounties.duplicate(),
+		"offers": preload("res://scripts/shop_stock.gd").offers(Items, p).duplicate(true), "bank": p.bank.duplicate(true), "buyback": p.get("buyback", []).duplicate(true), "bounties": p.bounties.duplicate(),
 		"materials": p.materials.duplicate(), "professions": p.professions.duplicate(), "tools": p.tools.duplicate(), "recipes": p.get("recipes", []).duplicate(), "loadout": p.get("loadout", []).duplicate(), "maps": p.get("maps", []).duplicate(), "skill_uses": p.get("skill_uses", {}).duplicate(),
 		"skill_focus": p.get("skill_focus", {}).duplicate(), "skill_form": p.get("skill_form", {}).duplicate(),
 		"visited": p.visited.duplicate(), "temp_gifts": p.get("temp_gifts", {}).duplicate(), "cross_skill": p.cross_skill,
-		"hp": p.hp, "max_hp": p.max_hp, "pos": p.pos, "level": p.level, "xp": p.xp, "points": p.points,
+		"hp": p.hp, "max_hp": p.max_hp, "pos": p.pos, "level": p.level, "xp": p.xp, "points": p.points, "firsts": p.get("firsts", []).duplicate(), "rest": p.get("rest", 0.0),
 		"stats": p.stats.duplicate(), "skill_cd_bonus": gifts.mod(pid, "cd"), "cds": skills.cds_left(p), "buffs": skills.buffs_left(p),
 		"cls": p.cls, "gifts": p.gifts.duplicate(), "res": int(p.res), "res_max": int(p.res_max), "gift_state": p.gift_state.duplicate(), "shield": int(p.get("shield", 0)),
 		"gift_motion": p.get("gift_motion", {}).duplicate(), "gift_buff_power": p.get("gift_buff_power", {}).duplicate(), "gift_speed": gifts.buff_value(p, "speed"), "gift_aspd": gifts.buff_value(p, "aspd")}
@@ -159,6 +165,8 @@ func _process(delta: float) -> void:
 	mine.tick()
 	_enemy_ai(delta)
 	shots.tick(delta)
+	moves.update()
+	fights.tick()
 	gifts.update()
 	professions.update()
 	market.tick(delta)
@@ -369,20 +377,30 @@ func pickup(lid: int) -> void:
 	if p.pos.distance_to(l.pos) > 70.0 * gifts.factor(id, "pickup"):
 		return
 	var item: Dictionary = l.item
-	if item.base != "coins" and p.inv.size() >= Items.bag_capacity(p) and not Items.is_stack(item):
+	# полная сумка: вещь лежит на земле, пока герой сам не освободит место
+	var full: bool = item.base != "coins" and p.inv.size() >= Items.bag_capacity(p) and not Items.is_stack(item)
+	var guard := preload("res://scripts/item_guard.gd")
+	if full:
+		_to(id, "c_announce", ["Сумка полна: %s осталось лежать." % Items.display_name(item), Color.ORANGE])
 		return
 	loots.erase(lid)
-	item.finder = p.name
-	if Items.is_jackpot(item):
+	guard.fit(item, int(p.level))
+	var thrown: bool = item.get("tossed", false)               # переложенную вещь не объявляем второй раз
+	if not thrown:
+		item.finder = p.name
+	if Items.is_jackpot(item) and not thrown:
 		serial += 1
 		item.serial = serial
 		Save.store_world({"serial": serial})
+	item.erase("tossed")
 	if not eco.add_item(p, item):
 		loots[lid] = l                     # не влезло — остаётся лежать
 		return
 	rewards.reservations.erase(lid)
 	_all("c_loot_gone", [lid])
 	_send_self(id)
+	if thrown:
+		return
 	if Items.is_jackpot(item):
 		_all("c_jackpot", [p.name, item])
 	elif int(item.rarity) >= 2:

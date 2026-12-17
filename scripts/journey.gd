@@ -8,14 +8,14 @@ const Sites := preload("res://scripts/adventure_sites.gd")
 ## event — что засчитывается; goal — сколько раз; at — куда вести (регион или точка);
 ## coins/xp — награда за шаг. Шаг "level" засчитывается, когда герой достиг goal-го уровня.
 const STEPS := [
-	{"text": "Выйди через северные ворота на Тихие луга", "event": "enter_meadow", "goal": 1, "at": "meadow", "coins": 10, "xp": 20},
-	{"text": "Победи слизней на Слизневой топи", "event": "slime", "goal": 5, "at": "slime", "coins": 20, "xp": 40},
-	{"text": "Добудь руду у скал на лугах (E у жилы)", "event": "ore", "goal": 1, "at": "ore", "coins": 20, "xp": 30},
+	{"text": "Выйди через северные ворота на Тихие луга", "event": "enter_meadow", "goal": 1, "at": "meadow", "coins": 10, "xp": 30},
+	{"text": "Победи слизней на Слизневой топи", "event": "slime", "goal": 5, "at": "slime", "coins": 20, "xp": 90},
+	{"text": "Добудь руду у скал на лугах (E у жилы)", "event": "ore", "goal": 1, "at": "ore", "coins": 20, "xp": 90},
 	{"text": "Окрепни: достигни 3-го уровня", "event": "level", "goal": 3, "at": "slime", "coins": 30, "xp": 0},
-	{"text": "Через восточные ворота — в Волчий лес. Найди Пристань за мостом", "event": "camp", "goal": 1, "at": "camp", "coins": 30, "xp": 50},
-	{"text": "Победи волков в Волчьем лесу", "event": "wolf", "goal": 5, "at": "den", "coins": 50, "xp": 90},
-	{"text": "Найди Круг Голема — тропа на северо-восток леса", "event": "enter_arena", "goal": 1, "at": "arena", "coins": 30, "xp": 60},
-	{"text": "Победи Каменного Голема (лучше с друзьями)", "event": "golem", "goal": 1, "at": "golem", "coins": 100, "xp": 200},
+	{"text": "Через восточные ворота — в Волчий лес. Найди Пристань за мостом", "event": "camp", "goal": 1, "at": "camp", "coins": 30, "xp": 250},
+	{"text": "Победи волков в Волчьем лесу", "event": "wolf", "goal": 5, "at": "den", "coins": 50, "xp": 500},
+	{"text": "Найди Круг Голема — тропа на северо-восток леса", "event": "enter_arena", "goal": 1, "at": "arena", "coins": 30, "xp": 400},
+	{"text": "Победи Каменного Голема (лучше с друзьями)", "event": "golem", "goal": 1, "at": "golem", "coins": 100, "xp": 2500},
 ]
 
 

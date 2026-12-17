@@ -43,7 +43,7 @@ static func enough(p: Dictionary, cost: Dictionary) -> bool:
 
 
 static func bulk_allowed(it: Dictionary, items) -> bool:
-	return items.slot_of(it) in items.SLOTS and int(it.rarity) <= 1 and not items.is_relic(it) \
+	return items.slot_of(it) in items.SLOTS and not it.get("lock", false) and int(it.rarity) <= 1 and not items.is_relic(it) \
 		and not items.is_jackpot(it) and it.get("forge", "") == "" and not it.get("socketed", false) \
 		and not it.get("reforged", false) and int(it.get("temper", 0)) == 0
 
@@ -87,9 +87,11 @@ static func apply(host, pid: int, arg: String) -> String:
 	if change:
 		keys[keys.find(old)] = replacement
 		it.reforged = true
+		it.was = [old, replacement]              # прежний бонус помнится: вернуть его можно одной кнопкой за ту же цену
 	else:
 		it[stat_of(slot)] += gain(it, slot)
 		it.temper = rank + 1
+		load("res://scripts/item_guard.gd").fit(it, int(p.level))
 	host._all("c_equip", [pid, p.equip.duplicate(true)])
 	if change:
 		return "Новое свойство · " + Affixes.DETAILS[replacement]

@@ -22,7 +22,9 @@ const STAT_PER := {"str_dmg": 0.4, "agi_crit": 0.005, "agi_aspd": 0.008, "vit_hp
 const MAIN_DMG := {"str": 1.4, "agi": 0.8, "int": 0.8}
 const BASE_STAT := 5
 const POINTS_PER_LEVEL := 4
+const MAX_LEVEL := 100             # один предел для игры и сохранения
 const XP_FOR_KILL := {"shell": 32, "ringer": 26, "warden": 420, "undead": 27, "slime": 8, "wolf": 18, "boar": 12, "spider": 15, "wasp": 6, "bear": 45, "bat": 12, "golem": 250}
+const XP_PER_HOUR := 150.0          # час игры со всеми занятиями приносит опыта как столько врагов своего уровня
 const SHARE_XP_RADIUS := 320.0      # опыт получают все союзники рядом — играть вместе выгодно
 const OFF_CLASS := 0.5              # чужое оружие и броня дают только половину характеристик
 const SKILL_LEVELS := [1, 2, 4, 6]  # с какого уровня открываются 1-е…4-е умения класса
@@ -303,12 +305,23 @@ func _gear_sum(p: Dictionary, field: String) -> float:
 		if it is Dictionary:
 			if it.get("base", "") == "shield" and two_handed(p.get("equip", {}).get("weapon", {})) and not Gifts.has_flag(p, "titan_grip"):
 				continue
-			s += float(it.get(field, 0)) * (1.0 if fits(p, it) else OFF_CLASS)
+			s += float(it.get(field, 0)) * (1.0 if fits(p, it) else OFF_CLASS) * preload("res://scripts/item_guard.gd").worn(it, int(p.get("level", 1)))
 	return s
 
 
+## Сколько часов обычной игры занимает уровень: первые пролетают, с 13-го — около полутора часов.
+## Всего: до 13 уровня ~10 часов, до 50 ~70, до 100 ~150 (docs/WORLD_PROGRESS.md).
+func level_hours(level: int) -> float:
+	return 0.03 + 1.62 * (1.0 - exp(-pow((level - 1) / 7.0, 1.25)))
+
+
+## Опыт обычного врага этого уровня: мера для наград.
+func typical_xp(level: int) -> float:
+	return minf(8.0 + 4.6 * (level - 1), 16.0 + 4.0 * (level - 1))
+
+
 func xp_to_next(level: int) -> int:
-	return int(50 + 40 * pow(level - 1, 1.4))
+	return roundi(level_hours(level) * XP_PER_HOUR * typical_xp(level))
 
 
 func stat(p: Dictionary, s: String) -> int:

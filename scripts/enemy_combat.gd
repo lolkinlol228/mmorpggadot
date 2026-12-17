@@ -208,6 +208,8 @@ func hop_target(e:Dictionary, stats:Dictionary, aim:Vector2)->Vector2:
 
 
 func cancel(e: Dictionary) -> void:
+	if e.has("move"):
+		host.moves.cancel(e)
 	if e.has("windup"):
 		e.erase("windup")
 		host._all("c_enemy_windup",[e.id,0.0,e.pos,"cancel"])
@@ -243,7 +245,14 @@ func tick(eid: int, pid: int, stats: Dictionary, delta: float, distance: float, 
 		return true
 	if e.has("charge"):                                  # таран кабана
 		var c: Dictionary = e.charge
+		var was: Vector2 = e.pos
 		host._step(e, c.dir * float(stats.speed) * CHARGE_SPEED * delta, stats)
+		if host.get("moves") and delta > 0.0 and (e.pos - was).dot(c.dir) < float(stats.speed) * CHARGE_SPEED * delta * 0.3:
+			e.erase("charge")                            # врезался в дерево: оглушён, потом злится
+			e.stun_until = now() + 1300
+			e.haste_until = now() + 6000
+			host._all("c_world_pulse", [e.pos, 30.0, Color(0.8, 0.72, 0.5)])
+			return true
 		if e.pos.distance_to(p.pos) <= float(stats.radius) + 10.0 and not c.get("hit", false):
 			c.hit = true
 			host._hurt_player(pid, maxi(1, roundi(float(stats.dmg) * power * 1.3)), eid, "melee")
@@ -257,6 +266,8 @@ func tick(eid: int, pid: int, stats: Dictionary, delta: float, distance: float, 
 	if int(e.get("flee_until", 0)) > now():
 		host._step(e, (e.pos - p.pos).normalized() * float(stats.speed) * 1.1 * delta, stats)
 		return true
+	if e.has("move"):
+		return host.moves.tick(e)
 	if e.has("windup"):
 		var w: Dictionary = e.windup
 		if w.get("mode","")=="burst":
@@ -294,6 +305,8 @@ func tick(eid: int, pid: int, stats: Dictionary, delta: float, distance: float, 
 		host._step(e,p.pos.direction_to(e.pos)*float(stats.speed)*delta,stats)
 		return true
 	velocity(p)
+	if e.cd <= 0.0 and host.get("moves") and host.moves.try_start(e, pid, stats, distance, power):
+		return true
 	var mode:=Patterns.mode(e,distance)
 	var threshold:=Patterns.trigger(mode) if mode in Patterns.REACH else reach+float(LUNGE.get(e.kind,0.0))*0.6
 	if distance<=threshold and e.cd<=0.0:

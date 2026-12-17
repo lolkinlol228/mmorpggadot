@@ -256,6 +256,8 @@ func is_stack(it: Dictionary) -> bool:
 func value(it: Dictionary) -> int:
 	if it.base == "coins":
 		return int(it.get("count", 0))
+	if BASES[it.base].get("relic", false) or BASES[it.base].get("unique", false):
+		return int(VALUE.get(it.base, 2500)) * 10          # именная вещь: твёрдая цена, иначе одна продажа ломает всю экономику
 	var v: int = VALUE.get(it.base, 5) * RARITY_VALUE[int(it.rarity)] * (5 if it.shiny else 1)
 	if BASES[it.base].slot in SLOTS:
 		v = roundi(v * (1.0 + LEVEL_VALUE * (int(it.get("lvl", 1)) - 1)))
@@ -360,25 +362,31 @@ func normalize(d) -> Dictionary:
 		return {}
 	var uid := str(d.get("uid", new_uid())).left(40)
 	var rarity := clampi(int(d.get("rarity", 0)), 0, 5)
-	return {
+	var out := {
 		"affixes": Affixes.roll(BASES[base].slot, rarity, uid, d.get("affixes")),
 		"forge": _forge_of(base, d.get("forge", "")),
 		"uid": uid, "base": base,
 		"rarity": rarity, "shiny": bool(d.get("shiny", false)), "golden": bool(d.get("golden", false)), "socketed": bool(d.get("socketed", false)),
-		"dmg": clampi(int(d.get("dmg", 0)), 0, 999), "armor": clampi(int(d.get("armor", 0)), 0, 999),
+		"dmg": clampi(int(d.get("dmg", 0)), 0, 99999), "armor": clampi(int(d.get("armor", 0)), 0, 99999),
 		"finder": str(d.get("finder", "")).left(20), "found": str(d.get("found", "")).left(12),
 		"serial": maxi(0, int(d.get("serial", 0))),
 		"count": clampi(int(d.get("count", 1)), 1, 99999999),
-		"lvl": clampi(int(d.get("lvl", 1)), 1, 99),
+		"lvl": clampi(int(d.get("lvl", 1)), 1, 100),
 		"temper": clampi(int(d.get("temper", 0)), 0, 3), "reforged": bool(d.get("reforged", false)),
 	}
+	if d.get("lock") is bool:
+		out.lock = d.lock
+	var was = d.get("was")
+	if was is Array and was.size() == 2 and was[0] is String and was[1] is String and Affixes.DETAILS.has(was[0]) and was[1] in out.affixes and was[0] not in out.affixes:
+		out.was = [was[0], was[1]]
+	return out
 
 
 ## Уровень предмета = уровень врага, с которого он упал (или ремесла): сильнее зона — сильнее вещи.
 func apply_level(it: Dictionary, lvl: int) -> Dictionary:
 	if BASES[it.base].slot not in SLOTS:
 		return it
-	it.lvl = clampi(lvl, 1, 99)
+	it.lvl = clampi(lvl, 1, 100)
 	var k := 1.0 + LEVEL_STEP * (int(it.lvl) - 1)
 	it.dmg = int(round(int(it.dmg) * k))
 	it.armor = int(round(int(it.armor) * k))
@@ -481,6 +489,7 @@ func tooltip(it: Dictionary) -> String:
 		for g in b.grants:
 			gifts.append(str(preload("res://scripts/gifts.gd").get_gift(g).get("name", g)))
 		lines.append("★ Дары реликвии: " + ", ".join(gifts))
+		lines.append("★ Дары нельзя заменить или потерять. Растёт вместе с героем.")
 		var effect: String = preload("res://scripts/relic_skills.gd").TEXT.get(it.base, "")
 		if effect != "":
 			lines.append(effect)
@@ -512,6 +521,8 @@ func tooltip(it: Dictionary) -> String:
 		lines.append("Найден: %s, %s" % [it.finder, it.found])
 	if int(it.serial) > 0:
 		lines.append("Серийный № %d в этом мире" % int(it.serial))
+	if load("res://scripts/item_guard.gd").locked(it):
+		lines.append("Под замком · правый клик в сумке — открыть")
 	lines.append("Цена у торговки: %s" % format_coins(value(it)))
 	return "\n".join(lines)
 

@@ -17,5 +17,6 @@ static func ranged(e:Dictionary)->bool:
 
 static func pack(e:Dictionary)->Array:
 	var data:=[e.id,e.kind,e.pos,e.hp,e.max_hp,e.get("elite",false),int(e.get("level",1))]
-	if e.kind=="undead":data.append(e.get("role","warrior"))
+	if e.kind=="undead" or e.get("mini",false):data.append(e.get("role","warrior"))
+	if e.get("mini",false):data.append(true)
 	return data

@@ -29,6 +29,7 @@ var me := {}                 # своё полное состояние: inv, eq
 var my_pos := SPAWN
 var my_facing := Vector2.RIGHT
 var camera: Camera2D
+var boss_stage               # boss_stage.gd: огонь по краю круга, темнота, колокола
 var ui
 var fx
 var host                     # HostLogic, есть только у хоста
@@ -417,6 +418,22 @@ func c_enemy_level(eid: int, level: int) -> void:
 @rpc("authority", "call_remote", "reliable")
 func c_enemy_windup(eid: int, dur: float, point: Vector2, mode := "melee") -> void:
 	client_combat.c_enemy_windup(eid, dur, point, mode)
+
+@rpc("authority", "call_remote", "reliable")
+func c_zone(z: Dictionary) -> void:
+	client_combat.c_zone(z)
+
+@rpc("authority", "call_remote", "reliable")
+func c_boss_fight(state: Dictionary) -> void:
+	boss_stage.apply(state)
+
+@rpc("authority", "call_remote", "reliable")
+func c_zone_end(ids: Array) -> void:
+	client_combat.c_zone_end(ids)
+
+@rpc("authority", "call_remote", "reliable")
+func c_hero_effect(kind: String, seconds: float, shove: Vector2) -> void:
+	client_combat.c_hero_effect(kind, seconds, shove)
 
 @rpc("authority", "call_remote", "reliable")
 func c_enemy_miss(eid: int) -> void:

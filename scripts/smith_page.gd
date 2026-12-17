@@ -53,6 +53,7 @@ func build(p: Dictionary) -> void:
 		row.add_child(col)
 	shop.owner.rows.add_child(row)
 	_power(p, it, material)
+	_fixed(it)
 	if not it.get("affixes", []).is_empty():
 		_bonuses(p, it)
 
@@ -96,7 +97,31 @@ func _bonuses(p: Dictionary, it: Dictionary) -> void:
 		old = key
 		fresh = ""
 		shop.owner.refresh()))
-	v.add_child(Kit.label("Нажми на бонус, чтобы поменять его на другой.", 9, Kit.DIM))
+	var was: Array = it.get("was", [])
+	if was.size() == 2:
+		v.add_child(Icons.button(Items.icon_at(Icons.BACK), "Вернуть: " + _effect(was[0]), "Вернуть прежний бонус\nЦена как у обычной замены. Уйдёт: " + _effect(was[1]),
+			func():
+				old = was[1]                               # откроется экран замены: видно цену, ничего не спишется само
+				fresh = was[0]
+				shop.owner.refresh(), was[1] in it.affixes and was[0] not in it.affixes, 14))
+	else:
+		v.add_child(Kit.label("Нажми на бонус, чтобы поменять его на другой.", 9, Kit.DIM))
+
+
+## То, что делает вещь особенной. Видно, но заменить нельзя: случайно испортить редкую вещь невозможно.
+func _fixed(it: Dictionary) -> void:
+	var rows := []
+	for g in Items.BASES[it.base].get("grants", []):
+		var gift: Dictionary = preload("res://scripts/gifts.gd").get_gift(g)
+		rows.append([Items.icon(it), str(gift.get("name", g)), str(gift.get("desc", ""))])
+	if GearWork.Affixes.signature(it, slot, Items.BASES):
+		rows.append([Items.icon_at(Icons.SIGNATURE[slot]), str(GearWork.Affixes.SIGNATURE[slot]), ""])
+	if rows.is_empty():
+		return
+	var v := _block()
+	v.add_child(Kit.label("Особое · всегда остаётся с вещью", 9, Items.SHINY_COLOR))
+	for r in rows:
+		v.add_child(Icons.chip(r[0], r[1], r[1] + ("\n" + r[2] if r[2] != "" else "") + "\nЭто нельзя заменить.", Kit.TEXT, 14, 9))
 
 
 ## Отдельный экран замены: что уйдёт → что придёт, ниже выбор и цена.
@@ -122,7 +147,7 @@ func _swap(p: Dictionary, it: Dictionary, cost: Dictionary) -> void:
 		fresh = key
 		shop.owner.refresh()))
 	var ok := GearWork.enough(p, cost)
-	var why := "Сначала выбери новый бонус." if fresh == "" else ("Материалы спишутся сразу." if ok else "Не хватает материалов.")
+	var why := "Сначала выбери новый бонус." if fresh == "" else ("Материалы спишутся сразу. Вернуть старый бонус можно за ту же цену." if ok else "Не хватает материалов.")
 	var foot := _cost(p, cost)
 	foot.add_child(Kit.label("Цена", 9, Kit.GOLD))
 	foot.move_child(foot.get_child(-1), 0)

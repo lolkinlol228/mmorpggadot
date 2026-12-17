@@ -78,9 +78,10 @@ func handle(op: String, a: Dictionary) -> void:
 			p.coins = maxi(0, int(p.coins) + int(a.get("n", 0)))
 			msg = "Монеты: %s" % Items.format_coins(int(p.coins))
 		"level":
-			var n := clampi(int(a.get("n", 1)), -98, 98)
+			var n := clampi(int(a.get("n", 1)), -99, 99)
 			var old := int(p.level)
-			p.level = clampi(old + n, 1, 99)
+			p.level = clampi(old + n, 1, Rules.MAX_LEVEL)
+			preload("res://scripts/item_guard.gd").fit_all(p)
 			p.points = maxi(0, int(p.points) + (int(p.level) - old) * Rules.POINTS_PER_LEVEL)
 			p.xp = 0
 			_refresh(pid)

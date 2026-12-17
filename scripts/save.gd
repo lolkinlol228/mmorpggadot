@@ -9,6 +9,7 @@ var WORLD_PATH := "user://world.json"
 var LAST_NAME_PATH := "user://last_name.txt"
 var LOOK_PATH := "user://last_look.json"
 var FATE_PATH := "user://fate.json"
+var _backed_up := {}
 
 
 func _init() -> void:
@@ -28,14 +29,21 @@ func _char_path(pname: String) -> String:
 	return "%s/%s.json" % [CHAR_DIR, pname.validate_filename()]
 
 
-## Сохранённый герой или пустой словарь, если такого нет.
+## Сохранённый герой или пустой словарь, если такого нет. Испорченный файл заменяет запасная копия.
 func peek_char(pname: String) -> Dictionary:
-	var path := _char_path(pname)
-	if FileAccess.file_exists(path):
-		var parsed = JSON.parse_string(FileAccess.get_file_as_string(path))
-		if parsed is Dictionary:
-			return parsed
+	for path in [_char_path(pname), _char_path(pname) + ".bak"]:
+		if FileAccess.file_exists(path):
+			var parser := JSON.new()
+			if parser.parse(FileAccess.get_file_as_string(path)) == OK and parser.data is Dictionary and not parser.data.is_empty():
+				return parser.data
 	return {}
+
+
+## Файл есть, но ни он, ни копия не читаются: такого героя нельзя молча заменить новым.
+func _keep_broken(pname: String) -> void:
+	var path := ProjectSettings.globalize_path(_char_path(pname))
+	if FileAccess.file_exists(path):
+		DirAccess.rename_absolute(path, path + ".broken-%d" % int(Time.get_unix_time_from_system()))
 
 
 ## Класс и дары выбираются один раз. У нового героя (или старого сейва без класса)
@@ -43,6 +51,7 @@ func peek_char(pname: String) -> Dictionary:
 func load_char(pname: String, cls: String = "warrior", gifts: Array = []) -> Dictionary:
 	var raw := peek_char(pname)
 	if raw.is_empty():
+		_keep_broken(pname)
 		return new_char(pname, cls, gifts)
 	raw["name"] = pname
 	if not raw.has("cls"):
@@ -70,14 +79,26 @@ func new_char(pname: String, cls: String, gifts: Array) -> Dictionary:
 
 func store_char(data: Dictionary) -> void:
 	DirAccess.make_dir_recursive_absolute(CHAR_DIR)
-	var f := FileAccess.open(_char_path(str(data.name)), FileAccess.WRITE)
-	if f:
-		f.store_string(JSON.stringify(data, "\t"))
+	var path := ProjectSettings.globalize_path(_char_path(str(data.name)))
+	var f := FileAccess.open(path + ".tmp", FileAccess.WRITE)
+	if f == null:
+		return
+	f.store_string(JSON.stringify(data, "\t"))
+	f.flush()
+	var failed := f.get_error() != OK
+	f.close()
+	if failed:                                          # диск полон: старый файл остаётся целым
+		return
+	if not _backed_up.has(path) and FileAccess.file_exists(path):
+		_backed_up[path] = true                          # копия делается раз за запуск: это герой до сегодняшней игры
+		if JSON.parse_string(FileAccess.get_file_as_string(path)) is Dictionary:
+			DirAccess.copy_absolute(path, path + ".bak")
+	DirAccess.rename_absolute(path + ".tmp", path)
 
 
 ## Проверка данных персонажа, пришедших по сети или из файла.
 func sanitize_char(d) -> Dictionary:
-	var out := {"hid": "", "name": "Игрок", "coins": 0, "inv": [], "equip": {}, "look": {}, "bank": [], "bounties": {},
+	var out := {"hid": "", "name": "Игрок", "coins": 0, "inv": [], "equip": {}, "look": {}, "bank": [], "buyback": [], "bounties": {},
 		"level": 1, "xp": 0, "points": 0, "stats": {}, "cls": "warrior", "gifts": [], "gift_state": {"fate_blade": 0, "devourer": 0, "pet": false},
 		"materials": {}, "professions": {}, "visited": {"ford": true}, "tools": preload("res://scripts/gather_tools.gd").sanitize({}), "cross_skill": "", "recipes": [], "loadout": [], "skill_uses": {}, "skill_focus": {}, "skill_form": {}, "maps": [], "explored": {}}
 	if not (d is Dictionary):
@@ -152,8 +173,9 @@ func sanitize_char(d) -> Dictionary:
 	if Rules.SKILLS.has(extra):
 		out.cross_skill = extra
 	out.gifts = preload("res://scripts/gifts.gd").sanitize(d.get("gifts", []))
-	out.level = clampi(int(d.get("level", 1)), 1, 99)
+	out.level = clampi(int(d.get("level", 1)), 1, Rules.MAX_LEVEL)
 	out.xp = clampi(int(d.get("xp", 0)), 0, 99999999)
+	preload("res://scripts/progress.gd").sanitize(out, d)
 	out.points = clampi(int(d.get("points", 0)), 0, 999)
 	var st = d.get("stats", {})
 	if st is Dictionary:
@@ -163,14 +185,20 @@ func sanitize_char(d) -> Dictionary:
 	if inv is Array:
 		for raw in inv:
 			var item := Items.normalize(raw)
-			if not item.is_empty() and item.base != "coins" and out.inv.size() < Items.bag_capacity(out):
+			if not item.is_empty() and item.base != "coins" and out.inv.size() < 200:            # сумка стала меньше — лишнее не исчезает
 				out.inv.append(item)
 	var bank = d.get("bank", [])
 	if bank is Array:
 		for raw in bank:
 			var item := Items.normalize(raw)
-			if not item.is_empty() and item.base != "coins" and out.bank.size() < Items.bank_capacity(out):
+			if not item.is_empty() and item.base != "coins" and out.bank.size() < 400:
 				out.bank.append(item)
+	var sold = d.get("buyback", [])                               # проданное, что ещё можно выкупить
+	if sold is Array:
+		for lot in sold.slice(0, 8):
+			var item: Dictionary = Items.normalize(lot.get("item")) if lot is Dictionary else {}
+			if not item.is_empty() and item.base != "coins":
+				out.buyback.append({"item": item, "price": clampi(int(lot.get("price", 1)), 1, 999999999)})
 	var bq = d.get("bounties", {})
 	if bq is Dictionary:
 		for k in bq:
@@ -181,6 +209,7 @@ func sanitize_char(d) -> Dictionary:
 			var item := Items.normalize(eq.get(slot))
 			if not item.is_empty() and Items.slot_of(item) == slot:
 				out.equip[slot] = item
+	preload("res://scripts/item_guard.gd").fit_all(out)
 	return out
 
 

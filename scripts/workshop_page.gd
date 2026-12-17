@@ -7,6 +7,7 @@ const Kit := preload("res://scripts/ui_kit.gd")
 const GatherTools := preload("res://scripts/gather_tools.gd")
 const Professions := preload("res://scripts/host_professions.gd")
 const Relics := preload("res://scripts/relics.gd")
+const Guard := preload("res://scripts/item_guard.gd")
 const Gifts := preload("res://scripts/gifts.gd")
 const ItemTip := preload("res://scripts/item_tip.gd")
 const HELP := {"Создать": "Создать\nМатериалы спишутся, вещь появится в сумке.",
@@ -283,7 +284,7 @@ func _misc(p: Dictionary) -> void:
 	for it in gear:
 		var y: Array = Professions.salvage_yield(it)
 		var facts: Array = [["После разбора: " + str(Professions.NAMES[y[0]]), icon_of(y[0]), "%s +%d" % [Professions.NAMES[y[0]], int(y[1])]]]
-		var buttons: Array = [["Разобрать", "salvage", it.uid, not Items.is_relic(it)]]
+		var buttons: Array = [["Разобрать", "salvage", it.uid, not Items.is_relic(it) and not Guard.locked(it)]]
 		if Items.slot_of(it) == "weapon" and not it.get("socketed", false) and int(stock.get("gem", 0)) > 0:
 			buttons.append(["Самоцвет", "make", "gem:" + str(it.uid), true])
 			facts.append(["Если вставить самоцвет", icon_of("gem"), "Урон %d → %d" % [int(it.dmg), int(it.dmg) + GearWork.gem_gain(it)]])

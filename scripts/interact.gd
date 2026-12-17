@@ -100,7 +100,12 @@ func _process(delta: float) -> void:
 			best = i
 	focused = best
 	var carcass := _near_carcass()
-	if focused >= 0:
+	var thrown: int = game.client_inventory.tossed_near()
+	if thrown >= 0:
+		prompt.text = "[E] Поднять: " + Items.display_name(game.loot_views[thrown].item)
+		prompt.position = game.my_pos + Vector2(-70, 8)
+		prompt.visible = true
+	elif focused >= 0:
 		var s: Dictionary = spots[focused]
 		prompt.text = "[E] " + s.label
 		if s.kind == "node":                                      # редкое без выкованного инструмента — сразу видно, что нужно

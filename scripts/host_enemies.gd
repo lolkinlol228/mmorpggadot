@@ -98,7 +98,7 @@ func spawn_in_camp(i: int, initial: bool) -> bool:
 	return false
 
 
-func spawn_at(kind: String, pos: Vector2, level := 0, role := "warrior") -> int:
+func spawn_at(kind: String, pos: Vector2, level := 0, role := "warrior", mini := false) -> int:
 	var k: Dictionary = Items.ENEMIES[kind]
 	var eid = host._nid()
 	host.enemies[eid] = {"id": eid, "kind": kind, "pos": pos, "hp": k.hp, "max_hp": k.hp, "cd": 0.0,
@@ -106,6 +106,10 @@ func spawn_at(kind: String, pos: Vector2, level := 0, role := "warrior") -> int:
 	var e: Dictionary = host.enemies[eid]
 	if kind=="undead":e.role=role
 	host.combat.setup(e, level)                                    # уровень и здоровье по уровню
+	if mini:                                                       # малыш, призванный или поднятый: слабее и без добычи
+		e.mini = true
+		e.max_hp = maxi(1, roundi(int(e.max_hp) * host.moves.MINI_HP))
+		e.hp = e.max_hp
 	host._all("c_enemy_spawn", [Crypt.pack(e)])
 	return eid
 
@@ -183,6 +187,8 @@ func rock_tick(e: Dictionary, k: Dictionary) -> void:
 		return
 	var point: Vector2 = e.rock.pos
 	e.erase("rock")
+	if e.kind == "golem" and not World.blocked(point, 6.0):
+		host.moves.boulder(e, point)
 	host._all("c_world_pulse", [point, ROCK.r, Color(0.62, 0.5, 0.38)])
 	for pid in host.players.keys():
 		var p: Dictionary = host.players[pid]
@@ -210,6 +216,8 @@ func _step(e: Dictionary, d: Vector2, k: Dictionary) -> void:
 func despawn(eid: int) -> void:
 	for p in host.players.values():
 		p.get("gift_first", {}).erase(eid)
+	if host.enemies.has(eid):
+		host.fights.over(host.enemies[eid])
 	host.enemies.erase(eid)
 	host._all("c_enemy_died", [eid])
 
@@ -217,6 +225,9 @@ func despawn(eid: int) -> void:
 func _kill(eid: int, killer: int) -> void:
 	var e: Dictionary = host.enemies[eid]
 	despawn(eid)
+	host.moves.died(e)
+	if e.get("mini", false):
+		return
 	host.mine.killed(e, killer)
 	var boss: bool = e.kind in ["golem", "warden"]
 	if e.has("leader"):

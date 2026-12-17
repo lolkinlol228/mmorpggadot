@@ -261,8 +261,8 @@ func death(pid: int) -> void:
 		return
 	# штраф смерти: часть монет и опыта текущего уровня (уровень не теряется), об этом сразу говорится
 	var penalty := 0.15 if host.gifts.has(p, "death_penalty3") else 0.10
-	var lost_coins := floori(p.coins * penalty)
-	var lost_xp := mini(int(p.get("xp", 0)), roundi(Rules.xp_to_next(int(p.get("level", 1))) * 0.10))
+	var lost_coins := mini(floori(p.coins * penalty), 40 * int(p.get("level", 1)))   # не больше 2 серебряных за уровень
+	var lost_xp := mini(int(p.get("xp", 0)), roundi(Rules.xp_to_next(int(p.get("level", 1))) * 0.05))
 	p.coins -= lost_coins
 	p.xp = int(p.get("xp", 0)) - lost_xp
 	p.death_note = "Потеряно: %s и %d опыта" % [Items.format_coins(lost_coins), lost_xp]

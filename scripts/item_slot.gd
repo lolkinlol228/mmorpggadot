@@ -3,9 +3,12 @@ extends Control
 ## уголок и свечение по редкости, искры у сияющих, своя всплывающая подсказка.
 
 signal clicked
+signal alt_clicked             # правый клик: замок
+signal tossed                  # Q над вещью: выбросить
 
 const Kit := preload("res://scripts/ui_kit.gd")
 const Icons := preload("res://scripts/ui_icons.gd")
+const Guard := preload("res://scripts/item_guard.gd")
 const SIZE := 26.0
 ## Начало строки подсказки → значок и то, что остаётся от текста.
 const LINE_ICONS := [["К базовому урону ", Vector2i(1, 5), "Урон "], ["Броня +", Vector2i(1, 6), "Броня +"], ["Уровень предмета ", Vector2i(5, 0), "Уровень "],
@@ -64,9 +67,20 @@ func _process(delta: float) -> void:
 		queue_redraw()
 
 
+func _input(event: InputEvent) -> void:
+	if hovered and item != null and is_visible_in_tree() and not tossed.get_connections().is_empty() \
+			and event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_Q \
+			and not get_viewport().gui_get_focus_owner() is LineEdit:
+		tossed.emit()
+		get_viewport().set_input_as_handled()
+
+
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		clicked.emit()
+		accept_event()
+	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT and item != null:
+		alt_clicked.emit()
 		accept_event()
 
 
@@ -98,6 +112,13 @@ func _draw() -> void:
 			draw_rect(Rect2(size / 2 + Vector2(cos(a), sin(a)) * 10.0 - Vector2.ONE, Vector2(2, 2)), Items.SHINY_COLOR)
 	if marked:
 		draw_string(get_theme_default_font(), Vector2(size.x - 8, size.y - 2), "✓", HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color(1, 0.85, 0.3))
+	if Guard.locked(item):                       # замок: дужка и корпус
+		var at := Vector2(size.x - 8, size.y - 9)
+		draw_rect(Rect2(at + Vector2(-1, 2), Vector2(7, 6)), Color(0.08, 0.06, 0.1))
+		for part in [Rect2(1, 0, 3, 1), Rect2(0, 1, 1, 2), Rect2(4, 1, 1, 2)]:
+			draw_rect(Rect2(at + part.position, part.size), Color(0.85, 0.85, 0.9))
+		draw_rect(Rect2(at + Vector2(0, 3), Vector2(5, 4)), Color(1.0, 0.82, 0.35))
+		draw_rect(Rect2(at + Vector2(2, 4), Vector2(1, 2)), Color(0.3, 0.2, 0.08))
 	var count := int(item.get("count", 1))
 	if count > 1 or (Items.BASES.has(item.base) and Items.is_stack(item)):   # число в стопке видно сразу, без наведения
 		var font := get_theme_default_font()

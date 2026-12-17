@@ -18,6 +18,8 @@ var shop_win: PanelContainer
 var shop_grid: GridContainer
 var offer_grid: GridContainer
 var offer_title: Label
+var back_title: Label
+var back_grid: GridContainer
 var shop_stamp := ""
 var board_win: PanelContainer
 var board_list: VBoxContainer
@@ -194,6 +196,13 @@ func _build_shop() -> void:
 	offer_grid = _shop_grid(body)
 	body.add_child(Kit.label("Обычный товар", 9, Kit.GOLD))
 	shop_grid = _shop_grid(body)
+	back_title = Kit.label("Выкупить проданное", 9, Kit.GOLD)
+	back_title.tooltip_text = "Продал случайно? Мира вернёт вещь за ту же цену."
+	back_title.mouse_filter = Control.MOUSE_FILTER_PASS
+	body.add_child(back_title)
+	back_grid = GridContainer.new()
+	back_grid.columns = 8
+	body.add_child(back_grid)
 
 
 func _shop_grid(body: Control) -> GridContainer:
@@ -248,6 +257,21 @@ func _goods(grid: GridContainer, base: String, it: Dictionary) -> void:
 ## Показывает цену покупки для текущего героя.
 func _refresh_prices() -> void:
 	_fill_shop()
+	for old in back_grid.get_children():
+		old.queue_free()
+	var sold: Array = game.me.get("buyback", [])
+	back_title.visible = not sold.is_empty()
+	shop_win.offset_top = 60 if sold.is_empty() else 8       # с выкупом окно выше, поднимаем его
+	shop_win.reset_size()
+	for lot in sold:
+		var s = ItemSlot.new()
+		s.set_item(lot.item)
+		s.clicked.connect(func(): game.eco("buyback", lot.item.uid))
+		var v := VBoxContainer.new()
+		v.add_theme_constant_override("separation", 0)
+		v.add_child(s)
+		v.add_child(Kit.label(Items.format_coins(int(lot.price)), 9, Kit.DIM))
+		back_grid.add_child(v)
 	for key in buy_prices:
 		var entry: Array = buy_prices[key]
 		entry[2].visible = key != "rare_shield" or Rules.Gifts.has_flag(game.me, "shop_extra")
@@ -295,6 +319,7 @@ func _refresh_board() -> void:
 		var reward := Icons.money(int(b.reward))
 		reward.add_child(Kit.label("Награда", 9, Kit.DIM))
 		reward.move_child(reward.get_child(-1), 0)
+		reward.add_child(Icons.chip(Items.icon_at(Vector2i(0, 21)), "%d опыта" % preload("res://scripts/progress.gd").bounty_xp(b, int(game.me.level)), "Опыт за заказ\nЗаказы слабее твоего уровня почти не учат.", Kit.TEXT, 12, 9))
 		v.add_child(reward)
 		var btn := Icons.button(Items.icon_at(Icons.TAKE), "Забрать", "Забрать награду" if done else tip, func(): game.eco("claim", b.id), done, 18)
 		btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER

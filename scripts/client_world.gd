@@ -50,13 +50,17 @@ func start() -> void:
 	var aim = preload("res://scripts/aim_overlay.gd").new()      # прицел своего героя
 	aim.game = game
 	game.add_child(aim)
-	game.camera = Camera2D.new()
-	game.camera.limit_right = int(game.WORLD_SIZE.x)
-	game.camera.limit_bottom = int(game.WORLD_SIZE.y)
-	game.camera.limit_left = 0
-	game.camera.limit_top = 0
+	game.camera = preload("res://scripts/follow_camera.gd").new()
+	game.camera.game = game
 	game.camera.position = game.SPAWN
 	game.add_child(game.camera)
+	game.boss_stage = preload("res://scripts/boss_stage.gd").new()
+	game.boss_stage.game = game
+	game.add_child(game.boss_stage)
+	game.move_child(game.boss_stage, game.entities.get_index())
+	var frame = preload("res://scripts/region_frame.gd").new()
+	frame.game = game
+	game.add_child(frame)
 	game.fx = Fx.new()
 	game.fx.game = game
 	game.add_child(game.fx)
@@ -97,20 +101,7 @@ func _process(delta: float) -> void:
 		if Vector2(sp.x, sp.y).distance_to(game.my_pos) > 90.0:
 			game.ui.shop.close_all()
 			game.open_spot = -1
-	var bounds: Rect2 = World.region_rect(game.my_pos)            # камера не выходит за край локации
-	# область уже экрана — центрируем её, иначе камера прижимается к левому краю и герой уходит за правый
-	var view: Vector2 = game.get_viewport().get_visible_rect().size / game.camera.zoom
-	if bounds.size.x < view.x:
-		bounds.position.x = bounds.get_center().x - view.x * 0.5
-		bounds.size.x = view.x
-	if bounds.size.y < view.y:
-		bounds.position.y = bounds.get_center().y - view.y * 0.5
-		bounds.size.y = view.y
-	game.camera.limit_left = int(bounds.position.x)
-	game.camera.limit_top = int(bounds.position.y)
-	game.camera.limit_right = int(bounds.end.x)
-	game.camera.limit_bottom = int(bounds.end.y)
-	game.camera.position = game.my_pos
+	game.camera.follow(delta)
 	game.client_inventory._auto_pickup()
 
 

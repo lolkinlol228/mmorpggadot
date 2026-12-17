@@ -4,6 +4,7 @@ extends Node
 ## с нужным объектом, и меняет данные. Всё ценное решается только здесь.
 
 const Stock := preload("res://scripts/shop_stock.gd")
+const Guard := preload("res://scripts/item_guard.gd")
 const NEAR := 72.0
 
 var host        # host_logic.gd
@@ -88,6 +89,14 @@ func handle(op: String, arg: String) -> void:
 		"look":                                          # открыл лавку: свежий редкий товар
 			if not _near(p, "shop"):
 				return
+		"buyback":
+			if not _near(p, "shop"):
+				return
+			msg = Guard.buyback(host, p, arg)
+		"lock":
+			msg = Guard.toggle(host, p, arg)
+		"toss":
+			msg = Guard.toss(host, p, arg)
 		"use":
 			msg = _use(p, arg)
 		"unpack":                                        # мешок ресурсов -> стопка в сумке (обмен, рынок, торговка)
@@ -147,7 +156,10 @@ func _shop(p: Dictionary, op: String, arg: String) -> String:
 		var i: int = host._find(p.inv, arg)
 		if i < 0:
 			return ""
+		if Guard.locked(p.inv[i]):
+			return Guard.refuse(p.inv[i])
 		var price := Items.shop_price(p, p.inv[i], false)
+		Guard.remember(p, p.inv[i], price)
 		var name := Items.display_name(p.inv[i])
 		p.inv.remove_at(i)
 		p.coins += price
@@ -209,5 +221,7 @@ func _claim(p: Dictionary, bid: String) -> String:
 		if b.id == bid and int(p.bounties.get(bid, 0)) >= int(b.need):
 			p.bounties[bid] = 0
 			p.coins += int(b.reward)
-			return "Заказ «%s» выполнен: +%s" % [b.title, Items.format_coins(int(b.reward))]
+			var xp: int = preload("res://scripts/progress.gd").bounty_xp(b, int(p.level))
+			host.skills.give_xp(host._sender(), xp)
+			return "Заказ «%s» выполнен: +%s, +%d опыта" % [b.title, Items.format_coins(int(b.reward)), xp]
 	return ""

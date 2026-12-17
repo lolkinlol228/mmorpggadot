@@ -3,6 +3,7 @@ extends RefCounted
 
 const Crypt=preload("res://scripts/crypt_roles.gd")
 const Journey := preload("res://scripts/journey.gd")
+const Progress := preload("res://scripts/progress.gd")
 var host
 
 
@@ -51,6 +52,8 @@ func register(data: Dictionary) -> void:
 	for other in host.players:
 		if other != id:
 			host._to(other, "c_player_joined", [host._public(id)])
+	host.fights.sync(id)
+	Progress.arrive(host, id)
 	host._all("c_announce", ["%s входит в мир" % p.name, Color(0.7, 0.9, 1.0)])
 
 
@@ -100,6 +103,7 @@ func _players_tick(delta: float) -> void:
 	for pid in host.players:
 		var p: Dictionary = host.players[pid]
 		host.talents.update_revive(pid)
+		Progress.tick(host, pid, delta)
 		if int(p.hp) <= 0:
 			p.dead_t = float(p.get("dead_t", host.RESPAWN_TIME)) - delta
 			if p.dead_t <= 0.0:

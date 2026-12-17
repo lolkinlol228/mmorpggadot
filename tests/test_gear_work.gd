@@ -93,6 +93,7 @@ func _run() -> void:
 	game.my_pos = bench
 	p.pos = bench
 	p.materials = {"ingot": 9, "cloth": 9, "coal": 9, "gem": 2}
+	sword.erase("was")                                        # без кнопки «Вернуть»
 	h._send_self(1)
 	await process_frame
 	var ap = game.ui.adventure_panel
@@ -119,7 +120,7 @@ func _run() -> void:
 	p.pos = bench
 	press(ap.rows, "Заменить")
 	await process_frame
-	assert(sword.affixes[0] == "frost" and p.materials.gem == 1 and buttons.call() == 2)
+	assert(sword.affixes[0] == "frost" and p.materials.gem == 1 and buttons.call() == 3 and has(ap.rows, "Вернуть прежний"))
 	for pair in [["gear", "gear"], ["smelt", "smelt"], ["tools", "tools"], ["relics", "relics"], ["misc", "misc"]]:
 		ap.shop.tab = pair[0]
 		ap.refresh()

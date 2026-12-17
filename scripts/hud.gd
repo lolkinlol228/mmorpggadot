@@ -39,6 +39,7 @@ var st_text: Label
 var xp_text: Label
 const Combo := preload("res://scripts/sword_combo.gd")
 var cue
+var fade := preload("res://scripts/hud_fade.gd").new()
 var chain := ""
 var chain_until := 0
 var chain_uid := ""
@@ -55,15 +56,22 @@ func build() -> void:
 	skills.game = game
 	add_child(skills)
 	skills.build()
+	fade.panels.append(skills)
 	cue = preload("res://scripts/combo_cue.gd").new()
 	add_child(cue)
+	var boss = preload("res://scripts/boss_bar.gd").new()
+	boss.game = game
+	add_child(boss)
 	_build_banner()
 	_build_death()
+	fade.game = game
+	add_child(fade)
 
 
 func _build_portrait() -> void:
 	var root := HBoxContainer.new()
 	root.position = Vector2(6, 6)
+	fade.panels.append(root)
 	root.add_theme_constant_override("separation", 4)
 	add_child(root)
 	var frame := TextureRect.new()
@@ -153,6 +161,7 @@ func _build_minimap() -> void:
 	box.offset_left = -138
 	box.offset_right = -6
 	box.offset_top = 6
+	fade.panels.append(box)
 	box.add_theme_constant_override("separation", 0)
 	add_child(box)
 	var mm := Minimap.new()
@@ -183,6 +192,7 @@ func _build_chat() -> void:
 	p.offset_right = 228                               # до панели умений (она начинается около x=236)
 	p.offset_top = -112
 	p.offset_bottom = -6
+	fade.panels.append(p)
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(p)
 	var v := VBoxContainer.new()
@@ -220,6 +230,7 @@ func _build_actions() -> void:
 	bar.offset_top = -38
 	bar.offset_bottom = -6
 	bar.alignment = BoxContainer.ALIGNMENT_CENTER
+	fade.panels.append(bar)
 	bar.add_theme_constant_override("separation", 4)
 	add_child(bar)
 	bar.add_child(_action(Vector2i(0, 11), "C", "Герой: уровень, характеристики, умения", func(): ui.charwin.toggle()))

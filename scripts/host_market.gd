@@ -1,6 +1,7 @@
 extends RefCounted
 ## Рынок хоста: залоги, продажи, поиск, возвраты и выплаты отсутствующим героям.
 
+const Guard := preload("res://scripts/item_guard.gd")
 const MAX_LOTS := 8
 const MAX_PRICE := 99999999
 const PAGE_SIZE := 20
@@ -219,6 +220,8 @@ func post(pid: int, uid: String, price: int) -> Dictionary:
 	var index: int = host._find(p.inv, uid)
 	if index < 0 or p.inv[index].base == "coins":
 		return result(false, "Вещь должна находиться в сумке.")
+	if Guard.locked(p.inv[index]):
+		return result(false, Guard.refuse(p.inv[index]))
 	for item in p.equip.values():
 		if item is Dictionary and item.get("uid") == uid:
 			return result(false, "Сначала снимите вещь.")
@@ -265,6 +268,7 @@ func buy(pid: int, id: String) -> Dictionary:
 	if int(payouts.get(lot.get("hid", lot.seller), 0)) > 9007199254740991 - net:
 		return result(false, "Кошелёк выплат продавца переполнен.")
 	p.inv.append(lot.item.duplicate(true))
+	Guard.fit(p.inv[-1], int(p.get("level", 1)))
 	p.coins -= int(lot.price)
 	payouts[lot.get("hid", lot.seller)] = int(payouts.get(lot.get("hid", lot.seller), 0)) + net
 	lots.erase(id)

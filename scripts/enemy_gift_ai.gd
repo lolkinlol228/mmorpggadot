@@ -58,7 +58,7 @@ func engage(eid: int, pid: int, stats: Dictionary, delta: float) -> void:
 	var distance: float = e.pos.distance_to(point)
 	var slowdown := float(e.get("slow_factor", 0.5)) if int(e.get("slow_until", 0)) > now else 1.0
 	var go: Vector2 = host.combat.approach_point(e, point)               # волки заходят с боков
-	var velocity: Vector2 = host.nav.dir(e, go, float(stats.radius) * 0.5) * float(stats.speed) * 1.2 * slowdown * delta   # в обход деревьев; в погоне быстрее, чем бродит
+	var velocity: Vector2 = host.nav.dir(e, go, float(stats.radius) * 0.5) * float(stats.speed) * 1.2 * slowdown * (1.35 if int(e.get("haste_until", 0)) > now else 1.0) * delta   # в обход деревьев; в погоне быстрее, чем бродит
 	if e.kind == "wolf" and not e.get("elite", false) and host.gifts.has(p, "fear_weak") and float(p.max_hp) > float(e.max_hp):
 		host.combat.cancel(e)
 		host._step(e, -velocity, stats)
@@ -70,6 +70,7 @@ func engage(eid: int, pid: int, stats: Dictionary, delta: float) -> void:
 	power *= 1.25 if e.gift_cursed else 1.0
 	power *= 1.35 if e.get("elite", false) else 1.0
 	power *= host.combat.dmg_mult(e)                                    # уровень врага
+	power *= host.fights.anger(e)                                        # чем ближе победа, тем босс злее
 	e.target = pid
 	if decoy:host.combat.cancel(e)
 	if not decoy and host.combat.tick(eid, pid, stats, delta, distance, reach, power):

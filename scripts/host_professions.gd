@@ -5,6 +5,8 @@ const Gifts := preload("res://scripts/gifts.gd")
 const Sites := preload("res://scripts/adventure_sites.gd")
 const GatherTools := preload("res://scripts/gather_tools.gd")
 const GearWork := preload("res://scripts/gear_work.gd")
+const Guard := preload("res://scripts/item_guard.gd")
+const Progress := preload("res://scripts/progress.gd")
 const NAMES := {"ore": "Железная руда", "coal": "Уголь", "ingot": "Железный слиток", "silver": "Серебряный слиток", "wood": "Берёзовая древесина", "cloth": "Льняное волокно", "hide": "Шкура", "fish": "Рыба", "herb": "Травы",
 	"rich_ore": "Серебряная руда", "oak": "Дубовая древесина", "rich_wood": "Сосновая древесина", "rich_cloth": "Тонкий шёлк", "rich_hide": "Крепкая шкура",
 	"rich_fish": "Крупная рыба", "rich_herb": "Редкие травы", "gem": "Самоцвет", "ancient_wood": "Древняя древесина",
@@ -320,6 +322,7 @@ func finish_gather(pid: int, job: Dictionary) -> String:
 	if job.kind == "ore":
 		gain_xp(pid, "mining", 10)
 		host.host_players.journey(pid, "ore")
+	Progress.first_of(host, pid, "gather", "%s%d" % [job.kind, int(job.tier)], str(NAMES[item]))
 	var gained := PackedStringArray()
 	for key in additions:
 		gained.append("%s ×%d" % [NAMES[key], additions[key]])
@@ -446,6 +449,8 @@ func finish_craft(pid: int, key: String, material: String) -> String:
 	if not context.free:
 		p.materials[material] -= count
 	gain_xp(pid, str(recipe[0]), 5 if fail else 15)
+	if not fail:
+		Progress.first_of(host, pid, "craft", key, str(Items.BASES[key].name))
 	return "Изготовление не удалось." if fail else "Готово: %s." % Items.BASES[key].name
 
 
@@ -461,6 +466,8 @@ func salvage(pid: int, uid: String) -> String:
 		return "Этот предмет нельзя разобрать."
 	if Items.is_relic(item):
 		return "Реликвии не разбираются."
+	if Guard.locked(item):
+		return Guard.refuse(item)
 	var y := salvage_yield(item)
 	var key: String = y[0]
 	var amount := roundi(int(y[1]) * host.gifts.factor(pid, "salvage"))
@@ -573,7 +580,7 @@ func consume(pid: int, item: Dictionary) -> String:
 			host.gifts.buff(p, "dmg", 0.15 * (1.2 if host.gifts.has(p, "scroll_boost") else 1.0), 30.0)
 			return "Свиток усилил ваши атаки."
 		"book":
-			host.skills.give_xp(pid, 30 if host.gifts.has(p, "scroll_boost") else 25)
+			host.skills.give_xp(pid, roundi(Rules.typical_xp(int(p.level)) * (3.6 if host.gifts.has(p, "scroll_boost") else 3.0)))
 			return "Книга дала боевой опыт."
 	return ""
 
@@ -590,6 +597,7 @@ func infuse(pid: int, uid: String) -> String:
 	p.materials.gem -= 1
 	p.inv[i].dmg += preload("res://scripts/gear_work.gd").gem_gain(p.inv[i])
 	p.inv[i].socketed = true
+	Guard.fit(p.inv[i], int(p.level))
 	return "Самоцвет усилил оружие."
 
 

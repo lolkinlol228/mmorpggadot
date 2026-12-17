@@ -113,6 +113,7 @@ func _run() -> void:
 	p.hp = 50
 	p.equip.feet.affixes = ["harvest"]
 	var n := A.stacks(p, "harvest")
+	p.firsts = ["kill:" + str(h.enemies[eid].kind)]           # без премии за первого врага: новый уровень лечит целиком
 	h._kill(eid,1)
 	assert(p.res == 2*n and p.hp == 53)
 	A.kill(h,1)

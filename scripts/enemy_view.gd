@@ -44,6 +44,7 @@ var phase := "":
 var released := false
 var heading := Vector2.LEFT
 var elite := false
+var mini := false            # малыш или поднятый: мельче обычного
 var kind := "slime"
 var data: Dictionary = {}
 var hp := 1
@@ -313,7 +314,7 @@ func _draw() -> void:
 			squash = Vector2(1.0+0.12*k,1.0-0.12*k)
 			off = Vector2(sin(t*60.0)*k*1.2,0)-lunge_dir*3.0*k
 		tint = tint.lerp(Color(1.0, 0.5, 0.3), 0.6 * k)
-		if kind not in ["warden","shell"] and warning_mode not in Patterns.REACH:_draw_warning(k)
+		if kind not in ["warden","shell"] and warning_mode != "cast" and warning_mode not in Patterns.REACH:_draw_warning(k)
 	if lunge_t > 0.0 and warning_mode not in Patterns.REACH and kind!="undead":
 		# Host already moves the enemy. Keep heavy contact poses planted.
 		var reach:=1.0 if kind in Motion.WEIGHTY else (3.0 if kind in Motion.QUICK else 2.0)
@@ -330,7 +331,7 @@ func _draw() -> void:
 	if kind in MINE_KINDS and hit_t <= 0.0 and phase == "open":
 		tint = Color(0.6, 1.0, 0.9)          # окно уязвимости после замаха
 	var right := heading.x > 0.0 if kind in MINE_KINDS else face > 0.0   # щит панцирника смотрит туда же, куда его броня
-	var big := 1.35 if elite else 1.0                         # вожак крупнее остальных
+	var big := 1.35 if elite else (0.7 if mini else 1.0)                         # вожак крупнее остальных
 	draw_set_transform(Vector2(0, foot) * (1.0 - big * squash.y) + off.round(), 0, Vector2((-big if (kind in FACES_LEFT and right) else big) * squash.x, big * squash.y))
 	if dying:
 		tint = Color(tint, clampf((DEATH_TIME - death_t) / 0.5, 0.0, 1.0))      # растворяется в конце

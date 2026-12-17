@@ -1,6 +1,7 @@
 extends RefCounted
 ## Предложения и атомарный обмен предметами между игроками.
 
+const Guard := preload("res://scripts/item_guard.gd")
 const MAX_OFFER := 8
 var host
 var trades := {}
@@ -55,7 +56,11 @@ func trade_offer(uids: Array) -> void:
 	var valid := []
 	for u in uids:
 		if u is String and not valid.has(u) and valid.size() < MAX_OFFER and host._find(host.players[id].inv, u) >= 0:
-			valid.append(u)
+			var it: Dictionary = host.players[id].inv[host._find(host.players[id].inv, u)]
+			if Guard.locked(it):
+				host._to(id, "c_announce", [Guard.refuse(it), Color(1, 0.84, 0.45)])
+			else:
+				valid.append(u)
 	t.offer[id] = valid
 	for k in t.ok:
 		t.ok[k] = false      # любое изменение сбрасывает подтверждения — защита от подмены
@@ -117,6 +122,8 @@ func _execute_trade(tid: int) -> void:
 		b.inv.remove_at(host._find(b.inv, it.uid))
 	a.inv.append_array(give_b)
 	b.inv.append_array(give_a)
+	Guard.fit_all(a)
+	Guard.fit_all(b)
 	close_trade(tid, "Обмен завершён!")
 
 

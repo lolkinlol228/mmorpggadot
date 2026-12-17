@@ -129,6 +129,8 @@ static func craft(host, pid: int, key: String) -> String:
 		return "Сначала изучите рецепт: %s." % Items.BASES[key].name
 	if not can_make(p, key):
 		return "Не хватает: " + need_text(p, key, host.professions.NAMES)
+	if p.inv.size() >= Items.bag_capacity(p):                  # редкую вещь нельзя бросать на землю
+		return "Освободи место в сумке: ничего не потрачено."
 	for base in r.items:
 		_take(p.inv, base, int(r.items[base]))
 	for m in r.mats:
@@ -140,12 +142,14 @@ static func craft(host, pid: int, key: String) -> String:
 		item = Items.make(key, RELIC_RARITY, p.name, false)
 		host.serial += 1                                      # у каждой реликвии свой номер в мире
 		item.serial = host.serial
+		preload("res://scripts/item_guard.gd").fit(item, int(p.level))
 		Save.store_world({"serial": host.serial})
 	else:
 		item = Items.make(key, 0, p.name, false)
 	if not host.eco.add_item(p, item):
 		host.drop(item, p.pos)                                # сумка полна — кладём под ноги
 	if RELICS.has(key):
+		preload("res://scripts/progress.gd").first_of(host, pid, "relic", key, Items.display_name(item))
 		host._all("c_jackpot", [p.name, item])
 		host._all("c_announce", ["%s выковал реликвию: %s!" % [p.name, Items.display_name(item)], Color(1.0, 0.75, 0.35)])
 		return ""

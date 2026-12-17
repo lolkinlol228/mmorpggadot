@@ -9,6 +9,11 @@ var game
 func use_spot() -> void:
 	if game.me.is_empty() or int(game.me.hp) <= 0:
 		return
+	var lid: int = game.client_inventory.tossed_near()
+	if lid >= 0:
+		game.pending_pickup[lid] = Time.get_ticks_msec()
+		game._to_host("h_pickup", [lid])
+		return
 	if game.interact.focused < 0:
 		game.adventure("field")
 		return

@@ -6,6 +6,7 @@ const EnemyView := preload("res://scripts/enemy_view.gd")
 
 var game
 var flying := {}          # id снаряда хоста -> projectile.gd
+var zone_views := {}      # id зоны хоста -> zone_view.gd
 var skill_fx := preload("res://scripts/skill_fx.gd").new()
 
 
@@ -110,6 +111,7 @@ func c_enemy_spawn(d: Array) -> void:
 	if d[1] in ["golem","warden"]:v.viewer=game.player_views.get(game.my_id)
 	v.elite = d.size() > 5 and bool(d[5])
 	v.level = int(d[6]) if d.size() > 6 else 1
+	v.mini = d.size() > 8
 	game.entities.add_child(v)
 	game.enemy_views[d[0]] = v
 
@@ -235,6 +237,45 @@ func c_enemy_windup(eid: int, dur: float, point: Vector2, mode := "melee") -> vo
 	var view = game.enemy_views.get(eid)
 	if view:
 		view.windup(dur, point, mode)
+
+
+## Опасная зона на земле: ниже героев и врагов, выше травы.
+func c_zone(z: Dictionary) -> void:
+	var v = preload("res://scripts/zone_view.gd").new()
+	v.z = z
+	v.game = game
+	zone_views[int(z.id)] = v
+	game.add_child(v)
+	game.move_child(v, game.entities.get_index())
+	v.tree_exited.connect(func(): zone_views.erase(int(z.id)))
+
+
+func c_zone_end(ids: Array) -> void:
+	for id in ids:
+		var v = zone_views.get(int(id))
+		if v != null and is_instance_valid(v):
+			v.queue_free()
+
+
+## Удар врага не только ранит: толкает, тянет, держит, вяжет или лишает умений.
+func c_hero_effect(kind: String, seconds: float, shove: Vector2) -> void:
+	var input = game.client_input
+	var until := Time.get_ticks_msec() + roundi(seconds * 1000.0)
+	var word := ""
+	match kind:
+		"shove":
+			input.shove = shove / maxf(0.05, seconds)
+			input.shove_left = seconds
+		"slow":
+			input.slow_local_until = maxi(input.slow_local_until, until)
+		"root":
+			input.root_until = until
+			word = "Схвачен! Рывок"
+		"silence":
+			input.silence_until = until
+			word = "Немота"
+	if word != "":
+		float_text(game.my_pos + Vector2(0, -52), word, Color(1.0, 0.82, 0.4))
 
 
 func c_enemy_miss(eid: int) -> void:

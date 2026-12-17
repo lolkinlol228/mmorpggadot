@@ -233,6 +233,7 @@ func _build_inventory() -> void:
 	bag_scroll.add_child(grid)
 	inv_grid = grid
 	_fill_inv_slots(Items.MAX_INV)
+	body.add_child(Kit.label("ПКМ — замок · Q — выбросить", 9, Kit.DIM))
 	var res_head := Icons.chip(Items.icon_at(Vector2i(6, 12)), "", "Мешок ресурсов\nСобирай у источников [E].\nНажми значок, чтобы переместить стопку между сумкой и мешком.", Kit.GOLD, 14)
 	res_label = Kit.label("", 9, Kit.GOLD)
 	res_head.add_child(res_label)
@@ -253,6 +254,8 @@ func _fill_inv_slots(capacity: int) -> void:
 	while inv_slots.size() < capacity:
 		var s = ItemSlot.new()
 		s.clicked.connect(_on_inv_pressed.bind(inv_slots.size()))
+		s.alt_clicked.connect(_on_inv_lock.bind(inv_slots.size()))
+		s.tossed.connect(_on_inv_toss.bind(inv_slots.size()))
 		inv_grid.add_child(s)
 		inv_slots.append(s)
 
@@ -266,6 +269,20 @@ func toggle_inventory() -> void:
 	refresh()
 
 
+## Правый клик: закрыть или открыть замок на вещи.
+func _on_inv_lock(i: int) -> void:
+	if i < game.me.inv.size() and not trading:
+		game.eco("lock", game.me.inv[i].uid)
+		Sfx.play("toggle")
+
+
+## Q над вещью: выбросить её на землю.
+func _on_inv_toss(i: int) -> void:
+	if i < game.me.inv.size() and not trading:
+		game.eco("toss", game.me.inv[i].uid)
+		Sfx.play("toggle")
+
+
 func _on_inv_pressed(i: int) -> void:
 	var me: Dictionary = game.me
 	if i >= me.inv.size():
@@ -274,6 +291,8 @@ func _on_inv_pressed(i: int) -> void:
 	if trading:
 		if my_offer.has(uid):
 			my_offer.erase(uid)
+		elif ItemSlot.Guard.locked(me.inv[i]):
+			add_feed(ItemSlot.Guard.refuse(me.inv[i]), Color(1, 0.84, 0.45))
 		elif my_offer.size() < 8:
 			my_offer.append(uid)
 		Sfx.play("toggle")

@@ -70,15 +70,27 @@ func action(pid: int, op: String, arg: String) -> void:
 				host._to(pid, "c_announce", ["Вход затоплен. Рыбак знает почему.", Color.SKY_BLUE])
 			return
 		if op == "talk" and opened and spot.get("actor") == arg:
-			if (arg != "smith" or Quest.has_shard(p)) and Quest.progress(p.quests, arg):
+			if (arg != "smith" or Quest.has_shard(p)) and advance(pid, arg):
 				host._send_self(pid)
 			return
+
+
+## Шаг задания шахты: засчитать и наградить опытом, когда он закрыт.
+func advance(pid: int, event: String) -> bool:
+	var q: Dictionary = host.players[pid].quests
+	var step := int(q.step)
+	if not Quest.progress(q, event):
+		return false
+	if int(q.step) > step:
+		host._to(pid, "c_announce", ["Задание выполнено! +%d опыта" % Quest.XP[step], Color(1, 0.85, 0.4)])
+		host.skills.give_xp(pid, Quest.XP[step])
+	return true
 
 
 func credit(event: String, pos: Vector2, actor: int) -> void:
 	for pid in host.players:
 		var p: Dictionary = host.players[pid]
-		if (pid == actor or (Sites.MINE.has_point(p.pos) and p.pos.distance_to(pos) <= host.get_node("/root/Rules").SHARE_XP_RADIUS)) and Quest.progress(p.quests, event):
+		if (pid == actor or (Sites.MINE.has_point(p.pos) and p.pos.distance_to(pos) <= host.get_node("/root/Rules").SHARE_XP_RADIUS)) and advance(pid, event):
 			host._send_self(pid)
 
 
@@ -119,6 +131,7 @@ func damage(pid: int, e: Dictionary, amount: int, silence := false, wound := fal
 		host.combat.join_boss(e, str(host.players[pid].hid))
 	if host.players.has(pid) and not wound:
 		amount = armor(e, host.players[pid].pos, amount, now)
+		amount = maxi(1, roundi(amount * host.moves.guard(e, host.players[pid].pos)))
 	if silence or amount >= float(e.max_hp) * (WARDEN_INTERRUPT if e.kind == "warden" else 0.15):
 		interrupt(e, pid, now)
 	return amount
@@ -142,7 +155,13 @@ func brain(e: Dictionary, target: int, stats: Dictionary, delta: float, now: int
 		host.host_enemies.rock_tick(e, stats)
 	if now < int(e.get("stun_until", 0)):
 		interrupt(e, -1, now)
+		host.combat.cancel(e)
 		e.phase = ""
+		return
+	if target < 0:
+		host.combat.cancel(e)
+	if e.has("move"):
+		host.moves.tick(e)
 		return
 	if phase != "":
 		if now < int(e.until):
@@ -183,6 +202,8 @@ func brain(e: Dictionary, target: int, stats: Dictionary, delta: float, now: int
 		return
 	var speed := float(stats.speed) * (float(e.get("slow_factor", 1.0)) if now < int(e.get("slow_until", 0)) else 1.0)
 	e.facing = dir
+	if e.cd <= 0.0 and host.moves.try_start(e, target, stats, dist, host.fights.anger(e)):
+		return
 	if e.kind == "ringer":
 		if dist < 65 or dist > 105:
 			host._step(e, dir * speed * delta * (-1 if dist < 65 else 1), stats)

@@ -32,7 +32,7 @@ func distribute(e: Dictionary, party: Array) -> void:
 			host.host_players.journey(pid, "golem")
 			bases = ["golem_shard", "gem"]
 		else:
-			preload("res://scripts/mine_quest.gd").progress(p.quests, "warden")
+			host.mine.advance(pid, "warden")
 		for base in bases:
 			var item: Dictionary = items.make(base, 0, p.name, false)
 			var message := ("В мешке: " if items.slot_of(item) == "material" else "В сумке: ") + str(items.BASES[base].name)

@@ -313,6 +313,9 @@ func _allies_near(pos: Vector2, radius: float) -> Array:
 
 # ---------- опыт и уровни ----------
 
+const Progress := preload("res://scripts/progress.gd")
+
+
 func on_kill(killer: int, kind: String, pos: Vector2, ctx: Dictionary = {}) -> void:
 	var base_xp: int = Rules.XP_FOR_KILL.get(kind, 5)
 	var e: Dictionary = ctx.get("enemy", {})
@@ -320,20 +323,24 @@ func on_kill(killer: int, kind: String, pos: Vector2, ctx: Dictionary = {}) -> v
 		var p: Dictionary = host.players[pid]
 		if pid == killer or (World.region_at(p.pos) == World.region_at(pos) and p.pos.distance_to(pos) <= Rules.SHARE_XP_RADIUS):
 			var xp: int = host.combat.xp_for(e, base_xp, int(p.level)) if not e.is_empty() else base_xp
-			give_xp(pid, xp, float(Rules.race_of(p).get("xp_mult", 1.0)), ctx)
+			give_xp(pid, roundi(xp * Progress.on_kill(host, pid, e, xp)), float(Rules.race_of(p).get("xp_mult", 1.0)), ctx)
 			host.host_players.journey(pid, kind)            # слизни и волки засчитываются всей группе рядом
 
 
 func give_xp(pid: int, amount: int, race_mult: float = 1.0, ctx: Dictionary = {}) -> void:
 	var p: Dictionary = host.players[pid]
-	p.xp = int(p.xp) + int(amount * minf(1.0 + Gifts.CAPS.xp, race_mult * host.gifts.factor(pid, "xp", ctx)))
+	var rested := 2.0 if float(p.get("rest", 0.0)) > 0.0 else 1.0
+	p.xp = int(p.xp) + int(amount * rested * minf(1.0 + Gifts.CAPS.xp, race_mult * host.gifts.factor(pid, "xp", ctx)))
 	var leveled := false
-	while int(p.xp) >= Rules.xp_to_next(int(p.level)):
+	while int(p.level) < Rules.MAX_LEVEL and int(p.xp) >= Rules.xp_to_next(int(p.level)):
 		p.xp = int(p.xp) - Rules.xp_to_next(int(p.level))
 		p.level = int(p.level) + 1
 		p.points = int(p.points) + Rules.POINTS_PER_LEVEL
 		leveled = true
+	if int(p.level) >= Rules.MAX_LEVEL:
+		p.xp = mini(int(p.xp), Rules.xp_to_next(int(p.level)))
 	if leveled:
+		preload("res://scripts/item_guard.gd").fit_all(p)
 		p.max_hp = Rules.max_hp(p, host.gifts.factor(pid, "hp"))
 		if int(p.hp) > 0:
 			p.hp = p.max_hp
@@ -380,7 +387,7 @@ func use(id: String, dir: Vector2) -> void:
 	var p = host.players.get(pid)
 	if not host.can_act(p) or not dir.is_finite() or not Rules.SKILLS.has(id) or id not in Rules.class_skills(p):
 		return
-	if not Rules.skill_unlocked(p, id) or not Rules.has_class_weapon(p) or int(p.cds.get(id, 0)) > now_ms():
+	if not Rules.skill_unlocked(p, id) or not Rules.has_class_weapon(p) or int(p.cds.get(id, 0)) > now_ms() or now_ms() < int(p.get("silenced_until", 0)):
 		return
 	var cost := Rules.skill_cost(p, id)
 	if Rules.pays_hp(p):

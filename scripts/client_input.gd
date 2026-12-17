@@ -8,6 +8,10 @@ const DASH_COST := 30.0
 const SPRINT := 1.55
 var slow_local_until := 0
 var stun_local_until := 0
+var root_until := 0              # схвачен: бежать нельзя, рывок вырывает
+var silence_until := 0           # немота: умения молчат
+var shove := Vector2.ZERO        # толчок или рывок цепью, пикселей в секунду
+var shove_left := 0.0
 var dash_charges := preload("res://scripts/dash_charges.gd").new()
 var parry_ready_at := 0
 var dust_acc := 0.0
@@ -28,6 +32,9 @@ func _move_local(delta: float) -> void:
 	if sword_start >= 0 and (not game.get_window().has_focus() or game.ui.is_typing() or game.me.get("hp",0)<=0 or Combo.weapon(game.me)!=sword_uid or Time.get_ticks_msec()-sword_start>Combo.MAX_HOLD):
 		if Time.get_ticks_msec()-sword_start>Combo.MAX_HOLD:game.ui.hud.show_combo("")
 		sword_start = -1
+	if shove_left > 0.0 and not game.me.is_empty() and int(game.me.hp) > 0:
+		shove_left -= delta
+		game.my_pos = World.move(game.my_pos, shove * delta)
 	game.explore.reveal(game.my_pos)                       # туман войны: открыть клетки вокруг героя
 	if game.me.is_empty() or int(game.me.hp) <= 0 or game.ui.is_typing() or Time.get_ticks_msec() < stun_local_until:
 		return
@@ -40,6 +47,8 @@ func _move_local(delta: float) -> void:
 		dir.y -= 1
 	if Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN):
 		dir.y += 1
+	if Time.get_ticks_msec() < root_until:
+		dir = Vector2.ZERO
 	var sprint: bool = Input.is_physical_key_pressed(KEY_SHIFT) and dir != Vector2.ZERO and (game.stamina > 1.0 or GiftMotion.sprint_cost(game.me) == 0.0)
 	sprinting = sprint
 	if game.dash_left > 0.0:                                  # рывок: летим по направлению, ввод игнорируется
@@ -178,6 +187,8 @@ func dash() -> void:
 	if Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT): dir.x += 1
 	if Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP): dir.y -= 1
 	if Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN): dir.y += 1
+	root_until = 0
+	shove_left = 0.0
 	game.dash_dir = dir.normalized() if dir != Vector2.ZERO else game.my_facing
 	game.dash_left = 0.0 if Rules.Gifts.has_flag(game.me, "blink_dash") else 0.2
 	if not free:
@@ -246,6 +257,9 @@ func use_skill(id: String) -> void:
 		game.ui.add_feed("Умения класса работают только со своим оружием: %s." % ", ".join(names), game.GREY)
 		return
 	if bar.cd_left(id) > 0.0:
+		return
+	if Time.get_ticks_msec() < silence_until:
+		game.ui.add_feed("Немота: умения молчат, бей оружием.", game.GREY)
 		return
 	var hp_cost := Rules.pays_hp(game.me)
 	var available = int(game.me.hp) - 1 if hp_cost else int(game.me.get("res", 0))
