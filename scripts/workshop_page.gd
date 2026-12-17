@@ -155,7 +155,12 @@ func icon_of(base: String) -> Texture2D:
 
 func _gear(p: Dictionary, supplies: bool) -> void:
 	var stock: Dictionary = p.get("materials", {})
-	for base in Professions.RECIPES:
+	var own: Array = Professions.RECIPES.keys().filter(func(k): return Rules.fits(p, {"base": k}))
+	var other: Array = Professions.RECIPES.keys().filter(func(k): return k not in own)
+	for base in own + ([] if supplies else [""]) + other:
+		if base == "":
+			owner.rows.add_child(Kit.label("Для других классов", 9, Kit.GOLD))
+			continue
 		var b: Dictionary = Items.BASES[base]
 		var is_gear: bool = b.slot in Items.SLOTS
 		if is_gear == supplies:
@@ -164,6 +169,8 @@ func _gear(p: Dictionary, supplies: bool) -> void:
 		var need := int(r[2])
 		var buttons: Array = [["Создать", "make", base, int(stock.get(r[1], 0)) >= need]]
 		var pairs: Array = [mat(p, str(r[1]), need)]
+		var level := Professions.craft_level(p, base, str(r[1]))
+		var facts: Array = [["Уровень готовой вещи: зависит от материала и мастерства", Items.icon_at(Vector2i(5, 0)), "Уровень %d" % level]] if is_gear else []
 		if FINE.has(r[1]):                               # из лучшего материала — выше уровень и редкость
 			var top: String = FINE[r[1]]
 			var rich := "rich_" + str(r[1]) if r[1] != "ingot" else "rich_ore"
@@ -174,7 +181,12 @@ func _gear(p: Dictionary, supplies: bool) -> void:
 			if int(stock.get(best, 0)) >= need:
 				buttons.append(["Из лучшего", "make", base + ":fine", true])
 				pairs.append(mat(p, best, need))
-		card(icon_of(base), str(b.name), "", pairs, buttons, Kit.TEXT, [], sample(base))
+				if is_gear:
+					facts.append(["Из лучшего материала: уровень выше и редкость не ниже необычной", Items.icon_at(Vector2i(5, 0)), "Из лучшего %d" % Professions.craft_level(p, base, best)])
+		var made := sample(base)
+		if is_gear:
+			Items.apply_level(made, level)
+		card(icon_of(base), str(b.name), "", pairs, buttons, Kit.TEXT, facts, made)
 
 
 func _smelt(p: Dictionary) -> void:

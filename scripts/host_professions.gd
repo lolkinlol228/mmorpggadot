@@ -14,6 +14,9 @@ const RECIPES := {
 	"frost_potion":["cook","frostleaf",3], "moon_potion":["cook","moonflower",3],
 	"sword": ["smith", "ingot", 2], "shield": ["smith", "ingot", 2], "robe": ["tailor", "cloth", 3],
 	"jerkin": ["tanner", "hide", 3], "staff": ["carpenter", "wood", 3], "meal": ["cook", "fish", 2],
+	"axe": ["smith", "ingot", 3], "hammer": ["smith", "ingot", 3], "dagger": ["smith", "ingot", 2],
+	"armor": ["smith", "ingot", 4], "helm": ["smith", "ingot", 2], "bow": ["carpenter", "wood", 3], "wand": ["carpenter", "wood", 2],
+	"hood": ["tailor", "cloth", 2], "boots": ["tanner", "hide", 2],
 	"scroll": ["scribe", "herb", 2], "book": ["scribe", "cloth", 3]
 }
 # Картограф Лина (у колодца в городе) рисует карты местности на заказ: монеты + материалы для пергамента и красок.
@@ -434,8 +437,7 @@ func finish_craft(pid: int, key: String, material: String) -> String:
 		if host.gifts.has(p, "craft_mythic") and randf() < 0.02:
 			rarity = 5
 		var item := Items.make(key, rarity, p.name, false)
-		var ilvl := 3 if material == recipe[1] else (6 if material.begins_with("rich_") else (9 if material in ["cobalt_ore","ironwood","thick_hide"] else 12))
-		Items.apply_level(item, ilvl + proficiency(p, str(recipe[0])))
+		Items.apply_level(item, craft_level(p, key, material))
 		if host.gifts.has(p, "craft_extra_affix") and key not in ["meal", "scroll", "book"]:
 			var affix := "dmg" if randf() < 0.5 else "armor"
 			item[affix] += 1
@@ -488,13 +490,28 @@ func order_map(pid: int, region: String) -> String:
 	return "Лина нарисовала: %s. Прочитай её в сумке — откроются пути и лагеря зверей." % Items.BASES["map_" + region].name
 
 
+## Уровень будущей вещи: материал и мастерство. Для карточки рецепта и самой ковки.
+static func craft_level(p: Dictionary, key: String, material: String) -> int:
+	var recipe: Array = RECIPES[key]
+	var level := 12
+	if material == recipe[1]:
+		level = 3
+	elif material.begins_with("rich_"):
+		level = 6
+	elif material in ["cobalt_ore", "ironwood", "thick_hide"]:
+		level = 9
+	return level + proficiency(p, str(recipe[0]))
+
+
 ## Что даст разбор вещи: [материал, количество]. Для подсказки в мастерской и самого разбора.
 static func salvage_yield(item: Dictionary) -> Array:
 	var base: Dictionary = Items.BASES[item.base]
 	var key := str({"cloth": "cloth", "leather": "hide"}.get(base.get("kind", ""), "ingot"))
 	if Items.art_base(item.base) in ["staff", "bow", "wand"]:
 		key = "wood"
-	return [key, int(round(1 + int(item.rarity) / 2.0 + int(item.get("lvl", 1)) / 6.0))]
+	elif item.base == "boots":
+		key = "hide"
+	return [key, int(1 + int(item.rarity) / 2.0 + int(item.get("lvl", 1)) / 12.0)]   # меньше, чем ушло на ковку
 
 
 ## Разобрать разом обычные и необычные вещи. Редкое, сияющее и обработанное Горном остаётся в сумке.

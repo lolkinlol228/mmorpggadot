@@ -15,6 +15,10 @@ var bank_grid: GridContainer
 var buy_prices := {}
 var bank_slots: Array = []
 var shop_win: PanelContainer
+var shop_grid: GridContainer
+var offer_grid: GridContainer
+var offer_title: Label
+var shop_stamp := ""
 var board_win: PanelContainer
 var board_list: VBoxContainer
 var talk_win: PanelContainer
@@ -53,6 +57,7 @@ func open(kind: String, spot: Dictionary) -> void:
 			_refresh_bank()
 		"shop":
 			shop_win.show()
+			game.eco("look")
 			_refresh_prices()
 			ui.inv_panel.show()
 		"board":
@@ -184,35 +189,65 @@ func _build_shop() -> void:
 	var body: VBoxContainer = w[1]
 	_place_left(shop_win)
 	body.add_child(Icons.hint("Клик по товару — купить. Клик по вещи в сумке — продать."))
+	offer_title = Kit.label("Редкий товар", 9, Kit.GOLD)
+	body.add_child(offer_title)
+	offer_grid = _shop_grid(body)
+	body.add_child(Kit.label("Обычный товар", 9, Kit.GOLD))
+	shop_grid = _shop_grid(body)
+
+
+func _shop_grid(body: Control) -> GridContainer:
 	var grid := GridContainer.new()
 	grid.columns = 3
 	grid.add_theme_constant_override("h_separation", 6)
 	grid.add_theme_constant_override("v_separation", 2)
 	body.add_child(grid)
+	return grid
+
+
+## Витрина строится заново, когда вырос герой или сменился редкий товар.
+func _fill_shop() -> void:
+	var offers: Array = game.me.get("offers", [])
+	var stamp := str([int(game.me.level), offers.map(func(it): return it.uid)])
+	if stamp == shop_stamp:
+		return
+	shop_stamp = stamp
+	for old in shop_grid.get_children() + offer_grid.get_children():
+		old.queue_free()
+	buy_prices.clear()
+	offer_title.text = "Редкий товар для твоего класса" if not offers.is_empty() else "Редкий товар раскуплен · скоро будет новый"
+	offer_title.tooltip_text = "Меняется каждые полчаса и с новым уровнем героя."
+	offer_title.mouse_filter = Control.MOUSE_FILTER_PASS
+	for it in offers:
+		_goods(offer_grid, it.uid, it)
 	for base in Items.SHOP_STOCK + ["rare_shield"]:
-		var it := Items.shop_item(base)
-		var cell := HBoxContainer.new()
-		var s = ItemSlot.new()
-		s.set_item(it)
-		s.clicked.connect(func():
-			Sfx.play("click")
-			game.eco("buy", base))
-		cell.add_child(s)
-		var price := HBoxContainer.new()
-		price.mouse_filter = Control.MOUSE_FILTER_PASS
-		price.custom_minimum_size.x = 56
-		buy_prices[base] = [it, price, cell]
-		var v := VBoxContainer.new()
-		v.add_theme_constant_override("separation", 0)
-		v.alignment = BoxContainer.ALIGNMENT_CENTER
-		v.add_child(Kit.label(str(Items.BASES[it.base].name), 9, Items.color(it)))
-		v.add_child(price)
-		cell.add_child(v)
-		grid.add_child(cell)
+		_goods(shop_grid, base, Items.shop_item(base, int(game.me.level)))
+
+
+func _goods(grid: GridContainer, base: String, it: Dictionary) -> void:
+	var cell := HBoxContainer.new()
+	var s = ItemSlot.new()
+	s.set_item(it)
+	s.clicked.connect(func():
+		Sfx.play("click")
+		game.eco("buy", base))
+	cell.add_child(s)
+	var price := HBoxContainer.new()
+	price.mouse_filter = Control.MOUSE_FILTER_PASS
+	price.custom_minimum_size.x = 56
+	buy_prices[base] = [it, price, cell]
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 0)
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.add_child(Kit.label(str(Items.BASES[it.base].name), 9, Items.color(it)))
+	v.add_child(price)
+	cell.add_child(v)
+	grid.add_child(cell)
 
 
 ## Показывает цену покупки для текущего героя.
 func _refresh_prices() -> void:
+	_fill_shop()
 	for key in buy_prices:
 		var entry: Array = buy_prices[key]
 		entry[2].visible = key != "rare_shield" or Rules.Gifts.has_flag(game.me, "shop_extra")
@@ -239,13 +274,17 @@ func _refresh_board() -> void:
 		"Затопленная шахта", Kit.TEXT, 16, 9))
 	board_list.add_child(Kit.divider())
 	var prog: Dictionary = game.me.get("bounties", {})
-	for b in Items.BOUNTIES:
+	var rank := func(b): return -1 if int(prog.get(b.id, 0)) >= int(b.need) else absi(int(b.lvl) - int(game.me.level))
+	var list: Array = Items.BOUNTIES.duplicate()
+	list.sort_custom(func(a, b): return rank.call(a) < rank.call(b) or (rank.call(a) == rank.call(b) and a.lvl < b.lvl))
+	for b in list.slice(0, 3):                            # готовые, затем ближайшие к уровню героя
 		var n := int(prog.get(b.id, 0))
 		var done := n >= int(b.need)
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 8)
 		var tip: String = "%s\n%s" % [b.title, b.text]
-		var trophy: String = {"slime": "slime_gel", "wolf": "wolf_fang", "golem": "golem_shard"}.get(b.kind, "elite_mark")
+		var trophy: String = {"slime": "slime_gel", "wolf": "wolf_fang", "golem": "golem_shard", "boar": "hide", "spider": "rich_cloth", "bear": "thick_hide",
+			"bat": "echo_dust", "undead": "echo_dust", "warden": "bell_tongue"}.get(b.kind, "elite_mark")
 		row.add_child(Icons.picture(Items.icon({"base": trophy, "rarity": 0}), 26))
 		var v := VBoxContainer.new()
 		v.add_theme_constant_override("separation", 0)

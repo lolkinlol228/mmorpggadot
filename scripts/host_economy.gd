@@ -3,6 +3,7 @@ extends Node
 ## зелья, доска заказов. Клиент шлёт h_eco(op, arg); хост проверяет, что игрок стоит рядом
 ## с нужным объектом, и меняет данные. Всё ценное решается только здесь.
 
+const Stock := preload("res://scripts/shop_stock.gd")
 const NEAR := 72.0
 
 var host        # host_logic.gd
@@ -50,7 +51,15 @@ func _to_bag(p: Dictionary, it: Dictionary) -> bool:
 	return true
 
 
-func on_kill(pid: int, kind: String) -> void:
+## Заказ засчитывается всем, кто сражается рядом, а не только добившему.
+func on_kill(killer: int, kind: String, pos: Vector2) -> void:
+	for pid in host.players:
+		var at: Vector2 = host.players[pid].pos
+		if pid == killer or (at.distance_to(pos) <= Rules.SHARE_XP_RADIUS and World.region_at(at) == World.region_at(pos)):
+			_bounty(pid, kind)
+
+
+func _bounty(pid: int, kind: String) -> void:
 	var p: Dictionary = host.players[pid]
 	var changed := false
 	for b in Items.BOUNTIES:
@@ -75,7 +84,10 @@ func handle(op: String, arg: String) -> void:
 		"sell", "buy":
 			if not _near(p, "shop"):
 				return
-			msg = _shop(p, op, arg)
+			msg = Stock.buy(host, p, arg) if op == "buy" and arg.begins_with("offer-") else _shop(p, op, arg)
+		"look":                                          # открыл лавку: свежий редкий товар
+			if not _near(p, "shop"):
+				return
 		"use":
 			msg = _use(p, arg)
 		"unpack":                                        # мешок ресурсов -> стопка в сумке (обмен, рынок, торговка)
@@ -143,7 +155,7 @@ func _shop(p: Dictionary, op: String, arg: String) -> String:
 	var special: bool = arg == "rare_shield" and host.gifts.has(p, "shop_extra")
 	if arg not in Items.SHOP_STOCK and not special:
 		return ""
-	var it := Items.shop_item(arg)
+	var it := Items.shop_item(arg, int(p.level))
 	var cost := Items.shop_price(p, it, true)
 	if int(p.coins) < cost:
 		return "Не хватает денег: нужно %s" % Items.format_coins(cost)

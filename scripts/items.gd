@@ -10,9 +10,15 @@ const MAX_INV := 24
 const MAX_BANK := 48
 # Доска заказов: убей N врагов вида kind — получи награду (в медяках). Можно брать снова.
 const BOUNTIES := [
-	{"id": "slime10", "title": "Очистить топь", "text": "Убей 10 слизней", "kind": "slime", "need": 10, "reward": 60},
-	{"id": "wolf5", "title": "Волчья угроза", "text": "Убей 5 волков за мостом", "kind": "wolf", "need": 5, "reward": 160},
-	{"id": "golem1", "title": "Пробуждённый камень", "text": "Победи Каменного Голема", "kind": "golem", "need": 1, "reward": 900},
+	{"id": "slime10", "title": "Очистить топь", "text": "Убей 10 слизней", "kind": "slime", "need": 10, "reward": 60, "lvl": 1},
+	{"id": "boar6", "title": "Потоптанные поля", "text": "Убей 6 кабанов на лугах", "kind": "boar", "need": 6, "reward": 90, "lvl": 4},
+	{"id": "wolf5", "title": "Волчья угроза", "text": "Убей 5 волков за мостом", "kind": "wolf", "need": 5, "reward": 160, "lvl": 6},
+	{"id": "spider8", "title": "Паутина на тропе", "text": "Убей 8 лесных пауков", "kind": "spider", "need": 8, "reward": 190, "lvl": 6},
+	{"id": "bear3", "title": "Хозяева чащи", "text": "Убей 3 медведей", "kind": "bear", "need": 3, "reward": 240, "lvl": 8},
+	{"id": "bat8", "title": "Шум в пещере", "text": "Убей 8 летучих мышей", "kind": "bat", "need": 8, "reward": 170, "lvl": 9},
+	{"id": "undead8", "title": "Покой для мёртвых", "text": "Упокой 8 мертвецов в пещере", "kind": "undead", "need": 8, "reward": 300, "lvl": 10},
+	{"id": "golem1", "title": "Пробуждённый камень", "text": "Победи Каменного Голема", "kind": "golem", "need": 1, "reward": 900, "lvl": 12},
+	{"id": "warden1", "title": "Последний звон", "text": "Победи Колокольного Стража", "kind": "warden", "need": 1, "reward": 1200, "lvl": 13},
 ]
 # Что продаёт торговка (обычное качество) — по цене value()*3
 const SHOP_STOCK := ["potion", "sword", "axe", "dagger", "hammer", "staff", "wand", "bow", "helm", "hood", "armor",
@@ -126,7 +132,7 @@ const COIN_SHORT := ["пл.", "зол.", "сер.", "мед."]
 const COIN_SHEET := preload("res://assets/custom/coins.png")     # медь, серебро, золото, платина
 # цена предметов в медяках (до множителя редкости)
 const VALUE := {"map_meadow": 10, "map_forest": 20, "map_cave": 30, "map_highlands": 30, "map_mine": 30, "map_arena": 30,
-	"ore": 3, "coal": 2, "ingot": 10, "silver": 40, "wood": 2, "cloth": 2, "hide": 3, "fish": 2, "herb": 2, "rich_ore": 12, "oak": 10, "rich_wood": 8, "rich_cloth": 12, "rich_hide": 12, "rich_fish": 8, "rich_herb": 8, "gem": 60, "ancient_wood": 45, "moon_silk": 45, "prime_hide": 45, "star_iron": 60,
+	"ore": 3, "coal": 2, "ingot": 10, "silver": 40, "wood": 2, "cloth": 2, "hide": 3, "fish": 2, "herb": 2, "rich_ore": 12, "oak": 10, "rich_wood": 8, "rich_cloth": 12, "rich_hide": 12, "rich_fish": 8, "rich_herb": 8, "cobalt_ore": 24, "ironwood": 20, "thick_hide": 24, "frostleaf": 12, "moonflower": 25, "frost_potion": 30, "moon_potion": 60, "gem": 60, "ancient_wood": 45, "moon_silk": 45, "prime_hide": 45, "star_iron": 60,
 	"bell_tongue": 65, "recipe_bell_hammer": 1500, "bell_hammer": 4500, "recipe_scrap": 25, "recipe_acid_blade": 700, "recipe_moon_bow": 900, "recipe_mountain_hammer": 1500,
 	"recipe_soul_lantern": 1100, "recipe_shadow_fang": 1100, "recipe_dawn_scepter": 1200,
 	"slime_gel": 2, "wolf_fang": 6, "golem_shard": 40, "echo_dust": 5, "elite_mark": 30,
@@ -135,6 +141,7 @@ const VALUE := {"map_meadow": 10, "map_forest": 20, "map_cave": 30, "map_highlan
 	"shield": 14, "meal": 4, "scroll": 7, "book": 9,"sword": 12, "axe": 15, "dagger": 9, "staff": 14, "wand": 11, "bow": 13, "hammer": 15, "jerkin": 14,
 	"helm": 10, "hood": 6, "armor": 18, "robe": 12,
 	"boots": 6, "potion": 8, "abyss_blade": 6000, "dawn_crown": 6000}
+const LEVEL_VALUE := 0.25          # цена снаряжения: +25% за каждый уровень предмета сверх первого
 const RARITY_VALUE := [1, 3, 10, 40, 220, 1500]
 const COIN_DROPS := {"shell": [12, 22], "ringer": [8, 15], "warden": [600, 950], "slime": [2, 7], "wolf": [8, 34], "boar": [5, 16], "spider": [7, 20], "wasp": [2, 6], "bear": [25, 60], "bat": [5, 12], "golem": [450, 900], "undead": [12, 30]}
 const ICON_SHEET := preload("res://assets/icons/shikashi_icons.png")
@@ -250,6 +257,8 @@ func value(it: Dictionary) -> int:
 	if it.base == "coins":
 		return int(it.get("count", 0))
 	var v: int = VALUE.get(it.base, 5) * RARITY_VALUE[int(it.rarity)] * (5 if it.shiny else 1)
+	if BASES[it.base].slot in SLOTS:
+		v = roundi(v * (1.0 + LEVEL_VALUE * (int(it.get("lvl", 1)) - 1)))
 	return v * int(it.get("count", 1)) * (3 if it.get("golden", false) else 1)
 
 
@@ -376,13 +385,21 @@ func apply_level(it: Dictionary, lvl: int) -> Dictionary:
 	return it
 
 
-## Единственный редкий товар имеет те же свойства на витрине и при покупке.
-func shop_item(key: String) -> Dictionary:
+## Товар лавки без случайного разброса: на витрине и после покупки числа одинаковы.
+func sale_item(base: String, rarity: int, level: int) -> Dictionary:
+	var it := make(base, rarity, "Лавка Миры", false)
+	it.dmg = roundi(BASES[base].dmg * RARITY_MULT[rarity])
+	it.armor = roundi(BASES[base].armor * RARITY_MULT[rarity])
+	return apply_level(it, level)
+
+
+## Обычные вещи лавки растут с героем и всегда на уровень ниже его.
+func shop_item(key: String, hero_level := 1) -> Dictionary:
 	if key == "potion":
 		return make_potion(1)
 	if key != "rare_shield":
-		return make(key, 0, "Лавка Миры", false)
-	var shield := make("shield", 2, "Лавка Миры", false)
+		return sale_item(key, 0, maxi(1, hero_level - 1))
+	var shield := sale_item("shield", 2, maxi(1, hero_level - 1))
 	shield.affixes = ["resolve", "harvest"]
 	return shield
 

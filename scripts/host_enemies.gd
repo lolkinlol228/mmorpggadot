@@ -230,7 +230,7 @@ func _kill(eid: int, killer: int) -> void:
 	var loot_mult := 1.0
 	if host.players.has(killer):
 		var p: Dictionary = host.players[killer]
-		host.eco.on_kill(killer, e.kind)
+		host.eco.on_kill(killer, e.kind, e.pos)
 		host.talents.killed(killer, e, ctx)
 		preload("res://scripts/gear_affixes.gd").kill(host, killer)
 		if Rules.Gifts.has_flag(p, "kill_streak"):

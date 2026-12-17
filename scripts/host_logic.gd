@@ -116,7 +116,7 @@ func _public(pid: int) -> Dictionary:
 func _private(pid: int) -> Dictionary:
 	var p: Dictionary = players[pid]
 	return {"mine_open": mine.opened, "quests": p.quests.duplicate(), "hid": p.hid, "inv": p.inv.duplicate(true), "equip": p.equip.duplicate(true), "coins": p.coins, "look": p.look,
-		"bank": p.bank.duplicate(true), "bounties": p.bounties.duplicate(),
+		"offers": preload("res://scripts/shop_stock.gd").offers(Items, p).duplicate(true), "bank": p.bank.duplicate(true), "bounties": p.bounties.duplicate(),
 		"materials": p.materials.duplicate(), "professions": p.professions.duplicate(), "tools": p.tools.duplicate(), "recipes": p.get("recipes", []).duplicate(), "loadout": p.get("loadout", []).duplicate(), "maps": p.get("maps", []).duplicate(), "skill_uses": p.get("skill_uses", {}).duplicate(),
 		"skill_focus": p.get("skill_focus", {}).duplicate(), "skill_form": p.get("skill_form", {}).duplicate(),
 		"visited": p.visited.duplicate(), "temp_gifts": p.get("temp_gifts", {}).duplicate(), "cross_skill": p.cross_skill,
