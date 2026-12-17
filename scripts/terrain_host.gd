@@ -24,7 +24,9 @@ var host:
 	set(v):
 		host = v
 		secrets.host = v
+		riddles.host = v
 var secrets = preload("res://scripts/secrets_host.gd").new()   # пугала, тень башни, ямы, следы
+var riddles = preload("res://scripts/riddles_host.gd").new()   # паучьи нити и следы без зверя
 var leaps: Array = []            # {"pid", "to", "at"}
 var rolling := {}                # номер валуна -> {"pid", "at": Vector2, "hit": []}
 var back_at := {}                # номер валуна -> когда вернётся
@@ -86,6 +88,8 @@ func handle(pid: int, arg: String) -> void:
 			return
 		rolling[i] = {"pid": pid, "at": Land.boulders[i].pos, "hit": []}
 		host._all("c_land", ["roll", i, Land.boulders[i].end, Land.boulders[i].pos.distance_to(Land.boulders[i].end) / ROLL_SPEED])
+	elif arg.begins_with("riddle:"):
+		riddles.handle(pid, arg.get_slice(":", 1), int(arg.get_slice(":", 2)) if arg.count(":") > 1 else -1)
 	elif arg.begins_with("secret:"):
 		secrets.handle(pid, arg.get_slice(":", 1), int(arg.get_slice(":", 2)) if arg.count(":") > 1 else -1)
 	elif arg.begins_with("cache:"):
@@ -112,6 +116,7 @@ func _roll(i: int, delta: float) -> void:
 ## Новому игроку — какие валуны уже скатились.
 func welcome(pid: int) -> void:
 	secrets.welcome(pid)
+	riddles.welcome(pid)
 	for i in back_at:
 		host._to(pid, "c_land", ["gone", i, Vector2.ZERO, 0.0])
 

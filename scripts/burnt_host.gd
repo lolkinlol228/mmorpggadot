@@ -4,6 +4,7 @@ extends RefCounted
 const Quarter := preload("res://scripts/burnt_quarter.gd")
 const Stones := preload("res://scripts/way_stones.gd")
 const Sites := preload("res://scripts/adventure_sites.gd")
+const Wake := preload("res://scripts/stone_wake.gd")
 const REACH := 62.0
 const SHARE := 280.0                 # кусок портрета достаётся всем, кто рядом
 const BARREL_CD := 18000
@@ -68,6 +69,7 @@ func private(pid: int) -> Dictionary:
 	q.name = plan().name if int(q.stone) >= 1 else -1
 	q.neighbor = plan().neighbor if int(q.stone) >= 1 else -1
 	q.bucket = int(host.players[pid].get("bucket", 0))
+	q.merge(Wake.private(host.players[pid]))
 	return q
 
 
@@ -88,6 +90,8 @@ func handle(pid: int, arg: String) -> void:
 			message = read(pid, id)
 		"travel":
 			message = Stones.start(host, pid, id)
+		"flower", "ember", "wake":
+			message = Wake.act(host, pid, what, id)
 		"barrel":
 			if i >= 0 and i < Quarter.BARRELS.size() and p.pos.distance_to(Quarter.BARRELS[i]) <= REACH:
 				message = spill(i)
@@ -207,6 +211,7 @@ func spill(i: int) -> String:
 
 func tick() -> void:
 	Stones.tick(host)
+	Wake.tick(host)
 
 
 # ---------- пожар ----------

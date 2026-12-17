@@ -6,7 +6,13 @@ const Quarter := preload("res://scripts/burnt_quarter.gd")
 const STONES := {
 	"town": {"name": "Пепельный Брод", "pos": Vector2(1108, 958), "region": "town", "how": "Открыт сразу"},
 	"pier": {"name": "Пристань", "pos": Vector2(2092, 2332), "region": "forest", "how": "Дойди до Пристани"},
-	"burnt": {"name": "Сгоревший квартал", "pos": Quarter.STONE, "region": "burnt", "how": "Сотри пепел с камня и прочти имя мастера его соседу в Броде"}}
+	"burnt": {"name": "Сгоревший квартал", "pos": Quarter.STONE, "region": "burnt", "how": "Сотри пепел с камня и прочти имя мастера его соседу в Броде"},
+	"meadow": {"name": "Тихие луга", "pos": Vector2(1640, 4580), "region": "meadow", "how": "Принеси камню три разных полевых цветка"},
+	"forest": {"name": "Волчий лес · у Круга", "pos": Vector2(3440, 1730), "region": "forest", "how": "Ночью ответь у камня на вой и постой тихо. Стая не отвечает тому, кто недавно убил волка"},
+	"arena": {"name": "Круг Голема", "pos": Vector2(480, 3440), "region": "arena", "how": "Победи Голема"},
+	"cave": {"name": "Пещера эха", "pos": Vector2(1220, 3060), "region": "cave", "how": "Ударь рядом один раз и замри, пока не стихнет эхо"},
+	"highlands": {"name": "Северный перевал", "pos": Vector2(4350, 520), "region": "highlands", "how": "Донеси огонь от костра у входа на перевал, не получив ни одной раны"},
+	"mine": {"name": "Затопленная шахта", "pos": Vector2(2740, 780), "region": "mine", "how": "Очисти шахту от панцирников, тогда вода уйдёт и от камня"}}
 const CAST := 3000
 const CALM := 5000               # мс без ран, прежде чем камень отзовётся
 const NEAR := 62.0
@@ -17,6 +23,7 @@ static func install(data: Dictionary) -> void:
 		var at: Vector2 = STONES[id].pos
 		data.rects.append([at.x - 9, at.y - 8, 18, 8])
 		data.zones.interact.append({"kind": "burnt", "action": "stone", "id": id, "label": "Путевой камень", "x": at.x, "y": at.y + 10, "h": 46})
+	load("res://scripts/stone_wake.gd").install(data)
 
 
 static func awake(p: Dictionary, id: String) -> bool:
@@ -24,7 +31,9 @@ static func awake(p: Dictionary, id: String) -> bool:
 		"town": return true
 		"pier": return p.get("visited", {}).has("east")
 		"burnt": return int(p.get("quarter", {}).get("stone", 0)) >= 2
-	return false
+		"arena": return "kill:golem" in p.get("firsts", [])
+		"mine": return int(p.get("quests", {}).get("step", 0)) >= 3
+	return "stone:" + id in p.get("firsts", [])
 
 
 static func at_stone(p: Dictionary) -> String:

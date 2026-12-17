@@ -37,6 +37,7 @@ func _ready() -> void:
 	preload("res://scripts/atlas.gd").install(data)
 	size = Vector2(data.size[0], data.size[1])
 	preload("res://scripts/secrets.gd").install(data)
+	preload("res://scripts/riddles.gd").install(data)
 	preload("res://scripts/terrain.gd").install(data)
 	zones = data.zones
 	spawn = Vector2(zones.spawn[0], zones.spawn[1])

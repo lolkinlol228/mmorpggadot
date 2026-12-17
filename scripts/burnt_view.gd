@@ -6,12 +6,13 @@ const Icons := preload("res://scripts/ui_icons.gd")
 const Art := preload("res://scripts/burnt_art.gd")
 const Quarter := preload("res://scripts/burnt_quarter.gd")
 const Stones := preload("res://scripts/way_stones.gd")
+const Wake := preload("res://scripts/stone_wake.gd")
 const PORTRAIT := preload("res://assets/custom/ui/family_portrait.png")      # 96×72: семья у своего дома
 const STONE := preload("res://assets/custom/props/way_stone.png")
 const STONE_LIT := preload("res://assets/custom/props/way_stone_lit.png")
 const DOOR := {"ruin_a": -15, "ruin_forge": 10, "ruin_b": -3, "ruin_c": -10}   # где дверь на рисунке дома
 const PARTS := [Vector2(0, 36), Vector2(48, 36), Vector2(0, 0), Vector2(48, 0)]  # дощечка со знаком в последнем куске
-const ICONS := {"house": Vector2i(8, 10), "frame": Vector2i(1, 11), "stone": Vector2i(6, 2), "well": Vector2i(10, 0), "barrel": Vector2i(10, 0), "fire": Vector2i(2, 4)}
+const ICONS := {"house": Vector2i(8, 10), "frame": Vector2i(1, 11), "stone": Vector2i(6, 2), "well": Vector2i(10, 0), "barrel": Vector2i(10, 0), "fire": Vector2i(2, 4), "flower": Vector2i(13, 11), "ember": Vector2i(2, 4)}
 
 var game
 var t := 0.0
@@ -27,6 +28,8 @@ var pieces := -1
 var peek := 0.0                 # секунд до закрытия портрета, открытого самого по себе
 var ash: ColorRect
 var blind_left := 0.0
+var ember_seen := -1.0
+var ember_left := 0.0           # сколько ещё горит огонь, несомый к камню перевала
 
 
 func _ready() -> void:
@@ -107,6 +110,8 @@ func spot_visible(s: Dictionary) -> bool:
 		"well": return not event_fires().is_empty()
 		"fire": return int(s.id) in event_fires()
 		"barrel": return game.my_pos.distance_to(Quarter.YARD) < 260.0
+		"flower": return not Stones.awake(game.me, "meadow") and str(Wake.FLOWERS[int(s.id)][0]) not in notes().get("flowers", [])
+		"ember": return not Stones.awake(game.me, "highlands") and ember_left <= 0.0
 	return true
 
 
@@ -116,7 +121,9 @@ func label(s: Dictionary) -> String:
 		"house":
 			return ("Копать под домом" if int(s.id) in q.get("searched", []) else "Обыскать дом") + " · знак: " + Quarter.SIGNS[int(s.id)]
 		"stone":
-			return "Стереть пепел" if s.id == "burnt" and int(q.get("stone", 0)) == 0 else "Путевой камень"
+			if s.id == "burnt" and int(q.get("stone", 0)) == 0:
+				return "Стереть пепел"
+			return "Путевой камень" if Stones.awake(game.me, str(s.id)) else "Разбудить камень"
 		"fire":
 			return "Залить огонь" if int(q.get("bucket", 0)) > 0 else "Нужна вода из колодца"
 	return str(s.label)
@@ -130,6 +137,8 @@ func use(s: Dictionary) -> void:
 		"stone":
 			if s.id == "burnt" and int(notes().get("stone", 0)) < 2:
 				game.adventure("burnt", "stone")
+			elif not Stones.awake(game.me, str(s.id)):
+				game.adventure("burnt", "wake:" + str(s.id))
 			open_stone(str(s.id))
 		_:
 			game.adventure("burnt", "%s:%s" % [s.action, s.id])
@@ -166,6 +175,11 @@ func _process(delta: float) -> void:
 	queue_redraw()
 	if game.me.is_empty() or portrait_win == null:
 		return
+	var ember := float(notes().get("ember", 0.0))
+	if ember != ember_seen:
+		ember_seen = ember
+		ember_left = ember
+	ember_left = maxf(0.0, ember_left - delta)
 	for id in stones:
 		stones[id].texture = STONE_LIT if Stones.awake(game.me, id) else STONE
 	var have: int = notes().get("shards", []).size()
@@ -179,7 +193,7 @@ func _process(delta: float) -> void:
 			portrait_win.hide()
 	if shown_at != "" and game.my_pos.distance_to(Stones.STONES[shown_at].pos) > Stones.NEAR + 10.0:
 		close()
-	elif shown_at != "" and stone_list.get_meta("stone", -1) != int(notes().get("stone", 0)):
+	elif shown_at != "" and stone_list.get_meta("stone", -1) != _sig():
 		open_stone(shown_at)
 
 
@@ -187,6 +201,35 @@ func _draw() -> void:
 	for i in event_fires():
 		draw_circle(Quarter.FIRES[i], 17.0, Color(0.1, 0.05, 0.05, 0.5))
 		Art.flames(self, Quarter.FIRES[i], 19.0, t + i)
+	if game.me.is_empty():
+		return
+	if not Stones.awake(game.me, "meadow"):
+		for f in Wake.FLOWERS:
+			if str(f[0]) not in notes().get("flowers", []) and game.my_pos.distance_to(f[2]) < 500.0:
+				for o in [Vector2(-9, 2), Vector2(-3, -5), Vector2(4, 0), Vector2(10, -3), Vector2(1, 6)]:
+					_flower(f[2] + o, f[3])
+	if ember_left > 0.0:
+		Art.flames(self, game.my_pos + Vector2(0, -36), 6.0, t)
+
+
+## Цветок в пиксель: стебель, лист и четыре лепестка вокруг тёмной серединки.
+func _flower(at: Vector2, petal: Color) -> void:
+	var p := at.floor()
+	draw_rect(Rect2(p + Vector2(0, -6), Vector2(1, 6)), Color("3f7a35"))
+	draw_rect(Rect2(p + Vector2(1, -3), Vector2(2, 1)), Color("5b9a44"))
+	draw_rect(Rect2(p + Vector2(-1, -10), Vector2(3, 3)), petal)
+	draw_rect(Rect2(p + Vector2(-2, -9), Vector2(5, 1)), petal)
+	draw_rect(Rect2(p + Vector2(0, -11), Vector2(1, 5)), petal)
+	draw_rect(Rect2(p + Vector2(-1, -10), Vector2(1, 1)), petal.lightened(0.35))
+	draw_rect(Rect2(p + Vector2(0, -9), Vector2(1, 1)), petal.darkened(0.6))
+
+
+## Что меняет окно камня: шаг загадки квартала и какие камни проснулись.
+func _sig() -> int:
+	var sig := int(notes().get("stone", 0))
+	for id in Stones.STONES:
+		sig = sig * 2 + int(Stones.awake(game.me, id))
+	return sig
 
 
 # ---------- портрет ----------
@@ -227,7 +270,7 @@ func _draw_portrait() -> void:
 func open_stone(id: String) -> void:
 	portrait_win.hide()
 	shown_at = id
-	stone_list.set_meta("stone", int(notes().get("stone", 0)))
+	stone_list.set_meta("stone", _sig())
 	for c in stone_list.get_children():
 		stone_list.remove_child(c)
 		c.queue_free()
@@ -235,15 +278,23 @@ func open_stone(id: String) -> void:
 	stone_list.add_child(Icons.hint("Куда перейти? Три секунды стоя, бесплатно. Из боя не уйти." if here else "Камень спит."))
 	if not here:
 		_how(_secret() if id == "burnt" else str(Stones.STONES[id].how) + ".")
-	for to in Stones.STONES:
-		if to == id:
-			continue
+	var grid := GridContainer.new()             # девять камней: две колонки, проснувшиеся сначала
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 3)
+	grid.add_theme_constant_override("v_separation", 3)
+	stone_list.add_child(grid)
+	var order: Array = Stones.STONES.keys().filter(func(k): return k != id)
+	order.sort_custom(func(a, b): return int(Stones.awake(game.me, a)) > int(Stones.awake(game.me, b)))
+	for to in order:
 		var s: Dictionary = Stones.STONES[to]
 		var ready := Stones.awake(game.me, to)
-		stone_list.add_child(Icons.button(STONE_LIT if ready else STONE, str(s.name) + ("" if ready else " · спит"),
-			"%s\n%s" % [s.name, "Перейти к этому камню" if ready else str(s.how) + "."], func():
+		var b := Icons.button(STONE_LIT if ready else STONE, str(s.name) + ("" if ready else " · спит"),
+			"%s\n%s" % [s.name, "Перейти к этому камню" if ready else "Спит. " + str(s.how) + "."], func():
 				game.adventure("burnt", "travel:" + str(to))
-				close(), ready and here, 22))
+				close(), ready and here, 11)
+		b.custom_minimum_size = Vector2(124, 20)
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		grid.add_child(b)
 	stone_win.show()
 
 

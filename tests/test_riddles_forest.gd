@@ -1,0 +1,131 @@
+extends SceneTree
+## Загадки Волчьего леса: паучьи нити и следы без зверя. Всё стоит на открытом месте, ответ один на мир,
+## ошибка выпускает пауков, награда один раз, белый волк ночью и не чаще раза в пять минут.
+var n := 0
+var bad := 0
+var h
+var world: Node
+var p: Dictionary
+var R
+
+
+func check(ok: bool, what: String) -> void:
+	n += 1
+	if not ok:
+		bad += 1
+		printerr("FAIL " + what)
+
+
+func _initialize() -> void:
+	run.call_deferred()
+
+
+func run() -> void:
+	world = root.get_node("World")
+	root.get_node("Net").player_name = "Лес"
+	R = load("res://scripts/riddles.gd")
+	var game = load("res://scripts/game.gd").new()
+	root.add_child(game)
+	current_scene = game
+	for c in game.get_children():
+		if c.get_script() and "debug_autotest" in c.get_script().resource_path:
+			c.queue_free()
+	await create_timer(0.4).timeout
+	h = game.host
+	p = h.players[1]
+	h.set_process(false)
+	p.firsts = []
+	p.erase("torn")
+	p.max_hp = 100000
+	p.hp = 100000
+	clear()
+	places()
+	threads(game)
+	tracks()
+	hollow()
+	print("OK forest riddles: %d" % n if bad == 0 else "BAD %d of %d" % [bad, n])
+	quit(0 if bad == 0 else 1)
+
+
+func clear() -> void:
+	for id in h.enemies.keys():
+		h.host_enemies.despawn(id)
+
+
+func places() -> void:
+	for at in R.COCOONS + [R.HOLLOW + Vector2(0, 18), R.WEB + Vector2(0, 16)]:
+		check(world.region_at(at) == "forest" and not world.blocked(at + Vector2(0, 10), 6.0), "место загадки в лесу и не занято: " + str(at))
+	var spots: Array = load("res://scripts/terrain_view.gd").spots()
+	check(spots.filter(func(s): return s.action == "riddle").size() == 4, "три кокона и дупло можно потрогать")
+	var seeds := {}
+	for s in 40:
+		seeds[R.still(s * 977)] = true
+	check(seeds.size() == 3, "в разных мирах добыча в разных коконах")
+
+
+func threads(game) -> void:
+	var right: int = R.still(h.land.riddles.world_seed())
+	var wrong: int = (right + 1) % 3
+	p.pos = R.COCOONS[wrong] + Vector2(0, 200)
+	h.land.handle(1, "riddle:cocoon:%d" % wrong)
+	check(not p.has("torn") or p.torn.is_empty(), "издалека кокон не вскрыть")
+	for junk in ["riddle:cocoon:7", "riddle:cocoon:-1", "riddle:cocoon:x", "riddle:", "riddle:what:1"]:
+		h.land.handle(1, junk)
+	p.pos = R.COCOONS[wrong] + Vector2(0, 14)
+	var before: int = h.enemies.size()
+	h.land.handle(1, "riddle:cocoon:%d" % wrong)
+	check(h.enemies.size() == before + 2 and h.enemies.values().all(func(e): return e.kind == "spider"), "не тот кокон: вылезли два паука")
+	check("secret:threads" not in p.firsts, "за ошибку награды нет")
+	h.land.handle(1, "riddle:cocoon:%d" % wrong)
+	check(h.enemies.size() == before + 2, "вскрытый кокон второй раз пауков не даёт")
+	check(game.land_view.riddles.state.get("torn", []) == [wrong], "игрок видит вскрытый кокон")
+	clear()
+	var coins := int(p.coins)
+	var xp := int(p.xp) + int(p.level) * 100000
+	p.pos = R.COCOONS[right] + Vector2(0, 14)
+	h.land.handle(1, "riddle:cocoon:%d" % right)
+	check("secret:threads" in p.firsts and int(p.coins) > coins and int(p.xp) + int(p.level) * 100000 > xp, "кокон с неподвижной нитью: монеты и опыт")
+	check(h.enemies.is_empty(), "в верном коконе пауков нет")
+	coins = int(p.coins)
+	var third: int = (right + 2) % 3
+	p.pos = R.COCOONS[third] + Vector2(0, 14)
+	h.land.handle(1, "riddle:cocoon:%d" % third)
+	check(int(p.coins) == coins and h.enemies.is_empty(), "после разгадки коконы пусты")
+
+
+func tracks() -> void:
+	var track: PackedVector2Array = R.track(world)
+	check(track.size() > 40, "след длинный (%d отпечатков)" % track.size())
+	check(track[0].distance_to(R.TRACK_FROM) < 30.0 and track[-1].distance_to(R.HOLLOW) < 60.0, "след идёт от дороги к дуплу")
+	var gap := 0.0
+	for i in track.size() - 1:
+		gap = maxf(gap, track[i].distance_to(track[i + 1]))
+	check(gap > 120.0, "посреди пути след пропадает (%d px)" % gap)
+	check(track.size() == R.track(world).size(), "у всех один и тот же след")
+
+
+func hollow() -> void:
+	p.pos = R.HOLLOW + Vector2(0, 20)
+	world.night = 0.0
+	var coins := int(p.coins)
+	h.land.handle(1, "riddle:hollow")
+	check("secret:hollow" in p.firsts and int(p.coins) > coins, "днём в дупле заначка")
+	coins = int(p.coins)
+	h.land.handle(1, "riddle:hollow")
+	check(int(p.coins) == coins, "заначка одна")
+	check(h.enemies.is_empty(), "днём белого волка нет")
+	world.night = 1.0
+	h.land.handle(1, "riddle:hollow")
+	var wolves: Array = h.enemies.values().filter(func(e): return e.get("leader", "") == "Белый волк")
+	check(wolves.size() == 1 and wolves[0].elite, "ночью у дупла белый волк")
+	check(world.region_at(wolves[0].pos) == "forest" and not world.blocked(wolves[0].pos, 6.0), "волк стоит на открытом месте")
+	h.land.handle(1, "riddle:hollow")
+	check(h.enemies.size() == 1, "второй белый волк не приходит, пока жив первый")
+	clear()
+	h.land.handle(1, "riddle:hollow")
+	check(h.enemies.is_empty(), "следующий белый волк не сразу")
+	h.land.riddles.wolf_at -= h.land.riddles.WOLF_AGAIN
+	h.land.handle(1, "riddle:hollow")
+	check(h.enemies.size() == 1, "через пять минут волк приходит снова")
+	clear()
+	world.night = 0.0

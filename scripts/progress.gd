@@ -42,6 +42,8 @@ static func first_of(host, pid: int, group: String, id: String, title: String) -
 static func on_kill(host, pid: int, e: Dictionary, xp: int) -> float:
 	if e.is_empty():
 		return 1.0
+	if e.kind == "wolf":
+		host.players[pid].wolf_at = Time.get_ticks_msec()     # стая у путевого камня не ответит
 	if e.get("leader", "") != "":
 		first(host, pid, "leader:" + str(e.leader), str(e.leader), xp)
 	first(host, pid, "kill:" + str(e.kind), str(Items.ENEMIES[e.kind].name), xp if e.kind in ["golem", "warden"] or e.has("leader") else xp * FIRST_KILL)

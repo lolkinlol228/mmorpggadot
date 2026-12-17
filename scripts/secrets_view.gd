@@ -55,6 +55,7 @@ func c_secret(what: String, data) -> void:
 			lid.frame = int(farm.open)
 		"pits": pits = data
 		"trail": trail = data
+		"riddles": game.land_view.riddles.c_secret(data)
 
 
 func done(key: String) -> bool:
