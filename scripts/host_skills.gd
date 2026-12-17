@@ -457,6 +457,8 @@ func perform(pid: int, id: String, dir: Vector2, repeat: bool = false, aim: Vect
 				var opts := _skill_opts(sk, p)
 				opts.slow = 1.5
 				Forms.wave(self, pid, id, sk, p.pos, power, opts)
+			if sk.has("taunt"):
+				host.combat.taunt(pid, float(sk.taunt), float(sk.dur) * power * host.gifts.factor(pid, "buff_dur"))
 			var targets: Array = [pid] if float(sk.allies) <= 0.0 else _allies_near(p.pos, float(sk.allies))
 			for other in targets:
 				var powers: Dictionary = host.players[other].get_or_add("gift_buff_power", {})

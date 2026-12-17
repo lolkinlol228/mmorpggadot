@@ -12,6 +12,7 @@ func target(enemy: Dictionary, stats: Dictionary) -> int:
 	var score := INF
 	var curse := false
 	var elite := false
+	var taunt: Array = enemy.get("taunt", [-1, 0])
 	for pid in host.players:
 		var p: Dictionary = host.players[pid]
 		if p.hp <= 0 or Sites.is_safe(World, p.pos):
@@ -31,7 +32,9 @@ func target(enemy: Dictionary, stats: Dictionary) -> int:
 			continue
 		if enemy.kind == "wolf" and host.gifts.has(p, "beast_passive") and not enemy.get("attacked_by", {}).has(pid):
 			continue
-		var weighted := distance * (0.55 if host.gifts.has(p, "threat_up") else 1.0) - (10000.0 if hunted else 0.0)
+		var weighted := distance * (0.55 if host.gifts.has(p, "threat_up") else 1.0) * float(Rules.class_of(p).get("threat", 1.0)) - (10000.0 if hunted else 0.0)
+		if int(taunt[0]) == pid and host.gifts.now() < int(taunt[1]):
+			weighted -= 20000.0                         # вызов танка сильнее любой другой цели
 		if weighted < score:
 			score = weighted
 			result = pid

@@ -138,6 +138,17 @@ func provoked(e: Dictionary, pid: int) -> void:
 			o.target = pid
 
 
+## Вызов танка: враги в радиусе бьют только его, пока держится защита.
+func taunt(pid: int, radius: float, seconds: float) -> void:
+	var p: Dictionary = host.players[pid]
+	var world = Engine.get_main_loop().root.get_node("World")
+	for e in host.enemies.values():
+		if e.pos.distance_to(p.pos) <= radius and world.region_at(e.pos) == world.region_at(p.pos):
+			e.taunt = [pid, host.gifts.now() + int(seconds * 1000.0)]
+			provoked(e, pid)
+	host._all("c_world_pulse", [p.pos, radius, Color(1.0, 0.55, 0.3)])
+
+
 func aggro_range(e: Dictionary, base: float) -> float:
 	var r := base if e.kind in ["golem", "warden"] else minf(base, AGGRO_MAX)
 	return r * (2.2 if int(e.get("alert_until", 0)) > now() else 1.0)   # ударенный зверь гонится далеко

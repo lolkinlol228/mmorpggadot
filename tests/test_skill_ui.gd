@@ -38,7 +38,7 @@ func _run() -> void:
 	var t = Time.get_ticks_msec()
 	host.skills.use("smash", Vector2.RIGHT)
 	assert(rules.skill_rank(p, "smash") == 2)
-	var cd = 6.0 * 0.95 / (1.0 + rules.stat(p, "spi") * 0.02)
+	var cd = 6.0 * 0.95 / (1.0 + rules.stat(p, "spi") * rules.STAT_PER.spi_cd)
 	assert(absf(bar.cd_total.smash - cd) < 0.001)
 	assert(p.cds.smash >= t + int(cd * 1000) - 1 and p.cds.smash <= Time.get_ticks_msec() + int(cd * 1000) + 1)
 	assert(("%.1f с" % cd) in bar.slots.smash.slot.tooltip_text)

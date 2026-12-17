@@ -223,7 +223,7 @@ func _refresh_fate() -> void:
 	var wn := PackedStringArray()
 	for b in c.weapons:
 		wn.append(Items.BASES[b].name.to_lower())
-	cls_info.text = "%s\nОружие: %s\n%s: умения тратят её" % [c.role, ", ".join(wn), Rules.RES_NAMES[c.res]]
+	cls_info.text = "%s\nОружие: %s\nГлавное: %s · %s на умения" % [c.role, ", ".join(wn), Rules.STAT_NAMES[c.main], Rules.RES_NAMES[c.res].to_lower()]
 	for b in cls_buttons:
 		b.disabled = locked
 	for ch in gifts_box.get_children():

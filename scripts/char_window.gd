@@ -5,14 +5,14 @@ extends Node
 const Kit := preload("res://scripts/ui_kit.gd")
 const Gifts := preload("res://scripts/gifts.gd")
 
-const W := 344.0
+const W := 388.0
 const STAT_ICONS := {"str": Vector2i(4, 1), "agi": Vector2i(12, 3), "vit": Vector2i(0, 1), "spi": Vector2i(0, 21),
 	"int": Vector2i(3, 1), "def": Vector2i(2, 6), "luk": Vector2i(13, 13), "spd": Vector2i(13, 3)}
 const SHORT := {"hp": "Здоровье", "res": "Ресурс", "res_regen": "Прирост", "dmg": "Удар", "skill": "Умения", "crit": "Крит",
 	"crit_dmg": "Сила крита", "aspd": "Темп атак", "armor": "Броня", "dodge": "Уклонение", "cd": "Откат", "heal": "Лечение", "leech": "Вампиризм",
 	"speed": "Бег", "stam": "Силы", "thorns": "Шипы", "loot": "Добыча", "find": "Находки", "coin": "Монеты", "xp": "Опыт"}
 ## От чего растёт параметр — последняя строка подсказки.
-const GROWS := {"hp": "Живучесть, уровень, дары", "res": "Дух (для маны), дары", "res_regen": "дары", "dmg": "оружие, Сила, усиление у Горна",
+const GROWS := {"hp": "Живучесть, уровень, дары", "res": "Дух (для маны), дары", "res_regen": "дары", "dmg": "оружие, главная характеристика класса, усиление у Горна",
 	"skill": "Интеллект, дары", "crit": "Ловкость, Удача, дары", "crit_dmg": "Удача, дары", "aspd": "Ловкость, дары", "armor": "вещи, Стойкость, усиление у Горна",
 	"dodge": "Скорость, дары", "cd": "Дух, дары", "heal": "Дух, дары", "leech": "дары и реликвии", "speed": "Скорость, дары", "stam": "Живучесть, дары",
 	"thorns": "дары и реликвии", "loot": "дары", "find": "Удача, дары", "coin": "раса, дары", "xp": "дары"}
@@ -111,14 +111,16 @@ func build(parent: Control) -> void:
 		cell.add_child(v)
 		var gain_icon := Kit.icon(Vector2i(6, 0), 12)      # что вырастет от очка: значок и прибавка
 		cell.add_child(gain_icon)
+		var gain_name := Kit.label("", 9, Kit.DIM)
+		cell.add_child(gain_name)
 		var preview := Kit.label("", 9, Color(0.6, 0.95, 0.6))
-		preview.custom_minimum_size.x = 34
+		preview.custom_minimum_size.x = 26
 		cell.add_child(preview)
 		var b := Kit.button("+", func(): game.add_stat(s))
 		b.custom_minimum_size = Vector2(16, 14)
 		cell.add_child(b)
 		sgrid.add_child(cell)
-		stat_cells[s] = [v, b, cell, preview, gain_icon]
+		stat_cells[s] = [v, b, cell, preview, gain_icon, gain_name]
 	body.add_child(Kit.divider())
 
 	# итоговые параметры: сетка 3 колонки, иконка + число
@@ -287,7 +289,6 @@ func refresh(me: Dictionary) -> void:
 		var bonus := int(r.stats.get(s, 0)) + int(c.stats.get(s, 0))
 		var cell: Array = stat_cells[s]
 		cell[0].text = str(Rules.stat(me, s)) + (" (+%d)" % bonus if bonus > 0 else "")
-		cell[0].add_theme_color_override("font_color", Color(0.7, 1.0, 0.7) if bonus > 0 else Color.WHITE)
 		cell[1].visible = pts > 0
 		cell[1].disabled = s == "spd" and int(me.get("stats", {}).get("spd", 0)) >= Rules.speed_stat_limit(me)
 		cell[1].tooltip_text = "Максимум скорости бега +45%" if cell[1].disabled else "Вложить очко"
@@ -300,10 +301,15 @@ func refresh(me: Dictionary) -> void:
 					primary = line
 		cell[3].text = "макс." if cell[1].disabled else _gain(primary)
 		cell[4].visible = not cell[1].disabled and "→" in primary
+		cell[5].visible = cell[4].visible
 		for d in _derived_defs():
 			if primary.begins_with(GAIN_KEYS.get(d[0], "?")):
 				cell[4].texture = Items.icon_at(d[1])
-		var tip := "%s\nДаёт: %s" % [Rules.STAT_NAMES[s], Rules.STAT_HELP[s]]
+				cell[5].text = "Мана" if d[0] == "res" else SHORT[d[0]]
+		var main: bool = s == c.main
+		cell[0].add_theme_color_override("font_color", Kit.GOLD if main else Color(0.7, 1.0, 0.7) if bonus > 0 else Color.WHITE)
+		cell[2].get_child(1).add_theme_color_override("font_color", Kit.GOLD if main else Kit.DIM)
+		var tip := "%s%s\nДаёт: %s" % [Rules.STAT_NAMES[s], " — главная для класса %s" % c.name if main else "", _stat_help(c.main, s)]
 		if bonus > 0:
 			tip += "\nРаса и класс: +%d" % bonus
 		tip += "\nСледующее очко:\n" + _preview(me, s)
@@ -351,6 +357,14 @@ func refresh(me: Dictionary) -> void:
 			extra = "\nСейчас получаешь на %d%% меньше урона" % roundi(100.0 * Rules.armor(me) / (Rules.armor(me) + 60.0))
 		cell[1].tooltip_text = "%s: %s\n%s%s\nРастёт от: %s" % [name, v, d[3].left(1).to_upper() + d[3].substr(1), extra, GROWS[d[0]]]
 		cell[0].tooltip_text = cell[1].tooltip_text
+
+
+## Что даёт очко: главная характеристика класса ещё и прибавляет урон.
+func _stat_help(main: String, s: String) -> String:
+	if s != main:
+		return Rules.STAT_HELP[s]
+	var dmg := "урон +%s за очко" % str(Rules.MAIN_DMG[s]).trim_suffix(".0").replace(".", ",")
+	return dmg if s == "str" else dmg + ", " + Rules.STAT_HELP[s]
 
 
 func _weapon_power(me: Dictionary) -> String:

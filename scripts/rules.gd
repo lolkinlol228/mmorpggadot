@@ -8,18 +8,18 @@ const SkillBook := preload("res://scripts/skill_book.gd")
 const STATS := ["str", "agi", "vit", "spi", "int", "def", "luk", "spd"]
 const STAT_NAMES := {"str": "Сила", "agi": "Ловкость", "vit": "Живучесть", "spi": "Дух",
 	"int": "Интеллект", "def": "Стойкость", "luk": "Удача", "spd": "Скорость"}
-## Баланс: каждое очко даёт примерно +3% к главному эффекту своей характеристики на 5–10 уровне.
 ## Точная прибавка следующего очка показывается в подсказке окна героя (считается по этим же формулам).
-const STAT_HELP := {"str": "урон оружием: +1 за очко", "agi": "крит +0,8% и скорость атаки +1,8% за очко",
+const STAT_HELP := {"str": "урон +0,4 за очко", "agi": "крит +0,5% и скорость атаки +0,8% за очко",
 	"vit": "здоровье +8 и выносливость +3% за очко",
-	"spi": "мана +6, перезарядка умений −2%, лечение +4% за очко",
-	"int": "урон умений +3% за очко", "def": "броня +1,5 за очко, снижение урона: броня / (броня + 60)",
+	"spi": "мана +6, перезарядка умений −1,2%, лечение +4% за очко",
+	"int": "урон умений +1% за очко", "def": "броня +1,5 за очко, снижение урона: броня / (броня + 60)",
 	"luk": "крит +0,4%, сила крита +3%, редкие находки +1,5% за очко",
 	"spd": "скорость бега +1% и уклонение +0,6% за очко"}
-## Новые характеристики считаются от очков сверх базы 5 (вложенные + раса + класс).
-const STAT_PER := {"str_dmg": 1.0, "agi_crit": 0.008, "agi_aspd": 0.018, "vit_hp": 8.0,
-	"int_skill": 0.03, "def_armor": 1.5, "luk_crit": 0.004, "luk_crit_dmg": 0.03, "luk_find": 0.015,
+const STAT_PER := {"str_dmg": 0.4, "agi_crit": 0.005, "agi_aspd": 0.008, "vit_hp": 8.0, "spi_cd": 0.012,
+	"int_skill": 0.01, "def_armor": 1.5, "luk_crit": 0.004, "luk_crit_dmg": 0.03, "luk_find": 0.015,
 	"spd_speed": 0.01, "spd_dodge": 0.006}
+## Урон за очко главной характеристики класса (CLASSES.main). Меньше там, где она даёт и другое.
+const MAIN_DMG := {"str": 1.4, "agi": 0.8, "int": 0.8}
 const BASE_STAT := 5
 const POINTS_PER_LEVEL := 4
 const XP_FOR_KILL := {"shell": 32, "ringer": 26, "warden": 420, "undead": 27, "slime": 8, "wolf": 18, "boar": 12, "spider": 15, "wasp": 6, "bear": 45, "bat": 12, "golem": 250}
@@ -58,24 +58,25 @@ const RACES := {
 const RES_NAMES := {"mana": "Мана", "rage": "Ярость", "energy": "Энергия"}
 const RES_COLORS := {"mana": Color(0.35, 0.55, 1.0), "rage": Color(0.9, 0.25, 0.2), "energy": Color(0.95, 0.8, 0.25)}
 
-# weapons — своё оружие (умения класса работают только с ним), armor — свой тип брони.
+# weapons — своё оружие (умения класса работают только с ним), armor — свой тип брони,
+# main — характеристика, от которой растёт урон, threat — враги считают танка ближе, чем он есть.
 const CLASSES := {
-	"warrior": {"name": "Воин", "role": "Танк: принимает удары на себя, копит ярость в бою",
+	"warrior": {"name": "Воин", "role": "Танк: враги чаще бьют его, а не друзей", "main": "str", "threat": 0.55,
 		"weapons": ["sword", "axe"], "armor": ["plate"], "res": "rage", "stats": {"str": 2, "vit": 2, "def": 2}, "hp_mult": 1.15,
 		"skills": ["smash", "whirl", "warcry", "bulwark"], "kit": ["sword", "armor"]},
-	"mage": {"name": "Маг", "role": "Урон по площади и замедление издалека",
+	"mage": {"name": "Маг", "role": "Урон по площади и замедление издалека", "main": "int",
 		"weapons": ["staff"], "armor": ["cloth"], "res": "mana", "stats": {"spi": 3, "agi": 1, "int": 3}, "hp_mult": 0.9,
 		"skills": ["fireball", "frost_nova", "blink", "meteor"], "kit": ["staff", "robe"]},
-	"priest": {"name": "Жрец", "role": "Лечит и защищает союзников",
+	"priest": {"name": "Жрец", "role": "Лечит и защищает союзников", "main": "int",
 		"weapons": ["wand", "staff"], "armor": ["cloth"], "res": "mana", "stats": {"spi": 3, "vit": 1, "int": 1, "def": 1}, "hp_mult": 0.95,
 		"skills": ["holy_light", "smite", "barrier", "renew"], "kit": ["wand", "robe"]},
-	"ranger": {"name": "Следопыт", "role": "Урон из лука с дальней дистанции",
+	"ranger": {"name": "Следопыт", "role": "Урон из лука с дальней дистанции", "main": "agi",
 		"weapons": ["bow"], "armor": ["leather"], "res": "energy", "stats": {"agi": 3, "str": 1, "spd": 2}, "hp_mult": 1.0,
 		"skills": ["power_shot", "volley", "hunter_pace", "arrow_rain"], "kit": ["bow", "jerkin"]},
-	"rogue": {"name": "Разбойник", "role": "Криты, скорость и добивание",
+	"rogue": {"name": "Разбойник", "role": "Криты, скорость и добивание", "main": "agi",
 		"weapons": ["dagger", "sword"], "armor": ["leather"], "res": "energy", "stats": {"agi": 3, "str": 1, "luk": 2}, "hp_mult": 0.95,
 		"skills": ["dirty_trick", "pounce", "blade_fan", "assassinate"], "kit": ["dagger", "jerkin"]},
-	"paladin": {"name": "Паладин", "role": "Латы и молот: держит удар и лечит",
+	"paladin": {"name": "Паладин", "role": "Латы и молот: держит удар и лечит", "main": "str", "threat": 0.7,
 		"weapons": ["hammer", "sword"], "armor": ["plate"], "res": "mana", "stats": {"str": 2, "spi": 2, "def": 1, "int": 1}, "hp_mult": 1.1,
 		"skills": ["holy_strike", "lay_hands", "valor_aura", "divine_shield"], "kit": ["hammer", "armor"]},
 }
@@ -97,7 +98,7 @@ const BASE_SKILLS := {
 	"warcry": {"name": "Боевой клич", "icon": Vector2i(6, 3), "cd": 35.0, "cost": 30, "kind": "buff",
 		"buff": "warcry", "dur": 6.0, "allies": 120.0, "desc": "6 сек: урон +40% тебе и союзникам рядом"},
 	"bulwark": {"name": "Глухая оборона", "icon": Vector2i(7, 3), "cd": 30.0, "cost": 0, "kind": "buff",
-		"buff": "stoneskin", "dur": 6.0, "allies": 0.0, "desc": "6 сек: получаемый урон −60%"},
+		"buff": "stoneskin", "dur": 6.0, "allies": 0.0, "taunt": 130.0, "desc": "6 сек: получаемый урон −60%, враги рядом бьют только тебя"},
 	# маг
 	"fireball": {"name": "Огненный шар", "icon": Vector2i(9, 3), "cd": 2.5, "cost": 12, "kind": "bolt",
 		"range": 220.0, "mult": 2.0, "aoe": 22.0, "crit": 0.0, "fx": "fire", "desc": "Шар огня: 200% урона и взрыв"},
@@ -145,7 +146,7 @@ const BASE_SKILLS := {
 	"valor_aura": {"name": "Аура доблести", "icon": Vector2i(6, 3), "cd": 35.0, "cost": 30, "kind": "buff",
 		"buff": "warcry", "dur": 8.0, "allies": 140.0, "desc": "8 сек: урон +40% тебе и союзникам рядом"},
 	"divine_shield": {"name": "Божественный щит", "icon": Vector2i(8, 3), "cd": 60.0, "cost": 35, "kind": "buff",
-		"buff": "divine", "dur": 3.0, "allies": 0.0, "desc": "3 сек полной неуязвимости"},
+		"buff": "divine", "dur": 3.0, "allies": 0.0, "taunt": 130.0, "desc": "3 сек полной неуязвимости, враги рядом бьют только тебя"},
 }
 
 # Базовая атака по стилю оружия: перезарядка мс, урон, радиус, шанс крита, дальность (для снарядов — длина полёта).
@@ -257,7 +258,7 @@ func gear_power(p: Dictionary, it: Dictionary) -> float:
 	var part := 1.0 if fits(p, it) else OFF_CLASS
 	if Items.slot_of(it) == "weapon":
 		var st: Array = Items.attack_profile(Items.style_of(it), it)
-		return (4.0 + stat(p, "str") * STAT_PER.str_dmg + float(it.get("dmg", 0)) * part) * float(st[1]) / float(st[0]) * 1000.0
+		return (4.0 + stat_damage(p) + float(it.get("dmg", 0)) * part) * float(st[1]) / float(st[0]) * 1000.0
 	return (float(it.get("armor", 0)) + float(it.get("dmg", 0)) * 1.5) * part
 
 
@@ -319,6 +320,12 @@ func max_hp(p: Dictionary, gift_factor: float = -1.0) -> int:
 	return int((80 + stat(p, "vit") * STAT_PER.vit_hp + int(p.get("level", 1)) * 4) * float(class_of(p).hp_mult) * (Gifts.factor(p, "hp") if gift_factor < 0.0 else gift_factor))
 
 
+## Урон от характеристик: главная характеристика класса, а чужому классу Сила — немного.
+func stat_damage(p: Dictionary) -> float:
+	var main: String = class_of(p).main
+	return stat(p, main) * MAIN_DMG[main] + (0.0 if main == "str" else stat(p, "str") * STAT_PER.str_dmg)
+
+
 func damage(p: Dictionary) -> float:
 	return base_damage(p) * Gifts.factor(p, "dmg")
 
@@ -328,7 +335,7 @@ func base_damage(p: Dictionary) -> float:
 	var fists := 4.0 if not p.get("equip", {}).has("weapon") and Gifts.has_flag(p, "fists") else 0.0
 	var weapon: Dictionary = p.get("equip", {}).get("weapon", {})
 	var affinity := float(race_of(p).get("weapon_dmg", {}).get(Items.art_base(str(weapon.get("base", ""))), 0.0)) if not weapon.is_empty() else 0.0
-	return (4.0 + fists + _gear_sum(p, "dmg") + stat(p, "str") * STAT_PER.str_dmg) * float(race_of(p).get("dmg_mult", 1.0)) * (1.0 + affinity)
+	return (4.0 + fists + _gear_sum(p, "dmg") + stat_damage(p)) * float(race_of(p).get("dmg_mult", 1.0)) * (1.0 + affinity)
 
 
 func crit_chance(p: Dictionary) -> float:
@@ -354,7 +361,7 @@ func armor(p: Dictionary, gift_factor: float = -1.0) -> int:
 func cd_mult(p: Dictionary, bonus: float = INF) -> float:
 	if bonus == INF:
 		bonus = float(p.skill_cd_bonus) if p.has("skill_cd_bonus") else Gifts.mod(p, "cd")
-	return maxf(Gifts.CAPS.cd_mult_min, (1.0 + bonus) / (1.0 + stat(p, "spi") * 0.02))
+	return maxf(Gifts.CAPS.cd_mult_min, (1.0 + bonus) / (1.0 + stat(p, "spi") * STAT_PER.spi_cd))
 
 
 func heal_power(p: Dictionary) -> float:
