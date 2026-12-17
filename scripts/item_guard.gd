@@ -76,9 +76,16 @@ static func fit(it, level: int) -> void:
 	if not Items.is_relic(it):
 		return
 	var b: Dictionary = Items.BASES[it.base]
-	var own: float = float(Items.BASES[Items.art_base(it.base)].dmg) * RELIC_MULT * (1.0 + Items.LEVEL_STEP * (level - 1))
+	var rise := RELIC_MULT * (1.0 + Items.LEVEL_STEP * (level - 1))
+	var own: float = float(Items.BASES[Items.art_base(it.base)].dmg) * rise
 	var work := 1.0 + 0.06 * int(it.get("temper", 0)) + (0.05 if it.get("socketed", false) else 0.0)
+	if it.get("awake", false):
+		work *= load("res://scripts/relic_awake.gd").POWER
 	it.lvl = clampi(level, 1, 100)
+	it.armor = roundi(float(b.armor) * rise * work)
+	if int(b.dmg) == 0:
+		it.dmg = 0
+		return
 	it.dmg = roundi(maxf(own, float(b.dmg) * minf(3.8, 1.0 + 0.25 * level)) * work)
 
 

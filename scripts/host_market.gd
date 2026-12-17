@@ -313,7 +313,7 @@ func valid_query(query: Dictionary) -> bool:
 	var slot = query.get("slot", "")
 	if not (text is String and text.length() <= 80 and slot is String):
 		return false
-	if slot not in ["", "weapon", "head", "body", "feet", "offhand", "use"]:
+	if slot not in ["", "weapon", "head", "body", "feet", "offhand", "back", "neck", "use"]:
 		return false
 	return integer(query.get("rarity", -1), -1, 5) and integer(query.get("page", 0), 0, 1000000) and query.get("descending", false) is bool
 

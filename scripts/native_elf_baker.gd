@@ -7,7 +7,9 @@ const DIR="res://assets/custom/native_elf/"
 const SIZE=Vector2i(3360,240)
 const Shield=preload("res://scripts/shield_art.gd")
 const PARTS=["body","head","feet","weapon","offhand"]
-const ACCENTS=[Color("b2b9b8"),Color("85a078"),Color("7393b0"),Color("9a80af"),Color("c2a46a"),Color("bd8199")]
+const ACCENTS=[Color("b2b9b8"),Color("85a078"),Color("7393b0"),Color("9a80af"),Color("c2a46a"),Color("bd8199"),Color("f2dca8"),Color("c88ee0"),Color("7cc4f0"),Color("e0a83c")]
+# Реликвии с чужого рисунка: свой цвет после обычных редкостей.
+const RELIC={"tusk_axe":6,"silent_dagger":7,"winter_plate":8,"deep_shield":9}
 static var images={}
 static var cache={}
 static var layout={}
@@ -33,7 +35,7 @@ static func supported(equip: Dictionary,look: Dictionary)->bool:
  if equip.get("offhand") is Dictionary and art(equip.offhand)!="shield":return false
  return art(equip.get("body")) in ["","armor","jerkin","robe"] and art(equip.get("feet")) in ["","boots"] and art(equip.get("head")) in ["","helm","hood","dawn_crown"] and art(equip.get("weapon")) in ["","bow","moon_bow","sword","abyss_blade","acid_blade","axe","dagger","shadow_fang","hammer","bell_hammer","mountain_hammer","wand","dawn_scepter","staff","soul_lantern"]
 static func rarity(item)->int:
- return clampi(int(item.get("rarity",0)),0,5) if item is Dictionary else 0
+ return RELIC.get(item.get("base",""),clampi(int(item.get("rarity",0)),0,5)) if item is Dictionary else 0
 static func skin_color(c: Color,tone: String)->Color:
  if tone=="light":return c
  var index=0;var luma=(c.r*0.2126+c.g*0.7152+c.b*0.0722)*255.0
@@ -145,7 +147,7 @@ static func bake(equip: Dictionary,look: Dictionary)->Texture2D:
      elif flag.g>0 and equip.get("feet") is Dictionary:
       var index=boot_keys.find(c.to_html(false))
       if index>=0:c=Color("#"+boot_values[index])
-     elif flag.b>0 and body_grade>0:c=c.lerp(Color(ACCENTS[body_grade],c.a),0.16)
+     elif flag.b>0 and body_grade>0:c=c.lerp(Color(ACCENTS[body_grade],c.a),0.16 if body_grade<6 else 0.45)
      body.set_pixel(x,y,c)
    if row==2:Shield.paint(cell,row,Vector2i(40,30+dy),shield)
    stamp(cell,Pose.bob_body(body,dy,41),Vector2i.ZERO)
@@ -165,7 +167,7 @@ static func bake(equip: Dictionary,look: Dictionary)->Texture2D:
       if weapon=="staff":metal=c.to_html(false) in ["48525b","84949c","bec8c5","405d73","668eab","9dbbcc","dee2cf"]
       if weapon=="wand":metal=c.to_html(false) in ["665c4b","a69b7c","c8b88b","4f706c","719b8c","a4c0a6","e1e2bd"]
       if not bow and weapon_grade>0 and metal:
-       c=c.lerp(Color(ACCENTS[weapon_grade],c.a),0.2);blade.set_pixel(x,y,c)
+       c=c.lerp(Color(ACCENTS[weapon_grade],c.a),0.2 if weapon_grade<6 else 0.6);blade.set_pixel(x,y,c)
       if weapon in ["abyss_blade","acid_blade","shadow_fang"] and c.b>c.r*0.85:
        blade.set_pixel(x,y,c.lerp(Color("9d86c7" if weapon in ["abyss_blade","shadow_fang"] else "94b86d"),0.4))
     if family=="" and row==0 and col==0:idle_blade=blade

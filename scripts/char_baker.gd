@@ -148,7 +148,7 @@ static func bake(equip: Dictionary, look: Dictionary = {}) -> Texture2D:
 				CompactSlash.draw(counter,layers,dy,w,true)
 				CompactSlash.draw(out,layers,dy,w)
 			layers[p[0]] = src
-		var plate:bool=sword and p[0]=="torso" and equip.get("body") is Dictionary and equip.body.get("base","")=="armor"
+		var plate:bool=sword and p[0]=="torso" and equip.get("body") is Dictionary and equip.body.get("base","") in ["armor","winter_plate"]
 		if sword and not plate:
 			src = CompactSlash.mask_layer(src,p[0])
 		if w != 0 and not p[0] in FACE_LAYERS:

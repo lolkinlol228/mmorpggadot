@@ -1,0 +1,134 @@
+extends RefCounted
+## Реликвии, которые срабатывают не от умения, а от движения и защиты: плащ, амулет, латы, щит.
+## Сюда же приходят рывок и смерть врага: от них зависят топор и пробуждённые клинки.
+const Gifts := preload("res://scripts/gifts.gd")
+const Awake := preload("res://scripts/relic_awake.gd")
+const WEB_R := 52.0
+const WEB_STAY := 3.0
+
+
+## Надетая вещь с этой основой или пустой словарь.
+static func worn(p: Dictionary, base: String) -> Dictionary:
+	var it = p.get("equip", {}).get(Items.BASES[base].slot)
+	return it if it is Dictionary and it.get("base", "") == base else {}
+
+
+static func tough(e: Dictionary) -> bool:
+	return e.kind in ["golem", "warden"] or e.get("elite", false)
+
+
+## Готова ли сила: у каждой свой откат на герое.
+static func ready(p: Dictionary, key: String, now: int, wait: int) -> bool:
+	if now < int(p.get(key, 0)):
+		return false
+	p[key] = now + wait
+	return true
+
+
+## Замедление с общим правилом: элита и боссы отходят вчетверо быстрее.
+static func slow(e: Dictionary, seconds: float, now: int) -> void:
+	e.slow_factor = 0.5
+	e.slow_until = maxi(int(e.get("slow_until", 0)), now + int(seconds * 1000.0 * (Gifts.BOSS_RULES.cc_mult if tough(e) else 1.0)))
+
+
+## Враги рядом, от ближнего к дальнему, только в той же местности.
+static func near(host, pos: Vector2, radius: float) -> Array:
+	var world = host.get_node("/root/World")
+	var out: Array = host.gifts.nearby(pos, radius).filter(func(id): return world.region_at(host.enemies[id].pos) == world.region_at(pos))
+	out.sort_custom(func(a, b): return pos.distance_squared_to(host.enemies[a].pos) < pos.distance_squared_to(host.enemies[b].pos))
+	return out
+
+
+static func dash(host, pid: int, from: Vector2, now: int) -> void:
+	var p: Dictionary = host.players[pid]
+	if not worn(p, "tusk_axe").is_empty():
+		p._tusk_until = now + 3000
+	var cloak := worn(p, "weaver_cloak")
+	if cloak.is_empty() or not ready(p, "_web_at", now, 4000):
+		return
+	host.moves._next += 1
+	host._all("c_zone", [{"id": host.moves._next, "eid": -1, "shape": "circle", "pos": from, "warn": 0.0, "r": WEB_R, "dir": Vector2.RIGHT, "stay": WEB_STAY, "look": "web"}])
+	var caught := {}
+	web(host, pid, from, cloak, caught)
+	for i in 5:                                          # нить держит и тех, кто вошёл позже
+		host.get_tree().create_timer(0.5 * (i + 1)).timeout.connect(func():
+			if is_instance_valid(host) and host.players.has(pid):
+				web(host, pid, from, cloak, caught))
+
+
+static func web(host, pid: int, at: Vector2, cloak: Dictionary, caught: Dictionary) -> void:
+	var now := Time.get_ticks_msec()
+	for eid in near(host, at, WEB_R):
+		var e: Dictionary = host.enemies[eid]
+		slow(e, 1.0, now)
+		if caught.has(eid):
+			continue
+		caught[eid] = true
+		Awake.practice(host, pid, cloak, e, now)
+		if cloak.get("awake", false) and not tough(e):
+			e.stun_until = maxi(int(e.get("stun_until", 0)), now + 1000)
+
+
+static func hurt(host, pid: int, eid: int, dealt: int, now: int) -> void:
+	var p: Dictionary = host.players[pid]
+	if int(p.hp) <= 0 or dealt <= 0:
+		return
+	var foe: Dictionary = host.enemies.get(eid, {})
+	var plate := worn(p, "winter_plate")
+	if not plate.is_empty() and dealt >= p.max_hp * 0.12 and ready(p, "_ice_at", now, 12000):
+		host.gifts.shield(pid, floori(p.max_hp * 0.10))
+		host._all("c_world_pulse", [p.pos, 40.0, Items.BASES.winter_plate.glow])
+		if not foe.is_empty():
+			slow(foe, 2.0, now)
+			Awake.practice(host, pid, plate, foe, now)
+		if plate.get("awake", false):
+			for id in near(host, p.pos, 80.0):
+				slow(host.enemies[id], 2.0, now)
+				host.gifts.deal(pid, id, maxi(1, roundi(Rules.damage(p) * 0.8)))
+	var amulet := worn(p, "hive_amulet")
+	if amulet.is_empty() or now < int(p.get("_hive_at", 0)):
+		return
+	var targets := near(host, p.pos, 90.0).slice(0, 3)
+	if targets.is_empty():
+		return
+	p._hive_at = now + 6000
+	for id in targets:
+		var e: Dictionary = host.enemies[id]
+		Awake.practice(host, pid, amulet, e, now)
+		host._all("c_shot", [p.pos, e.pos, "arrow", 0.0])
+		host.gifts.add_dot(pid, e, "poison", 0.2, {"eid": id, "enemy": e})
+		host.gifts.deal(pid, id, maxi(1, roundi(Rules.damage(p) * 0.4)))
+	if amulet.get("awake", false):
+		host.skills._heal(pid, maxi(1, floori(p.max_hp * 0.02 * targets.size())))
+
+
+static func parry(host, pid: int, now: int) -> void:
+	var p: Dictionary = host.players[pid]
+	var shield := worn(p, "deep_shield")
+	if shield.is_empty() or not ready(p, "_toll_at", now, 4000):
+		return
+	host._all("c_world_pulse", [p.pos, 70.0, Items.BASES.deep_shield.glow])
+	for id in near(host, p.pos, 70.0):
+		var e: Dictionary = host.enemies[id]
+		Awake.practice(host, pid, shield, e, now)
+		host.mine.interrupt(e, pid, now)
+		host.gifts.deal(pid, id, maxi(1, roundi(Rules.damage(p) * 0.8)))
+	if shield.get("awake", false):
+		for other in host.skills._allies_near(p.pos, 120.0):
+			var ally: Dictionary = host.players[other]
+			var gain := mini(floori(ally.max_hp * 0.06), floori(ally.max_hp * 0.12) - int(ally.get("shield", 0)))
+			if gain > 0:
+				host.gifts.shield(other, gain)
+
+
+## Врага добили: пробуждённые клинки отвечают на смерть отравленных и кровоточащих.
+static func kill(host, pid: int, e: Dictionary, now: int) -> void:
+	var p: Dictionary = host.players[pid]
+	var dots: Array = e.get("gift_dots", []).filter(func(d): return d.expiry > now)
+	if worn(p, "acid_blade").get("awake", false) and dots.any(func(d): return d.key == "poison"):
+		host._all("c_world_pulse", [e.pos, 80.0, Items.BASES.acid_blade.glow])
+		for id in near(host, e.pos, 80.0):
+			host.gifts.add_dot(pid, host.enemies[id], "poison", 0.2, {"eid": id, "enemy": host.enemies[id]})
+	if worn(p, "shadow_fang").get("awake", false) and (not e.get("wounds", []).is_empty() or dots.any(func(d): return d.key in ["bleed", "bleed_stack"])):
+		p.gift_dash.used.clear()
+		host._to(pid, "c_dash_reset")

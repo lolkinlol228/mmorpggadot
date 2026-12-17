@@ -12,6 +12,7 @@ const Gifts := preload("res://scripts/gifts.gd")
 const ItemTip := preload("res://scripts/item_tip.gd")
 const HELP := {"Создать": "Создать\nМатериалы спишутся, вещь появится в сумке.",
 	"В пыль": "В пыль удачи\nОдна находка исчезнет, появится одна порция пыли.",
+	"Пробудить": "Пробудить\nПечать Северина исчезнет, реликвия станет сильнее на 10% и получит новую силу.",
 	"Обменять": "Обменять\nПыль удачи превратится в эту находку.",
 	"Из лучшего": "Из лучшего материала\nВещь выйдет выше уровнем.",
 	"Разобрать": "Разобрать\nВещь исчезнет навсегда, материалы уйдут в мешок.",
@@ -20,6 +21,7 @@ const HELP := {"Создать": "Создать\nМатериалы спишу�
 	"Починить": "Починить\nСнимает износ со всех инструментов.",
 	"Выковать": "Выковать\nИнструмент заменится на следующий."}
 const Icons := preload("res://scripts/ui_icons.gd")
+const Awake := preload("res://scripts/relic_awake.gd")
 const Finds := preload("res://scripts/finds.gd")
 const Guide := preload("res://scripts/item_guide.gd")
 const GearWork := preload("res://scripts/gear_work.gd")
@@ -230,6 +232,7 @@ func _tools(p: Dictionary) -> void:
 
 func _relics(p: Dictionary) -> void:
 	var known: Array = p.get("recipes", [])
+	_awakening(p)
 	owner.rows.add_child(Kit.label("Компоненты", 9, Kit.GOLD))
 	for key in Relics.COMPONENTS:
 		_relic_card(p, key)
@@ -239,6 +242,21 @@ func _relics(p: Dictionary) -> void:
 	_finds(p)
 	owner.rows.add_child(Kit.label("Рецепт из обрывков", 9, Kit.GOLD))
 	_relic_card(p, "scrap")
+
+
+## Свои реликвии: сколько осталось до пробуждения и что оно даст.
+func _awakening(p: Dictionary) -> void:
+	var own: Array = (p.equip.values() + p.inv).filter(func(it): return it is Dictionary and Items.is_relic(it) and not it.get("awake", false))
+	if own.is_empty():
+		return
+	own.sort_custom(func(a, b): return Awake.trial(a)[0] * Awake.need(b) > Awake.trial(b)[0] * Awake.need(a))   # ближе к цели — выше
+	owner.rows.add_child(Kit.label("Пробуждение · испытание и Печать Северина", 9, Kit.GOLD))
+	for it in own:
+		var t := Awake.trial(it)
+		var n := Awake.need(it)
+		card(Items.icon(it), Items.display_name(it), str(Awake.TEXT[it.base]).replace("\n", " "),
+			[["Сила на элите и боссах", Items.icon_at(Vector2i(4, 0)), mini(t[0], n), n], ["Победа над боссом", Items.icon_at(Vector2i(5, 0)), t[1], 1], item_need(p, Awake.SEAL, 1)],
+			[["Пробудить", "relic", "awake:" + str(it.uid), Awake.why_not(p, it) == ""]], Items.color(it), [], it)
 
 
 ## Лишняя находка становится пылью, пять порций пыли — любой находкой на выбор.

@@ -213,7 +213,7 @@ func _build_inventory() -> void:
 	doll = DollView.new()
 	doll.position = Vector2(27, 24)
 	paper.add_child(doll)
-	var spots := {"head": Vector2(46, 0), "weapon": Vector2(0, 46), "body": Vector2(92, 46), "feet": Vector2(46, 92), "offhand": Vector2(92, 92)}
+	var spots := {"head": Vector2(46, 0), "weapon": Vector2(0, 46), "body": Vector2(92, 46), "feet": Vector2(46, 92), "offhand": Vector2(92, 92), "back": Vector2(0, 0), "neck": Vector2(92, 0)}
 	for slot in Items.SLOTS:
 		var s = ItemSlot.new()
 		s.placeholder = Items.icon_at(Items.SLOT_ICONS[slot])

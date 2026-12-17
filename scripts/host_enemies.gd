@@ -238,6 +238,8 @@ func _kill(eid: int, killer: int) -> void:
 	var party: Array = host.rewards.participants(e, killer) if boss else []
 	if boss:
 		host.rewards.distribute(e, party)
+		for member in party:
+			host.RelicWorn.Awake.boss_down(host, member)
 	var near: Array = party if boss else host.rewards.participants(e, killer)
 	preload("res://scripts/finds.gd").on_kill(host, e, near)
 	host.events.killed(e, near)
@@ -250,6 +252,7 @@ func _kill(eid: int, killer: int) -> void:
 		host.eco.on_kill(killer, e.kind, e.pos)
 		host.talents.killed(killer, e, ctx)
 		preload("res://scripts/gear_affixes.gd").kill(host, killer)
+		host.RelicWorn.kill(host, killer, e, Time.get_ticks_msec())
 		if Rules.Gifts.has_flag(p, "kill_streak"):
 			p.get_or_add("gift_kills", []).append(host.gifts.now())
 		ctx.coin_mult = float(Rules.race_of(p).get("coin_mult", 1.0)) * host.gifts.factor(killer, "coin", ctx)

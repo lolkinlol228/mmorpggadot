@@ -1,6 +1,8 @@
 extends RefCounted
 ## Условные эффекты реликвий. Удар проверяет состояние до наложения своих даров.
 const Gifts := preload("res://scripts/gifts.gd")
+const Awake := preload("res://scripts/relic_awake.gd")
+const Worn := preload("res://scripts/relic_worn.gd")
 const TEXT := {
 	"acid_blade": "Умение по отравленной цели переносит яд\nна ближайшего врага в радиусе 70.",
 	"moon_bow": "Умение по замедленной цели даёт рикошет раз в секунду.\nБлижайший враг в радиусе 80 получает 35% урона.",
@@ -9,6 +11,12 @@ const TEXT := {
 	"soul_lantern": "Критический удар умением возвращает 5 маны. Раз в 2 с.",
 	"shadow_fang": "Умения по кровоточащим целям дают +12% вампиризма.\nОбщий предел 20%.",
 	"dawn_scepter": "Лечение умением даёт цели щит на 25% восстановленного\nздоровья, до 15% её максимума.",
+	"tusk_axe": "После рывка первое попадание умением бьёт\nещё на 60% сильнее. Раз в 4 с.",
+	"silent_dagger": "Умение по врагу, который замахнулся, бьёт на 50% сильнее\nи срывает замах. Раз в 5 с. Боссу замах не сорвать.",
+	"weaver_cloak": "Рывок оставляет паутину на 3 с: враги в ней\nвдвое медленнее. Раз в 4 с.",
+	"hive_amulet": "Когда тебя ранят, рой жалит до трёх врагов рядом:\n40% урона и яд. Раз в 6 с.",
+	"winter_plate": "Удар на 12% здоровья и больше покрывает тебя льдом: щит 10%,\nа ударивший замедлен на 2 с. Раз в 12 с.",
+	"deep_shield": "Удачное парирование звенит: 80% урона всем в радиусе 70,\nчужой звон обрывается. Раз в 4 с.",
 }
 
 
@@ -29,6 +37,15 @@ static func hint(p: Dictionary, kind: String) -> String:
 static func on_heal(host, caster: int, pid: int, restored: int) -> void:
 	if restored <= 0 or caster < 0 or weapon(host.players[caster]) != "dawn_scepter":
 		return
+	var staff: Dictionary = host.players[caster].equip.weapon
+	var near: Array = Worn.near(host, host.players[pid].pos, 250.0)
+	for id in near:
+		if Awake.strong(host.enemies[id]):               # испытание скипетра — лечить в бою с сильным врагом
+			Awake.practice(host, caster, staff, host.enemies[id], Time.get_ticks_msec())
+			break
+	if staff.get("awake", false):
+		for id in Worn.near(host, host.players[pid].pos, 70.0):
+			host.gifts.deal(caster, id, maxi(1, floori(restored * 0.5)))
 	var p: Dictionary = host.players[pid]
 	var room := floori(p.max_hp * 0.15) - int(p.get("shield", 0))
 	var gain := mini(room, floori(restored * 0.25))
@@ -55,7 +72,28 @@ static func contact(host, pid: int, eid: int, dealt: int, crit: bool, now: int) 
 	var p: Dictionary = host.players[pid]
 	var e: Dictionary = host.enemies[eid]
 	var base := weapon(p)
+	if TEXT.has(base):
+		Awake.skill_hit(host, pid, eid, p.equip.weapon, dealt, crit, now)
 	match base:
+		"tusk_axe":
+			if now < int(p.get("_tusk_until", 0)) and Worn.ready(p, "_tusk_at", now, 4000):
+				p._tusk_until = 0
+				host._all("c_world_pulse", [e.pos, 45.0, Items.BASES.tusk_axe.glow])
+				if p.equip.weapon.get("awake", false):
+					for other in Worn.near(host, e.pos, 55.0):
+						if other != eid:
+							host.gifts.deal(pid, other, maxi(1, roundi(dealt * 0.5)))
+				host.gifts.deal(pid, eid, maxi(1, roundi(dealt * 0.6)))
+		"silent_dagger":
+			if (e.has("windup") or e.has("move")) and Worn.ready(p, "_hush_at", now, 5000):
+				if e.kind not in ["golem", "warden"]:
+					host.combat.cancel(e)
+					if p.equip.weapon.get("awake", false):
+						for id in Rules.class_skills(p):
+							if int(p.cds.get(id, 0)) > now:
+								p.cds[id] = maxi(now, int(p.cds[id]) - 1500)
+						host._send_self(pid)
+				host.gifts.deal(pid, eid, maxi(1, roundi(dealt * 0.5)))
 		"bell_hammer":
 			host.mine.interrupt(e, pid, now)
 		"mountain_hammer":

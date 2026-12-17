@@ -23,8 +23,8 @@ const BOUNTIES := [
 # Что продаёт торговка (обычное качество) — по цене value()*3
 const SHOP_STOCK := ["potion", "sword", "axe", "dagger", "hammer", "staff", "wand", "bow", "helm", "hood", "armor",
 	"jerkin", "robe", "boots"]
-const SLOTS := ["weapon", "head", "body", "feet", "offhand"]
-const SLOT_NAMES := {"weapon": "Оружие", "head": "Голова", "body": "Тело", "feet": "Ноги", "offhand": "Щит", "use": "Расходник", "currency": "Монеты", "trophy": "Трофей", "material": "Ресурс"}
+const SLOTS := ["weapon", "head", "body", "feet", "offhand", "back", "neck"]
+const SLOT_NAMES := {"weapon": "Оружие", "head": "Голова", "body": "Тело", "feet": "Ноги", "offhand": "Щит", "back": "Плащ", "neck": "Амулет", "use": "Расходник", "currency": "Монеты", "trophy": "Трофей", "material": "Ресурс"}
 
 # "icon" — клетка в assets/icons/shikashi_icons.png (сетка 32×32).
 const BASES := {
@@ -124,6 +124,12 @@ const BASES := {
 	"recipe_soul_lantern": {"name": "Рецепт: Фонарь душ", "slot": "use", "dmg": 0, "armor": 0, "icon": Vector2i(11, 13), "stack": 5, "teaches": "soul_lantern"},
 	"recipe_shadow_fang": {"name": "Рецепт: Клык тени", "slot": "use", "dmg": 0, "armor": 0, "icon": Vector2i(11, 13), "stack": 5, "teaches": "shadow_fang"},
 	"recipe_dawn_scepter": {"name": "Рецепт: Скипетр Рассвета", "slot": "use", "dmg": 0, "armor": 0, "icon": Vector2i(11, 13), "stack": 5, "teaches": "dawn_scepter"},
+	"recipe_tusk_axe": {"name": "Рецепт: Топор Вепря", "slot": "use", "dmg": 0, "armor": 0, "icon": Vector2i(11, 13), "stack": 5, "teaches": "tusk_axe"},
+	"recipe_silent_dagger": {"name": "Рецепт: Кинжал Тишины", "slot": "use", "dmg": 0, "armor": 0, "icon": Vector2i(11, 13), "stack": 5, "teaches": "silent_dagger"},
+	"recipe_weaver_cloak": {"name": "Рецепт: Плащ Ткачихи", "slot": "use", "dmg": 0, "armor": 0, "icon": Vector2i(11, 13), "stack": 5, "teaches": "weaver_cloak"},
+	"recipe_hive_amulet": {"name": "Рецепт: Амулет Улья", "slot": "use", "dmg": 0, "armor": 0, "icon": Vector2i(11, 13), "stack": 5, "teaches": "hive_amulet"},
+	"recipe_winter_plate": {"name": "Рецепт: Латы Зимы", "slot": "use", "dmg": 0, "armor": 0, "icon": Vector2i(11, 13), "stack": 5, "teaches": "winter_plate"},
+	"recipe_deep_shield": {"name": "Рецепт: Щит Глубин", "slot": "use", "dmg": 0, "armor": 0, "icon": Vector2i(11, 13), "stack": 5, "teaches": "deep_shield"},
 	# реликвии — именное оружие из компонентов; art — чей спрайт, grants — дары, которые оно даёт владельцу
 	"acid_blade": {"name": "Разъедающий клинок", "slot": "weapon", "dmg": 20, "armor": 0, "art": "sword", "relic": true,
 		"grants": ["poisoned_blade", "armor_breaker"], "glow": Color(0.5, 1.0, 0.35), "icon": Vector2i(1, 5)},
@@ -137,6 +143,18 @@ const BASES := {
 		"grants": ["first_strike", "bleeder"], "glow": Color(0.45, 0.9, 0.5), "icon": Vector2i(6, 5)},
 	"dawn_scepter": {"name": "Скипетр Рассвета", "slot": "weapon", "dmg": 15, "armor": 0, "art": "wand", "relic": true,
 		"grants": ["gentle_hands", "healing_aura"], "glow": Color(1.0, 0.9, 0.5), "icon": Vector2i(9, 6)},
+	"tusk_axe": {"name": "Топор Вепря", "slot": "weapon", "dmg": 23, "armor": 0, "art": "axe", "relic": true,
+		"grants": ["stunner", "momentum"], "glow": Color(1.0, 0.82, 0.5), "icon": Vector2i(2, 5)},
+	"silent_dagger": {"name": "Кинжал Тишины", "slot": "weapon", "dmg": 16, "armor": 0, "art": "dagger", "relic": true,
+		"grants": ["deadly_crit", "counter"], "glow": Color(0.8, 0.55, 0.85), "icon": Vector2i(6, 5)},
+	"weaver_cloak": {"name": "Плащ Ткачихи", "slot": "back", "dmg": 0, "armor": 2, "stuff": "cloth", "relic": true,
+		"grants": ["evasive", "long_dash"], "glow": Color(0.8, 0.6, 1.0), "icon": Vector2i(6, 7)},
+	"hive_amulet": {"name": "Амулет Улья", "slot": "neck", "dmg": 0, "armor": 1, "stuff": "ingot", "relic": true,
+		"grants": ["elemental_heart", "poison_immune"], "glow": Color(1.0, 0.72, 0.25), "icon": Vector2i(9, 8)},
+	"winter_plate": {"name": "Латы Зимы", "slot": "body", "dmg": 0, "armor": 5, "art": "armor", "kind": "plate", "relic": true,
+		"grants": ["juggernaut", "unbending"], "glow": Color(0.6, 0.85, 1.0), "icon": Vector2i(5, 7)},
+	"deep_shield": {"name": "Щит Глубин", "slot": "offhand", "dmg": 0, "armor": 5, "art": "shield", "relic": true,
+		"grants": ["blade_dancer", "shield_born"], "glow": Color(0.95, 0.8, 0.4), "icon": Vector2i(7, 7)},
 }
 
 # ---- деньги: всё хранится в медяках, показывается номиналами ----
@@ -149,6 +167,7 @@ const VALUE := {"map_meadow": 10, "map_forest": 20, "map_cave": 30, "map_highlan
 	"ore": 3, "coal": 2, "ingot": 10, "silver": 40, "wood": 2, "cloth": 2, "hide": 3, "fish": 2, "herb": 2, "rich_ore": 12, "oak": 10, "rich_wood": 8, "rich_cloth": 12, "rich_hide": 12, "rich_fish": 8, "rich_herb": 8, "cobalt_ore": 24, "ironwood": 20, "thick_hide": 24, "frostleaf": 12, "moonflower": 25, "frost_potion": 30, "moon_potion": 60, "gem": 60, "ancient_wood": 45, "moon_silk": 45, "prime_hide": 45, "star_iron": 60,
 	"bell_tongue": 65, "recipe_bell_hammer": 1500, "bell_hammer": 4500, "recipe_scrap": 25, "recipe_acid_blade": 700, "recipe_moon_bow": 900, "recipe_mountain_hammer": 1500,
 	"recipe_soul_lantern": 1100, "recipe_shadow_fang": 1100, "recipe_dawn_scepter": 1200,
+	"tusk_axe": 3800, "recipe_tusk_axe": 1200, "silent_dagger": 3800, "recipe_silent_dagger": 1200, "weaver_cloak": 3500, "recipe_weaver_cloak": 1100, "hive_amulet": 3500, "recipe_hive_amulet": 1100, "winter_plate": 4200, "recipe_winter_plate": 1400, "deep_shield": 4200, "recipe_deep_shield": 1400,
 	"slime_gel": 2, "wolf_fang": 6, "golem_shard": 40, "echo_dust": 5, "elite_mark": 30,
 	"acid_essence": 60, "pack_charm": 120, "golem_heart": 300, "lantern_soul": 150, "champion_seal": 260,
 	"acid_blade": 2500, "moon_bow": 3000, "mountain_hammer": 4500, "soul_lantern": 3500, "shadow_fang": 3500, "dawn_scepter": 3800,
@@ -164,7 +183,7 @@ const ICON_SHEET := preload("res://assets/icons/shikashi_icons.png")
 const WEAPON_SHEET := preload("res://assets/custom/weapons.png")
 const WEAPON_ROWS := ["sword", "axe", "dagger", "abyss_blade", "staff", "wand", "bow", "hammer"]
 const UI_ICONS := {"gold": Vector2i(10, 12), "bag": Vector2i(0, 10), "trade": Vector2i(13, 12)}
-const SLOT_ICONS := {"weapon": Vector2i(1, 5), "head": Vector2i(1, 7), "body": Vector2i(5, 7), "feet": Vector2i(3, 8), "offhand": Vector2i(7, 7)}
+const SLOT_ICONS := {"weapon": Vector2i(1, 5), "head": Vector2i(1, 7), "body": Vector2i(5, 7), "feet": Vector2i(3, 8), "offhand": Vector2i(7, 7), "back": Vector2i(6, 7), "neck": Vector2i(9, 8)}
 var _icon_cache := {}
 const COMMON_BASES := ["sword", "axe", "dagger", "staff", "wand", "bow", "hammer", "helm", "hood", "armor", "jerkin",
 	"robe", "boots"]
@@ -389,6 +408,11 @@ func normalize(d) -> Dictionary:
 		"lvl": clampi(int(d.get("lvl", 1)), 1, 100),
 		"temper": clampi(int(d.get("temper", 0)), 0, 3), "reforged": bool(d.get("reforged", false)),
 	}
+	if BASES[base].get("relic", false):
+		if d.get("awake") is bool and d.awake:
+			out.awake = true
+		elif d.get("trial") is Array and d.trial.size() == 2:
+			out.trial = [clampi(int(d.trial[0]), 0, 99), clampi(int(d.trial[1]), 0, 1)]
 	if d.get("lock") is bool:
 		out.lock = d.lock
 	var was = d.get("was")
@@ -460,6 +484,8 @@ func display_name(it: Dictionary) -> String:
 		n = "Золотой трофей: " + n
 	if it.shiny:
 		n = "★ " + n
+	if it.get("awake", false):
+		n = "✦ " + n
 	if int(it.get("temper", 0)) > 0:
 		n += " +%d" % int(it.temper)
 	if int(it.serial) > 0:
@@ -499,17 +525,18 @@ func tooltip(it: Dictionary) -> String:
 		lines.append("Цена у торговки: %s" % format_coins(value(it)))
 		return "\n".join(lines)
 	if b.get("relic", false):
-		lines.append("Реликвия · %s" % BASES[art_base(it.base)].name)
+		lines.append(("Пробуждённая реликвия · %s" if it.get("awake", false) else "Реликвия · %s") % (BASES[b.art].name if b.has("art") else SLOT_NAMES[b.slot]))
 		var gifts := PackedStringArray()
 		for g in b.grants:
 			gifts.append(str(preload("res://scripts/gifts.gd").get_gift(g).get("name", g)))
-		lines.append("★ Дары реликвии: " + ", ".join(gifts))
-		lines.append("★ Дары нельзя заменить или потерять. Растёт вместе с героем.")
+		lines.append("★ Дары навсегда: " + ", ".join(gifts))
 		var effect: String = preload("res://scripts/relic_skills.gd").TEXT.get(it.base, "")
 		if effect != "":
 			lines.append(effect)
-	lines.append("%s · %s%s" % [RARITY_NAMES[int(it.rarity)], SLOT_NAMES[b.slot],
-		(" · " + KIND_NAMES[b.kind] + (" и " + KIND_NAMES[b.also] if b.has("also") else "")) if b.has("kind") else ""])
+		lines.append_array(load("res://scripts/relic_awake.gd").lines(it))
+	if not b.get("relic", false):                           # у реликвии тип уже в заголовке
+		lines.append("%s · %s%s" % [RARITY_NAMES[int(it.rarity)], SLOT_NAMES[b.slot],
+			(" · " + KIND_NAMES[b.kind] + (" и " + KIND_NAMES[b.also] if b.has("also") else "")) if b.has("kind") else ""])
 	if b.slot in SLOTS:
 		lines.append("Уровень предмета %d" % int(it.get("lvl", 1)))
 	var who: String = Rules.classes_for(it.base)
@@ -526,8 +553,9 @@ func tooltip(it: Dictionary) -> String:
 		if b.slot == "weapon":                          # тип оружия: сила одного удара и скорость
 			var st: Array = attack_profile(style_of(it), it)
 			lines.append("Один удар ×%.2f · %.1f удара/с без бонусов" % [float(st[1]), 1000.0 / float(st[0])])
-			lines.append("3 попадания ЛКМ · Умения [K] → Комбо")
-			if style_of(it) in ["slash", "stab", "chop"] and it.get("forge") != "cleave":
+			if not b.get("relic", false):
+				lines.append("3 попадания ЛКМ · Умения [K] → Комбо")
+			if not b.get("relic", false) and style_of(it) in ["slash", "stab", "chop"] and it.get("forge") != "cleave":
 				lines.append("По группе · 2 цели по 63%, 3 по 45%, 5 по 29%")
 	if int(it.armor) > 0:
 		lines.append("Броня +%d" % int(it.armor))

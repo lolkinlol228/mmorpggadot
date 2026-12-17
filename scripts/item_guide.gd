@@ -25,8 +25,6 @@ const FROM := {
 	"golem_shard": "Каменный Голем", "bell_tongue": "Страж в шахте", "recipe_scrap": "любые враги, чаще Каменный Голем",
 }
 const Finds := preload("res://scripts/finds.gd")
-const SOON := {"split_tusk": "Топор Вепря", "live_thread": "Плащ Ткачихи", "wasp_amber": "Амулет Улья", "bear_claw": "Латы Зимы",
-	"mute_throat": "Кинжал Тишины", "bell_bronze": "Щит Глубин", "severin_seal": "пробуждение реликвий"}
 ## Как сработает бонус и от чего он зависит.
 const AFFIX := {
 	"frost": "Работает, пока враг замедлен.",
@@ -59,8 +57,8 @@ static func stat(key: String, me: Dictionary) -> String:
 static func find_use(base: String) -> String:
 	if base == Finds.DUST:
 		return "%d порций меняются у Горна на любую находку" % Finds.PRICE
-	if base in SOON:
-		return "%s (рецепт ещё не открыт)" % SOON[base]
+	if base == "severin_seal":
+		return "пробуждение любой реликвии у Горна"
 	return Relics.used_in(base)
 
 

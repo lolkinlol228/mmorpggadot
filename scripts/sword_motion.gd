@@ -97,7 +97,7 @@ func _colors(baker, look, equip, layout, outfit, weapon):
 	var grade = baker.rarity(equip.get("body"))
 	for i in 7:
 		var shade := Color(FABRICS[outfit][i])
-		ink["sSAMHcC"[i]] = shade.lerp(baker.ACCENTS[grade],0.16) if grade else shade
+		ink["sSAMHcC"[i]] = shade.lerp(baker.ACCENTS[grade],0.16 if grade<6 else 0.45) if grade else shade
 	_sleeves(baker,outfit,grade)
 	grade = baker.rarity(equip.weapon)
 	var accent: Color = baker.ACCENTS[grade] if grade else Color("#9cced6")

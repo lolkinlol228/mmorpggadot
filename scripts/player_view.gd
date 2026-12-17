@@ -379,12 +379,27 @@ func _combat_col(base:int)->int:
 	return Flow.START+NativePose.key_at(Flow.DOWN_MS,progress)
 
 
+## Пробуждённые реликвии: у каждой свой огонёк на орбите вокруг героя.
+func _awake_motes() -> void:
+	var n := 0
+	for it in equip.values():
+		if it is Dictionary and it.get("awake", false):
+			var a := t * 1.8 + n * TAU / 4.0
+			var at := (Vector2(cos(a) * 15.0, -14.0 + sin(a) * 6.0)).round()
+			var c := Items.color(it)
+			draw_rect(Rect2(at - Vector2(2, 2), Vector2(5, 5)), Color(c, 0.25))
+			draw_rect(Rect2(at - Vector2(1, 0), Vector2(3, 1)), c)
+			draw_rect(Rect2(at - Vector2(0, 1), Vector2(1, 3)), c.lightened(0.5))
+			n += 1
+
+
 func _draw() -> void:
 	if hp <= 0:
 		draw_rect(Rect2(-5, -12, 10, 13), Color(0.35, 0.35, 0.42))
 		draw_rect(Rect2(-1, -10, 2, 8), Color(0.2, 0.2, 0.25))
 		draw_rect(Rect2(-3, -8, 6, 2), Color(0.2, 0.2, 0.25))
 		return
+	_awake_motes()
 	var best := _best()
 	if not best.is_empty() and (int(best.rarity) >= 4 or best.shiny):
 		var c := Items.color(best)

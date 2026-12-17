@@ -303,7 +303,7 @@ func _gear_sum(p: Dictionary, field: String) -> float:
 	var s := 0.0
 	for it in p.get("equip", {}).values():
 		if it is Dictionary:
-			if it.get("base", "") == "shield" and two_handed(p.get("equip", {}).get("weapon", {})) and not Gifts.has_flag(p, "titan_grip"):
+			if Items.art_base(it.get("base", "")) == "shield" and two_handed(p.get("equip", {}).get("weapon", {})) and not Gifts.has_flag(p, "titan_grip"):
 				continue
 			s += float(it.get(field, 0)) * (1.0 if fits(p, it) else OFF_CLASS) * preload("res://scripts/item_guard.gd").worn(it, int(p.get("level", 1)))
 	return s
@@ -511,4 +511,4 @@ func skill_unlocked(p: Dictionary, id: String) -> bool:
 
 ## Оружие, для которого в обычном случае нужны две руки.
 func two_handed(item: Dictionary) -> bool:
-	return item.get("base", "") in ["staff", "bow", "hammer", "axe", "abyss_blade"]
+	return Items.art_base(item.get("base", "")) in ["staff", "bow", "hammer", "axe", "abyss_blade"]   # лук остаётся двуручным и в виде реликвии

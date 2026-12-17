@@ -95,7 +95,7 @@ func build_filters() -> void:
 	search.text_submitted.connect(func(_text): find())
 	filter_row.add_child(search)
 	slot = OptionButton.new()
-	for key in ["", "weapon", "head", "body", "feet", "offhand", "use"]:
+	for key in ["", "weapon", "head", "body", "feet", "offhand", "back", "neck", "use"]:
 		slot.add_item("Все слоты" if key == "" else Items.SLOT_NAMES[key])
 		slot.set_item_metadata(slot.item_count - 1, key)
 	filter_row.add_child(slot)

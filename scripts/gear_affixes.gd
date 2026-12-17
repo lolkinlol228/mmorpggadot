@@ -26,7 +26,7 @@ const SIGNATURE := {
 static func roll(slot: String, rarity: int, uid: String, saved = null) -> Array:
 	var count := clampi(rarity, 0, 3)
 	var result := []
-	if count == 0 or not SIGNATURE.has(slot):
+	if count == 0 or not (SIGNATURE.has(slot) or slot in ["back", "neck"]):
 		return result
 	var pool := DETAILS.keys()
 	if saved is Array:

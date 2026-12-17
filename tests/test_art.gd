@@ -93,7 +93,11 @@ func run():
 		if not items.BASES[base].get("relic",false) or items.BASES[base].slot!="weapon": continue
 		var look:=Baker.sanitize_look({})
 		var equip: Dictionary={"weapon":items.make(base,2,"",false)}
-		check(Baker._layer_source("weapon",equip,look)=="m_"+base+"_weapon_r2","Реликвия подменена обычным оружием: "+base)
+		# сравниваем готовый рисунок героя: реликвия в руках обязана отличаться от своей основы
+		var plain: Dictionary={"weapon":items.make(items.art_base(base),2,"",false)}
+		for race in ["human","elf"]:
+			look=Baker.sanitize_look({"race":race})
+			check(Baker.bake(equip,look).get_image().get_data()!=Baker.bake(plain,look).get_image().get_data(),"Реликвия подменена обычным оружием: "+base)
 	for file in DirAccess.get_files_at(Baker.DIR):
 		if not file.ends_with(".png"): continue
 		var image:=image_at(Baker.DIR+file)

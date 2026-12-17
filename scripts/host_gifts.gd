@@ -32,8 +32,8 @@ func cond(pid: int, when: String, ctx: Dictionary = {}) -> bool:
 		"on_road": return Sites.on_road(p.pos)
 		"in_forest": return Sites.forest(p.pos)
 		"dungeon": return Sites.CAVE.has_point(p.pos) or Sites.MINE.has_point(p.pos)
-		"blade": return weapon.get("base", "") in ["sword", "dagger", "abyss_blade"]
-		"blunt": return weapon.get("base", "") == "hammer"
+		"blade": return Items.art_base(weapon.get("base", "")) in ["sword", "dagger", "abyss_blade"]
+		"blunt": return Items.art_base(weapon.get("base", "")) == "hammer"
 		"far_target": return not e.is_empty() and p.pos.distance_to(e.pos) > 120.0
 		"not_hurt3": return now() - int(p.get("hurt_at", -3000)) >= 3000
 	return false
@@ -159,7 +159,7 @@ func fire(pid: int, event: String, ctx: Dictionary = {}) -> void:
 		if proc.size() != 4:
 			continue
 		var flag := str(gift.get("flag", ""))
-		if flag == "staff" and (ctx.get("skill", false) or p.get("equip", {}).get("weapon", {}).get("base", "") != "staff"):
+		if flag == "staff" and (ctx.get("skill", false) or Items.art_base(p.get("equip", {}).get("weapon", {}).get("base", "")) != "staff"):
 			continue
 		var event_matches: bool = proc[0] == event or (event == "parry" and flag == "counter_parry")
 		if flag == "cd90":

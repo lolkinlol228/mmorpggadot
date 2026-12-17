@@ -194,6 +194,9 @@ func _players_tick(delta: float) -> void:
 	host_players._players_tick(delta)
 
 
+const RelicWorn := preload("res://scripts/relic_worn.gd")
+
+
 func dash(dir: Vector2) -> void:
 	var id := _sender()
 	var p = players.get(id)
@@ -217,6 +220,7 @@ func dash(dir: Vector2) -> void:
 				_to(id, "c_dash_reset")
 				break
 	gifts.fire(id, "dash", {"from": from, "end": end})
+	RelicWorn.dash(self, id, from, Time.get_ticks_msec())
 
 
 ## Парирование: открывает окно, в которое удар врага полностью гасится (см. _hurt_player).
@@ -254,6 +258,7 @@ func _hurt_player(pid: int, dmg: int, eid: int = -1, kind: String = "melee") -> 
 		gifts.combat(pid, ctx)
 		gifts.fire(pid, "parry", ctx)
 		preload("res://scripts/gear_affixes.gd").parry(self, pid, now)
+		RelicWorn.parry(self, pid, now)
 		_all("c_parried", [pid, e.pos])
 		if p.parry_ready == 0:
 			_to(pid, "c_parry_reset")
@@ -281,6 +286,7 @@ func _hurt_player(pid: int, dmg: int, eid: int = -1, kind: String = "melee") -> 
 	p.hurt_at = now
 	gifts.fire(pid, "hurt", ctx)
 	gifts.health_events(pid, ctx)
+	RelicWorn.hurt(self, pid, eid, int(ctx.damage), now)
 	_all("c_hp", [pid, p.hp, p.max_hp, dealt])
 	var thorns := clampf(gifts.mod(pid, "thorns", ctx), 0.0, Rules.Gifts.CAPS.thorns)
 	gifts.deal(pid, eid, int(ctx.damage * thorns))

@@ -1,5 +1,5 @@
 extends SceneTree
-const Effects := preload("res://scripts/relic_skills.gd")
+var Effects
 
 
 func _initialize() -> void:
@@ -8,6 +8,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	assert(OS.get_cmdline_user_args().has("--autotest"))
+	Effects = load("res://scripts/relic_skills.gd")
 	var saves = root.get_node("Save")
 	var net = root.get_node("Net")
 	var items = root.get_node("Items")
@@ -53,6 +54,8 @@ func _run() -> void:
 		enemy.max_hp = 5000
 	var now := Time.get_ticks_msec()
 	for base in Effects.TEXT:
+		if items.BASES[base].slot != "weapon" or base in ["tusk_axe", "silent_dagger"]:
+			continue                                         # новые шесть — в test_relics_new.gd
 		var w = items.make(base, 4, "", false)
 		assert(Effects.TEXT[base] in items.tooltip(w))
 		p.equip = {"weapon": w}

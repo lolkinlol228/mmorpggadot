@@ -22,8 +22,8 @@ func _run() -> void:
 			for key in it.affixes:
 				assert(it.affixes.count(key) == 1 and A.DETAILS[key] in items.tooltip(it))
 			assert(items.normalize(JSON.parse_string(JSON.stringify(it))).affixes == it.affixes)
-			if slot in items.SLOTS and rarity >= 4:
-				assert((A.SIGNATURE[slot] in items.tooltip(it)) != items.is_relic(it))
+			if A.SIGNATURE.has(slot) and rarity >= 4:
+				assert((A.SIGNATURE.get(slot, "нет особого свойства") in items.tooltip(it)) != items.is_relic(it))
 			if count == 2:
 				variants[str(it.affixes)] = true
 	assert(variants.size() > 1)

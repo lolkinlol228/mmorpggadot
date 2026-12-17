@@ -513,7 +513,7 @@ static func craft_level(p: Dictionary, key: String, material: String) -> int:
 ## Что даст разбор вещи: [материал, количество]. Для подсказки в мастерской и самого разбора.
 static func salvage_yield(item: Dictionary) -> Array:
 	var base: Dictionary = Items.BASES[item.base]
-	var key := str({"cloth": "cloth", "leather": "hide"}.get(base.get("kind", ""), "ingot"))
+	var key := str(base.get("stuff", {"cloth": "cloth", "leather": "hide"}.get(base.get("kind", ""), "ingot")))
 	if Items.art_base(item.base) in ["staff", "bow", "wand"]:
 		key = "wood"
 	elif item.base == "boots":

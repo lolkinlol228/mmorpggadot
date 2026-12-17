@@ -2,7 +2,7 @@ extends RefCounted
 ## Трофеи → компоненты → реликвии. Три слоя предметов:
 ##   ремесленное — из добытых ресурсов (host_professions.RECIPES);
 ##   добыча — падает с врагов со случайной редкостью (Items.roll_drop);
-##   реликвии — именное оружие по цепочке: трофеи с врагов → компонент в мастерской → компоненты + редкий
+##   реликвии — именные вещи по цепочке: трофеи с врагов → компонент в мастерской → компоненты + редкий
 ##   материал → реликвия. Реликвия даёт владельцу свои дары (Items.BASES[...].grants, см. Gifts.ids).
 ## Трофеи и компоненты — обычные предметы-стопки: их можно передавать, обменивать и продавать на рынке.
 
@@ -27,6 +27,12 @@ const RELICS := {
 	"soul_lantern": {"items": {"lantern_soul": 1, "golem_heart": 1, "name_plate": 1}, "mats": {"moon_silk": 5}},
 	"shadow_fang": {"items": {"pack_charm": 2, "champion_seal": 1}, "mats": {"prime_hide": 4}},
 	"dawn_scepter": {"items": {"lantern_soul": 1, "champion_seal": 1}, "mats": {"gem": 3}},
+	"tusk_axe": {"items": {"champion_seal": 1, "acid_essence": 1, "split_tusk": 1}, "mats": {"star_iron": 5}},
+	"silent_dagger": {"items": {"lantern_soul": 1, "pack_charm": 1, "mute_throat": 1}, "mats": {"star_iron": 4}},
+	"weaver_cloak": {"items": {"lantern_soul": 1, "live_thread": 1}, "mats": {"moon_silk": 5}},
+	"hive_amulet": {"items": {"acid_essence": 2, "wasp_amber": 1}, "mats": {"gem": 3}},
+	"winter_plate": {"items": {"golem_heart": 1, "pack_charm": 1, "bear_claw": 1}, "mats": {"star_iron": 8}},
+	"deep_shield": {"items": {"golem_heart": 1, "champion_seal": 1, "bell_bronze": 1}, "mats": {"star_iron": 8}},
 }
 const RELIC_RARITY := 4                     # легендарный вид оружия
 
@@ -124,6 +130,8 @@ static func craft(host, pid: int, key: String) -> String:
 	var p: Dictionary = host.players[pid]
 	if key.begins_with("dust:") or key.begins_with("find:"):
 		return load("res://scripts/finds.gd").craft(host, pid, key)
+	if key.begins_with("awake:"):
+		return load("res://scripts/relic_awake.gd").craft(host, pid, key.trim_prefix("awake:"))
 	var r := recipe(key)
 	if r.is_empty():
 		return ""
