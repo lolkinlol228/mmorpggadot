@@ -44,6 +44,7 @@ var phase := "":
 var released := false
 var heading := Vector2.LEFT
 var elite := false
+var gold := false            # золотой слизень (world_events.gd)
 var mini := false            # малыш или поднятый: мельче обычного
 var kind := "slime"
 var data: Dictionary = {}
@@ -304,6 +305,8 @@ func _draw() -> void:
 	elif kind in FLYERS:
 		foot -= 12.0 * maxf(0.0, 1.0 - death_t / 0.25)          # убитый летун падает на землю
 	var tint := Color(1, 0.45, 0.45) if hit_t > 0.0 else (Color.PLUM if elite else Color.WHITE)
+	if gold:
+		tint = Color(2.6, 1.3, 0.35) if hit_t <= 0.0 else Color(3.0, 2.4, 1.6)
 	var off := Vector2(0,-lift)
 	var squash := Vector2.ONE
 	if windup_t > 0.0:                                   # замах: присел, дрожит, наливается красным

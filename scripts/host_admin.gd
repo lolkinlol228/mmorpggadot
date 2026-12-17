@@ -22,6 +22,9 @@ func handle(op: String, a: Dictionary) -> void:
 		return
 	var msg := ""
 	match op:
+		"event":
+			if not host.events.begin(str(a.get("kind", "")), pid):
+				msg = "Событие уже идёт или здесь для него нет места. Выйди в поле."
 		"stat":
 			var key := str(a.get("key", ""))
 			if key in Rules.STATS:

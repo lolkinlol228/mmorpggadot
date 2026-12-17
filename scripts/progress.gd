@@ -92,6 +92,7 @@ static func sanitize(out: Dictionary, d: Dictionary) -> void:
 		for key in known.slice(0, 500):
 			if key is String and key.length() <= 60 and key not in out.firsts:
 				out.firsts.append(key)
+	out.book = load("res://scripts/finds.gd").sanitize(d.get("book"))
 	for field in ["seen", "rest"]:
 		var value = d.get(field, 0.0)
 		out[field] = maxf(0.0, float(value)) if value is float or value is int else 0.0

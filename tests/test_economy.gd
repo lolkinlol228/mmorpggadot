@@ -59,6 +59,7 @@ func _run() -> void:
 	# редкий товар
 	p.level = 8
 	p.coins = 100000
+	p.inv = []                                           # герой сохраняется между запусками: сумка могла заполниться
 	for spot in root.get_node("World").zones.interact:
 		if spot.kind == "shop":
 			p.pos = Vector2(spot.x, spot.y)

@@ -29,6 +29,7 @@ var me := {}                 # своё полное состояние: inv, eq
 var my_pos := SPAWN
 var my_facing := Vector2.RIGHT
 var camera: Camera2D
+var event_view               # event_view.gd: событие на земле и строка с целью
 var boss_stage               # boss_stage.gd: огонь по краю круга, темнота, колокола
 var ui
 var fx
@@ -422,6 +423,10 @@ func c_enemy_windup(eid: int, dur: float, point: Vector2, mode := "melee") -> vo
 @rpc("authority", "call_remote", "reliable")
 func c_zone(z: Dictionary) -> void:
 	client_combat.c_zone(z)
+
+@rpc("authority", "call_remote", "reliable")
+func c_event(state: Dictionary) -> void:
+	event_view.apply(state)
 
 @rpc("authority", "call_remote", "reliable")
 func c_boss_fight(state: Dictionary) -> void:

@@ -95,6 +95,20 @@ const BASES := {
 	"golem_heart": {"name": "Сердце голема", "slot": "trophy", "dmg": 0, "armor": 0, "icon": Vector2i(15, 12), "stack": 20, "component": true},
 	"lantern_soul": {"name": "Душа фонаря", "slot": "trophy", "dmg": 0, "armor": 0, "icon": Vector2i(9, 10), "stack": 20, "component": true},
 	"champion_seal": {"name": "Печать чемпиона", "slot": "trophy", "dmg": 0, "armor": 0, "icon": Vector2i(11, 13), "stack": 20, "component": true},
+	# суперредкие находки: по одной у каждого врага (finds.gd); лишняя разбирается на пыль удачи
+	"slime_tear": {"name": "Слеза топи", "slot": "trophy", "dmg": 0, "armor": 0, "icon": Vector2i(15, 12), "stack": 20, "find": true, "glow": Color(0.45, 1.0, 0.8)},
+	"wasp_amber": {"name": "Янтарь с осой", "slot": "trophy", "dmg": 0, "armor": 0, "icon": Vector2i(15, 12), "stack": 20, "find": true, "glow": Color(1.0, 0.72, 0.25)},
+	"split_tusk": {"name": "Расколотый бивень", "slot": "trophy", "dmg": 0, "armor": 0, "icon": Vector2i(15, 12), "stack": 20, "find": true, "glow": Color(1.0, 0.9, 0.7)},
+	"silver_fang": {"name": "Серебряный клык", "slot": "trophy", "dmg": 0, "armor": 0, "icon": Vector2i(15, 12), "stack": 20, "find": true, "glow": Color(0.75, 0.88, 1.0)},
+	"live_thread": {"name": "Живая нить", "slot": "trophy", "dmg": 0, "armor": 0, "icon": Vector2i(15, 12), "stack": 20, "find": true, "glow": Color(0.8, 0.6, 1.0)},
+	"bear_claw": {"name": "Коготь Шатуна", "slot": "trophy", "dmg": 0, "armor": 0, "icon": Vector2i(15, 12), "stack": 20, "find": true, "glow": Color(0.6, 0.85, 1.0)},
+	"mute_throat": {"name": "Немая гортань", "slot": "trophy", "dmg": 0, "armor": 0, "icon": Vector2i(15, 12), "stack": 20, "find": true, "glow": Color(0.85, 0.65, 0.85)},
+	"name_plate": {"name": "Имя на медной пластинке", "slot": "trophy", "dmg": 0, "armor": 0, "icon": Vector2i(15, 12), "stack": 20, "find": true, "glow": Color(1.0, 0.65, 0.42)},
+	"bell_bronze": {"name": "Осколок колокольной бронзы", "slot": "trophy", "dmg": 0, "armor": 0, "icon": Vector2i(15, 12), "stack": 20, "find": true, "glow": Color(0.95, 0.8, 0.4)},
+	"cracked_bell": {"name": "Треснувший колокольчик", "slot": "trophy", "dmg": 0, "armor": 0, "icon": Vector2i(15, 12), "stack": 20, "find": true, "glow": Color(1.0, 0.82, 0.35)},
+	"core_spark": {"name": "Искра ядра", "slot": "trophy", "dmg": 0, "armor": 0, "icon": Vector2i(15, 12), "stack": 20, "find": true, "glow": Color(1.0, 0.6, 0.2)},
+	"severin_seal": {"name": "Печать Северина", "slot": "trophy", "dmg": 0, "armor": 0, "icon": Vector2i(15, 12), "stack": 20, "find": true, "glow": Color(1.0, 0.4, 0.35)},
+	"luck_dust": {"name": "Пыль удачи", "slot": "trophy", "dmg": 0, "armor": 0, "icon": Vector2i(15, 12), "stack": 99, "glow": Color(1.0, 0.85, 0.4)},
 	# рецепты реликвий — выбиваются или собираются из обрывков; клик в сумке — изучить навсегда (relics.gd)
 	"recipe_scrap": {"name": "Обрывок рецепта", "slot": "trophy", "dmg": 0, "armor": 0, "icon": Vector2i(10, 13), "stack": 99},
 	# карты местности — клик в сумке: локация на мини-карте открыта целиком, видны лагеря зверей; карта тратится
@@ -138,6 +152,7 @@ const VALUE := {"map_meadow": 10, "map_forest": 20, "map_cave": 30, "map_highlan
 	"slime_gel": 2, "wolf_fang": 6, "golem_shard": 40, "echo_dust": 5, "elite_mark": 30,
 	"acid_essence": 60, "pack_charm": 120, "golem_heart": 300, "lantern_soul": 150, "champion_seal": 260,
 	"acid_blade": 2500, "moon_bow": 3000, "mountain_hammer": 4500, "soul_lantern": 3500, "shadow_fang": 3500, "dawn_scepter": 3800,
+	"slime_tear": 1500, "wasp_amber": 1500, "split_tusk": 1500, "silver_fang": 1500, "live_thread": 1500, "bear_claw": 1500, "mute_throat": 1500, "name_plate": 1500, "bell_bronze": 1500, "cracked_bell": 1500, "core_spark": 3000, "severin_seal": 3000, "luck_dust": 300,
 	"shield": 14, "meal": 4, "scroll": 7, "book": 9,"sword": 12, "axe": 15, "dagger": 9, "staff": 14, "wand": 11, "bow": 13, "hammer": 15, "jerkin": 14,
 	"helm": 10, "hood": 6, "armor": 18, "robe": 12,
 	"boots": 6, "potion": 8, "abyss_blade": 6000, "dawn_crown": 6000}
@@ -424,7 +439,7 @@ func slot_of(it: Dictionary) -> String:
 
 
 func is_jackpot(it: Dictionary) -> bool:
-	return int(it.rarity) >= 4 or bool(it.shiny) or bool(it.get("golden", false))
+	return int(it.rarity) >= 4 or bool(it.shiny) or bool(it.get("golden", false)) or bool(BASES.get(it.get("base", ""), {}).get("find", false))
 
 
 func color(it) -> Color:
@@ -478,9 +493,9 @@ func tooltip(it: Dictionary) -> String:
 		lines.append("Цена у торговки: %s" % format_coins(value(it)))
 		return "\n".join(lines)
 	if b.slot == "trophy":
-		lines.append(("Компонент реликвии" if b.get("component", false) else "Трофей") + " · мастерская Горна")
+		lines.append(("Суперредкая находка" if b.get("find", false) else ("Компонент реликвии" if b.get("component", false) else "Трофей")) + " · мастерская Горна")
 		lines.append("Где взять: " + load("res://scripts/item_guide.gd").source(it.base))
-		lines.append("Нужно для: " + preload("res://scripts/relics.gd").used_in(it.base))
+		lines.append("Нужно для: " + load("res://scripts/item_guide.gd").find_use(it.base))
 		lines.append("Цена у торговки: %s" % format_coins(value(it)))
 		return "\n".join(lines)
 	if b.get("relic", false):

@@ -58,6 +58,10 @@ func start() -> void:
 	game.boss_stage.game = game
 	game.add_child(game.boss_stage)
 	game.move_child(game.boss_stage, game.entities.get_index())
+	game.event_view = preload("res://scripts/event_view.gd").new()
+	game.event_view.game = game
+	game.add_child(game.event_view)
+	game.move_child(game.event_view, game.entities.get_index())
 	var frame = preload("res://scripts/region_frame.gd").new()
 	frame.game = game
 	game.add_child(frame)
@@ -67,6 +71,7 @@ func start() -> void:
 	game.ui = GameUI.new()
 	game.ui.game = game
 	game.add_child(game.ui)
+	game.event_view.build(game.ui.hud)
 	game.multiplayer.server_disconnected.connect(_on_server_disconnected)
 	var char_data := Save.load_char(Net.player_name, Net.player_class, Net.player_gifts)
 	if not Net.player_look.is_empty():

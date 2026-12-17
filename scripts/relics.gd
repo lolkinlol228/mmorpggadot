@@ -20,11 +20,11 @@ const COMPONENTS := {
 	"champion_seal": {"items": {"elite_mark": 5}, "mats": {"star_iron": 3}},
 }
 const RELICS := {
-	"bell_hammer": {"items": {"bell_tongue": 3}, "mats": {"star_iron": 5}},
-	"acid_blade": {"items": {"acid_essence": 2}, "mats": {"star_iron": 5}},
-	"moon_bow": {"items": {"pack_charm": 1, "acid_essence": 1}, "mats": {"ancient_wood": 5}},
-	"mountain_hammer": {"items": {"golem_heart": 1, "champion_seal": 1}, "mats": {"star_iron": 10}},
-	"soul_lantern": {"items": {"lantern_soul": 1, "golem_heart": 1}, "mats": {"moon_silk": 5}},
+	"bell_hammer": {"items": {"bell_tongue": 3, "cracked_bell": 1}, "mats": {"star_iron": 5}},
+	"acid_blade": {"items": {"acid_essence": 2, "slime_tear": 1}, "mats": {"star_iron": 5}},
+	"moon_bow": {"items": {"pack_charm": 1, "acid_essence": 1, "silver_fang": 1}, "mats": {"ancient_wood": 5}},
+	"mountain_hammer": {"items": {"golem_heart": 1, "champion_seal": 1, "core_spark": 1}, "mats": {"star_iron": 10}},
+	"soul_lantern": {"items": {"lantern_soul": 1, "golem_heart": 1, "name_plate": 1}, "mats": {"moon_silk": 5}},
 	"shadow_fang": {"items": {"pack_charm": 2, "champion_seal": 1}, "mats": {"prime_hide": 4}},
 	"dawn_scepter": {"items": {"lantern_soul": 1, "champion_seal": 1}, "mats": {"gem": 3}},
 }
@@ -122,6 +122,8 @@ static func used_in(base: String) -> String:
 ## Хост: изготовить компонент или реликвию. Возвращает сообщение игроку.
 static func craft(host, pid: int, key: String) -> String:
 	var p: Dictionary = host.players[pid]
+	if key.begins_with("dust:") or key.begins_with("find:"):
+		return load("res://scripts/finds.gd").craft(host, pid, key)
 	var r := recipe(key)
 	if r.is_empty():
 		return ""

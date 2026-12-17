@@ -24,6 +24,9 @@ const FROM := {
 	"slime_gel": "слизни", "wolf_fang": "волки", "echo_dust": "нежить", "elite_mark": "элитные враги",
 	"golem_shard": "Каменный Голем", "bell_tongue": "Страж в шахте", "recipe_scrap": "любые враги, чаще Каменный Голем",
 }
+const Finds := preload("res://scripts/finds.gd")
+const SOON := {"split_tusk": "Топор Вепря", "live_thread": "Плащ Ткачихи", "wasp_amber": "Амулет Улья", "bear_claw": "Латы Зимы",
+	"mute_throat": "Кинжал Тишины", "bell_bronze": "Щит Глубин", "severin_seal": "пробуждение реликвий"}
 ## Как сработает бонус и от чего он зависит.
 const AFFIX := {
 	"frost": "Работает, пока враг замедлен.",
@@ -52,7 +55,21 @@ static func stat(key: String, me: Dictionary) -> String:
 	return "Броня\nСнижает получаемый урон.\nСейчас у героя: %d, это −%d%% урона\nРастёт от вещей, усиления у Горна и Стойкости." % [all, roundi(100.0 * all / (all + 60.0))]
 
 
+## Находка: реликвия, которой она нужна. Чего в игре ещё нет, про то так и сказано.
+static func find_use(base: String) -> String:
+	if base == Finds.DUST:
+		return "%d порций меняются у Горна на любую находку" % Finds.PRICE
+	if base in SOON:
+		return "%s (рецепт ещё не открыт)" % SOON[base]
+	return Relics.used_in(base)
+
+
 static func source(base: String) -> String:
+	if base == Finds.DUST:
+		return "лишние находки, мастерская Горна"
+	if Finds.OF.find_key(base) != null:
+		var kind: String = Finds.OF.find_key(base)
+		return "%s, раз на сотни побед. Счёт — в книге врагов [B]" % Items.ENEMIES[kind].name
 	if Relics.COMPONENTS.has(base):
 		return "мастерская Горна, вкладка «Реликвии»"
 	return FROM.get(base, "враги и рынок")

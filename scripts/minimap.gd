@@ -102,6 +102,11 @@ func _draw() -> void:
 				draw_polyline(path, Color("#d3b081"), 1.0)
 		_draw_camps(id, inner)
 	_draw_units(inner)
+	var ev: Dictionary = game.event_view.state if game.event_view != null else {}
+	if not ev.is_empty() and _shown(ev.pos):                     # событие видно и сквозь туман
+		var beat := 3.0 + 2.0 * absf(sin(Time.get_ticks_msec() / 250.0))
+		draw_circle(_to_map(ev.pos, inner), beat + 1.0, Color.BLACK)
+		draw_circle(_to_map(ev.pos, inner), beat, Color(1.0, 0.9, 0.45))
 
 
 ## Туман: клетки, где герой ещё не был, закрыты. Прочитанная карта местности снимает его целиком.

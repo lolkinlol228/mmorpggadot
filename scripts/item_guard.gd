@@ -10,7 +10,7 @@ const WORN_OVER := 5             # вещь сильнее героя больш
 ## Ценное запирается само: реликвии, уникальные, легендарные, сияющие, части реликвий.
 static func precious(it: Dictionary) -> bool:
 	var b: Dictionary = Items.BASES.get(it.get("base", ""), {})
-	if b.get("relic", false) or b.get("unique", false) or b.get("component", false):
+	if b.get("relic", false) or b.get("unique", false) or b.get("component", false) or b.get("find", false):
 		return true
 	return b.get("slot", "") in Items.SLOTS and (int(it.get("rarity", 0)) >= 4 or bool(it.get("shiny", false)))
 

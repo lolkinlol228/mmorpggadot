@@ -69,6 +69,8 @@ func _run() -> void:
 	hero = h.players[1]
 	hero.gifts = []
 	hero.equip = {}
+	hero._vel = Vector2.ZERO                             # герой переставляется прыжком: без упреждения, иначе итог зависит от скорости машины
+	hero._vt = 1 << 40
 	var count := {}
 	for id in m.MOVES:
 		var who: String = m.MOVES[id].who + ":" + str(m.MOVES[id].get("role", ""))

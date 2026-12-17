@@ -26,6 +26,7 @@ var professions
 var enemy_gift_ai
 var admin                    # host_admin.gd: команды админки (F1), только для хоста
 var combat                   # enemy_combat.gd: уровни, замахи, блок/уклонение, стая
+var events                   # world_events.gd: события, которые случаются сами
 var fights                   # boss_fights.gd: поле боя меняется вместе с боссом
 var moves                    # enemy_moves.gd: особые атаки врагов и опасные зоны
 var host_enemies
@@ -70,6 +71,10 @@ func _ready() -> void:
 	moves.host = self
 	fights = preload("res://scripts/boss_fights.gd").new()
 	fights.host = self
+	events = preload("res://scripts/world_events.gd").new()
+	events.host = self
+	events.Sites.siege = false
+	events.wait = INF if "--autotest" in OS.get_cmdline_user_args() else events.FIRST
 	admin = preload("res://scripts/host_admin.gd").new()
 	admin.host = self
 	trader = preload("res://scripts/host_trade.gd").new()
@@ -126,7 +131,7 @@ func _private(pid: int) -> Dictionary:
 		"materials": p.materials.duplicate(), "professions": p.professions.duplicate(), "tools": p.tools.duplicate(), "recipes": p.get("recipes", []).duplicate(), "loadout": p.get("loadout", []).duplicate(), "maps": p.get("maps", []).duplicate(), "skill_uses": p.get("skill_uses", {}).duplicate(),
 		"skill_focus": p.get("skill_focus", {}).duplicate(), "skill_form": p.get("skill_form", {}).duplicate(),
 		"visited": p.visited.duplicate(), "temp_gifts": p.get("temp_gifts", {}).duplicate(), "cross_skill": p.cross_skill,
-		"hp": p.hp, "max_hp": p.max_hp, "pos": p.pos, "level": p.level, "xp": p.xp, "points": p.points, "firsts": p.get("firsts", []).duplicate(), "rest": p.get("rest", 0.0),
+		"hp": p.hp, "max_hp": p.max_hp, "pos": p.pos, "level": p.level, "xp": p.xp, "points": p.points, "firsts": p.get("firsts", []).duplicate(), "book": p.get("book", {}).duplicate(true), "rest": p.get("rest", 0.0),
 		"stats": p.stats.duplicate(), "skill_cd_bonus": gifts.mod(pid, "cd"), "cds": skills.cds_left(p), "buffs": skills.buffs_left(p),
 		"cls": p.cls, "gifts": p.gifts.duplicate(), "res": int(p.res), "res_max": int(p.res_max), "gift_state": p.gift_state.duplicate(), "shield": int(p.get("shield", 0)),
 		"gift_motion": p.get("gift_motion", {}).duplicate(), "gift_buff_power": p.get("gift_buff_power", {}).duplicate(), "gift_speed": gifts.buff_value(p, "speed"), "gift_aspd": gifts.buff_value(p, "aspd")}
@@ -167,6 +172,7 @@ func _process(delta: float) -> void:
 	shots.tick(delta)
 	moves.update()
 	fights.tick()
+	events.tick(delta)
 	gifts.update()
 	professions.update()
 	market.tick(delta)

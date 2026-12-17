@@ -237,7 +237,7 @@ func tick(eid: int, pid: int, stats: Dictionary, delta: float, distance: float, 
 	var e: Dictionary = host.enemies[eid]
 	var p: Dictionary = host.players[pid]
 	var home: Vector2 = e.get("home", e.pos)
-	if e.kind != "golem" and e.pos.distance_to(home) > minf(LEASH, float(e.get("roam", LEASH)) + 95.0):     # поводок: назад и лечиться
+	if e.kind != "golem" and e.pos.distance_to(home) > float(e.get("leash", minf(LEASH, float(e.get("roam", LEASH)) + 95.0))):     # поводок: назад и лечиться
 		e.leash_until = now() + 3500
 		cancel(e)
 		e.hp = e.max_hp

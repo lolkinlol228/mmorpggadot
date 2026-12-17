@@ -19,7 +19,7 @@ var caption: Label
 func update_label(value: Dictionary) -> void:
 	item = value
 	upgrade = not item.get("reserved_other", false) and Slot.is_upgrade(item)
-	var show_name := int(item.rarity) >= 1 or bool(item.shiny) or item.has("reserved_for") or upgrade
+	var show_name: bool = int(item.rarity) >= 1 or Items.BASES[item.base].get("find", false) or bool(item.shiny) or item.has("reserved_for") or upgrade
 	if not show_name:
 		if caption:
 			caption.hide()
@@ -54,7 +54,7 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	var c := Items.color(item)
-	var r := int(item.rarity)
+	var r := 5 if Items.BASES[item.base].get("find", false) else int(item.rarity)
 	var bob := sin(t * 3.0) * 3.0 - 6.0
 	if r >= 2 or item.shiny:
 		var h := 24.0 + r * 26.0 + (50.0 if item.shiny else 0.0)

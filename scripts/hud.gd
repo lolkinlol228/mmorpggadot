@@ -39,6 +39,7 @@ var st_text: Label
 var xp_text: Label
 const Combo := preload("res://scripts/sword_combo.gd")
 var cue
+var boss_bar: Control
 var fade := preload("res://scripts/hud_fade.gd").new()
 var chain := ""
 var chain_until := 0
@@ -59,9 +60,9 @@ func build() -> void:
 	fade.panels.append(skills)
 	cue = preload("res://scripts/combo_cue.gd").new()
 	add_child(cue)
-	var boss = preload("res://scripts/boss_bar.gd").new()
-	boss.game = game
-	add_child(boss)
+	boss_bar = preload("res://scripts/boss_bar.gd").new()
+	boss_bar.game = game
+	add_child(boss_bar)
 	_build_banner()
 	_build_death()
 	fade.game = game
@@ -91,6 +92,8 @@ func _build_portrait() -> void:
 	books.add_child(Icons.button(Items.icon_at(Vector2i(9, 5)), "Комбо", "Комбо надетого оружия\nK → Комбо", func():
 		if not ui.skillwin.panel.visible:ui.skillwin.toggle()
 		ui.skillwin._show_combos(), true, 12))
+	books.add_child(Icons.button(Items.icon_at(Vector2i(3, 10)), "Враги", "Книга врагов [B]\nСоветы, места и редкие находки",
+		func(): ui.bookwin.toggle(), true, 12))
 	face = TextureRect.new()
 	face_tex.atlas = CharBaker.bake({})
 	face_tex.region = preload("res://scripts/native_pose.gd").portrait_region(face_tex.atlas)
@@ -458,7 +461,7 @@ func _zone_of(p: Vector2) -> Array:
 	if id == "":
 		return ["", ""]
 	if id == "forest" and p.distance_to(preload("res://scripts/adventure_sites.gd").CAMPS.east) < 110.0:
-		return ["Пристань", "лагерь у моста · здесь безопасно"]
+		return ["Пристань", "лагерь у моста · " + ("на причал напали!" if game.event_view.state.get("kind", "") == "pier" else "здесь безопасно")]
 	return [World.regions[id].name, World.regions[id].sub]
 
 

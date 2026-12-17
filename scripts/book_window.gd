@@ -1,0 +1,199 @@
+extends Node
+## Книга врагов [B]: кого герой встретил, как с ним драться и какая редкая вещь у него спрятана.
+## Невстреченный враг и ненайденная вещь видны тёмным силуэтом.
+
+const Kit := preload("res://scripts/ui_kit.gd")
+const Icons := preload("res://scripts/ui_icons.gd")
+const Finds := preload("res://scripts/finds.gd")
+const EnemyView := preload("res://scripts/enemy_view.gd")
+const Guide := preload("res://scripts/item_guide.gd")
+const DARK := Color(0.10, 0.09, 0.13)
+const PLACE := {"shell": "Затопленная шахта", "ringer": "Затопленная шахта", "warden": "Затопленная шахта, нижний зал", "golem": "Круг Голема"}
+const TIPS := {
+	"slime": "Плюётся под ноги и делится после смерти. Не стой в лужах.",
+	"wasp": "Жалит трижды подряд и зовёт подмогу. Отойди после первого укола.",
+	"boar": "Разгоняется по прямой. Шагни вбок и бей в спину.",
+	"wolf": "Заходит сбоку и хватает. Вырваться помогает рывок.",
+	"spider": "Тянет паутиной и падает сверху. Сойди с тени.",
+	"bear": "Бьёт медленно, но больно. Жди замаха и уходи.",
+	"bat": "Пикирует и пьёт здоровье. Сбей её, пока пьёт.",
+	"undead": "Воин встаёт снова, лучник держит даль, некромант зовёт мёртвых. Начни с некроманта.",
+	"shell": "Прячется в панцирь и катится. После переката открыт.",
+	"ringer": "Звон оглушает и лишает умений. Прерви его ударом.",
+	"golem": "Замани его таран в валун. Круг горит с краёв: держись середины.",
+	"warden": "Спереди броня. В темноте замани его удар в колокол."}
+
+var game
+var panel: PanelContainer
+var grid: GridContainer
+var detail: VBoxContainer
+var chosen := "slime"
+var shown := []
+
+
+func build(parent: Control) -> void:
+	var w := Kit.window("Книга врагов  [B]", toggle)
+	panel = w[0]
+	panel.offset_left = 6
+	panel.offset_right = 350
+	panel.offset_top = 8
+	panel.visible = false
+	parent.add_child(panel)
+	grid = GridContainer.new()
+	grid.columns = 6
+	grid.add_theme_constant_override("h_separation", 3)
+	grid.add_theme_constant_override("v_separation", 3)
+	w[1].add_child(grid)
+	w[1].add_child(Kit.divider())
+	detail = VBoxContainer.new()
+	detail.add_theme_constant_override("separation", 4)
+	detail.custom_minimum_size = Vector2(328, 148)
+	w[1].add_child(detail)
+
+
+func toggle() -> void:
+	panel.visible = not panel.visible
+	Sfx.play("open" if panel.visible else "close")
+	refresh(game.me)
+
+
+func refresh(me: Dictionary) -> void:
+	if panel == null or not panel.visible or me.is_empty():
+		return
+	var view := [chosen, me.get("book", {}).duplicate(true)]
+	if view == shown:
+		return
+	shown = view
+	_clear(grid)
+	for kind in Finds.OF:
+		grid.add_child(_tile(me, kind))
+	_clear(detail)
+	_page(me)
+
+
+func _clear(box: Control) -> void:
+	for c in box.get_children():
+		box.remove_child(c)
+		c.queue_free()
+
+
+func _row(me: Dictionary, kind: String) -> Dictionary:
+	return me.get("book", {}).get(kind, {"kills": 0, "luck": 0, "found": 0})
+
+
+## Первый кадр врага из его же листа, без уменьшения.
+func portrait(kind: String, known: bool) -> TextureRect:
+	var s: Dictionary = EnemyView.SPRITES[kind]
+	var tex := AtlasTexture.new()
+	tex.atlas = s.tex
+	tex.region = Rect2(0, 0, s.w, s.h)
+	var t := Icons.picture(tex, 46)
+	t.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	t.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	t.clip_contents = true
+	if not known:
+		t.modulate = DARK
+	return t
+
+
+func _tile(me: Dictionary, kind: String) -> Control:
+	var row := _row(me, kind)
+	var known: bool = int(row.kills) > 0
+	var b := Button.new()
+	b.custom_minimum_size = Vector2(53, 60)
+	b.toggle_mode = true
+	b.button_pressed = kind == chosen
+	b.tooltip_text = str(Items.ENEMIES[kind].name) if known else "Ещё не встречен\nПобеди его, и страница откроется."
+	b.pressed.connect(func():
+		Sfx.play("click")
+		chosen = kind
+		refresh(game.me))
+	var v := VBoxContainer.new()
+	v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	v.add_theme_constant_override("separation", -2)
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(v)
+	v.add_child(portrait(kind, known))
+	var n := Kit.label(str(row.kills) if known else "?", 9, Kit.GOLD if int(row.found) > 0 else Kit.DIM)
+	n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(n)
+	if int(row.found) > 0:                                # находка уже была в руках
+		var ic := Icons.picture(_icon(kind), 16)
+		ic.position = Vector2(35, 2)
+		b.add_child(ic)
+	return b
+
+
+func _icon(kind: String) -> Texture2D:
+	return Items.icon({"base": Finds.OF[kind], "rarity": 0})
+
+
+func _page(me: Dictionary) -> void:
+	var row := _row(me, chosen)
+	var known: bool = int(row.kills) > 0
+	var found: bool = int(row.found) > 0
+	detail.add_child(Kit.label(str(Items.ENEMIES[chosen].name) if known else "Неизвестный враг", 14, Kit.GOLD))
+	var facts := HFlowContainer.new()
+	facts.add_theme_constant_override("h_separation", 12)
+	facts.add_child(Icons.chip(Items.icon_at(Vector2i(7, 10)), where(chosen), "Где искать", Kit.TEXT, 14, 9))
+	facts.add_child(Icons.chip(Items.icon_at(Vector2i(0, 0)), "Побеждено %d" % int(row.kills), "Сколько таких врагов пало рядом с тобой", Kit.TEXT, 14, 9))
+	detail.add_child(facts)
+	var tip := Icons.hint(TIPS[chosen] if known else "Победи его хотя бы раз, и здесь появится совет.")
+	var words: Label = tip.get_child(1)
+	words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	words.custom_minimum_size.x = 308
+	detail.add_child(tip)
+	detail.add_child(Kit.divider())
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 8)
+	detail.add_child(h)
+	var base: String = Finds.OF[chosen]
+	var pic := Icons.picture(_icon(chosen), 32)
+	if not found:
+		pic.modulate = DARK
+	h.add_child(pic)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 2)
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	h.add_child(v)
+	v.add_child(Kit.label(str(Items.BASES[base].name) + (" · найдено %d" % int(row.found)) if found else "Неизвестная находка", 11,
+		Items.color({"base": base}) if found else Kit.DIM))
+	if found:
+		var use := Kit.label("Нужно для: " + Guide.find_use(base), 9, Kit.DIM)
+		use.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		use.custom_minimum_size.x = 280
+		v.add_child(use)
+	v.add_child(_luck(int(row.luck)))
+
+
+func _luck(luck: int) -> Control:
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 1)
+	box.tooltip_text = "След удачи\nКаждая победа без находки приближает её.\nНа счёте %d она выпадет точно. Обычный враг даёт 1, вожак %d, босс %d." % [Finds.SURE, Finds.LEADER, Finds.BOSS]
+	box.mouse_filter = Control.MOUSE_FILTER_PASS
+	box.add_child(Icons.chip(Items.icon_at(Vector2i(13, 13)), "След удачи %d / %d" % [luck, Finds.SURE], "", Kit.TEXT, 12, 9))
+	var back := ColorRect.new()
+	back.color = Color("#413a46")
+	back.custom_minimum_size = Vector2(240, 4)
+	back.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	back.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var fill := ColorRect.new()
+	fill.color = Kit.GOLD
+	fill.size = Vector2(240.0 * luck / Finds.SURE, 4)
+	fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	back.add_child(fill)
+	box.add_child(back)
+	return box
+
+
+## Места берутся из лагерей карты, поэтому не расходятся с игрой.
+static func where(kind: String) -> String:
+	if PLACE.has(kind):
+		return PLACE[kind]
+	var out := PackedStringArray()
+	for c in World.zones.get("camps", []):
+		if c.kind == kind:
+			var name: String = World.regions.get(World.region_at(Vector2(c.x, c.y)), {}).get("name", "")
+			if name != "" and name not in out:
+				out.append(name)
+	return ", ".join(out) if not out.is_empty() else "неизвестно"

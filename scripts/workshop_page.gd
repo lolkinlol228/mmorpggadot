@@ -11,6 +11,8 @@ const Guard := preload("res://scripts/item_guard.gd")
 const Gifts := preload("res://scripts/gifts.gd")
 const ItemTip := preload("res://scripts/item_tip.gd")
 const HELP := {"Создать": "Создать\nМатериалы спишутся, вещь появится в сумке.",
+	"В пыль": "В пыль удачи\nОдна находка исчезнет, появится одна порция пыли.",
+	"Обменять": "Обменять\nПыль удачи превратится в эту находку.",
 	"Из лучшего": "Из лучшего материала\nВещь выйдет выше уровнем.",
 	"Разобрать": "Разобрать\nВещь исчезнет навсегда, материалы уйдут в мешок.",
 	"Самоцвет": "Вставить самоцвет\n+5% урона оружия, не меньше +1. Вставить можно один раз.",
@@ -18,6 +20,8 @@ const HELP := {"Создать": "Создать\nМатериалы спишу�
 	"Починить": "Починить\nСнимает износ со всех инструментов.",
 	"Выковать": "Выковать\nИнструмент заменится на следующий."}
 const Icons := preload("res://scripts/ui_icons.gd")
+const Finds := preload("res://scripts/finds.gd")
+const Guide := preload("res://scripts/item_guide.gd")
 const GearWork := preload("res://scripts/gear_work.gd")
 
 const TABS := [["gear", "Снаряжение"], ["smith", "Улучшение"], ["supplies", "Расходники"], ["smelt", "Плавильня"], ["tools", "Инструменты"],
@@ -232,8 +236,28 @@ func _relics(p: Dictionary) -> void:
 	owner.rows.add_child(Kit.label("Реликвии · изучено рецептов: %d из %d" % [known.size(), Relics.RELICS.size()], 9, Kit.GOLD))
 	for key in Relics.RELICS:
 		_relic_card(p, key)
+	_finds(p)
 	owner.rows.add_child(Kit.label("Рецепт из обрывков", 9, Kit.GOLD))
 	_relic_card(p, "scrap")
+
+
+## Лишняя находка становится пылью, пять порций пыли — любой находкой на выбор.
+func _finds(p: Dictionary) -> void:
+	var dust := Relics.count(p.inv, Finds.DUST)
+	var own: Array = Finds.OF.values().filter(func(b): return Relics.count(p.inv, b) > 0)
+	if own.is_empty() and dust == 0:
+		return
+	owner.rows.add_child(Kit.label("Редкие находки", 9, Kit.GOLD))
+	for base in own:
+		var stack: Dictionary = p.inv.filter(func(it): return it.base == base)[0]
+		var shut: bool = Guard.locked(stack)
+		card(icon_of(base), "%s ×%d" % [Items.BASES[base].name, Relics.count(p.inv, base)], "под замком: правый клик по находке в сумке" if shut else "одна находка станет порцией пыли", [],
+			[["В пыль", "relic", "dust:" + base, not shut]], Items.color(stack), [["Нужна для", Items.icon_at(Vector2i(5, 8)), Guide.find_use(base)]], stack)
+	if dust == 0:
+		return
+	for base in Finds.OF.values():
+		card(icon_of(base), str(Items.BASES[base].name), "", [item_need(p, Finds.DUST, Finds.PRICE)],
+			[["Обменять", "relic", "find:" + base, dust >= Finds.PRICE]], Items.color({"base": base}), [["Нужна для", Items.icon_at(Vector2i(5, 8)), Guide.find_use(base)]], sample(base))
 
 
 func _relic_card(p: Dictionary, key: String) -> void:

@@ -121,6 +121,9 @@ func _enemy_ai(delta: float) -> void:
 		var e: Dictionary = host.enemies[eid]
 		var k: Dictionary = Items.ENEMIES[e.kind]
 		e.cd = maxf(0.0, e.cd - delta)
+		if e.get("gold", false):
+			host.events.run(e, k, delta)
+			continue
 		if e.kind in ["shell", "ringer", "warden"]:
 			host.mine.brain(e, host.enemy_gift_ai.target(e, k), k, delta, Time.get_ticks_msec())
 			continue
@@ -235,6 +238,9 @@ func _kill(eid: int, killer: int) -> void:
 	var party: Array = host.rewards.participants(e, killer) if boss else []
 	if boss:
 		host.rewards.distribute(e, party)
+	var near: Array = party if boss else host.rewards.participants(e, killer)
+	preload("res://scripts/finds.gd").on_kill(host, e, near)
+	host.events.killed(e, near)
 	var cr: Array = Items.COIN_DROPS[e.kind]
 	var ctx := {"eid": eid, "enemy": e, "coins": randi_range(cr[0], cr[1]), "coin_mult": 1.0}
 	var drop_mods := {}

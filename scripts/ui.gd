@@ -40,6 +40,7 @@ var trading := false
 var charwin                      # окно героя (C)
 var admin                        # админка (F1, только хост)
 var skillwin                     # окно «Умения» (K)
+var bookwin                      # книга врагов (B)
 var my_offer: Array = []
 
 
@@ -76,6 +77,10 @@ func _ready() -> void:
 	skillwin.game = game
 	add_child(skillwin)
 	skillwin.build(root)
+	bookwin = preload("res://scripts/book_window.gd").new()
+	bookwin.game = game
+	add_child(bookwin)
+	bookwin.build(root)
 	admin = preload("res://scripts/admin_panel.gd").new()
 	admin.game = game
 	add_child(admin)
@@ -99,6 +104,7 @@ func refresh() -> void:
 	hud.refresh(me)
 	charwin.refresh(me)
 	skillwin.refresh(me)
+	bookwin.refresh(me)
 	doll.look = me.get("look", {})
 	doll.equip = me.equip
 	var jackpots := 0
@@ -178,6 +184,8 @@ func close_panels() -> void:
 		charwin.toggle()
 	elif skillwin.panel.visible:
 		skillwin.toggle()
+	elif bookwin.panel.visible:
+		bookwin.toggle()
 	else:
 		toggle_menu()
 
