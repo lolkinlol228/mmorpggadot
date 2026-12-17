@@ -28,7 +28,7 @@ static func roll(items: Node, cls: String, level: int, code: String) -> Array:
 		var rarity: int = [1, 2, 3 if rng.randf() < 0.2 else 2][i]
 		var it: Dictionary = items.sale_item(base, rarity, level)
 		it.uid = "offer-%d-%d" % [code.hash(), i]
-		it.affixes = Affixes.roll(items.BASES[base].slot, rarity, it.uid)
+		it.affixes = Affixes.roll(items.BASES[base].slot, rarity, it.uid, null, true)
 		out.append(it)
 	return out
 

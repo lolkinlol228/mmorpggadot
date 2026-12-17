@@ -93,7 +93,7 @@ func _power(p: Dictionary, it: Dictionary, material: String) -> void:
 func _bonuses(p: Dictionary, it: Dictionary) -> void:
 	var v := _block()
 	v.add_child(Kit.label("Бонусы вещи", 9, Kit.GOLD))
-	v.add_child(_list(it.affixes, "", "\nНажми, чтобы поменять на другой", func(key):
+	v.add_child(_list(it.affixes.filter(func(k): return GearWork.Affixes.TIER[k] < 2), "", "\nНажми, чтобы поменять на другой", func(key):
 		old = key
 		fresh = ""
 		shop.owner.refresh()))
@@ -116,12 +116,14 @@ func _fixed(it: Dictionary) -> void:
 		rows.append([Items.icon(it), str(gift.get("name", g)), str(gift.get("desc", ""))])
 	if GearWork.Affixes.signature(it, slot, Items.BASES):
 		rows.append([Items.icon_at(Icons.SIGNATURE[slot]), str(GearWork.Affixes.SIGNATURE[slot]), ""])
+	for key in it.affixes.filter(func(k): return GearWork.Affixes.TIER[k] == 2):
+		rows.append([Items.icon_at(Icons.AFFIX[key]), str(GearWork.Affixes.DETAILS[key]) + " · Уникальное", "Две вещи с ним работают как одна", GearWork.Affixes.TIER_COLORS[2]])
 	if rows.is_empty():
 		return
 	var v := _block()
 	v.add_child(Kit.label("Особое · всегда остаётся с вещью", 9, Items.SHINY_COLOR))
 	for r in rows:
-		v.add_child(Icons.chip(r[0], r[1], r[1] + ("\n" + r[2] if r[2] != "" else "") + "\nЭто нельзя заменить.", Kit.TEXT, 14, 9))
+		v.add_child(Icons.chip(r[0], r[1], r[1] + ("\n" + r[2] if r[2] != "" else "") + "\nЭто нельзя заменить.", r[3] if r.size() > 3 else Kit.TEXT, 14, 9))
 
 
 ## Отдельный экран замены: что уйдёт → что придёт, ниже выбор и цена.
@@ -143,7 +145,8 @@ func _swap(p: Dictionary, it: Dictionary, cost: Dictionary) -> void:
 	shop.owner.rows.add_child(pair)
 	var v := _block()
 	v.add_child(Kit.label("Выбери новый бонус", 9, Kit.GOLD))
-	v.add_child(_list(GearWork.Affixes.DETAILS.keys().filter(func(k): return k not in it.affixes), fresh, "", func(key):
+	v.add_child(Kit.label("Только той же редкости или проще", 9, Kit.DIM))
+	v.add_child(_list(GearWork.Affixes.DETAILS.keys().filter(func(k): return k == fresh or GearWork.Affixes.can_swap(it, old, k)), fresh, "", func(key):
 		fresh = key
 		shop.owner.refresh()))
 	var ok := GearWork.enough(p, cost)
@@ -197,6 +200,8 @@ func _list(keys: Array, chosen: String, hint: String, cb: Callable) -> GridConta
 		b.toggle_mode = true
 		b.button_pressed = key == chosen
 		b.add_theme_color_override("font_pressed_color", Kit.GOLD)
+		if GearWork.Affixes.TIER[key] > 0:
+			b.add_theme_color_override("font_color", GearWork.Affixes.TIER_COLORS[GearWork.Affixes.TIER[key]])
 		grid.add_child(b)
 	return grid
 

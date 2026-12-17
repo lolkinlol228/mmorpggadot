@@ -114,6 +114,7 @@ func battle() -> void:
 	host.enemy_gift_ai.target(e, items.ENEMIES.undead)
 	expect(e.elite and local.elite and e.max_hp == 87, "Проклятие создаёт элитного противника")
 	var item: Dictionary = items.make("sword", 1, "", false)
+	item.affixes = ["frost"]                       # обычное свойство: цену меняет только золото
 	host.gifts.effect(1, "golden_item", 1.0, {"item": item})
 	expect(items.normalize(item).golden and items.value(item) == 108, "Золотой предмет сохраняет повышенную стоимость")
 	p.hp = 0

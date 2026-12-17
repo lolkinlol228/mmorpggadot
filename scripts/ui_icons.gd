@@ -8,7 +8,8 @@ const Affixes := preload("res://scripts/gear_affixes.gd")
 const STAT := {"dmg": Vector2i(1, 5), "armor": Vector2i(1, 6)}
 const AFFIX := {"frost": Vector2i(11, 21), "venom": Vector2i(1, 0), "blood": Vector2i(0, 3), "break": Vector2i(5, 0),
 	"finish": Vector2i(0, 0), "opening": Vector2i(6, 0), "focus": Vector2i(11, 3), "harvest": Vector2i(10, 0),
-	"resolve": Vector2i(0, 1), "hunter": Vector2i(4, 0), "cast": Vector2i(8, 0), "edge": Vector2i(9, 5)}
+	"resolve": Vector2i(0, 1), "hunter": Vector2i(4, 0), "cast": Vector2i(8, 0), "edge": Vector2i(9, 5),
+	"echo": Vector2i(2, 3), "patience": Vector2i(11, 10), "tailwind": Vector2i(12, 3), "spark": Vector2i(9, 3)}
 const SIGNATURE := {"weapon": Vector2i(0, 3), "head": Vector2i(5, 3), "body": Vector2i(15, 10), "feet": Vector2i(6, 0),
 	"offhand": Vector2i(2, 6)}
 ## Надписи кнопок действий → значок.

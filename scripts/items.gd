@@ -312,7 +312,7 @@ func value(it: Dictionary) -> int:
 	var v: int = VALUE.get(it.base, 5) * RARITY_VALUE[int(it.rarity)] * (5 if it.shiny else 1)
 	if BASES[it.base].slot in SLOTS:
 		v = roundi(v * (1.0 + LEVEL_VALUE * (int(it.get("lvl", 1)) - 1)))
-	return v * int(it.get("count", 1)) * (3 if it.get("golden", false) else 1)
+	return roundi(v * Affixes.value_mult(it)) * int(it.get("count", 1)) * (3 if it.get("golden", false) else 1)
 
 
 ## Иконка 32×32 из листа Shikashi по координатам клетки.
@@ -397,7 +397,7 @@ func make(base: String, rarity: int, finder: String, shiny: bool) -> Dictionary:
 	var mult: float = RARITY_MULT[rarity] * (1.5 if shiny else 1.0) * randf_range(0.95, 1.05)   # узкий разброс: редкая не сильнее эпической
 	var uid := new_uid()
 	return {
-		"affixes": Affixes.roll(b.slot, rarity, uid),
+		"affixes": Affixes.roll(b.slot, rarity, uid, null, true),
 		"uid": uid, "base": base, "rarity": rarity, "shiny": shiny,
 		"dmg": int(round(b.dmg * mult)), "armor": int(round(b.armor * mult)),
 		"finder": finder, "found": Time.get_date_string_from_system(), "serial": 0, "count": 1,

@@ -39,11 +39,17 @@ const AFFIX := {
 	"hunter": "На обычных врагов не действует.",
 	"cast": "Обычные атаки не меняет, только умения.",
 	"edge": "Умения не меняет, только обычные атаки.",
+	"echo": "Повтор бьёт туда же, куда и удар, чуть позже.",
+	"patience": "Получил урон — жди 3 секунды, и сила вернётся.",
+	"tailwind": "Нужно удачное парирование: нажми F в миг удара врага.",
+	"spark": "Искра вспыхивает не чаще раза в 1,2 с.",
 }
 
 
 static func affix(key: String) -> String:
-	return "%s\n%s\nТакие же бонусы на других вещах складываются." % [str(GearWork.Affixes.DETAILS[key]).replace(" · ", "\n"), AFFIX[key]]
+	var tier: int = GearWork.Affixes.TIER[key]
+	return "%s\nРедкость: %s\n%s\n%s" % [str(GearWork.Affixes.DETAILS[key]).replace(" · ", "\n"), GearWork.Affixes.TIER_NAMES[tier], AFFIX[key],
+		"Уникальное: две вещи с ним работают как одна. Перековать нельзя." if tier == 2 else "Такие же бонусы на других вещах складываются."]
 
 
 static func stat(key: String, me: Dictionary) -> String:

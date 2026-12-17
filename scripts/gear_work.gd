@@ -74,8 +74,10 @@ static func apply(host, pid: int, arg: String) -> String:
 	if not (data[2] is float or data[2] is int) or int(data[2]) != rank:
 		return "Ступень уже изменилась."
 	var keys: Array = it.get("affixes", [])
-	if change and (old not in keys or not Affixes.DETAILS.has(replacement) or replacement in keys):
-		return "Выбери другое свойство."
+	if change and Affixes.TIER.get(old, 0) == 2:
+		return "Уникальное свойство заменить нельзя."
+	if change and not Affixes.can_swap(it, old, replacement):
+		return "Выбери свойство той же редкости или проще."
 	if not change and rank >= LIMIT:
 		return "Уже достигнут максимум."
 	var material: String = host.professions.salvage_yield(it)[0]

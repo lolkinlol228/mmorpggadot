@@ -196,7 +196,9 @@ static func _line(text: String, color: Color, slot: String) -> Control:
 	if text.begins_with("◆ "):
 		for key in Icons.AFFIX:
 			if text == "◆ " + Icons.Affixes.DETAILS[key]:
-				return Icons.chip(Items.icon_at(Icons.AFFIX[key]), Icons.Affixes.DETAILS[key], "", color, 12, 9)
+				var tier: int = Icons.Affixes.TIER[key]                # редкость видна цветом и словом
+				return Icons.chip(Items.icon_at(Icons.AFFIX[key]), Icons.Affixes.DETAILS[key] + (" · " + Icons.Affixes.TIER_NAMES[tier] if tier > 0 else ""), "",
+					Icons.Affixes.TIER_COLORS[tier] if tier > 0 else color, 12, 9)
 	if Icons.SIGNATURE.has(slot) and text == "★ " + Icons.Affixes.SIGNATURE[slot]:
 		return Icons.chip(Items.icon_at(Icons.SIGNATURE[slot]), text.trim_prefix("★ "), "", color, 12, 9)
 	for row in LINE_ICONS:

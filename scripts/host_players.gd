@@ -106,6 +106,7 @@ func _players_tick(delta: float) -> void:
 		host.talents.update_revive(pid)
 		Progress.tick(host, pid, delta)
 		host.SpareMinute.tick(host, pid)
+		preload("res://scripts/gear_affixes.gd").tick(host, pid)
 		if int(p.hp) <= 0:
 			p.dead_t = float(p.get("dead_t", host.RESPAWN_TIME)) - delta
 			if p.dead_t <= 0.0:
