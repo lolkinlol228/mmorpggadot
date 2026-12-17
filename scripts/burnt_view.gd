@@ -81,7 +81,7 @@ func build(parent: Control) -> void:
 	var v := Kit.window("Путевой камень", close)
 	stone_win = v[0]
 	parent.add_child(stone_win)
-	_center(stone_win, 330)
+	_center(stone_win, 370)
 	stone_list = v[1]
 
 

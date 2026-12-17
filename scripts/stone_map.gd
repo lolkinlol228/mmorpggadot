@@ -9,19 +9,23 @@ const STONE_LIT := preload("res://assets/custom/props/way_stone_lit.png")
 const FILL := {"town": Color("5a4a3a"), "meadow": Color("4d6b3a"), "forest": Color("2f4a2e"), "highlands": Color("5a6470"),
 	"burnt": Color("4a3a36"), "arena": Color("55524a"), "cave": Color("2e2c36"), "mine": Color("2a3440")}
 const PAD := 8.0
+const DIR := "res://assets/custom/world/regions/"
+const MINE_FLOOR := preload("res://assets/custom/world/mine_floor.png")
+const ROAD := Color(0.86, 0.72, 0.48, 0.55)
 
 var me: Dictionary
 var here := ""                     # у какого камня стоит герой
 var travel: Callable               # func(id)
 var view := Rect2()                # какую часть мира показываем
 var t := 0.0
+var _tex := {}
 
 
 func setup(player: Dictionary, at: String, on_travel: Callable) -> void:
 	me = player
 	here = at
 	travel = on_travel
-	custom_minimum_size = Vector2(300, 196)
+	custom_minimum_size = Vector2(340, 224)
 	mouse_filter = Control.MOUSE_FILTER_PASS
 	for id in World.regions:
 		view = World.regions[id].rect if view.size == Vector2.ZERO else view.merge(World.regions[id].rect)
@@ -53,7 +57,17 @@ func setup(player: Dictionary, at: String, on_travel: Callable) -> void:
 		l.position = to_map(s.pos) + Vector2(-20, 2)
 		l.size = Vector2(40, 10)
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))   # читается поверх дорог и травы
+		l.add_theme_constant_override("outline_size", 3)
 		add_child(l)
+
+
+func _ground(id: String) -> Texture2D:
+	if id == "mine":
+		return MINE_FLOOR
+	if not _tex.has(id):
+		_tex[id] = load(DIR + id + ".png") if ResourceLoader.exists(DIR + id + ".png") else null
+	return _tex[id]
 
 
 func to_map(p: Vector2) -> Vector2:
@@ -75,7 +89,13 @@ func _draw() -> void:
 		var a := to_map(r.position)
 		var box := Rect2(a, to_map(r.end) - a)
 		draw_rect(box, FILL.get(id, Color("444")))
-		draw_rect(box, Color(0, 0, 0, 0.6), false, 1.0)
+		var tex := _ground(id)                     # тот же рисунок местности, что на миникарте
+		if tex != null:
+			draw_texture_rect(tex, box, false, Color(0.95, 0.95, 1.0))
+		draw_rect(box.grow(1), Color(0, 0, 0, 0.75), false, 1.0)
+	for road in World.zones.get("roads", []):
+		for i in road.size() - 1:
+			draw_line(to_map(Vector2(road[i][0], road[i][1])), to_map(Vector2(road[i + 1][0], road[i + 1][1])), ROAD, 1.0)
 	for id in Stones.STONES:                       # проснувшийся камень светится
 		if Stones.awake(me, id):
 			var at := to_map(Stones.STONES[id].pos) - Vector2(0, 8)
