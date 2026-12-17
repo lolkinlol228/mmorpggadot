@@ -17,6 +17,9 @@ const TIPS := {
 	"spider": "Тянет паутиной и падает сверху. Сойди с тени.",
 	"bear": "Бьёт медленно, но больно. Жди замаха и уходи.",
 	"bat": "Пикирует и пьёт здоровье. Сбей её, пока пьёт.",
+	"looter": "Бросает пепел в глаза и крадёт монеты. Догони вора: вернёшь с прибавкой.",
+	"ember_dog": "Оставляет огненный след. Убил — отойди: угли вспыхнут.",
+	"arsonist": "Огонь ползёт сам. Опрокинь бочку, когда он рядом с ней.",
 	"undead": "Воин встаёт снова, лучник держит даль, некромант зовёт мёртвых. Начни с некроманта.",
 	"shell": "Прячется в панцирь и катится. После переката открыт.",
 	"ringer": "Звон оглушает и лишает умений. Прерви его ударом.",
@@ -43,7 +46,12 @@ func build(parent: Control) -> void:
 	grid.columns = 6
 	grid.add_theme_constant_override("h_separation", 3)
 	grid.add_theme_constant_override("v_separation", 3)
-	w[1].add_child(grid)
+	var pages := ScrollContainer.new()                    # видно два ряда, дальше — колесом: врагов будет больше
+	pages.custom_minimum_size = Vector2(0, 123)
+	pages.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	pages.follow_focus = true
+	w[1].add_child(pages)
+	pages.add_child(grid)
 	w[1].add_child(Kit.divider())
 	detail = VBoxContainer.new()
 	detail.add_theme_constant_override("separation", 4)
@@ -100,7 +108,7 @@ func _tile(me: Dictionary, kind: String) -> Control:
 	var row := _row(me, kind)
 	var known: bool = int(row.kills) > 0
 	var b := Button.new()
-	b.custom_minimum_size = Vector2(53, 60)
+	b.custom_minimum_size = Vector2(52, 60)
 	b.toggle_mode = true
 	b.button_pressed = kind == chosen
 	b.tooltip_text = str(Items.ENEMIES[kind].name) if known else "Ещё не встречен\nПобеди его, и страница откроется."

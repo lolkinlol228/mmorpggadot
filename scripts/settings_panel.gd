@@ -15,7 +15,7 @@ static func build(parent: Control) -> Control:
 	win.set_anchors_preset(Control.PRESET_CENTER)
 	win.offset_left = -130
 	win.offset_right = 130
-	win.offset_top = -110
+	win.offset_top = -172
 	win.visible = false
 	parent.add_child(win)
 	body.add_theme_constant_override("separation", 3)
@@ -28,14 +28,12 @@ static func build(parent: Control) -> Control:
 	for v in Settings.VIEWS:
 		views.append(v[0])
 	_choice(body, "Сколько мира видно", views, "view")
-	_toggle(body, "Чёткие пиксели (целый масштаб)", "pixel_perfect")
+	_choice(body, "Сообщения на экране", Settings.CHATS, "chat")
+	_choice(body, "Карта в углу [N]", Settings.MAPS, "map")
+	_toggle(body, "Чёткие пиксели (целый масштаб)", "pixel_perfect", "Снимешь — картинка растянется на весь экран без чёрных полос, но станет чуть мягче.")
 	_toggle(body, "Вертикальная синхронизация", "vsync")
 	for s in [["Общая громкость", "master"], ["Эффекты", "sfx"], ["Фон локаций", "ambient"], ["Интерфейс", "ui"]]:
 		_slider(body, s[0], s[1])
-	var note := Kit.label("Если снять «Чёткие пиксели», картинка растянется на весь экран без чёрных полос, но станет чуть мягче.", 9, Kit.DIM)
-	note.autowrap_mode = TextServer.AUTOWRAP_WORD
-	note.custom_minimum_size = Vector2(240, 0)
-	body.add_child(note)
 	return win
 
 
@@ -57,13 +55,15 @@ static func _choice(body: Control, title: String, options: PackedStringArray, ke
 	for o in options:
 		b.add_item(o)
 	b.select(clampi(int(Settings.data[key]), 0, options.size() - 1))
+	b.visibility_changed.connect(func(): b.select(clampi(int(Settings.data[key]), 0, options.size() - 1)))   # вид карты меняют и клавишей
 	b.item_selected.connect(func(i: int): Settings.set_value(key, i))
 	h.add_child(b)
 
 
-static func _toggle(body: Control, title: String, key: String) -> void:
+static func _toggle(body: Control, title: String, key: String, tip := "") -> void:
 	var c := CheckBox.new()
 	c.text = title
+	c.tooltip_text = tip
 	c.add_theme_font_size_override("font_size", 9)
 	c.button_pressed = bool(Settings.data[key])
 	c.toggled.connect(func(on: bool): Settings.set_value(key, on))

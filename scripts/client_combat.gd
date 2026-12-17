@@ -101,6 +101,8 @@ func c_levelup(pid: int, level: int) -> void:
 		Sfx.fanfare(2)
 		if level == 4:
 			game.ui.add_feed("Пора охотиться на кабанов. За восточными воротами Брода — Волчий лес.", Color.GOLD)
+		elif level == 3:
+			game.ui.add_feed("Открыт Сгоревший квартал! Тропа на юг от восточной дороги Брода.", Color.GOLD)
 		elif level == 8:
 			game.ui.add_feed("Открыт Северный перевал! Иди на северо-восток Тихих лугов.", Color.GOLD)
 
@@ -274,6 +276,14 @@ func c_hero_effect(kind: String, seconds: float, shove: Vector2) -> void:
 		"silence":
 			input.silence_until = until
 			word = "Немота"
+		"blind":
+			game.burnt_view.blind(seconds)
+			word = "Пепел в глазах"
+		"pit":
+			input.root_until = until
+			word = "Яма! Рывок"
+		"hidden", "seen", "ambush":
+			game.land_view.say(kind)
 	if word != "":
 		float_text(game.my_pos + Vector2(0, -52), word, Color(1.0, 0.82, 0.4))
 

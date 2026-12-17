@@ -4,7 +4,8 @@ extends RefCounted
 
 const OF := {"slime": "slime_tear", "wasp": "wasp_amber", "boar": "split_tusk", "wolf": "silver_fang", "spider": "live_thread",
 	"bear": "bear_claw", "bat": "mute_throat", "undead": "name_plate", "shell": "bell_bronze", "ringer": "cracked_bell",
-	"golem": "core_spark", "warden": "severin_seal"}
+	"golem": "core_spark", "warden": "severin_seal",
+	"looter": "family_locket", "ember_dog": "live_ember", "arsonist": "live_ember"}
 const SURE := 600                # на этом счёте находка выпадает точно
 const ODDS := 300.0              # обычный враг: 1 к 300
 const WARM := 300                # с этого счёта шанс растёт

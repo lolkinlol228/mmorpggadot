@@ -32,6 +32,12 @@ func _ready() -> void:
 	size = Vector2(data.size[0], data.size[1])
 	preload("res://scripts/north_pass.gd").install(data)
 	preload("res://scripts/advanced_resources.gd").install(data)
+	preload("res://scripts/burnt_quarter.gd").install(data)
+	preload("res://scripts/way_stones.gd").install(data)
+	preload("res://scripts/atlas.gd").install(data)
+	size = Vector2(data.size[0], data.size[1])
+	preload("res://scripts/secrets.gd").install(data)
+	preload("res://scripts/terrain.gd").install(data)
 	zones = data.zones
 	spawn = Vector2(zones.spawn[0], zones.spawn[1])
 	var t: Array = zones.town
@@ -83,8 +89,11 @@ func _ready() -> void:
 func update_mine(p: Dictionary) -> void:
 	mine_open = p.mine_open
 	for spot in zones.interact:
-		if spot.has("actor"):
-			spot.lines = [Quest.dialogue(spot.actor, mine_open, p)]
+		if spot.kind != "talk":
+			continue
+		var usual: Array = spot.get_or_add("usual", spot.lines)
+		var now: Array = preload("res://scripts/town_talk.gd").lines(spot, p)      # жители замечают, что изменилось
+		spot.lines = now if not now.is_empty() else ([Quest.dialogue(spot.actor, mine_open, p)] if spot.has("actor") else usual)
 
 
 func _add(bounds: Rect2, entry: Array) -> void:

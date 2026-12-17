@@ -2,10 +2,12 @@ extends RefCounted
 ## Хост: каждый бой с боссом устроен по-своему. Атаки лежат в enemy_moves.gd, а здесь то, что меняет само поле.
 ##   Голем — кончается место: край круга загорается и подступает, из земли выходят валуны.
 ##   Страж — пропадает свет: видно только рядом, а его удар по колоколу глушит его и зажигает лампы.
+##   Поджигатель — огонь сам расползается по двору, вода из бочек его гасит (burnt_moves.gd).
 ##   Вожаки — у каждого один приём, которого нет ни у кого (leader_moves.gd).
 
 const Shape := preload("res://scripts/zone_shape.gd")
 const Sites := preload("res://scripts/adventure_sites.gd")
+const Burnt := preload("res://scripts/burnt_moves.gd")
 const STAGES := [0.7, 0.35]                  # доля здоровья, ниже которой бой меняется
 const FIRE := [0.0, 205.0, 145.0]            # Голем: радиус уцелевшего круга по ступеням
 const FIRE_WIDTH := 110.0
@@ -51,13 +53,15 @@ func tick() -> void:
 		if not e.has("fight"):
 			e.fight = {"stage": 0, "at": 0, "lit": 0, "bells": {}}
 			_send(e)
-		if not is_boss(e):
+		if not is_boss(e) and e.kind != "arsonist":
 			continue
 		var stage := stage_of(e)
 		if stage > int(e.fight.stage):
 			_enter(e, stage)
 		if e.kind == "golem":
 			_burn(e)
+		elif e.kind == "arsonist":
+			Burnt.crawl(host, e)
 
 
 func _enter(e: Dictionary, stage: int) -> void:
@@ -153,6 +157,8 @@ func sync(pid: int) -> void:
 
 
 func over(e: Dictionary) -> void:
+	if e.kind == "arsonist":
+		Burnt.clear(host, int(e.id))
 	if e.has("fight"):
 		e.erase("fight")
 		host._all("c_boss_fight", [{"id": e.id, "stage": -1}])

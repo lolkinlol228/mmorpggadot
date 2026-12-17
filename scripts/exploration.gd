@@ -7,6 +7,8 @@ const CELL := 48.0
 const SIGHT := 150.0
 const ENEMY_SIGHT := 170.0      # враги на мини-карте — только в этом радиусе
 
+const WAS_COLS := {"meadow": 34, "forest": 38, "highlands": 19, "burnt": 25}   # ширина локаций до расширения вправо
+
 var seen := {}                  # регион -> PackedByteArray (1 — видел)
 var dirty := false
 
@@ -69,3 +71,7 @@ func load_from(d) -> void:
 			var g := _grid(str(id))
 			if raw.size() == g.size():
 				seen[str(id)] = raw
+			elif WAS_COLS.has(str(id)) and raw.size() == g.size() / cols(str(id)) * int(WAS_COLS[str(id)]):
+				for i in raw.size():                      # старое сохранение: разведанное остаётся разведанным
+					g[i / int(WAS_COLS[str(id)]) * cols(str(id)) + i % int(WAS_COLS[str(id)])] = raw[i]
+				seen[str(id)] = g

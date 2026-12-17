@@ -62,6 +62,14 @@ func start() -> void:
 	game.event_view.game = game
 	game.add_child(game.event_view)
 	game.move_child(game.event_view, game.entities.get_index())
+	game.burnt_view = preload("res://scripts/burnt_view.gd").new()
+	game.burnt_view.game = game
+	game.add_child(game.burnt_view)
+	game.move_child(game.burnt_view, game.entities.get_index())
+	game.land_view = preload("res://scripts/terrain_view.gd").new()
+	game.land_view.game = game
+	game.add_child(game.land_view)
+	game.move_child(game.land_view, game.entities.get_index())
 	var frame = preload("res://scripts/region_frame.gd").new()
 	frame.game = game
 	game.add_child(frame)
@@ -72,6 +80,7 @@ func start() -> void:
 	game.ui.game = game
 	game.add_child(game.ui)
 	game.event_view.build(game.ui.hud)
+	game.burnt_view.build(game.ui.root)
 	game.multiplayer.server_disconnected.connect(_on_server_disconnected)
 	var char_data := Save.load_char(Net.player_name, Net.player_class, Net.player_gifts)
 	if not Net.player_look.is_empty():
@@ -86,7 +95,7 @@ func start() -> void:
 		game.ui.add_feed("Мир создан на порту %d. Друзья подключаются по твоему IP." % Net.port, Color(0.7, 0.9, 1.0))
 	else:
 		game.rpc_id(1, "h_register", char_data)
-	game.ui.add_feed("WASD — ходьба · Shift — бег · Пробел — рывок · ЛКМ — удар · ПКМ/F — парирование · E — взаимодействие · I — сумка", game.GREY)
+	game.ui.add_feed("WASD — ходьба · Shift — бег · Пробел — рывок · ЛКМ — удар · ПКМ/F — парирование · E — взаимодействие · I — сумка · M — карта · N — вид карты", game.GREY)
 	game.ui.add_feed("1 2 3 4 — умения (зажми — прицел) · K — выбор умений · C — герой и класс · F1 — админка (хост)", game.GREY)
 	_maybe_autotest()
 

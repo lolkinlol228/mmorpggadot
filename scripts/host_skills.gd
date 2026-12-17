@@ -135,6 +135,7 @@ func hit_enemy(pid: int, eid: int, mult: float, crit_bonus: float, opts: Diction
 		host._send_self(pid)
 	if Gifts.has_flag(p, "crit_chain"):
 		p.gift_crit_chain = minf(Gifts.CAPS.crit, float(p.get("gift_crit_chain", 0.0)) + 0.10) if crit else 0.0
+	dmg *= host.land.ambush(pid)                            # первый удар из зарослей
 	if has_buff(p, "warcry"):
 		dmg *= 1.0 + 0.4 * float(p.get("gift_buff_power", {}).get("warcry", 1.0))
 	if int(p.get("riposte_until", 0)) > now_ms():          # ответный удар после парирования

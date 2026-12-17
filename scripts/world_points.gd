@@ -1,5 +1,6 @@
 extends RefCounted
-## Сгенерировано tools/art/regions.py — не править руками, перегенерировать.
+## Сгенерировано tools/art/regions.py. Точки Тихих лугов сдвинуты на +2400 по y, а рыбалка на новых
+## озёрах дописана руками: локации стали больше (assets/custom/world/atlas.json).
 
 const CAMPS := {"ford": Vector2(1020, 1005), "east": Vector2(2150, 2360)}
 const MINE_GATE := Vector2(2220, 2480)
@@ -7,16 +8,19 @@ const CAVE := Rect2(1000, 2900, 600, 320)
 const CAVE_ENTER := Vector2(1110, 3065)
 const CAVE_OUT := Vector2(3220, 2700)
 const SOURCES := [
-	["fish", "Рыбалка", Vector2(1030, 2435)],
+	["fish", "Рыбалка", Vector2(1030, 4835)],
 	["fish", "Рыбалка", Vector2(2020, 2360), 2],
 	["chest", "Скрытый тайник", Vector2(3400, 2460)],
-	["chest", "Скрытый тайник", Vector2(1330, 1862)],
+	["chest", "Скрытый тайник", Vector2(1330, 4262)],
 	["workshop", "Мастерская Горна", Vector2(931, 976)],
 	["cave", "Вход в пещеру", Vector2(3250, 2750)],
 	["exit", "Выход из пещеры", Vector2(1060, 3065)],
 	["camp", "Пристань", Vector2(2150, 2360)],
-	["spring", "Родник", Vector2(560, 2610)],
-	["shrine", "Камень удачи", Vector2(3160, 2050)]
+	["spring", "Родник", Vector2(560, 5010)],
+	["shrine", "Камень удачи", Vector2(3160, 2050)],
+	["fish", "Рыбалка", Vector2(2216, 4535)],
+	["fish", "Рыбалка", Vector2(3955, 2560), 2],
+	["fish", "Рыбалка", Vector2(4896, 1130), 2]
 ]
 const HAZARDS := [
 	["cold", Vector2(3150, 1760)], ["fire", Vector2(3100, 2780)], ["poison", Vector2(3030, 2660)], ["trap", Vector2(3320, 2650)]

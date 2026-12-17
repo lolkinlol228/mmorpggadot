@@ -31,8 +31,11 @@ func _check() -> void:
 	var mouse: Vector2 = game.get_viewport().get_mouse_position()
 	for p: Control in panels:
 		var r := p.get_global_rect()
+		if p == game.ui.hud.chat and not p.panel.visible:
+			hidden[p] = false                                # строки без рамки ничего не закрывают и гаснут сами
+			continue
 		# чат во время набора и панель под курсором остаются видны
-		var busy: bool = r.has_point(mouse) or (game.ui.hud.is_typing() and p.is_ancestor_of(game.ui.hud.chat_input))
+		var busy: bool = r.has_point(mouse) or (p == game.ui.hud.chat and p.panel.visible)
 		hidden[p] = not busy and boxes.any(func(b): return b.intersects(r))
 
 

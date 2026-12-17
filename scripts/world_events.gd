@@ -2,16 +2,17 @@ extends RefCounted
 ## Хост: события, которые случаются сами, по одному за раз, там, где сейчас есть герои.
 ##   gold — золотой слизень: не дерётся, убегает и роняет монеты;
 ##   star — падающая звезда: стоять рядом, пока она остывает, а на свет сбегаются звери;
+##   fire — пожар в Сгоревшем квартале: воду из колодца на очаги, пока не разрослись (burnt_host.gd);
 ##   pier — набег на Пристань: три волны и вожак, нельзя подпустить врагов к причалу.
 ## Проиграть можно, потерять от этого нельзя ничего.
 
 const Sites := preload("res://scripts/adventure_sites.gd")
 const FIRST := 240.0                 # секунд до первого события после входа в мир
 const GAP := [420.0, 660.0]
-const XP := {"gold": 5, "star": 10, "pier": 15}        # награда в «врагах» уровня места
-const COINS := {"gold": 14, "star": 9, "pier": 14}     # медяков за уровень места
-const FIELDS := ["meadow", "forest", "highlands"]
-const NAMES := {"gold": "Золотой слизень", "star": "Падающая звезда", "pier": "Набег на Пристань"}
+const XP := {"gold": 5, "star": 10, "pier": 15, "fire": 13}        # награда в «врагах» уровня места
+const COINS := {"gold": 14, "star": 9, "pier": 14, "fire": 14}     # медяков за уровень места
+const FIELDS := ["meadow", "forest", "highlands", "burnt"]
+const NAMES := {"gold": "Золотой слизень", "star": "Падающая звезда", "pier": "Набег на Пристань", "fire": "Пожар"}
 const GOLD_TIME := 55.0
 const GOLD_SPEED := 108.0            # шагом почти не догнать, бегом можно
 const STAR_FALL := 22.0              # столько летит: успеть добежать
@@ -47,6 +48,7 @@ func tick(delta: float) -> void:
 		"gold": _gold()
 		"star": _star(delta)
 		"pier": _pier(delta)
+		"fire": host.burnt.fire_tick(event, delta)
 	send_in -= delta
 	if send_in <= 0.0 and not event.is_empty():
 		send_in = 0.5
@@ -67,16 +69,18 @@ func begin(kind := "", pid := -1) -> bool:
 	var pool := ["gold", "star"]
 	if heroes.any(func(id): return World.region_at(host.players[id].pos) == "forest" and int(host.players[id].level) >= PIER_LEVEL):
 		pool.append("pier")
+	if heroes.any(func(id): return World.region_at(host.players[id].pos) == "burnt"):
+		pool.append("fire")
 	pool.erase(last)
 	if kind == "":
 		kind = pool.pick_random()
 	if not NAMES.has(kind):
 		return false
-	if kind == "pier":
-		region = "forest"
+	if kind in ["pier", "fire"]:
+		region = "forest" if kind == "pier" else "burnt"
 	elif region not in FIELDS:
 		return false
-	var at: Vector2 = Sites.CAMPS.east if kind == "pier" else spot(p.pos, region, 150.0, 300.0)
+	var at: Vector2 = Sites.CAMPS.east if kind == "pier" else host.burnt.Quarter.WELL if kind == "fire" else spot(p.pos, region, 150.0, 300.0)
 	if at == Vector2.INF:
 		return false
 	last = kind
@@ -93,6 +97,8 @@ func begin(kind := "", pid := -1) -> bool:
 			host._all("c_enemy_elite", [e.id, e.hp, e.max_hp, false])
 		"star":
 			event.left = STAR_FALL
+		"fire":
+			host.burnt.fire_begin(event)
 		"pier":
 			event.left = PIER_TIME
 			event.progress = 1.0
@@ -148,7 +154,7 @@ func level_of(region: String) -> int:
 func _kinds(region: String) -> Array:
 	var out := []
 	for c in World.zones.get("camps", []):
-		if World.region_at(Vector2(c.x, c.y)) == region and c.kind not in out and c.kind != "undead":
+		if World.region_at(Vector2(c.x, c.y)) == region and c.kind not in out and c.kind not in ["undead", "arsonist"]:
 			out.append(str(c.kind))
 	return out if not out.is_empty() else ["slime"]
 
@@ -359,6 +365,8 @@ func state() -> Dictionary:
 	var out := {}
 	for key in ["kind", "region", "pos", "phase", "progress", "left", "eid"]:
 		out[key] = event[key]
+	if event.has("fires"):
+		out.fires = event.fires.duplicate()
 	return out
 
 

@@ -30,6 +30,8 @@ var my_pos := SPAWN
 var my_facing := Vector2.RIGHT
 var camera: Camera2D
 var event_view               # event_view.gd: событие на земле и строка с целью
+var land_view                # terrain_view.gd: заросли, валуны, прыжок с уступа
+var burnt_view               # burnt_view.gd: Сгоревший квартал и путевые камни
 var boss_stage               # boss_stage.gd: огонь по краю круга, темнота, колокола
 var ui
 var fx
@@ -403,6 +405,14 @@ func c_nodes(states: Dictionary) -> void:
 @rpc("authority", "call_remote", "reliable")
 func c_adventure_mark(id: String, pos: Vector2, show_mark: bool) -> void:
 	client_adventure.c_adventure_mark(id, pos, show_mark)
+
+@rpc("authority", "call_remote", "reliable")
+func c_land(what: String, i: int, to: Vector2, seconds: float) -> void:
+	land_view.c_land(what, i, to, seconds)
+
+@rpc("authority", "call_remote", "reliable")
+func c_secret(what: String, data) -> void:
+	land_view.secrets.c_secret(what, data)
 
 @rpc("authority", "call_remote", "reliable")
 func c_world_pulse(pos: Vector2, radius: float, color: Color) -> void:

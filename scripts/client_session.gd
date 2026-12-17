@@ -25,7 +25,7 @@ func c_self(priv: Dictionary) -> void:
 		"recipes": game.me.get("recipes", []), "loadout": game.me.get("loadout", []), "skill_uses": game.me.get("skill_uses", {}),
 		"skill_focus": game.me.get("skill_focus", {}), "skill_form": game.me.get("skill_form", {}),
 		"buyback": game.me.get("buyback", []), "maps": game.me.get("maps", []), "explored": game.explore.dump(),
-		"firsts": game.me.get("firsts", []), "book": game.me.get("book", {}), "rest": game.me.get("rest", 0.0), "seen": Time.get_unix_time_from_system()})
+		"firsts": game.me.get("firsts", []), "book": game.me.get("book", {}), "rest": game.me.get("rest", 0.0), "quarter": game.me.get("quarter", {}), "seen": Time.get_unix_time_from_system()})
 
 
 func registration_denied(reason: String) -> void:

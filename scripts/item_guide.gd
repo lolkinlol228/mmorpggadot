@@ -66,8 +66,11 @@ static func source(base: String) -> String:
 	if base == Finds.DUST:
 		return "лишние находки, мастерская Горна"
 	if Finds.OF.find_key(base) != null:
-		var kind: String = Finds.OF.find_key(base)
-		return "%s, раз на сотни побед. Счёт — в книге врагов [B]" % Items.ENEMIES[kind].name
+		var who := PackedStringArray()
+		for kind in Finds.OF:
+			if Finds.OF[kind] == base:
+				who.append(str(Items.ENEMIES[kind].name))
+		return "%s, раз на сотни побед. Счёт — в книге врагов [B]" % ", ".join(who)
 	if Relics.COMPONENTS.has(base):
 		return "мастерская Горна, вкладка «Реликвии»"
 	return FROM.get(base, "враги и рынок")

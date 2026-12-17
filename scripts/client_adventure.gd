@@ -27,6 +27,14 @@ func use_spot() -> void:
 	if sp.kind == "node":
 		game.adventure("node", sp.id)
 		return
+	if sp.kind == "land":
+		game.adventure("land", sp.id)
+		return
+	if sp.kind == "burnt":
+		game.burnt_view.use(sp)
+		return
+	if sp.kind == "talk" and int(game.me.get("quarter", {}).get("stone", 0)) == 1:
+		game.adventure("burnt", "read:" + sp.label)            # имя с путевого камня
 	if sp.has("actor"):
 		game.adventure("talk", sp.actor)
 	if sp.kind == "adventure":

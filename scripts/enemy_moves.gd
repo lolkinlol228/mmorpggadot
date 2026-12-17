@@ -7,7 +7,8 @@ extends RefCounted
 const Shape := preload("res://scripts/zone_shape.gd")
 const Sites := preload("res://scripts/adventure_sites.gd")
 const Leaders := preload("res://scripts/leader_moves.gd")
-const BOSSES := ["golem", "warden"]
+const Burnt := preload("res://scripts/burnt_moves.gd")
+const BOSSES := ["golem", "warden", "arsonist"]   # бьют чаще и связками
 # hp — доля здоровья, ниже которой атака открывается; range — расстояние до цели; cast, rec, cd — секунды; pose — сколько враг стоит, если зоны падают уже без него; mult — доля урона вида
 const MOVES := {
 	"slime_spit": {"who": "slime", "range": [25, 150], "pose": 0.25, "cast": 0.5, "rec": 0.15, "cd": 7.0, "mult": 0.8},
@@ -64,12 +65,13 @@ func now() -> int:
 
 func list_for(e: Dictionary) -> Array:
 	var own: Array = MOVES.keys().filter(func(id): return MOVES[id].who == e.kind and MOVES[id].get("role", e.get("role", "")) == e.get("role", ""))
+	own += Burnt.MOVES.keys().filter(func(id): return Burnt.MOVES[id].who == e.kind)
 	return own + Leaders.MOVES.keys().filter(func(id): return Leaders.MOVES[id].leader == e.get("leader", ""))
 
 
 ## Описание атаки: общей или коронной у вожака.
 func info(id: String) -> Dictionary:
-	return MOVES[id] if MOVES.has(id) else Leaders.MOVES[id]
+	return MOVES[id] if MOVES.has(id) else Burnt.MOVES.get(id, Leaders.MOVES.get(id, {}))
 
 
 # ---------- ход врага ----------
@@ -92,7 +94,7 @@ func try_start(e: Dictionary, pid: int, stats: Dictionary, distance: float, powe
 	e.move_at = t + int((randi_range(2400, 3800) if boss else randi_range(3000, 5000)) * (0.75 if boss and part <= 0.35 else 1.0))
 	if boss and part <= 0.7 and randf() < (0.6 if part <= 0.35 else 0.4):
 		e.move_at = t + 1500                             # связка: вторая атака сразу за первой
-	var crown: Array = ready.filter(func(id): return not MOVES.has(id))   # коронная атака вожака идёт первой
+	var crown: Array = ready.filter(func(id): return Leaders.MOVES.has(id))   # коронная атака вожака идёт первой
 	start(ready.pick_random() if crown.is_empty() else crown[0], e, pid, stats, power)
 	return true
 
@@ -103,6 +105,8 @@ func _can(id: String, e: Dictionary, distance: float, t: int) -> bool:
 		return false
 	if float(e.hp) > float(e.max_hp) * float(m.get("hp", 1.0)):
 		return false
+	if Burnt.MOVES.has(id):
+		return Burnt.can(self, id, e)
 	match id:
 		"wasp_call":
 			return not e.get("mini", false) and not e.get("called", false) and _mates(e, 220.0).is_empty()
@@ -133,9 +137,11 @@ func start(id: String, e: Dictionary, pid: int, stats: Dictionary, power: float)
 	var pose := float(m.get("pose", cast))
 	e.move = {"id": id, "until": t + int(pose * 1000.0), "stats": stats, "pid": pid, "aim": aim, "dir": dir,
 		"dmg": maxi(1, roundi(float(stats.dmg) * power * float(m.mult)))}
-	host._all("c_enemy_windup", [e.id, pose, aim, "cast"])
+	host._all("c_enemy_windup", [e.id, pose, aim, "cast:%d" % m.row if m.has("row") else "cast"])
 	if MOVES.has(id):
 		_build(id, e, aim, dir)
+	elif Burnt.MOVES.has(id):
+		Burnt.build(self, id, e, aim, dir, host.players[pid].pos)
 	else:
 		Leaders.build(self, id, e, aim, dir, host.players[pid].pos)
 
@@ -155,10 +161,8 @@ func tick(e: Dictionary) -> bool:
 	e.erase("move")
 	_finish(mv.id, e, mv)
 	var rest := t + int(float(m.rec) * 1000.0)
-	if e.kind in ["shell", "warden"]:
+	if e.kind in ["shell", "warden", "ringer"]:
 		e.open_until = rest                              # после сильной атаки броня раскрыта
-	elif e.kind == "ringer":
-		e.open_until = rest
 	else:
 		e.recover_until = rest
 	e.cd = float(mv.stats.cooldown) * (0.1 if e.kind in BOSSES else 0.35)   # особая атака идёт сверх обычных ударов, а не вместо них
@@ -295,6 +299,7 @@ func _build(id: String, e: Dictionary, aim: Vector2, dir: Vector2) -> void:
 ## Замах окончен: выстрелы, призывы, усиления.
 func _finish(id: String, e: Dictionary, mv: Dictionary) -> void:
 	var dir: Vector2 = mv.dir
+	Burnt.finish(self, id, e, mv)
 	match id:
 		"wasp_call":
 			e.called = true
@@ -408,6 +413,7 @@ func died(e: Dictionary) -> void:
 	drop_zones(e.id)
 	if e.get("mini", false):
 		return
+	Burnt.died(self, e)
 	if e.kind == "slime" and (e.has("leader") or randf() < SPLIT):
 		for side in [-1, 1]:
 			spawn_mini("slime", Sites.open_point(World, e.pos + Vector2(14 * side, 4)), e, "warrior", int(e.get("target", -1)))
@@ -438,6 +444,7 @@ func update() -> void:
 		if t >= int(z.end):
 			zones.erase(id)
 	for e in host.enemies.values():
+		Burnt.tick(host, e)
 		if e.has("expires") and t >= int(e.expires) and int(e.get("alert_until", 0)) < t:
 			host.host_enemies.despawn(int(e.id))
 
@@ -469,6 +476,10 @@ func _effects(pid: int, p: Dictionary, z: Dictionary, fx: Dictionary, eid: int) 
 	for key in fx:
 		var value := float(fx[key])
 		match key:
+			"burn":                                          # пятна рядом жгут один раз, а не каждое
+				Burnt.scorch(host, pid, int(value), eid)
+			"steal":
+				Burnt.steal(host, pid, host.enemies.get(eid, {}))
 			"drain":
 				var e: Dictionary = host.enemies.get(eid, {})
 				if not e.is_empty():

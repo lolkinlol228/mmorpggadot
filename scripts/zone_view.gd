@@ -5,7 +5,7 @@ extends Node2D
 const Shape := preload("res://scripts/zone_shape.gd")
 const RED := Color(0.95, 0.31, 0.17, 0.86)
 const INK := {"hit": "ff9060", "goo": "73daa1", "web": "ceb6e5", "bone": "ded6b4", "sound": "ffce77", "chain": "c9d2dc",
-	"rock": "d0b48c", "blood": "ff6c6c", "arrow": "ffdb68", "wolf": "e8e2d2", "frost": "a8e4ff", "spark": "8fd3ff", "rise": "9ad9a0"}
+	"rock": "d0b48c", "blood": "ff6c6c", "arrow": "ffdb68", "wolf": "e8e2d2", "frost": "a8e4ff", "spark": "8fd3ff", "rise": "9ad9a0", "fire": "ffab52", "ash": "b9b2ae"}
 const ROCK_PAL := {"k": "2c2b33", "s": "50505a", "m": "74747c", "l": "9a988f", "i": "bdb7a0", "g": "4d6a4c"}
 const ROCK := [
 	"......kkkk........",
@@ -71,6 +71,14 @@ func _draw() -> void:
 		for i in 5:
 			var bubble := Vector2.from_angle(i * 2.4) * float(z.r) * (0.25 + 0.12 * i)
 			draw_rect(Rect2(bubble.round(), Vector2(2, 2 if fmod(t * 1.7 + i * 0.4, 1.0) < 0.6 else 1)), Color(0.73, 0.89, 0.68, alpha))
+	elif look == "fire":
+		_fill(edge, Color(0.3, 0.08, 0.04, 0.45 * alpha))
+		_rim(edge, Color(1.0, 0.5, 0.2, 0.8 * alpha), 1.0)
+		preload("res://scripts/burnt_art.gd").flames(self, Vector2.ZERO, float(z.r), t + float(z.id), alpha)
+	elif look == "ash":
+		for i in 9:
+			var at := Vector2.from_angle(i * 2.4 + t * 0.4) * float(z.r) * (0.15 + 0.09 * i)
+			draw_circle(at.round(), float(z.r) * 0.3, Color(0.55, 0.52, 0.52, 0.3 * alpha))
 	elif look in ["web", "frost"]:                                   # нити и стылая земля лежат тихо, но видно, куда не ступать
 		_fill(edge, Color(ink, 0.2 * alpha))
 		_rim(edge, Color(ink, 0.75 * alpha), 1.0)

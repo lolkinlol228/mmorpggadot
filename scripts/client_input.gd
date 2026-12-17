@@ -35,6 +35,8 @@ func _move_local(delta: float) -> void:
 	if shove_left > 0.0 and not game.me.is_empty() and int(game.me.hp) > 0:
 		shove_left -= delta
 		game.my_pos = World.move(game.my_pos, shove * delta)
+	if game.land_view.flying():
+		game.land_view.fly(delta)
 	game.explore.reveal(game.my_pos)                       # туман войны: открыть клетки вокруг героя
 	if game.me.is_empty() or int(game.me.hp) <= 0 or game.ui.is_typing() or Time.get_ticks_msec() < stun_local_until:
 		return
@@ -51,7 +53,9 @@ func _move_local(delta: float) -> void:
 		dir = Vector2.ZERO
 	var sprint: bool = Input.is_physical_key_pressed(KEY_SHIFT) and dir != Vector2.ZERO and (game.stamina > 1.0 or GiftMotion.sprint_cost(game.me) == 0.0)
 	sprinting = sprint
-	if game.dash_left > 0.0:                                  # рывок: летим по направлению, ввод игнорируется
+	if game.land_view.flying():
+		pass
+	elif game.dash_left > 0.0:                                  # рывок: летим по направлению, ввод игнорируется
 		game.dash_left -= delta
 		game.my_pos = World.move(game.my_pos, game.dash_dir * game.SPEED * game.DASH_SPEED * Rules.Gifts.factor(game.me, "dash_dist") * delta)
 	elif dir != Vector2.ZERO:
@@ -77,7 +81,7 @@ func _move_local(delta: float) -> void:
 		game.my_facing = aim.normalized()
 	var view = game.player_views.get(game.my_id)
 	if view:
-		view.position = game.my_pos
+		view.position = game.my_pos + game.land_view.lift()
 		view.target = game.my_pos
 		view.facing = game.my_facing
 		view.gait = int(sprint)
@@ -167,6 +171,10 @@ func _unhandled_input(event: InputEvent) -> void:
 				game.get_viewport().set_input_as_handled()
 			KEY_ESCAPE:
 				game.ui.close_panels()
+			KEY_M:
+				game.ui.hud.toggle_map()
+			KEY_N:
+				game.ui.hud.next_map()
 			KEY_B:
 				game.ui.bookwin.toggle()
 			KEY_K:
@@ -178,21 +186,29 @@ func _unhandled_input(event: InputEvent) -> void:
 					game.host.debug_jackpot()
 
 
+## Куда герой бежит сейчас (без клавиш — ноль).
+func wish() -> Vector2:
+	if game.ui.is_typing():
+		return Vector2.ZERO
+	var d := Vector2.ZERO
+	if Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT): d.x -= 1
+	if Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT): d.x += 1
+	if Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP): d.y -= 1
+	if Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN): d.y += 1
+	return d.normalized()
+
+
 func dash() -> void:
 	var free: bool = not game.me.is_empty() and game.ui.hud.skills.has_buff("pounce")     # кошачья прыть: рывки бесплатно
-	if game.me.is_empty() or int(game.me.hp) <= 0 or game.dash_left > 0.0 or (game.stamina < DASH_COST and not free):
+	if game.me.is_empty() or int(game.me.hp) <= 0 or game.dash_left > 0.0 or game.land_view.flying() or (game.stamina < DASH_COST and not free):
 		return
 	if not dash_charges.consume(game.me, free):
 		return
-	var dir := Vector2.ZERO
-	if Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT): dir.x -= 1
-	if Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT): dir.x += 1
-	if Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP): dir.y -= 1
-	if Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN): dir.y += 1
+	var dir := wish()
 	root_until = 0
 	shove_left = 0.0
 	game.dash_dir = dir.normalized() if dir != Vector2.ZERO else game.my_facing
-	game.dash_left = 0.0 if Rules.Gifts.has_flag(game.me, "blink_dash") else 0.2
+	game.dash_left = 0.0 if game.land_view.leap(game.dash_dir) or Rules.Gifts.has_flag(game.me, "blink_dash") else 0.2
 	if not free:
 		game.stamina -= DASH_COST
 	stamina_idle = 0.0

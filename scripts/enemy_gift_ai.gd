@@ -2,6 +2,7 @@ extends RefCounted
 ## Реакции врагов на дары, элитные враги и дальние атаки.
 
 const Crypt=preload("res://scripts/crypt_roles.gd")
+const Grass := preload("res://scripts/terrain_host.gd")
 const Sites := preload("res://scripts/adventure_sites.gd")
 var host
 
@@ -22,6 +23,8 @@ func target(enemy: Dictionary, stats: Dictionary) -> int:
 		if Sites.MINE.has_point(enemy.pos) and Sites.mine_wall_between(enemy.pos, p.pos):
 			continue
 		var distance: float = enemy.pos.distance_to(p.pos)
+		if Grass.unseen(p, distance):
+			continue                                    # герой затаился в зарослях
 		if distance <= 150.0:
 			curse = curse or host.gifts.has(p, "enemies_stronger25")
 			elite = elite or host.gifts.has(p, "all_elite")

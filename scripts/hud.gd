@@ -1,5 +1,5 @@
 extends Control
-## HUD: портрет и здоровье, мини-карта с названием зоны, чат, панель действий,
+## HUD: портрет и полоски героя, карта с названием зоны, сообщения, панель действий,
 ## баннер входа в зону, экран смерти.
 
 const Kit := preload("res://scripts/ui_kit.gd")
@@ -22,8 +22,11 @@ var coin_icons: Array = []
 var coin_labels: Array = []
 var zone_label: Label
 var quest_label: Label       # текущая цель «Пути героя» (или шахты) под мини-картой
-var chat_log: RichTextLabel
-var chat_input: LineEdit
+var chat                     # chat_box.gd: сообщения и история
+var map: Control             # карта в углу
+var big_map: Control         # большая карта (M)
+var res_row: Control
+var xp_row: Control
 var zone_banner: Label
 var zone_sub: Label
 var death: ColorRect
@@ -69,79 +72,62 @@ func build() -> void:
 	add_child(fade)
 
 
+## Портрет с уровнем и четыре тонкие полоски: подпись и число внутри самой полоски.
 func _build_portrait() -> void:
 	var root := HBoxContainer.new()
 	root.position = Vector2(6, 6)
 	fade.panels.append(root)
-	root.add_theme_constant_override("separation", 4)
+	root.add_theme_constant_override("separation", 3)
 	add_child(root)
-	var frame := TextureRect.new()
-	frame.texture = Kit.tex("portrait")
-	frame.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	frame.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	frame.custom_minimum_size = Vector2(40, 40)
-	var profile := VBoxContainer.new()
-	root.add_child(profile)
-	profile.add_child(frame)
-	var Icons := preload("res://scripts/ui_icons.gd")
-	var books := VBoxContainer.new()
-	books.add_theme_constant_override("separation", 2)
-	profile.add_child(books)
-	books.add_child(Icons.button(Items.icon_at(Icons.BOOK), "Умения", "Умения [K]\nВыбрать умения и проверить ранги",
-		func(): ui.skillwin.toggle(), true, 12))
-	books.add_child(Icons.button(Items.icon_at(Vector2i(9, 5)), "Комбо", "Комбо надетого оружия\nK → Комбо", func():
-		if not ui.skillwin.panel.visible:ui.skillwin.toggle()
-		ui.skillwin._show_combos(), true, 12))
-	books.add_child(Icons.button(Items.icon_at(Vector2i(3, 10)), "Враги", "Книга врагов [B]\nСоветы, места и редкие находки",
-		func(): ui.bookwin.toggle(), true, 12))
+	identity = Button.new()
+	identity.custom_minimum_size = Vector2(28, 28)
+	identity.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	identity.focus_mode = Control.FOCUS_NONE
+	for state in ["normal", "hover", "pressed"]:
+		identity.add_theme_stylebox_override(state, _plate(Kit.GOLD if state == "hover" else Color("#65574c")))
+	identity.pressed.connect(func():
+		Sfx.play("click")
+		ui.charwin.toggle())
+	root.add_child(identity)
 	face = TextureRect.new()
 	face_tex.atlas = CharBaker.bake({})
 	face_tex.region = preload("res://scripts/native_pose.gd").portrait_region(face_tex.atlas)
 	face.texture = face_tex
-	face.position = Vector2(4, 4)
-	face.size = Vector2(32, 32)
+	face.position = Vector2(2, 2)
+	face.size = Vector2(24, 24)
 	face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	frame.add_child(face)
+	face.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	identity.add_child(face)
+	lvl_label = _outlined("1", Color.WHITE)            # уровень в углу портрета
+	lvl_label.position = Vector2(2, 17)
+	identity.add_child(lvl_label)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 1)
 	root.add_child(v)
-	identity = Kit.button("", func(): ui.charwin.toggle())
-	identity.tooltip_text = "Характеристики героя (C) · Выбор умений (K)"
-	identity.add_theme_font_size_override("font_size", 11)
-	identity.add_theme_color_override("font_color", Kit.GOLD)
-	v.add_child(identity)
-	var health := _stat_row(v, "Здоровье", Vector2i(0, 9), Color("#ed6462"))
+	var health := _stat_row(v, "Здоровье", Vector2i(0, 9), Color("#b83b40"))
 	hp_fill = health[0]
 	hp_text = health[1]
 	health[3].tooltip_text = "Здоровье восстанавливается вне боя. Голубая линия показывает щит."
 	shield_fill = ColorRect.new()
 	shield_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	shield_fill.color = Color.SKY_BLUE
-	shield_fill.size = Vector2(0, 1)
-	hp_fill.get_parent().add_child(shield_fill)
+	shield_fill.position = Vector2(1, 1)
+	shield_fill.size = Vector2(0, 2)
+	health[3].add_child(shield_fill)
 	var rr := _stat_row(v, "", Vector2i(11, 3))
 	res_fill = rr[0]
 	res_text = rr[1]
 	res_icon = rr[2]
+	res_row = rr[3]
 	resource_label = rr[4]
-	var sr := _stat_row(v, "Выносливость", Vector2i(13, 3), Color("#e2c753"))
+	var sr := _stat_row(v, "Выносливость", Vector2i(2, 8), Color("#8f7a24"))
 	st_fill = sr[0]
 	st_text = sr[1]
 	sr[3].tooltip_text = "Тратится на бег (Shift), рывок (Пробел) и парирование (ПКМ / F). Восстанавливается в покое."
-	var xr := _stat_row(v, "Опыт", Vector2i(0, 21), Color("#ab96ef"))
+	var xr := _stat_row(v, "Опыт", Vector2i(0, 21), Color("#6a579c"))
 	xp_fill = xr[0]
 	xp_text = xr[1]
-	var lvl_bg := ColorRect.new()                     # значок уровня в углу портрета, на тёмной подложке
-	lvl_bg.color = Color(0.06, 0.05, 0.08, 0.92)
-	lvl_bg.position = Vector2(2, 29)
-	lvl_bg.size = Vector2(15, 9)
-	lvl_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	frame.add_child(lvl_bg)
-	lvl_label = Kit.label("1", 9, Color.WHITE)
-	lvl_label.position = Vector2(2, 27)
-	lvl_label.size = Vector2(15, 10)
-	lvl_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	frame.add_child(lvl_label)
+	xp_row = xr[3]
 	var gh := HBoxContainer.new()                     # кошелёк: платина, золото, серебро, медь
 	gh.add_theme_constant_override("separation", 1)
 	for d in 4:
@@ -150,11 +136,28 @@ func _build_portrait() -> void:
 		ic.custom_minimum_size = Vector2(10, 10)
 		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		gh.add_child(ic)
-		var l := Kit.label("0", 9, [Color(0.75, 0.92, 1.0), Kit.GOLD, Color(0.85, 0.87, 0.92), Color(0.9, 0.6, 0.4)][d])
+		var l := _outlined("0", [Color(0.75, 0.92, 1.0), Kit.GOLD, Color(0.85, 0.87, 0.92), Color(0.9, 0.6, 0.4)][d])
 		gh.add_child(l)
 		coin_icons.append(ic)
 		coin_labels.append(l)
 	v.add_child(gh)
+
+
+func _plate(border: Color) -> StyleBoxFlat:
+	var bg := StyleBoxFlat.new()
+	bg.bg_color = Color(0.1, 0.09, 0.12, 0.85)
+	bg.border_color = border
+	bg.set_border_width_all(1)
+	return bg
+
+
+## Мелкая надпись с тёмным краем: читается прямо на земле.
+func _outlined(text: String, color: Color) -> Label:
+	var l := Kit.label(text, 9, color)
+	l.add_theme_constant_override("outline_size", 3)
+	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.95))
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return l
 
 
 func _build_minimap() -> void:
@@ -167,59 +170,57 @@ func _build_minimap() -> void:
 	fade.panels.append(box)
 	box.add_theme_constant_override("separation", 0)
 	add_child(box)
-	var mm := Minimap.new()
-	mm.game = game
-	box.add_child(mm)
-	zone_label = Kit.label("", 9, Kit.GOLD)
+	map = Minimap.new()
+	map.game = game
+	box.add_child(map)
+	big_map = Minimap.new()
+	big_map.game = game
+	big_map.big = true
+	big_map.visible = false
+	big_map.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	big_map.offset_left = 158
+	big_map.offset_right = -146
+	big_map.offset_top = 34
+	big_map.offset_bottom = -72
+	add_child(big_map)
+	zone_label = _outlined("", Kit.GOLD)
 	zone_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(zone_label)
-	quest_label = Kit.label("", 9, Color(1, 0.92, 0.6))
+	quest_label = _outlined("", Color(1, 0.92, 0.6))
 	quest_label.autowrap_mode = TextServer.AUTOWRAP_WORD
 	quest_label.custom_minimum_size = Vector2(132, 0)
 	quest_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(quest_label)
 
 
+## N: следующий вид карты в углу. Название вида коротко видно в сообщениях.
+func next_map() -> void:
+	Settings.set_value("map", (int(Settings.data.map) + 1) % Settings.MAPS.size())
+	Sfx.play("click")
+	add_line("Карта: %s · N — дальше" % Settings.MAPS[int(Settings.data.map)], Kit.GOLD)
+
+
+func toggle_map() -> void:
+	big_map.visible = not big_map.visible
+	Sfx.play("open" if big_map.visible else "close")
+
+
 func _build_chat() -> void:
-	var p := PanelContainer.new()
-	var bg := StyleBoxFlat.new()                       # тёмная подложка: текст читается на любой земле
-	bg.bg_color = Color(0.04, 0.04, 0.06, 0.78)
-	bg.border_color = Color(0.45, 0.4, 0.3, 0.8)
-	bg.set_border_width_all(1)
-	bg.set_corner_radius_all(2)
-	bg.set_content_margin_all(4)
-	p.add_theme_stylebox_override("panel", bg)
-	p.anchor_top = 1.0
-	p.anchor_bottom = 1.0
-	p.offset_left = 6
-	p.offset_right = 228                               # до панели умений (она начинается около x=236)
-	p.offset_top = -112
-	p.offset_bottom = -6
-	fade.panels.append(p)
-	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(p)
-	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 2)
-	p.add_child(v)
-	chat_log = RichTextLabel.new()
-	chat_log.bbcode_enabled = true
-	chat_log.scroll_following = true
-	chat_log.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	chat_log.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	chat_log.add_theme_font_size_override("normal_font_size", 11)          # Silver: 11 читается и влезает
-	chat_log.get_v_scroll_bar().modulate.a = 0.0                          # полоса прокрутки не занимает место
-	chat_log.add_theme_constant_override("line_separation", 0)
-	chat_log.add_theme_constant_override("outline_size", 3)
-	chat_log.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.95))
-	v.add_child(chat_log)
-	chat_input = LineEdit.new()
-	chat_input.placeholder_text = "Enter — написать в чат"
-	chat_input.max_length = 120
-	chat_input.add_theme_font_size_override("font_size", 11)
-	chat_input.custom_minimum_size = Vector2(0, 15)
-	chat_input.text_submitted.connect(_on_chat_submit)
-	chat_input.focus_exited.connect(func(): chat_input.release_focus())
-	v.add_child(chat_input)
+	chat = preload("res://scripts/chat_box.gd").new()
+	chat.game = game
+	chat.ui = ui
+	chat.build()
+	add_child(chat)
+	fade.panels.append(chat)
+	var key := _action(Vector2i(1, 4), "Enter", "Чат: вся история и сообщение друзьям", func(): chat.toggle())
+	key.anchor_top = 1.0
+	key.anchor_bottom = 1.0
+	key.offset_left = 6
+	key.offset_right = 36
+	key.offset_top = -38
+	key.offset_bottom = -8
+	add_child(key)
+	fade.panels.append(key)
 
 
 func _build_actions() -> void:
@@ -228,7 +229,7 @@ func _build_actions() -> void:
 	bar.anchor_right = 0.5
 	bar.anchor_top = 1.0
 	bar.anchor_bottom = 1.0
-	bar.offset_left = -84
+	bar.offset_left = -186
 	bar.offset_right = 50
 	bar.offset_top = -38
 	bar.offset_bottom = -6
@@ -239,6 +240,9 @@ func _build_actions() -> void:
 	bar.add_child(_action(Vector2i(0, 11), "C", "Герой: уровень, характеристики, умения", func(): ui.charwin.toggle()))
 	bar.add_child(_action(Items.UI_ICONS.bag, "I", "Сумка", func(): ui.toggle_inventory()))
 	bar.add_child(_action(Items.UI_ICONS.trade, "T", "Обмен с ближайшим игроком", func(): game.request_trade_nearest()))
+	bar.add_child(_action(Vector2i(7, 4), "K", "Умения и комбо оружия", func(): ui.skillwin.toggle()))
+	bar.add_child(_action(Vector2i(3, 10), "B", "Книга врагов: советы, места и редкие находки", func(): ui.bookwin.toggle()))
+	bar.add_child(_action(Vector2i(12, 13), "M", "Большая карта\nN меняет вид маленькой карты", func(): toggle_map()))
 	bar.add_child(_action(Vector2i(7, 10), "Esc", "Меню", func(): ui.toggle_menu()))
 
 
@@ -296,64 +300,53 @@ func _build_death() -> void:
 
 # ---------- обновление ----------
 
-const ROW_BAR := 146.0
+const ROW_BAR := 112.0
 
 
-## Внутри рамки цифры и название занимают свою строку над шкалой.
+## Тонкая полоска: значок, подпись и число лежат на самой шкале. Возвращает [шкала, число, значок, рамка, подпись].
 func _stat_row(parent: Control, caption: String, icon_cell: Vector2i, color: Color = Color.WHITE) -> Array:
-	var frame := PanelContainer.new()
-	var bg := StyleBoxFlat.new()
-	bg.bg_color = Color("#201e27")
-	bg.border_color = Color("#65574c")
-	bg.set_border_width_all(1)
-	bg.set_corner_radius_all(2)
-	bg.set_content_margin_all(2)
-	bg.content_margin_left = 4
-	bg.content_margin_right = 4
-	frame.add_theme_stylebox_override("panel", bg)
-	frame.mouse_filter = Control.MOUSE_FILTER_PASS
-	parent.add_child(frame)
-	var stack := VBoxContainer.new()
-	stack.add_theme_constant_override("separation", 0)
-	stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	frame.add_child(stack)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 4)
-	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	stack.add_child(row)
-	var ic := Kit.icon(icon_cell, 11)
-	row.add_child(ic)
-	var title := Kit.label(caption, 11)
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(title)
-	var num := Kit.label("", 11, Color.WHITE)
-	row.add_child(num)
-	var track := ColorRect.new()
-	track.color = Color("#413a46")
-	track.custom_minimum_size = Vector2(ROW_BAR, 3)
-	track.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	stack.add_child(track)
+	var row := Panel.new()
+	row.custom_minimum_size = Vector2(ROW_BAR + 2.0, 11)
+	row.add_theme_stylebox_override("panel", _plate(Color("#65574c")))
+	row.mouse_filter = Control.MOUSE_FILTER_PASS
+	parent.add_child(row)
 	var fill := ColorRect.new()
 	fill.color = color
-	fill.size = Vector2(ROW_BAR, 3)
+	fill.position = Vector2(1, 1)
+	fill.size = Vector2(ROW_BAR, 9)
 	fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	track.add_child(fill)
-	return [fill, num, ic, frame, title]
+	row.add_child(fill)
+	var ic := Kit.icon(icon_cell, 9)
+	ic.position = Vector2(2, 1)
+	ic.size = Vector2(9, 9)
+	row.add_child(ic)
+	var title := _outlined(caption, Kit.TEXT)
+	title.position = Vector2(13, -3)
+	title.size = Vector2(60, 11)
+	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	row.add_child(title)
+	var num := _outlined("", Color.WHITE)
+	num.position = Vector2(50, -3)
+	num.size = Vector2(ROW_BAR - 51.0, 11)
+	num.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	num.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	row.add_child(num)
+	return [fill, num, ic, row, title]
 
 
 func set_stamina(ratio: float) -> void:
 	st_fill.size.x = ROW_BAR * clampf(ratio, 0.0, 1.0)
 	st_text.text = "%d%%" % roundi(ratio * 100.0)
-	st_fill.color = Color(0.85, 0.8, 0.3) if ratio > 0.3 else Color(0.9, 0.45, 0.25)
+	st_fill.color = Color("#8f7a24") if ratio > 0.3 else Color("#b5522c")
 
 
 func set_res(me: Dictionary) -> void:
 	var kind := Rules.res_kind(me)
 	resource_label.text = Rules.RES_NAMES[kind]
-	res_fill.color = Rules.RES_COLORS[kind]
+	res_fill.color = Rules.RES_COLORS[kind].darkened(0.3)
 	res_fill.size.x = ROW_BAR * clampf(float(me.get("res", 0)) / maxf(1.0, float(me.get("res_max", 100))), 0.0, 1.0)
 	res_icon.texture = Items.icon_at({"rage": Vector2i(11, 3), "mana": Vector2i(1, 9), "energy": Vector2i(3, 9)}.get(kind, Vector2i(11, 3)))
-	res_fill.get_parent().get_parent().get_parent().tooltip_text = "Цена крови · умения расходуют здоровье вместо маны" if Rules.pays_hp(me) else "%s %d / %d — тратится на умения класса (1–4)%s" % [Rules.RES_NAMES[kind],
+	res_row.tooltip_text = "Цена крови · умения расходуют здоровье вместо маны" if Rules.pays_hp(me) else "%s %d / %d — тратится на умения класса (1–4)%s" % [Rules.RES_NAMES[kind],
 		int(me.get("res", 0)), int(me.get("res_max", 100)),
 		{"rage": ". Копится от ударов и полученного урона", "mana": ". Восстанавливается сама", "energy": ". Быстро восстанавливается"}.get(kind, "")]
 	skills.set_res(float(me.get("res", 0)))
@@ -361,12 +354,11 @@ func set_res(me: Dictionary) -> void:
 
 
 func refresh(me: Dictionary) -> void:
-	identity.text = "%s · %s  [C]" % [Rules.class_of(me).name, Net.player_name]
-	identity.clip_text = true
+	identity.tooltip_text = "%s · %s\nХарактеристики героя [C]" % [Rules.class_of(me).name, Net.player_name]
 	var ratio := clampf(float(me.hp) / float(me.max_hp), 0.0, 1.0)
 	hp_fill.size.x = ROW_BAR * ratio
 	shield_fill.size.x = ROW_BAR * clampf(float(me.get("shield", 0)) / float(me.max_hp), 0.0, 1.0)
-	hp_text.text = "%d / %d" % [me.hp, me.max_hp]
+	hp_text.text = "%d/%d" % [me.hp, me.max_hp]
 	var split := Items.split_coins(int(me.coins))
 	for d in 4:
 		var show: bool = int(split[d]) > 0 or d == 3
@@ -386,7 +378,7 @@ func refresh(me: Dictionary) -> void:
 	lvl_label.add_theme_color_override("font_color", Kit.GOLD if int(me.get("points", 0)) > 0 else Color.WHITE)
 	xp_fill.size.x = ROW_BAR * clampf(float(me.get("xp", 0)) / Rules.xp_to_next(lvl), 0.0, 1.0)
 	xp_text.text = "%d%%" % floori(100.0 * float(me.get("xp", 0)) / Rules.xp_to_next(lvl))
-	xp_text.get_parent().get_parent().get_parent().tooltip_text = "Опыт %d / %d до %d уровня. Новый уровень — очки характеристик (C) и новые умения (K)" % [
+	xp_row.tooltip_text = "Опыт %d / %d до %d уровня. Новый уровень — очки характеристик (C) и новые умения (K)" % [
 		int(me.get("xp", 0)), Rules.xp_to_next(lvl), lvl + 1]
 	skills.sync(me)
 	set_res(me)
@@ -394,27 +386,19 @@ func refresh(me: Dictionary) -> void:
 
 func add_line(text: String, color: Color) -> void:
 	var bright := color.lerp(Color.WHITE, 0.25) if color.get_luminance() < 0.7 else color   # тусклые цвета светлее
-	chat_log.append_text("[color=#%s]%s[/color]\n" % [bright.to_html(false), text.replace("[", "(")])
+	chat.add("[color=#%s]%s[/color]" % [bright.to_html(false), text.replace("[", "(")], text)
 
 
 func add_chat(from: String, text: String) -> void:
-	chat_log.append_text("[color=#f2c76b]%s:[/color] %s\n" % [from, text.replace("[", "(")])
+	chat.add("[color=#f2c76b]%s:[/color] %s" % [from.replace("[", "("), text.replace("[", "(")], from + text)
 
 
 func is_typing() -> bool:
-	return chat_input.has_focus()
+	return chat.is_typing()
 
 
 func open_chat() -> void:
-	chat_input.grab_focus()
-
-
-func _on_chat_submit(text: String) -> void:
-	var t := text.strip_edges()
-	chat_input.clear()
-	chat_input.release_focus()
-	if t != "":
-		game.send_chat(t)
+	chat.open()
 
 
 func show_combo(code: String) -> void:

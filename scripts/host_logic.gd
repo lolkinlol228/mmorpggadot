@@ -26,6 +26,8 @@ var professions
 var enemy_gift_ai
 var admin                    # host_admin.gd: команды админки (F1), только для хоста
 var combat                   # enemy_combat.gd: уровни, замахи, блок/уклонение, стая
+var burnt                    # burnt_host.gd: загадка Сгоревшего квартала и путевые камни
+var land                     # terrain_host.gd: прыжки с уступов, валуны, заросли, тайники
 var events                   # world_events.gd: события, которые случаются сами
 var fights                   # boss_fights.gd: поле боя меняется вместе с боссом
 var moves                    # enemy_moves.gd: особые атаки врагов и опасные зоны
@@ -39,14 +41,12 @@ var veins                    # host_veins.gd — жилы на случайны�
 
 func _ready() -> void:
 	rewards = preload("res://scripts/boss_rewards.gd").new()
-	rewards.host = self
 	mine = preload("res://scripts/host_mine.gd").new()
-	mine.host = self
-	mine.setup()
 	host_players = preload("res://scripts/host_players.gd").new()
-	host_players.host = self
 	host_enemies = preload("res://scripts/host_enemies.gd").new()
-	host_enemies.host = self
+	for part in [rewards, mine, host_players, host_enemies]:
+		part.host = self
+	mine.setup()
 	skills = preload("res://scripts/host_skills.gd").new()
 	skills.host = self
 	add_child(skills)
@@ -75,6 +75,9 @@ func _ready() -> void:
 	events.host = self
 	events.Sites.siege = false
 	events.wait = INF if "--autotest" in OS.get_cmdline_user_args() else events.FIRST
+	burnt = preload("res://scripts/burnt_host.gd").new()
+	land = preload("res://scripts/terrain_host.gd").new()
+	for part in [burnt, land]: part.host = self
 	admin = preload("res://scripts/host_admin.gd").new()
 	admin.host = self
 	trader = preload("res://scripts/host_trade.gd").new()
@@ -131,7 +134,7 @@ func _private(pid: int) -> Dictionary:
 		"materials": p.materials.duplicate(), "professions": p.professions.duplicate(), "tools": p.tools.duplicate(), "recipes": p.get("recipes", []).duplicate(), "loadout": p.get("loadout", []).duplicate(), "maps": p.get("maps", []).duplicate(), "skill_uses": p.get("skill_uses", {}).duplicate(),
 		"skill_focus": p.get("skill_focus", {}).duplicate(), "skill_form": p.get("skill_form", {}).duplicate(),
 		"visited": p.visited.duplicate(), "temp_gifts": p.get("temp_gifts", {}).duplicate(), "cross_skill": p.cross_skill,
-		"hp": p.hp, "max_hp": p.max_hp, "pos": p.pos, "level": p.level, "xp": p.xp, "points": p.points, "firsts": p.get("firsts", []).duplicate(), "book": p.get("book", {}).duplicate(true), "rest": p.get("rest", 0.0),
+		"hp": p.hp, "max_hp": p.max_hp, "pos": p.pos, "level": p.level, "xp": p.xp, "points": p.points, "firsts": p.get("firsts", []).duplicate(), "book": p.get("book", {}).duplicate(true), "rest": p.get("rest", 0.0), "quarter": burnt.private(pid),
 		"stats": p.stats.duplicate(), "skill_cd_bonus": gifts.mod(pid, "cd"), "cds": skills.cds_left(p), "buffs": skills.buffs_left(p),
 		"cls": p.cls, "gifts": p.gifts.duplicate(), "res": int(p.res), "res_max": int(p.res_max), "gift_state": p.gift_state.duplicate(), "shield": int(p.get("shield", 0)),
 		"gift_motion": p.get("gift_motion", {}).duplicate(), "gift_buff_power": p.get("gift_buff_power", {}).duplicate(), "gift_speed": gifts.buff_value(p, "speed"), "gift_aspd": gifts.buff_value(p, "aspd")}
@@ -173,6 +176,8 @@ func _process(delta: float) -> void:
 	moves.update()
 	fights.tick()
 	events.tick(delta)
+	burnt.tick()
+	land.tick(delta)
 	gifts.update()
 	professions.update()
 	market.tick(delta)
@@ -208,7 +213,7 @@ func dash(dir: Vector2) -> void:
 	p.invuln_until = maxi(int(p.get("invuln_until", 0)), Time.get_ticks_msec() + 260)
 	var from: Vector2 = p.pos
 	var end := World.move(from, dir.normalized() * game.SPEED * game.DASH_SPEED * 0.2 * Rules.Gifts.factor(p, "dash_dist"))
-	if gifts.has(p, "blink_dash"):
+	if land.leap(id, from, dir.normalized()) == Vector2.INF and gifts.has(p, "blink_dash"):
 		talents.travel(id, end)
 	_all("c_dash", [id])
 	if gifts.has(p, "dash_reset_hit"):
@@ -483,6 +488,10 @@ func adventure(op: String, arg: String) -> void:
 		return
 	if op == "portal":
 		host_players.portal(pid, arg)
+	elif op == "burnt":
+		burnt.handle(pid, arg)
+	elif op == "land":
+		land.handle(pid, arg)
 	elif op in ["talk", "mine"]:
 		mine.action(pid, op, arg)
 	elif op in ["rescue", "recall", "time_stop", "copy", "cross", "tame"]:

@@ -45,7 +45,10 @@ func apply(state: Dictionary) -> void:
 			game.fx.shake = maxf(game.fx.shake, 0.35)
 		elif grown and World.region_at(state.center) == World.region_at(game.my_pos):
 			game.fx.shake = maxf(game.fx.shake, 0.7)
-			Sfx.play_at("hit_stone" if state.kind == "golem" else "bell", game.my_pos, game.my_pos)
+			Sfx.play_at("hit_stone" if state.kind in ["golem", "arsonist"] else "bell", game.my_pos, game.my_pos)
+			var v = game.enemy_views.get(id)
+			if v != null:
+				v.roar_t = v.Sheet.ROAR
 	_place_bells()
 	queue_redraw()
 

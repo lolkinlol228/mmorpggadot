@@ -308,7 +308,7 @@ func _refresh_board() -> void:
 		row.add_theme_constant_override("separation", 8)
 		var tip: String = "%s\n%s" % [b.title, b.text]
 		var trophy: String = {"slime": "slime_gel", "wolf": "wolf_fang", "golem": "golem_shard", "boar": "hide", "spider": "rich_cloth", "bear": "thick_hide",
-			"bat": "echo_dust", "undead": "echo_dust", "warden": "bell_tongue"}.get(b.kind, "elite_mark")
+			"bat": "echo_dust", "undead": "echo_dust", "looter": "recipe_scrap", "ember_dog": "coal", "warden": "bell_tongue"}.get(b.kind, "elite_mark")
 		row.add_child(Icons.picture(Items.icon({"base": trophy, "rarity": 0}), 26))
 		var v := VBoxContainer.new()
 		v.add_theme_constant_override("separation", 0)

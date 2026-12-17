@@ -53,7 +53,7 @@ func run() -> void:
 	V.wait = 0.0
 	V.tick(0.1)
 	check(V.event.is_empty() and V.wait > 0.0, "в городе событий нет")
-	p.pos = load("res://scripts/adventure_sites.gd").open_point(world, Vector2(1330, 1960))
+	p.pos = load("res://scripts/adventure_sites.gd").open_point(world, Vector2(1330, 4360))
 	game.my_pos = p.pos
 	for i in 30:                                             # само выбирает, не повторяется
 		var before: String = V.last

@@ -10,7 +10,7 @@ extends RefCounted
 
 # уровни по зонам: Тихие луга (у города) 1–4 — для новичков, Волчий лес 5–8, Пещера эха 9–10, голем 12
 const Crypt=preload("res://scripts/crypt_roles.gd")
-const LEVELS := {"slime": 1, "wasp": 2, "boar": 4, "wolf": 6, "spider": 6, "bear": 8, "bat": 9, "undead": 10, "golem": 12}
+const LEVELS := {"looter": 3, "ember_dog": 4, "arsonist": 3, "slime": 1, "wasp": 2, "boar": 4, "wolf": 6, "spider": 6, "bear": 8, "bat": 9, "undead": 10, "golem": 12}
 const HP_PER_LEVEL := 0.30          # здоровье врага +30% за уровень сверх первого
 const DMG_PER_LEVEL := 0.20         # урон +20% за уровень
 const DMG_BASE := 1.5               # звери бьют ощутимо: слизень 1 ур. ~8, волк 6 ур. ~30 (было: урон почти съедала броня)
@@ -21,10 +21,11 @@ const BOSS_PER_HERO := 0.6          # каждый следующий участ
 const GREY_GAP := 4                 # враг на 4+ уровня слабее героя — почти без опыта
 # секунд замаха перед ударом
 const WINDUP := {"slime": 0.68, "wasp": 0.42, "boar": 0.6, "wolf": 0.35, "spider": 0.65, "bear": 0.75, "bat": 0.5,
-	"undead": 0.5, "golem": 0.8}
+	"undead": 0.5, "golem": 0.8, "looter": 0.45, "ember_dog": 0.38, "arsonist": 0.6}
 # [шанс уклониться, шанс блока, доля урона в блоке]
 const EVADE := {"wolf": [0.15, 0.0, 1.0], "boar": [0.0, 0.25, 0.35], "spider": [0.12, 0.0, 1.0], "bat": [0.22, 0.0, 1.0],
-	"wasp": [0.18, 0.0, 1.0], "bear": [0.0, 0.2, 0.4], "undead": [0.08, 0.1, 0.5], "golem": [0.0, 0.15, 0.5]}
+	"wasp": [0.18, 0.0, 1.0], "bear": [0.0, 0.2, 0.4], "undead": [0.08, 0.1, 0.5], "golem": [0.0, 0.15, 0.5],
+	"looter": [0.08, 0.1, 0.5], "ember_dog": [0.14, 0.0, 1.0], "arsonist": [0.0, 0.1, 0.5]}
 # выпад на ударе: на сколько шагов зверь прыгает к точке удара (к упреждённому месту героя)
 const LUNGE := {"wolf":72.0}
 const Patterns=preload("res://scripts/field_patterns.gd")

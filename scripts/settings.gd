@@ -7,10 +7,12 @@ const MODES := ["Окно", "Полный экран", "Эксклюзивный
 const RESOLUTIONS := [Vector2i(1280, 720), Vector2i(1600, 900), Vector2i(1920, 1080), Vector2i(2560, 1440), Vector2i(3840, 2160)]
 ## сколько мира видно: базовый размер картинки, который растягивается на экран
 const VIEWS := [["Крупно", Vector2i(640, 360)], ["Обычно", Vector2i(800, 450)], ["Далеко", Vector2i(960, 540)]]
+const CHATS := ["Гаснут сами", "Видны всегда", "Скрыты до Enter"]
+const MAPS := ["Вся локация", "Рядом с героем", "Прозрачная", "Скрыта"]
 const BUSES := {"master": "Master", "sfx": "SFX", "ambient": "Ambient", "ui": "UI"}
 
 var data := {"mode": 0, "resolution": 0, "view": 0, "pixel_perfect": true, "vsync": true,
-	"master": 80, "sfx": 100, "ambient": 70, "ui": 80}
+	"chat": 0, "map": 0, "master": 80, "sfx": 100, "ambient": 70, "ui": 80}
 
 
 func _ready() -> void:

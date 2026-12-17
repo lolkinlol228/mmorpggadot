@@ -347,7 +347,7 @@ func admin_checks() -> bool:
 func progress_checks() -> bool:
 	var world = root.get_node("World")
 	var rules = root.get_node("Rules")
-	var p := player(1, Vector2(1240,1620))
+	var p := player(1, Vector2(1240,4020))
 	host.players = {1:p}
 	p.level = 7
 	host.host_players.portal(1,"meadow_n")
@@ -355,10 +355,10 @@ func progress_checks() -> bool:
 	p.level = 8
 	host.host_players.portal(1,"meadow_n")
 	check(world.region_at(p.pos) == "highlands", "Вход открыт на восьмом уровне")
-	p.pos = Vector2(2050,1400)
+	p.pos = Vector2(4110,1300)
 	host.host_players.portal(1,"highlands_s")
 	check(world.region_at(p.pos) == "meadow", "Обратный переход")
-	for y in range(1620,1701,4):
+	for y in range(4020,4101,4):
 		check(not world.blocked(Vector2(1240,y), 9), "Путь до ворот свободен")
 	var book = load("res://scripts/skill_book.gd")
 	for cls in rules.CLASSES:
@@ -372,7 +372,7 @@ func progress_checks() -> bool:
 	check(is_equal_approx(combat.splash_mult(1,false),1.0) and combat.splash_mult(5,false) < 0.3, "Урон по группе уменьшается")
 	p.tools.wear_knife = 10
 	p.tools.axe = 2
-	p.pos = Vector2(1800,1250)
+	p.pos = Vector2(3860,1150)
 	host.professions.start_gather(1, "wood", "n:oak1250", 2, p.pos)
 	p.work.done = 0
 	host.professions.update()
@@ -385,7 +385,7 @@ func progress_checks() -> bool:
 	check(tools.forge_cost(p,"axe").mats == {"silver":2,"oak":1,"rich_wood":1}, "Дуб можно смешать с сосной")
 	for source in load("res://scripts/advanced_resources.gd").SOURCES:
 		var tool: String = tools.FOR_KIND[source[2]]
-		p.pos = Vector2(source[5],source[6]) + Vector2(20,0)
+		p.pos = Vector2(world.nodes[source[0]].x, world.nodes[source[0]].y) + Vector2(20,0)
 		check(not world.blocked(p.pos, 6), "Подход к редкому источнику свободен")
 		p.tools[tool] = int(source[7])-1
 		host.professions.start_gather(1,source[2],"n:"+source[0],source[7],p.pos)

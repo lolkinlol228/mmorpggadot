@@ -6,7 +6,6 @@ extends Node
 const PlayerView := preload("res://scripts/player_view.gd")
 const Sites := preload("res://scripts/adventure_sites.gd")
 const WATER_MASK := preload("res://assets/custom/world/water_mask.png")
-const DAY_LENGTH := 480.0          # секунд на полный цикл
 const CHIMNEY := {"house": 24.0, "forge": 26.0, "tavern": 28.0}
 
 var game
@@ -53,11 +52,7 @@ func build(entities: Node2D) -> void:
 # ---------- день и ночь ----------
 
 func _process(_delta: float) -> void:
-	var phase := fmod(Time.get_unix_time_from_system(), DAY_LENGTH) / DAY_LENGTH
-	if OS.is_debug_build() and OS.get_cmdline_user_args().has("--night"):
-		phase = 0.75
-	elif OS.is_debug_build() and OS.get_cmdline_user_args().has("--day"):
-		phase = 0.2
+	var phase: float = preload("res://scripts/secrets.gd").phase()
 	var c: Color = palette[0][1]
 	for i in range(palette.size() - 1):
 		var a: Array = palette[i]

@@ -1,0 +1,16 @@
+{
+ "size": [5300, 5100],
+ "parts": {
+  "town": {"in": "town", "old": [480, 600], "rect": [480, 600, 1000, 820]},
+  "meadow": {"in": "meadow", "old": [0, 1600], "rect": [0, 4000, 1600, 1100]},
+  "hills": {"in": "meadow", "rect": [1600, 4000, 1752, 1100]},
+  "forest": {"in": "forest", "old": [1700, 1600], "rect": [1700, 1600, 1800, 1300]},
+  "deepwood": {"in": "forest", "rect": [3500, 1600, 1200, 1300]},
+  "highlands": {"in": "highlands", "old": [1600, 300], "rect": [3660, 200, 900, 1120]},
+  "peaks": {"in": "highlands", "rect": [4560, 200, 700, 1120]},
+  "burnt": {"in": "burnt", "old": [1900, 3000], "rect": [1900, 3000, 1200, 680]},
+  "orchard": {"in": "burnt", "rect": [3100, 3000, 800, 680]},
+  "arena": {"in": "arena", "old": [0, 2900], "rect": [0, 2900, 800, 700]},
+  "cave": {"in": "cave", "old": [1000, 2900], "rect": [1000, 2900, 600, 320]}
+ }
+}

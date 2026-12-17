@@ -26,7 +26,7 @@ var _fade: ColorRect
 
 func _ready() -> void:
 	z_index = 40
-	spots = World.zones.get("interact", []).duplicate() + Sites.spots(World)
+	spots = World.zones.get("interact", []).duplicate() + Sites.spots(World) + preload("res://scripts/terrain_view.gd").spots()
 	for id in World.nodes:                                       # жилы, деревья, ростки — без значка, только кольцо и подсказка
 		var n: Dictionary = World.nodes[id]
 		spots.append({"kind": "node", "id": id, "label": n.get("label", NODE_NAMES.get(n.sprite, "Добыча")), "x": n.x, "y": n.y,
@@ -34,6 +34,7 @@ func _ready() -> void:
 	prompt = Kit.label("", 9, Color(1, 0.92, 0.6))
 	prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	prompt.size = Vector2(140, 12)
+	prompt.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	prompt.visible = false
 	add_child(prompt)
 	for e in World.exits:                                    # подпись над каждым выходом: куда он ведёт
@@ -107,7 +108,7 @@ func _process(delta: float) -> void:
 		prompt.visible = true
 	elif focused >= 0:
 		var s: Dictionary = spots[focused]
-		prompt.text = "[E] " + s.label
+		prompt.text = "[E] " + (game.burnt_view.label(s) if s.kind == "burnt" else s.label)
 		if s.kind == "node":                                      # редкое без выкованного инструмента — сразу видно, что нужно
 			var tool: String = GatherTools.FOR_KIND.get(s.res, "pick")
 			if GatherTools.tier(game.me, tool) < int(s.tier):
@@ -189,7 +190,7 @@ func _draw() -> void:
 			draw_circle(base, 16.0, Color(0.38, 0.78, 1.0, 0.30))
 		draw_circle(top, 6.5, Color(0.08, 0.07, 0.11, 0.75 * a))
 		draw_arc(top, 6.5, 0, TAU, 16, Color(1, 0.85, 0.45, a), 1.0)
-		var ic = ICONS.get(s.kind, "!")
+		var ic = game.burnt_view.ICONS[s.action] if s.kind == "burnt" else ICONS.get(s.kind, "!")
 		if ic is Vector2i:
 			draw_texture_rect(Items.icon_at(ic), Rect2(top - Vector2(5, 5), Vector2(10, 10)), false, Color(1, 1, 1, a))
 		elif ic == "coin":
@@ -225,6 +226,10 @@ func move_node(id: String, p: Vector2) -> void:
 
 ## Скрывает подсказку тайника до подхода вплотную; выработанная точка добычи недоступна, пока не вырастет.
 func spot_visible(s: Dictionary) -> bool:
+	if s.kind == "burnt":
+		return game.burnt_view != null and game.burnt_view.spot_visible(s)
+	if s.kind == "land":
+		return game.land_view.spot_visible(s)
 	if s.kind == "node":
 		return game.nodes_layer == null or game.nodes_layer.is_ready(s.id)
 	return s.get("action", "") != "chest" or game.my_pos.distance_to(Vector2(s.x, s.y)) <= 36.0

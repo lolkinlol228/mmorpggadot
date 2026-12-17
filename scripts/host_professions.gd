@@ -25,7 +25,7 @@ const RECIPES := {
 const CARTOGRAPHER := Vector2(1050, 1084)
 const MAP_ORDERS := {"mine": {"coins":90,"mats":{"rich_cloth":1,"coal":2}},
 	"highlands": {"coins":90,"mats":{"rich_cloth":1,"coal":2}},
-	"meadow": {"coins": 15, "mats": {"cloth": 1}}, "forest": {"coins": 45, "mats": {"cloth": 2, "hide": 1}},
+	"meadow": {"coins": 15, "mats": {"cloth": 1}}, "burnt": {"coins": 25, "mats": {"cloth": 1, "coal": 1}}, "forest": {"coins": 45, "mats": {"cloth": 2, "hide": 1}},
 	"cave": {"coins": 90, "mats": {"rich_cloth": 1, "herb": 2}}, "arena": {"coins": 90, "mats": {"rich_cloth": 1, "coal": 2}}}
 const PROFESSIONS := {"mining": "Горное дело", "smith": "Кузнечное дело", "tailor": "Ткачество",
 	"tanner": "Кожевничество", "carpenter": "Плотницкое дело", "cook": "Кулинария", "scribe": "Письмо"}

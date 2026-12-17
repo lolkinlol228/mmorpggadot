@@ -3,6 +3,7 @@ extends RefCounted
 
 var host
 const Crypt=preload("res://scripts/crypt_roles.gd")
+const Burnt := preload("res://scripts/burnt_moves.gd")
 const ROCK := {"cd": 3200, "min": 70.0, "max": 240.0, "delay": 600, "r": 34.0, "mult": 0.8}
 
 
@@ -105,6 +106,7 @@ func spawn_at(kind: String, pos: Vector2, level := 0, role := "warrior", mini :=
 		"wander": Vector2.ZERO, "wander_t": 0.0, "home": pos, "fly": k.get("fly", false)}
 	var e: Dictionary = host.enemies[eid]
 	if kind=="undead":e.role=role
+	if k.has("leash"):e.leash=k.leash
 	host.combat.setup(e, level)                                    # уровень и здоровье по уровню
 	if mini:                                                       # малыш, призванный или поднятый: слабее и без добычи
 		e.mini = true
@@ -220,6 +222,7 @@ func despawn(eid: int) -> void:
 	for p in host.players.values():
 		p.get("gift_first", {}).erase(eid)
 	if host.enemies.has(eid):
+		Burnt.robbed(host, host.enemies[eid], false)
 		host.fights.over(host.enemies[eid])
 	host.enemies.erase(eid)
 	host._all("c_enemy_died", [eid])
@@ -227,6 +230,7 @@ func despawn(eid: int) -> void:
 
 func _kill(eid: int, killer: int) -> void:
 	var e: Dictionary = host.enemies[eid]
+	Burnt.robbed(host, e, true)                                     # вор роняет украденное с прибавкой
 	despawn(eid)
 	host.moves.died(e)
 	if e.get("mini", false):

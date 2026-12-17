@@ -4,6 +4,11 @@ extends Node2D
 const Crypt=preload("res://scripts/crypt_roles.gd")
 const Patterns=preload("res://scripts/field_patterns.gd")
 const MineArc := preload("res://scripts/mine_arc.gd")
+const Sheet := preload("res://scripts/sheet_pose.gd")   # листы в раскладке книги врагов
+var sheet_rows := 0           # 6 или 8 — новая раскладка, иначе старые 3 ряда
+var cast_row := 0
+var after_t := 9.0            # секунд с удара
+var roar_t := 0.0             # смена этапа боя
 const CreatureArt=preload("res://scripts/creature_art.gd")
 var art_sheet:Texture2D
 var gait_clock:=0.0
@@ -22,13 +27,16 @@ const SPRITES := {
 	"wasp": {"tex": preload("res://assets/custom/actors/wasp.png"), "w": 28, "h": 26, "frames": 8, "fps": 16.0},
 	"bear": {"tex": preload("res://assets/custom/actors/bear.png"), "w": 52, "h": 40, "frames": 8, "fps": 8.0},
 	"bat": {"tex": preload("res://assets/custom/actors/bat.png"), "w": 36, "h": 26, "frames": 8, "fps": 12.0},
+	"looter": {"tex": preload("res://assets/custom/actors/looter.png"), "w": 32, "h": 38, "frames": 8, "fps": 9.0},
+	"ember_dog": {"tex": preload("res://assets/custom/actors/ember_dog.png"), "w": 40, "h": 26, "frames": 8, "fps": 12.0},
+	"arsonist": {"tex": preload("res://assets/custom/actors/boss_arsonist.png"), "w": 64, "h": 72, "frames": 8, "fps": 9.0},
 }
 
 const MINE_KINDS := ["shell", "ringer", "warden"]
 # у этих зверей в листе 3 ряда (tools/art/enemy_poses.py): 0 — ходьба, 1 — замах ×2 и удар ×2, 2 — урон, падение, лежит
 const POSED := ["slime", "wolf", "boar", "bear", "spider", "wasp", "bat", "undead"]
 const DEATH_TIME := 1.4          # падение, полежать, раствориться
-const FACES_LEFT := ["wolf", "shell", "ringer", "warden", "undead", "boar", "spider", "wasp", "bear"]
+const FACES_LEFT := ["wolf", "shell", "ringer", "warden", "undead", "boar", "spider", "wasp", "bear", "looter", "ember_dog", "arsonist"]
 const FLYERS := ["wasp", "bat"]                                  # парят над землёй: тень меньше, спрайт покачивается   # в листах эти враги смотрят влево
 var phase_elapsed := 0.0
 var phase := "":
@@ -91,6 +99,8 @@ func die() -> void:
 
 
 func windup(dur: float, point: Vector2, mode := "melee") -> void:
+	cast_row = int(mode.get_slice(":", 1)) if ":" in mode else 0
+	mode = mode.get_slice(":", 0)
 	warning_mode = mode
 	hop_start=position
 	if mode=="cancel":
@@ -113,6 +123,7 @@ func lunge() -> void:
 	released = true
 	windup_t = 0.0
 	lunge_t = 0.16
+	after_t = 0.0
 
 
 func evade(how: String) -> void:
@@ -138,7 +149,11 @@ func setup(k: String, pos: Vector2, h: int, mh: int, archetype:="warrior") -> vo
 	role=archetype
 	kind = k
 	data = Items.ENEMIES[k]
-	art_sheet=Skeleton.new().build(role,SPRITES.undead) if k=="undead" else CreatureArt.new().build(k,SPRITES.get(k,SPRITES.slime))
+	sheet_rows = Sheet.rows_of(SPRITES.get(k, SPRITES.slime).tex, int(SPRITES.get(k, SPRITES.slime).h)) if k in ["looter", "ember_dog", "arsonist"] else 0
+	if Sheet.known(sheet_rows):
+		art_sheet = SPRITES[k].tex
+	else:
+		art_sheet=Skeleton.new().build(role,SPRITES.undead) if k=="undead" else CreatureArt.new().build(k,SPRITES.get(k,SPRITES.slime))
 	idle_clock=randf()*3.6
 	position = pos
 	target = pos
@@ -215,6 +230,8 @@ func _process(delta: float) -> void:
 		overlay.queue_redraw()
 		return
 	hit_t = maxf(0.0, hit_t - delta)
+	after_t += delta
+	roar_t = maxf(0.0, roar_t - delta)
 	if windup_t > 0.0:
 		windup_t = maxf(0.0, windup_t - delta)
 		if windup_t <= 0.0:
@@ -267,7 +284,12 @@ func _draw() -> void:
 	var fps: float = s.fps if (moving or kind not in ["wolf", "boar", "spider", "bear"]) else 0.0
 	var frame := int(t * fps) % int(s.frames)
 	var row := 0
-	if kind in Motion.KINDS:
+	if Sheet.known(sheet_rows):
+		var cell := Sheet.pose({"rows": sheet_rows, "moving": moving, "gait": gait_clock, "idle": idle_clock, "dying": dying, "death": death_t,
+			"windup": windup_t, "windup_dur": windup_dur, "after": after_t, "row": cast_row, "hit": hit_t, "roar": roar_t})
+		frame = cell.x
+		row = cell.y
+	elif kind in Motion.KINDS:
 		var pose := Motion.pose(kind,gait_clock if moving and kind not in ["slime","bat","wasp"] else t,moving,dying,death_t,windup_t,windup_dur,lunge_t,maxf(hit_t,evade_t),phase,phase_elapsed)
 		frame = pose.x
 		row = pose.y
@@ -298,13 +320,13 @@ func _draw() -> void:
 	var foot := 12.0 if kind in ["golem", "warden"] else 6.0
 	draw_set_transform(Vector2(0, foot), 0, Vector2(1, 0.35))
 	var lift:=Patterns.lift(1.0-windup_t/windup_dur) if warning_mode=="burst" and windup_t>0 else 0.0
-	draw_circle(Vector2.ZERO, w * (0.25 if kind in FLYERS else 0.42)-lift*0.15, Color(0, 0, 0, 0.3-lift*0.005))
+	draw_circle(Vector2.ZERO, w * (0.25 if kind in FLYERS or kind == "arsonist" else 0.42)-lift*0.15, Color(0, 0, 0, 0.3-lift*0.005))
 	draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
 	if kind in FLYERS and not dying:
 		foot -= 12.0 + sin(t * 6.0) * 2.0                       # в воздухе над своей тенью
 	elif kind in FLYERS:
 		foot -= 12.0 * maxf(0.0, 1.0 - death_t / 0.25)          # убитый летун падает на землю
-	var tint := Color(1, 0.45, 0.45) if hit_t > 0.0 else (Color.PLUM if elite else Color.WHITE)
+	var tint := Color(1, 0.45, 0.45) if hit_t > 0.0 else (Color.PLUM if elite and kind != "arsonist" else Color.WHITE)
 	if gold:
 		tint = Color(2.6, 1.3, 0.35) if hit_t <= 0.0 else Color(3.0, 2.4, 1.6)
 	var off := Vector2(0,-lift)
@@ -334,7 +356,7 @@ func _draw() -> void:
 	if kind in MINE_KINDS and hit_t <= 0.0 and phase == "open":
 		tint = Color(0.6, 1.0, 0.9)          # окно уязвимости после замаха
 	var right := heading.x > 0.0 if kind in MINE_KINDS else face > 0.0   # щит панцирника смотрит туда же, куда его броня
-	var big := 1.35 if elite else (0.7 if mini else 1.0)                         # вожак крупнее остальных
+	var big := 1.35 if elite and kind != "arsonist" else (0.7 if mini else 1.0)                         # вожак крупнее остальных
 	draw_set_transform(Vector2(0, foot) * (1.0 - big * squash.y) + off.round(), 0, Vector2((-big if (kind in FACES_LEFT and right) else big) * squash.x, big * squash.y))
 	if dying:
 		tint = Color(tint, clampf((DEATH_TIME - death_t) / 0.5, 0.0, 1.0))      # растворяется в конце

@@ -109,7 +109,7 @@ func run() -> void:
 	p.book = {"slime": {"kills": 12, "luck": 340, "found": 2}, "wolf": {"kills": 3, "luck": 3, "found": 0}}
 	h._send_self(1)
 	game.ui.bookwin.toggle()
-	check(game.ui.bookwin.grid.get_child_count() == 12, "двенадцать страниц")
+	check(game.ui.bookwin.grid.get_child_count() == F.OF.size(), "страница на каждого врага")
 	for kind in F.OF:
 		game.ui.bookwin.chosen = kind
 		game.ui.bookwin.refresh(game.me)

@@ -50,6 +50,10 @@ func run():
 	var config: Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://art/redesign/production/enemies.json"))
 	for kind in Motion.KINDS:
 		var image:=image_at("res://assets/custom/actors/"+kind+".png")
+		if not config.has(kind):                              # враги квартала: размеры из игры, раскладка по числу рядов
+			var own:Dictionary=enemy.SPRITES[kind]
+			if image.get_height()/int(own.h)!=3:continue
+			config[kind]={"w":own.w,"h":own.h,"rows":3}
 		var cell:=Vector2i(int(config[kind].w),int(config[kind].h))
 		check(image.get_size()==Vector2i(cell.x*8,cell.y*int(config[kind].rows)),"Размер врага "+kind)
 		var sheet=enemy.CreatureArt.new().build(kind,enemy.SPRITES[kind])

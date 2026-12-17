@@ -12,6 +12,9 @@ const MAX_BANK := 48
 const BOUNTIES := [
 	{"id": "slime10", "title": "Очистить топь", "text": "Убей 10 слизней", "kind": "slime", "need": 10, "reward": 60, "lvl": 1},
 	{"id": "boar6", "title": "Потоптанные поля", "text": "Убей 6 кабанов на лугах", "kind": "boar", "need": 6, "reward": 90, "lvl": 4},
+	{"id": "looter6", "title": "Чужое добро", "text": "Убей 6 мародёров в Сгоревшем квартале", "kind": "looter", "need": 6, "reward": 85, "lvl": 3},
+	{"id": "ember5", "title": "Горячий след", "text": "Убей 5 тлеющих псов", "kind": "ember_dog", "need": 5, "reward": 100, "lvl": 4},
+	{"id": "arsonist1", "title": "Погасить факел", "text": "Победи Поджигателя", "kind": "arsonist", "need": 1, "reward": 220, "lvl": 5},
 	{"id": "wolf5", "title": "Волчья угроза", "text": "Убей 5 волков за мостом", "kind": "wolf", "need": 5, "reward": 160, "lvl": 6},
 	{"id": "spider8", "title": "Паутина на тропе", "text": "Убей 8 лесных пауков", "kind": "spider", "need": 8, "reward": 190, "lvl": 6},
 	{"id": "bear3", "title": "Хозяева чащи", "text": "Убей 3 медведей", "kind": "bear", "need": 3, "reward": 240, "lvl": 8},
@@ -108,11 +111,14 @@ const BASES := {
 	"cracked_bell": {"name": "Треснувший колокольчик", "slot": "trophy", "dmg": 0, "armor": 0, "icon": Vector2i(15, 12), "stack": 20, "find": true, "glow": Color(1.0, 0.82, 0.35)},
 	"core_spark": {"name": "Искра ядра", "slot": "trophy", "dmg": 0, "armor": 0, "icon": Vector2i(15, 12), "stack": 20, "find": true, "glow": Color(1.0, 0.6, 0.2)},
 	"severin_seal": {"name": "Печать Северина", "slot": "trophy", "dmg": 0, "armor": 0, "icon": Vector2i(15, 12), "stack": 20, "find": true, "glow": Color(1.0, 0.4, 0.35)},
+	"family_locket": {"name": "Чужой медальон", "slot": "trophy", "dmg": 0, "armor": 0, "icon": Vector2i(15, 12), "stack": 20, "find": true, "glow": Color(1.0, 0.75, 0.55)},
+	"live_ember": {"name": "Негаснущий уголёк", "slot": "trophy", "dmg": 0, "armor": 0, "icon": Vector2i(15, 12), "stack": 20, "find": true, "glow": Color(1.0, 0.55, 0.2)},
 	"luck_dust": {"name": "Пыль удачи", "slot": "trophy", "dmg": 0, "armor": 0, "icon": Vector2i(15, 12), "stack": 99, "glow": Color(1.0, 0.85, 0.4)},
 	# рецепты реликвий — выбиваются или собираются из обрывков; клик в сумке — изучить навсегда (relics.gd)
 	"recipe_scrap": {"name": "Обрывок рецепта", "slot": "trophy", "dmg": 0, "armor": 0, "icon": Vector2i(10, 13), "stack": 99},
 	# карты местности — клик в сумке: локация на мини-карте открыта целиком, видны лагеря зверей; карта тратится
 	"map_meadow": {"name": "Карта: Тихие луга", "slot": "use", "dmg": 0, "armor": 0, "icon": Vector2i(12, 13), "stack": 5, "map": "meadow"},
+	"map_burnt": {"name": "Карта: Сгоревший квартал", "slot": "use", "dmg": 0, "armor": 0, "icon": Vector2i(12, 13), "stack": 5, "map": "burnt"},
 	"map_forest": {"name": "Карта: Волчий лес", "slot": "use", "dmg": 0, "armor": 0, "icon": Vector2i(12, 13), "stack": 5, "map": "forest"},
 	"map_cave": {"name": "Карта: Пещера эха", "slot": "use", "dmg": 0, "armor": 0, "icon": Vector2i(12, 13), "stack": 5, "map": "cave"},
 	"map_highlands": {"name": "Карта: Северный перевал", "slot": "use", "dmg": 0, "armor": 0, "icon": Vector2i(12, 13), "stack": 5, "map": "highlands"},
@@ -163,7 +169,7 @@ const COIN_NAMES := ["Платиновый Осколок", "Золотой", "�
 const COIN_SHORT := ["пл.", "зол.", "сер.", "мед."]
 const COIN_SHEET := preload("res://assets/custom/coins.png")     # медь, серебро, золото, платина
 # цена предметов в медяках (до множителя редкости)
-const VALUE := {"map_meadow": 10, "map_forest": 20, "map_cave": 30, "map_highlands": 30, "map_mine": 30, "map_arena": 30,
+const VALUE := {"map_meadow": 10, "map_burnt": 15, "family_locket": 1500, "live_ember": 1500, "map_forest": 20, "map_cave": 30, "map_highlands": 30, "map_mine": 30, "map_arena": 30,
 	"ore": 3, "coal": 2, "ingot": 10, "silver": 40, "wood": 2, "cloth": 2, "hide": 3, "fish": 2, "herb": 2, "rich_ore": 12, "oak": 10, "rich_wood": 8, "rich_cloth": 12, "rich_hide": 12, "rich_fish": 8, "rich_herb": 8, "cobalt_ore": 24, "ironwood": 20, "thick_hide": 24, "frostleaf": 12, "moonflower": 25, "frost_potion": 30, "moon_potion": 60, "gem": 60, "ancient_wood": 45, "moon_silk": 45, "prime_hide": 45, "star_iron": 60,
 	"bell_tongue": 65, "recipe_bell_hammer": 1500, "bell_hammer": 4500, "recipe_scrap": 25, "recipe_acid_blade": 700, "recipe_moon_bow": 900, "recipe_mountain_hammer": 1500,
 	"recipe_soul_lantern": 1100, "recipe_shadow_fang": 1100, "recipe_dawn_scepter": 1200,
@@ -177,7 +183,7 @@ const VALUE := {"map_meadow": 10, "map_forest": 20, "map_cave": 30, "map_highlan
 	"boots": 6, "potion": 8, "abyss_blade": 6000, "dawn_crown": 6000}
 const LEVEL_VALUE := 0.25          # цена снаряжения: +25% за каждый уровень предмета сверх первого
 const RARITY_VALUE := [1, 3, 10, 40, 220, 1500]
-const COIN_DROPS := {"shell": [12, 22], "ringer": [8, 15], "warden": [600, 950], "slime": [2, 7], "wolf": [8, 34], "boar": [5, 16], "spider": [7, 20], "wasp": [2, 6], "bear": [25, 60], "bat": [5, 12], "golem": [450, 900], "undead": [12, 30]}
+const COIN_DROPS := {"looter": [6, 16], "ember_dog": [3, 9], "arsonist": [40, 70], "shell": [12, 22], "ringer": [8, 15], "warden": [600, 950], "slime": [2, 7], "wolf": [8, 34], "boar": [5, 16], "spider": [7, 20], "wasp": [2, 6], "bear": [25, 60], "bat": [5, 12], "golem": [450, 900], "undead": [12, 30]}
 const ICON_SHEET := preload("res://assets/icons/shikashi_icons.png")
 # Своё оружие (tools/art/gen_art.py): строки — тип, столбцы — редкость 0..5.
 const WEAPON_SHEET := preload("res://assets/custom/weapons.png")
@@ -219,6 +225,12 @@ const ENEMIES := {
 		"aggro": 146.0, "cooldown": 2.5, "color": Color.GOLDENROD},
 	"warden": {"name": "Колокольный Страж", "hp": 6200, "dmg": 80, "speed": 66.0, "radius": 30.0,
 		"aggro": 190.0, "cooldown": 2.8, "color": Color.DARK_GOLDENROD},
+	"looter": {"name": "Мародёр", "hp": 26, "dmg": 7, "speed": 108.0, "radius": 13.0,
+		"aggro": 180.0, "cooldown": 1.3, "color": Color(0.42, 0.32, 0.27)},
+	"ember_dog": {"name": "Тлеющий пёс", "hp": 22, "dmg": 7, "speed": 128.0, "radius": 14.0,
+		"aggro": 200.0, "cooldown": 1.1, "color": Color(0.95, 0.5, 0.2)},
+	"arsonist": {"name": "Поджигатель", "hp": 34, "dmg": 8, "speed": 92.0, "radius": 18.0, "leash": 260.0,
+		"aggro": 180.0, "cooldown": 1.7, "color": Color(0.95, 0.45, 0.15)},
 	"undead": {"name": "Пещерный мертвец", "hp": 58, "dmg": 14, "speed": 95.0, "radius": 15.0,
 		"aggro": 180.0, "cooldown": 1.6, "color": Color(0.5, 0.75, 0.55)},
 	"slime": {"name": "Слизень", "hp": 24, "dmg": 6, "speed": 82.0, "radius": 14.0,

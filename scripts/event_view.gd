@@ -4,8 +4,8 @@ extends Node2D
 const Kit := preload("res://scripts/ui_kit.gd")
 const Icons := preload("res://scripts/ui_icons.gd")
 const Events := preload("res://scripts/world_events.gd")
-const ICON := {"gold": Vector2i(10, 12), "star": Vector2i(5, 0), "pier": Vector2i(7, 7)}
-const FILL := {"gold": Color(1.0, 0.8, 0.3), "star": Color(0.55, 0.85, 1.0), "pier": Color(0.45, 0.85, 0.5)}
+const ICON := {"gold": Vector2i(10, 12), "star": Vector2i(5, 0), "pier": Vector2i(7, 7), "fire": Vector2i(2, 4)}
+const FILL := {"gold": Color(1.0, 0.8, 0.3), "star": Color(0.55, 0.85, 1.0), "pier": Color(0.45, 0.85, 0.5), "fire": Color(0.45, 0.75, 1.0)}
 const WIDTH := 196.0
 
 var game
@@ -97,6 +97,8 @@ func _process(delta: float) -> void:
 		if v != null:
 			v.gold = true
 			state.pos = v.position
+	elif state.kind == "fire":
+		state.pos = _water_or_fire()
 	var left := maxf(0.0, float(state.left) - since)
 	icon.texture = Items.icon_at(ICON[state.kind])
 	title.text = "%s · %d:%02d" % [Events.NAMES[state.kind], int(left) / 60, int(left) % 60]
@@ -118,7 +120,22 @@ func _hint() -> String:
 		if int(state.phase) == 0:
 			return "Беги к месту падения: %d шагов" % ceili(far / 16.0) if far > Events.STAR_R else "Сейчас упадёт!"
 		return "Остывает. Не выходи из круга" if far <= Events.STAR_R else "Встань в круг, чтобы она остывала"
+	if state.kind == "fire":
+		var water := int(game.me.get("quarter", {}).get("bucket", 0))
+		return "Очагов %d · воды %d. %s" % [state.fires.size(), water, "Залей огонь (E)" if water > 0 else "Набери в колодце (E)"]
 	return "Не пускай врагов к причалу · волна %d из %d" % [maxi(1, int(state.phase)), Events.PIER_WAVES.size()]
+
+
+## Куда показывает стрелка: пустые вёдра — к колодцу, полные — к ближнему очагу.
+func _water_or_fire() -> Vector2:
+	var Quarter := preload("res://scripts/burnt_quarter.gd")
+	if int(game.me.get("quarter", {}).get("bucket", 0)) <= 0 or state.fires.is_empty():
+		return Quarter.WELL + Vector2(0, 10)
+	var best: Vector2 = Quarter.FIRES[state.fires[0]]
+	for i in state.fires:
+		if Quarter.FIRES[i].distance_to(game.my_pos) < best.distance_to(game.my_pos):
+			best = Quarter.FIRES[i]
+	return best
 
 
 func _draw_arrow() -> void:

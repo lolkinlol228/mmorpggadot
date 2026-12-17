@@ -174,7 +174,11 @@ func open_chat() -> void:
 
 func close_panels() -> void:
 	adventure_panel.close()
-	if shop.mode != "":
+	if game.burnt_view != null and game.burnt_view.close():
+		return
+	if hud.big_map.visible:
+		hud.toggle_map()
+	elif shop.mode != "":
 		shop.close_all()
 	elif trading:
 		game.cancel_trade()

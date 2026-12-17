@@ -114,7 +114,7 @@ func build(parent: Control) -> void:
 		["Убрать все дары", func(): _send("gift_clear", {})]])
 
 	_head(v, "Мир")
-	_row(v, [["На перевал", func(): _send("teleport", {"pos":Vector2(2050,1340)})], ["К воротам", func(): _send("teleport", {"pos":Vector2(1240,1690)})]])
+	_row(v, [["На перевал", func(): _send("teleport", {"pos":Vector2(4110,1240)})], ["К воротам", func(): _send("teleport", {"pos":Vector2(1240,4090)})]])
 	enemy = OptionButton.new()
 	for k in Items.ENEMIES:
 		_enemies.append(k)
