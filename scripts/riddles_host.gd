@@ -1,5 +1,5 @@
 extends RefCounted
-## Хост: загадки Волчьего леса и три жаровни перевала. Где что стоит — riddles.gd.
+## Хост: загадки Волчьего леса, три жаровни перевала и эхо пещеры. Где что стоит — riddles.gd.
 
 const R := preload("res://scripts/riddles.gd")
 const Progress := preload("res://scripts/progress.gd")
@@ -14,6 +14,11 @@ var wolf_at := -WOLF_AGAIN           # когда белый волк выход
 var lit := [false, false, false]     # жаровни перевала: общие для всех
 var fire_from := 0                   # мс: когда зажгли первую из горящих
 var open_until := 0                  # мс: до каких пор открыт пост гильдии
+var echo_step := 0                   # сколько нот эха уже повторили верно (общее для всех)
+var echo_dead: Array = []            # мертвецы, которых подняли ошибки: живых не больше ECHO_DEAD
+const ECHO_DEAD := 3                 # больше не встаёт, но и подбирать мелодию перебором дорого
+var echo_play_at := -10000           # мс: когда пещера играла мелодию в последний раз
+const ECHO_NEAR := 320.0             # кто ближе к трубам, тот слышит и делит награду
 
 
 func world_seed() -> int:
@@ -80,6 +85,63 @@ func handle(pid: int, what: String, i: int) -> void:
 		"post":
 			if p.pos.distance_to(R.POST) <= REACH:
 				_post(pid, p)
+		"listen":
+			if p.pos.distance_to(R.WORDS) <= REACH:
+				_listen(pid)
+		"pipe":
+			if i >= 0 and i < R.PIPES.size() and p.pos.distance_to(R.PIPES[i]) <= REACH:
+				_pipe(pid, p, i)
+
+
+## Надпись у труб, и пещера играет мелодию. Не чаще, чем она успевает доиграть.
+func _listen(pid: int) -> void:
+	tell(pid, "На камне выбито: «Эхо начинает с конца». Из глубины отвечают трубы.", Color(0.75, 0.85, 1.0))
+	var t := Time.get_ticks_msec()
+	if t - echo_play_at < int(R.NOTE * 1000.0 * 5):
+		return
+	echo_play_at = t
+	echo_step = 0
+	_echo({"play": R.melody(world_seed())})
+
+
+## Удар в трубу. Верная нота — шаг вперёд, все четыре — награда тем, кто рядом. Ошибка поднимает мертвеца.
+func _pipe(pid: int, p: Dictionary, i: int) -> void:
+	var want: Array = R.melody(world_seed())
+	want.reverse()
+	var ok: bool = want[echo_step] == i
+	_echo({"hit": i, "ok": ok})
+	if not ok:
+		echo_step = 0
+		echo_dead = echo_dead.filter(func(eid): return host.enemies.has(eid))
+		if echo_dead.size() >= ECHO_DEAD:
+			tell(pid, "Эхо сбилось. Начни заново с конца мелодии.", Color.ORANGE)
+			return
+		var eid: int = host.host_enemies.spawn_at("undead", host.Sites.open_point(World, R.PIPES[i] + Vector2(-30 + 30 * echo_dead.size(), 40)), int(p.level))
+		echo_dead.append(eid)
+		host.enemies[eid].target = pid
+		host.enemies[eid].alert_until = Time.get_ticks_msec() + 8000
+		tell(pid, "Эхо сбилось, и из темноты поднимается мертвец!", Color.ORANGE)
+		return
+	echo_step += 1
+	if echo_step < want.size():
+		return
+	echo_step = 0
+	host._all("c_world_pulse", [R.PIPES[1].lerp(R.PIPES[2], 0.5), 50.0, GOLD])
+	for other in host.players:
+		var q: Dictionary = host.players[other]
+		if q.pos.distance_to(R.PIPES[1]) > ECHO_NEAR:
+			continue
+		if Progress.first(host, other, "secret:echo", "Эхо повторяет", roundi(Rules.typical_xp(int(q.level)) * 8.0)):
+			_give(other, q, 60, {"gem": 1})
+			tell(other, "Эхо замолкает. В нише за трубами блестит самоцвет и чей-то кошель.", GOLD)
+		else:
+			tell(other, "Эхо замолкает. Ниша за трубами пуста: свою долю ты уже взял.")
+
+
+func _echo(data: Dictionary) -> void:
+	for other in host.players:
+		if host.players[other].pos.distance_to(R.PIPES[1]) <= ECHO_NEAR * 1.5:
+			host._to(other, "c_secret", ["echo", data])
 
 
 ## Зажечь жаровню. Если раньше неё должна гореть другая, ветер гасит все.

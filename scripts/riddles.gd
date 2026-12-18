@@ -3,6 +3,7 @@ extends RefCounted
 ## Паучьи нити: три светящиеся нити от дерева к трём коконам, к добыче ведёт та, что не дрожит.
 ## Следы без зверя: цепочка волчьих следов обрывается посреди пути, продолжается дальше и ведёт к дуплу.
 ## Три жаровни (перевал): ветер задувает огонь, зажигать надо с подветренной стороны и успеть за FIRE.
+## Эхо (пещера): четыре трубы, пещера играет мелодию значками и звуком, повторять надо с конца.
 
 const WEB := Vector2(3250, 2190)                 # дерево, на котором сидит паутина
 const COCOONS := [Vector2(3190, 2228), Vector2(3250, 2250), Vector2(3310, 2228)]
@@ -15,6 +16,9 @@ const BRAZIERS := [Vector2(4420, 330), Vector2(4560, 300), Vector2(4700, 330)]  
 const POST := Vector2(4700, 430)                 # сундук поста гильдии у развалин поста
 const FIRE := 30000                              # мс: столько горит первая зажжённая жаровня
 const OPEN := 90000                              # мс: столько открыт пост, когда горят все три
+const PIPES := [Vector2(1090, 2985), Vector2(1125, 2980), Vector2(1160, 2980), Vector2(1195, 2985)]
+const WORDS := Vector2(1050, 3075)               # камень с надписью «Эхо начинает с конца»
+const NOTE := 0.6                                # секунд на ноту, когда пещера играет
 
 static var _track := PackedVector2Array()
 
@@ -27,6 +31,11 @@ static func install(data: Dictionary) -> void:
 	for at in BRAZIERS:
 		data.props.append({"k": "brazier", "x": at.x, "y": at.y})
 		data.rects.append([at.x - 6, at.y - 4, 12, 4])
+	for at in PIPES:
+		data.props.append({"k": "echo_pipe", "x": at.x, "y": at.y})
+		data.rects.append([at.x - 5, at.y - 4, 10, 4])
+	data.props.append({"k": "rock", "x": WORDS.x, "y": WORDS.y})
+	data.rects.append([WORDS.x - 8, WORDS.y - 5, 16, 5])
 	data.props.append({"k": "chest", "x": POST.x, "y": POST.y})
 	data.rects.append([POST.x - 8, POST.y - 5, 16, 5])
 
@@ -39,6 +48,9 @@ static func spots() -> Array:
 	for i in BRAZIERS.size():
 		out.append(_spot("brazier:%d" % i, "Зажечь жаровню", BRAZIERS[i] + Vector2(0, 8), 30))
 	out.append(_spot("post", "Сундук поста", POST + Vector2(0, 10), 30))
+	for i in PIPES.size():
+		out.append(_spot("pipe:%d" % i, "Ударить в трубу", PIPES[i] + Vector2(0, 10), 24))
+	out.append(_spot("listen", "Прочитать надпись", WORDS + Vector2(0, 10), 30))
 	return out
 
 
@@ -59,6 +71,24 @@ static func wind(world_seed: int) -> int:
 ## Порядок жаровен: первой зажигают ту, куда летит снег, последней — ту, откуда дует.
 static func order(world_seed: int) -> Array:
 	return [2, 1, 0] if wind(world_seed) == 1 else [0, 1, 2]
+
+
+## Мелодия пещеры: четыре ноты, не меньше трёх разных труб, задом наперёд звучит иначе.
+static func melody(world_seed: int) -> Array:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = world_seed * 31 + 7
+	while true:
+		var m := []
+		for k in 4:
+			m.append(rng.randi_range(0, PIPES.size() - 1))
+		var back := m.duplicate()
+		back.reverse()
+		var kinds := {}
+		for v in m:
+			kinds[v] = true
+		if back != m and kinds.size() >= 3:
+			return m
+	return []
 
 
 ## Отпечатки лап от дороги до дупла, без середины. Один и тот же у хоста и у игроков.

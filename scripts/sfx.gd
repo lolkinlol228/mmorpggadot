@@ -179,6 +179,11 @@ func fanfare(rarity: int) -> void:
 		play("shimmer", 0.0, 1.2, false))
 
 
+## Одна нота колокола нужной высоты: трубы пещеры, загадки.
+func tone(pitch: float) -> void:
+	_note(pitch, 0)
+
+
 func _note(pitch: float, i: int) -> void:
 	_last.erase("bell")                                   # аккорд: колокола не глушат друг друга
 	play("bell", -2.0 - i, pitch, false)

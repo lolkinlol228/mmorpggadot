@@ -1,6 +1,7 @@
 extends Node2D
 ## Экран: светящиеся нити к коконам (одна не дрожит), вскрытые коконы и волчьи следы к дуплу.
 ## На перевале: огонь в жаровнях, сколько ему осталось, и снег, который показывает ветер.
+## В пещере: над каждой трубой свой знак и цвет; когда труба звучит, знак вспыхивает.
 
 const R := preload("res://scripts/riddles.gd")
 const COCOON := preload("res://assets/custom/props/cocoon.png")
@@ -9,6 +10,14 @@ const SEE := 120.0                   # следы видны только вбл
 const THREAD := Color(0.78, 0.95, 1.0)
 const Art := preload("res://scripts/burnt_art.gd")
 const SNOW_NEAR := 420.0             # снег у жаровен виден отсюда
+const PITCH := [0.75, 0.9, 1.12, 1.34]
+const SIGN_COLORS := [Color(0.45, 0.75, 1.0), Color(0.5, 0.95, 0.5), Color(1.0, 0.7, 0.3), Color(0.85, 0.55, 1.0)]
+## Знаки труб 5×5: круг, треугольник, квадрат, волна. Различаются и формой, не только цветом.
+const SIGNS := [
+	[".###.", "#...#", "#...#", "#...#", ".###."],
+	["..#..", ".#.#.", ".#.#.", "#...#", "#####"],
+	["#####", "#...#", "#...#", "#...#", "#####"],
+	[".....", ".#..#", "#.##.", ".....", "....."]]
 
 var game
 var state := {}
@@ -16,10 +25,16 @@ var cocoons: Array = []
 var t := 0.0
 var fire := {}                       # жаровни: lit, wind, left, open (секунды)
 var fire_got := 0.0                  # когда пришло состояние, чтобы считать секунды на месте
+var glow := [0.0, 0.0, 0.0, 0.0]     # как ярко горит знак трубы (гаснет сам)
+var glow_bad := [false, false, false, false]
+var over := Node2D.new()             # знаки на трубах рисуются поверх самих труб
 
 
 func _ready() -> void:
 	z_index = -1
+	over.z_index = 3
+	over.draw.connect(_pipes)
+	add_child(over)
 	for at in R.COCOONS:
 		var s := Sprite2D.new()
 		s.texture = COCOON
@@ -35,6 +50,25 @@ func c_secret(data: Dictionary) -> void:
 		var open: bool = i in data.get("torn", []) or "secret:threads" in game.me.get("firsts", [])
 		cocoons[i].texture = TORN if open else COCOON
 		cocoons[i].offset = Vector2(0, -9 if open else -12)
+
+
+## Пещера играет мелодию или кто-то ударил в трубу.
+func c_echo(data: Dictionary) -> void:
+	if data.has("play"):
+		var notes: Array = data.play
+		for k in notes.size():
+			get_tree().create_timer(k * R.NOTE).timeout.connect(_sound.bind(int(notes[k]), false))
+	elif data.has("hit"):
+		_sound(int(data.hit), not data.get("ok", true))
+
+
+func _sound(i: int, bad: bool) -> void:
+	if i < 0 or i >= glow.size():
+		return
+	glow[i] = 1.0
+	glow_bad[i] = bad
+	if game.my_pos.distance_to(R.PIPES[i]) < 500.0:
+		Sfx.tone(PITCH[i] * (0.7 if bad else 1.0))
 
 
 func c_fire(data: Dictionary) -> void:
@@ -62,6 +96,10 @@ func spot_visible(s: Dictionary) -> bool:
 
 func _process(delta: float) -> void:
 	t += delta
+	for i in glow.size():
+		glow[i] = maxf(0.0, glow[i] - delta * 2.2)
+	if World.region_at(game.my_pos) == "cave" and game.my_pos.distance_to(R.PIPES[1]) < 400.0:
+		over.queue_redraw()
 	if World.region_at(game.my_pos) in ["forest", "highlands"]:
 		queue_redraw()
 
@@ -98,6 +136,22 @@ func _threads() -> void:
 			draw_line(prev, p, Color(THREAD, 0.25), 3.0)
 			draw_line(prev, p, Color(THREAD, 0.85), 1.0)
 			prev = p
+
+
+## Знаки, выбитые на трубах: всегда видны тускло, вспыхивают, когда труба звучит. Ошибка — красная.
+func _pipes() -> void:
+	if World.region_at(game.my_pos) != "cave":
+		return
+	for i in R.PIPES.size():
+		var c: Color = Color(1, 0.3, 0.25) if glow_bad[i] and glow[i] > 0.0 else SIGN_COLORS[i]
+		var a: float = 0.55 + glow[i] * 0.45
+		var top: Vector2 = (R.PIPES[i] + Vector2(-2.0, -13.0)).floor()
+		if glow[i] > 0.0:
+			over.draw_circle(top + Vector2(2.5, 2.5), 6.0 + glow[i] * 4.0, Color(c, 0.3 * glow[i]))
+		for y in 5:
+			for x in 5:
+				if SIGNS[i][y][x] == "#":
+					over.draw_rect(Rect2(top + Vector2(x, y), Vector2(1, 1)), Color(c, a))
 
 
 ## Жаровни: огонь в горящих, над ними секунды; поверх летит снег по ветру.

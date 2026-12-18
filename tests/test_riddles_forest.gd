@@ -2,6 +2,7 @@ extends SceneTree
 ## Загадки Волчьего леса: паучьи нити и следы без зверя. Всё стоит на открытом месте, ответ один на мир,
 ## ошибка выпускает пауков, награда один раз, белый волк ночью и не чаще раза в пять минут.
 ## Три жаровни перевала: порядок по ветру, тридцать секунд, сундук поста открыт недолго, награда один раз.
+## Эхо пещеры: мелодия в каждом мире своя, повторять с конца, ошибка поднимает одного мертвеца, награда один раз.
 var n := 0
 var bad := 0
 var h
@@ -45,6 +46,7 @@ func run() -> void:
 	tracks()
 	hollow()
 	braziers(game)
+	await echo(game)
 	print("OK forest riddles: %d" % n if bad == 0 else "BAD %d of %d" % [bad, n])
 	quit(0 if bad == 0 else 1)
 
@@ -58,7 +60,17 @@ func places() -> void:
 	for at in R.COCOONS + [R.HOLLOW + Vector2(0, 18), R.WEB + Vector2(0, 16)]:
 		check(world.region_at(at) == "forest" and not world.blocked(at + Vector2(0, 10), 6.0), "место загадки в лесу и не занято: " + str(at))
 	var spots: Array = load("res://scripts/terrain_view.gd").spots()
-	check(spots.filter(func(s): return s.action == "riddle").size() == 8, "коконы, дупло, жаровни и сундук поста можно потрогать")
+	check(spots.filter(func(s): return s.action == "riddle").size() == 13, "коконы, дупло, жаровни, сундук поста, трубы и надпись можно потрогать")
+	for at in R.PIPES + [R.WORDS]:
+		check(world.region_at(at) == "cave" and not world.blocked(at + Vector2(0, 12), 6.0), "труба или надпись в пещере и подойти можно: " + str(at))
+	var tunes := {}
+	for s in 40:
+		var m: Array = R.melody(s * 977)
+		var back := m.duplicate()
+		back.reverse()
+		check(m.size() == 4 and back != m, "мелодия из четырёх нот, с конца звучит иначе")
+		tunes[str(m)] = true
+	check(tunes.size() > 10, "в разных мирах разные мелодии (%d)" % tunes.size())
 	for at in R.BRAZIERS + [R.POST]:
 		check(world.region_at(at) == "highlands" and not world.blocked(at + Vector2(0, 12), 6.0), "жаровня или пост на перевале и подойти можно: " + str(at))
 	var winds := {}
@@ -180,3 +192,42 @@ func braziers(game) -> void:
 	rh.tick(rh.open_until)
 	check(not rh.lit.has(true) and rh.open_until == 0, "пост закрывается, огонь гаснет")
 	check(game.land_view.riddles.fire.get("lit", [true]).count(true) == 0, "игрок видит, что огонь погас")
+
+
+func echo(game) -> void:
+	clear()
+	var rh = h.land.riddles
+	var want: Array = R.melody(rh.world_seed())
+	var back := want.duplicate()
+	back.reverse()
+	var hit := func(i: int):
+		p.pos = R.PIPES[i] + Vector2(0, 14)
+		h.land.handle(1, "riddle:pipe:%d" % i)
+	p.pos = R.WORDS + Vector2(0, 14)
+	h.land.handle(1, "riddle:listen")
+	await create_timer(R.NOTE * 3 + 0.1).timeout
+	check(game.land_view.riddles.glow.max() > 0.0, "пещера сыграла мелодию: знаки над трубами вспыхнули")
+	for junk in ["riddle:pipe:9", "riddle:pipe:-1", "riddle:pipe:x"]:
+		h.land.handle(1, junk)
+	for i in want:                                   # по порядку, а не с конца
+		hit.call(i)
+	check(h.enemies.size() >= 1 and h.enemies.values().all(func(e): return e.kind == "undead"), "сыграл не с конца: поднялся мертвец")
+	check("secret:echo" not in p.firsts, "за ошибку награды нет")
+	for k in 4:
+		rh.echo_step = 0
+		hit.call((back[0] + 1) % 4)
+	check(rh.echo_step == 0 and h.enemies.size() == 3, "каждая ошибка поднимает мертвеца, но живых не больше трёх")
+	clear()
+	var coins := int(p.coins)
+	for i in back:
+		hit.call(i)
+	check("secret:echo" in p.firsts and int(p.coins) > coins and int(p.materials.get("gem", 0)) > 0, "мелодия с конца: самоцвет и монеты")
+	check(h.enemies.is_empty(), "верная мелодия мертвецов не поднимает")
+	coins = int(p.coins)
+	for i in back:
+		hit.call(i)
+	check(int(p.coins) == coins, "награда эха одна")
+	p.pos = R.PIPES[0] + Vector2(0, 300)
+	h.land.handle(1, "riddle:pipe:%d" % back[0])
+	check(rh.echo_step == 0, "издалека в трубу не ударить")
+	clear()
