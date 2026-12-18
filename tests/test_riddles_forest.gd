@@ -1,6 +1,7 @@
 extends SceneTree
 ## Загадки Волчьего леса: паучьи нити и следы без зверя. Всё стоит на открытом месте, ответ один на мир,
 ## ошибка выпускает пауков, награда один раз, белый волк ночью и не чаще раза в пять минут.
+## Три жаровни перевала: порядок по ветру, тридцать секунд, сундук поста открыт недолго, награда один раз.
 var n := 0
 var bad := 0
 var h
@@ -43,6 +44,7 @@ func run() -> void:
 	threads(game)
 	tracks()
 	hollow()
+	braziers(game)
 	print("OK forest riddles: %d" % n if bad == 0 else "BAD %d of %d" % [bad, n])
 	quit(0 if bad == 0 else 1)
 
@@ -56,7 +58,13 @@ func places() -> void:
 	for at in R.COCOONS + [R.HOLLOW + Vector2(0, 18), R.WEB + Vector2(0, 16)]:
 		check(world.region_at(at) == "forest" and not world.blocked(at + Vector2(0, 10), 6.0), "место загадки в лесу и не занято: " + str(at))
 	var spots: Array = load("res://scripts/terrain_view.gd").spots()
-	check(spots.filter(func(s): return s.action == "riddle").size() == 4, "три кокона и дупло можно потрогать")
+	check(spots.filter(func(s): return s.action == "riddle").size() == 8, "коконы, дупло, жаровни и сундук поста можно потрогать")
+	for at in R.BRAZIERS + [R.POST]:
+		check(world.region_at(at) == "highlands" and not world.blocked(at + Vector2(0, 12), 6.0), "жаровня или пост на перевале и подойти можно: " + str(at))
+	var winds := {}
+	for s in 40:
+		winds[R.wind(s * 977)] = true
+	check(winds.size() == 2, "в разных мирах ветер дует в разные стороны")
 	var seeds := {}
 	for s in 40:
 		seeds[R.still(s * 977)] = true
@@ -129,3 +137,46 @@ func hollow() -> void:
 	check(h.enemies.size() == 1, "через пять минут волк приходит снова")
 	clear()
 	world.night = 0.0
+
+
+func braziers(game) -> void:
+	var rh = h.land.riddles
+	var order: Array = R.order(rh.world_seed())
+	var light := func(i: int):
+		p.pos = R.BRAZIERS[i] + Vector2(0, 14)
+		h.land.handle(1, "riddle:brazier:%d" % i)
+	p.pos = R.POST + Vector2(0, 14)
+	var coins := int(p.coins)
+	h.land.handle(1, "riddle:post")
+	check(int(p.coins) == coins, "пока жаровни не горят, сундук заперт")
+	p.pos = R.BRAZIERS[order[0]] + Vector2(0, 300)
+	h.land.handle(1, "riddle:brazier:%d" % order[0])
+	check(not rh.lit.has(true), "издалека жаровню не зажечь")
+	for junk in ["riddle:brazier:5", "riddle:brazier:-1", "riddle:brazier:x"]:
+		h.land.handle(1, junk)
+	light.call(order[2])
+	check(not rh.lit.has(true), "против ветра огонь сразу гаснет")
+	light.call(order[0])
+	light.call(order[2])
+	check(not rh.lit.has(true), "пропустил среднюю: ветер задул и первую")
+	light.call(order[0])
+	light.call(order[1])
+	check(rh.lit.count(true) == 2 and rh.open_until == 0, "две по ветру горят, пост ещё закрыт")
+	check(game.land_view.riddles.fire.get("lit", []).count(true) == 2, "игрок видит, какие жаровни горят")
+	rh.fire_from -= R.FIRE
+	rh.tick(Time.get_ticks_msec())
+	check(not rh.lit.has(true), "через тридцать секунд огонь прогорает")
+	for i in order:
+		light.call(i)
+	check(rh.lit.count(true) == 3 and rh.open_until > Time.get_ticks_msec(), "все три по ветру: пост открыт")
+	rh.tick(Time.get_ticks_msec() + R.FIRE + 1000)
+	check(rh.lit.count(true) == 3, "открытый пост не гаснет через тридцать секунд")
+	p.pos = R.POST + Vector2(0, 14)
+	h.land.handle(1, "riddle:post")
+	check("secret:braziers" in p.firsts and int(p.coins) > coins and int(p.materials.get("silver", 0)) > 0, "в сундуке поста монеты и серебро")
+	coins = int(p.coins)
+	h.land.handle(1, "riddle:post")
+	check(int(p.coins) == coins, "награда поста одна")
+	rh.tick(rh.open_until)
+	check(not rh.lit.has(true) and rh.open_until == 0, "пост закрывается, огонь гаснет")
+	check(game.land_view.riddles.fire.get("lit", [true]).count(true) == 0, "игрок видит, что огонь погас")

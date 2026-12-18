@@ -51,6 +51,7 @@ func tick(delta: float) -> void:
 	for pid in host.players:
 		_hide(pid, t)
 	secrets.tick(t)
+	riddles.tick(Time.get_ticks_msec())
 
 
 # ---------- прыжок ----------

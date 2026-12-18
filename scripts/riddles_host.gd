@@ -1,5 +1,5 @@
 extends RefCounted
-## Хост: загадки Волчьего леса. Где что стоит — riddles.gd.
+## Хост: загадки Волчьего леса и три жаровни перевала. Где что стоит — riddles.gd.
 
 const R := preload("res://scripts/riddles.gd")
 const Progress := preload("res://scripts/progress.gd")
@@ -11,6 +11,9 @@ const WOLF_AGAIN := 300000           # мс: белый волк выходит 
 
 var host
 var wolf_at := -WOLF_AGAIN           # когда белый волк выходил в последний раз
+var lit := [false, false, false]     # жаровни перевала: общие для всех
+var fire_from := 0                   # мс: когда зажгли первую из горящих
+var open_until := 0                  # мс: до каких пор открыт пост гильдии
 
 
 func world_seed() -> int:
@@ -28,6 +31,38 @@ func state(pid: int) -> Dictionary:
 
 func welcome(pid: int) -> void:
 	host._to(pid, "c_secret", ["riddles", state(pid)])
+	host._to(pid, "c_secret", ["braziers", fire()])
+
+
+## Жаровни для всех: какие горят, сколько осталось огню и посту, куда дует ветер.
+func fire() -> Dictionary:
+	var t := Time.get_ticks_msec()
+	return {"lit": lit.duplicate(), "wind": R.wind(world_seed()),
+		"left": maxf(0.0, (fire_from + R.FIRE - t) / 1000.0) if lit.has(true) and open_until <= t else 0.0,
+		"open": maxf(0.0, (open_until - t) / 1000.0)}
+
+
+func tick(t: int) -> void:
+	if open_until > 0 and t >= open_until:
+		_out("")
+	elif lit.has(true) and open_until == 0 and t >= fire_from + R.FIRE:
+		_out("Огонь в жаровнях прогорел. Все три надо зажечь за %d секунд." % (R.FIRE / 1000))
+
+
+func _out(why: String) -> void:
+	lit = [false, false, false]
+	fire_from = 0
+	open_until = 0
+	if why != "":
+		_near(why, Color.ORANGE)
+	host._all("c_secret", ["braziers", fire()])
+
+
+## Сказать всем, кто на перевале у жаровен.
+func _near(text: String, color := Color.WHEAT) -> void:
+	for pid in host.players:
+		if host.players[pid].pos.distance_to(R.POST) < 600.0:
+			tell(pid, text, color)
 
 
 func handle(pid: int, what: String, i: int) -> void:
@@ -39,6 +74,46 @@ func handle(pid: int, what: String, i: int) -> void:
 		"hollow":
 			if p.pos.distance_to(R.HOLLOW) <= REACH:
 				_hollow(pid, p)
+		"brazier":
+			if i >= 0 and i < R.BRAZIERS.size() and p.pos.distance_to(R.BRAZIERS[i]) <= REACH:
+				_brazier(pid, i)
+		"post":
+			if p.pos.distance_to(R.POST) <= REACH:
+				_post(pid, p)
+
+
+## Зажечь жаровню. Если раньше неё должна гореть другая, ветер гасит все.
+func _brazier(pid: int, i: int) -> void:
+	var t := Time.get_ticks_msec()
+	if lit[i]:
+		tell(pid, "Эта жаровня уже горит.")
+		return
+	var order: Array = R.order(world_seed())
+	var before: Array = order.slice(0, order.find(i))
+	if before.any(func(k): return not lit[k]):
+		var side := "восток" if R.wind(world_seed()) == 1 else "запад"
+		_out("Ветер задул огонь. Снег летит на %s: начинай с той жаровни, куда он летит." % side)
+		return
+	if not lit.has(true):
+		fire_from = t
+	lit[i] = true
+	host._all("c_world_pulse", [R.BRAZIERS[i], 26.0, Color(1, 0.6, 0.2)])
+	if lit.all(func(v): return v):
+		open_until = t + R.OPEN
+		_near("Горят все три жаровни. Дверь поста гильдии открыта, но ненадолго!", GOLD)
+		host._all("c_world_pulse", [R.POST, 40.0, GOLD])
+	host._all("c_secret", ["braziers", fire()])
+
+
+func _post(pid: int, p: Dictionary) -> void:
+	if open_until <= Time.get_ticks_msec():
+		tell(pid, "Сундук поста заперт. Он открывается, пока горят все три жаровни.")
+		return
+	if Progress.first(host, pid, "secret:braziers", "Три жаровни", roundi(Rules.typical_xp(int(p.level)) * 8.0)):
+		_give(pid, p, 80, {"silver": 1, "oak": 3})
+		tell(pid, "В сундуке поста жалованье дозорных и слиток серебра.", GOLD)
+	else:
+		tell(pid, "Сундук поста пуст: свою долю ты уже забрал.")
 
 
 func _cocoon(pid: int, p: Dictionary, i: int) -> void:
