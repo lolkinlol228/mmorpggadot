@@ -21,7 +21,7 @@ static func install(data: Dictionary) -> void:
 		if part.has("old"):
 			var old := Vector2(part.old[0], part.old[1])
 			moves.append([Rect2(old, r.size), r.position - old])
-		else:
+		elif atlas.parts.values().any(func(o): return o["in"] == part["in"] and o.has("old")):   # шов только там, где новая часть пристроена к старой
 			seams.append([r.position.x, r.position.y, r.end.y])
 	_move_all(data, moves)
 	for region in data.zones.regions:

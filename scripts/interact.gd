@@ -108,7 +108,7 @@ func _process(delta: float) -> void:
 		prompt.visible = true
 	elif focused >= 0:
 		var s: Dictionary = spots[focused]
-		prompt.text = "[E] " + (game.burnt_view.label(s) if s.kind == "burnt" else s.label)
+		prompt.text = "[E] " + (game.burnt_view.label(s) if s.kind == "burnt" else (game.land_view.label(s) if s.kind == "land" else s.label))
 		if s.kind == "node":                                      # редкое без выкованного инструмента — сразу видно, что нужно
 			var tool: String = GatherTools.FOR_KIND.get(s.res, "pick")
 			if GatherTools.tier(game.me, tool) < int(s.tier):

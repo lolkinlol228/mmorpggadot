@@ -35,10 +35,14 @@ func _ready() -> void:
 	preload("res://scripts/burnt_quarter.gd").install(data)
 	preload("res://scripts/way_stones.gd").install(data)
 	preload("res://scripts/atlas.gd").install(data)
+	preload("res://scripts/quiet_lake.gd").install(data)
+	preload("res://scripts/whisper_grove.gd").install(data)
 	size = Vector2(data.size[0], data.size[1])
 	preload("res://scripts/secrets.gd").install(data)
 	preload("res://scripts/riddles.gd").install(data)
 	preload("res://scripts/terrain.gd").install(data)
+	preload("res://scripts/quiet_lake.gd").clear(data)
+	preload("res://scripts/whisper_grove.gd").clear(data)
 	zones = data.zones
 	spawn = Vector2(zones.spawn[0], zones.spawn[1])
 	var t: Array = zones.town

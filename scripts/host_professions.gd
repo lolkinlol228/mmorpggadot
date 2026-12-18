@@ -323,6 +323,8 @@ func finish_gather(pid: int, job: Dictionary) -> String:
 		gain_xp(pid, "mining", 10)
 		host.host_players.journey(pid, "ore")
 	Progress.first_of(host, pid, "gather", "%s%d" % [job.kind, int(job.tier)], str(NAMES[item]))
+	if job.kind == "fish":
+		host.land.lake.fished(pid, Vector2(job.get("source_pos", Vector2.INF)))
 	var gained := PackedStringArray()
 	for key in additions:
 		gained.append("%s ×%d" % [NAMES[key], additions[key]])

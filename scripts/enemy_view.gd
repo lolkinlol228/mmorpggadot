@@ -31,6 +31,8 @@ const SPRITES := {
 	"looter": {"tex": preload("res://assets/custom/actors/looter.png"), "w": 32, "h": 38, "frames": 8, "fps": 9.0},
 	"ember_dog": {"tex": preload("res://assets/custom/actors/ember_dog.png"), "w": 40, "h": 26, "frames": 8, "fps": 12.0},
 	"arsonist": {"tex": preload("res://assets/custom/actors/boss_arsonist.png"), "w": 64, "h": 72, "frames": 8, "fps": 9.0},
+	"crab": {"tex": preload("res://assets/custom/actors/crab.png"), "w": 36, "h": 26, "frames": 8, "fps": 10.0},
+	"water_snake": {"tex": preload("res://assets/custom/actors/water_snake.png"), "w": 40, "h": 24, "frames": 8, "fps": 11.0},
 	"shade": {"tex": preload("res://assets/custom/actors/shade.png"), "w": 32, "h": 38, "frames": 1, "fps": 0.0},   # портрет; в бою — shade_view.gd
 }
 
@@ -38,7 +40,7 @@ const MINE_KINDS := ["shell", "ringer", "warden"]
 # у этих зверей в листе 3 ряда (tools/art/enemy_poses.py): 0 — ходьба, 1 — замах ×2 и удар ×2, 2 — урон, падение, лежит
 const POSED := ["slime", "wolf", "boar", "bear", "spider", "wasp", "bat", "undead"]
 const DEATH_TIME := 1.4          # падение, полежать, раствориться
-const FACES_LEFT := ["wolf", "shell", "ringer", "warden", "undead", "boar", "spider", "wasp", "bear", "looter", "ember_dog", "arsonist"]
+const FACES_LEFT := ["wolf", "shell", "ringer", "warden", "undead", "boar", "spider", "wasp", "bear", "looter", "ember_dog", "arsonist", "crab", "water_snake"]
 const FLYERS := ["wasp", "bat"]                                  # парят над землёй: тень меньше, спрайт покачивается   # в листах эти враги смотрят влево
 var phase_elapsed := 0.0
 var phase := "":
@@ -158,7 +160,7 @@ func setup(k: String, pos: Vector2, h: int, mh: int, archetype:="warrior") -> vo
 	role=archetype
 	kind = k
 	data = Items.ENEMIES[k]
-	sheet_rows = Sheet.rows_of(SPRITES.get(k, SPRITES.slime).tex, int(SPRITES.get(k, SPRITES.slime).h)) if k in ["looter", "ember_dog", "arsonist"] else 0
+	sheet_rows = Sheet.rows_of(SPRITES.get(k, SPRITES.slime).tex, int(SPRITES.get(k, SPRITES.slime).h)) if k in ["looter", "ember_dog", "arsonist", "crab", "water_snake"] else 0
 	if Sheet.known(sheet_rows):
 		art_sheet = SPRITES[k].tex
 	else:

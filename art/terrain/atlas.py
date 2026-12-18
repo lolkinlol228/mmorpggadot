@@ -143,9 +143,13 @@ def synth(rid, spec):
     for path, half in spec.get("rivers", []):
         d = dist(h, w, path) + (noise(rng, h, w, 34) - 0.5) * 12
         img[d < half] = tiled(river, h, w)[d < half]
-    for cx, cy, rx, ry in spec.get("lakes", []):
-        f = np.hypot((X - cx) / rx, (Y - cy) / ry) + (noise(rng, h, w, 60) - 0.5) * 0.4
+    land = img.copy()
+    for cx, cy, rx, ry, *rag in spec.get("lakes", []):
+        f = np.hypot((X - cx) / rx, (Y - cy) / ry) + (noise(rng, h, w, 60) - 0.5) * (rag[0] if rag else 0.4)
         img[f < 1] = tiled(pond, h, w)[f < 1]
+    for cx, cy, rx, ry in spec.get("islands", []):                  # острова: земля посреди воды
+        f = np.hypot((X - cx) / rx, (Y - cy) / ry) + (noise(rng, h, w, 24) - 0.5) * 0.3
+        img[f < 1] = land[f < 1]
     return img.clip(0, 255).astype(np.uint8)
 
 
@@ -157,14 +161,19 @@ def bridges(img, rows, rng):
             img[e:e + 3, x:x + bw] = [66, 48, 36]
 
 
-ROAD = {"meadow": 17, "forest": 16, "highlands": 24, "burnt": 17}
+ROAD = {"meadow": 17, "forest": 16, "highlands": 24, "burnt": 17, "lake": 15, "grove": 13}
+
+
+def hx(s):
+    return np.array([int(s[i:i + 2], 16) for i in (0, 2, 4)], np.float32)
 
 
 def lay_roads(home, img, land):
     """Дороги кладутся поверх уже сшитой локации, старые и новые вместе: ни на стыке, ни на развилке нет ступенек."""
-    base = load(home).astype(np.float32)
-    old = [r for r in land["roads"] if r not in land["new_roads"]]
-    seen = []
+    fresh = not (HERE / "base" / (home + ".png")).exists()       # локация целиком новая: старых дорог нет
+    base = None if fresh else load(home).astype(np.float32)
+    old = [] if fresh else [r for r in land["roads"] if r not in land["new_roads"]]
+    seen = [hx(land["road"])] if fresh else []
     for road in old:
         for (x0, y0), (x1, y1) in zip(road, road[1:]):
             for t in np.linspace(0.1, 0.9, 12):
@@ -190,7 +199,8 @@ def lay_roads(home, img, land):
     if home == "burnt":                                          # мощёные улицы квартала не трогаем
         pave(out, land["new_roads"], rng, np.median(seen, 0), ROAD[home], alien)
     else:
-        wipe(out, old, ROAD[home] + 9, blue | keep, alien)
+        if old:
+            wipe(out, old, ROAD[home] + 9, blue | keep, alien)
         pave(out, land["roads"], rng, np.median(seen, 0), ROAD[home], alien)
     out[keep] = was
     bridges(out, land.get("bridges", []), rng)
@@ -309,14 +319,20 @@ def joined(specs):
     return whole
 
 
-def water_mask(lands):
-    """Маска воды всей карты: старая, разложенная по новым местам, и вода новых земель."""
+def water_mask(lands, only=()):
+    """Маска воды всей карты: старая, разложенная по новым местам, и вода новых земель.
+    only — пересобраны не все локации: остальная маска берётся готовой."""
     W, H = ATLAS["size"]
     path = HERE / "base" / "water_mask.png"
     old = np.array(Image.open(path).convert("L"))
     out = np.zeros((H, W), np.uint8)
+    if only:
+        made = np.array(Image.open(WORLD / "water_mask.png").convert("L"))
+        out[:made.shape[0], :made.shape[1]] = made[:H, :W]
     for part, spec in ATLAS["parts"].items():
         x, y, w, h = spec["rect"]
+        if only and spec["in"] not in only:
+            continue
         if "old" in spec:
             a, b = spec["old"]
             got = old[b:b + h, a:a + w]

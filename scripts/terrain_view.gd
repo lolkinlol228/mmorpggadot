@@ -18,6 +18,7 @@ var look := 0.0
 var unseen := false
 var secrets                      # secrets_view.gd
 var riddles                      # riddles_view.gd: загадки Волчьего леса
+var lake                         # lake_view.gd: зеркала, луч маяка и туман Тихого озера
 
 
 func _ready() -> void:
@@ -28,6 +29,9 @@ func _ready() -> void:
 	riddles = preload("res://scripts/riddles_view.gd").new()
 	riddles.game = game
 	add_child(riddles)
+	lake = preload("res://scripts/lake_view.gd").new()
+	lake.game = game
+	add_child(lake)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 77
 	for t in Land.thickets:
@@ -74,6 +78,7 @@ static func spots() -> Array:
 	var Secrets := preload("res://scripts/secrets.gd")
 	out.append_array(Secrets.spots())
 	out.append_array(preload("res://scripts/riddles.gd").spots())
+	out.append_array(preload("res://scripts/quiet_lake.gd").spots())
 	for s in [["dig", "Копать в конце тени"], ["stash", "Откопать тайник"]]:      # место меняется, его ставит secrets_view.gd
 		out.append({"kind": "land", "action": "secret", "id": "secret:" + s[0], "label": s[1], "x": 0.0, "y": 0.0, "h": 14})
 	return out
@@ -84,10 +89,16 @@ func spot_visible(s: Dictionary) -> bool:
 		return secrets.spot_visible(s)
 	if s.action == "riddle":
 		return riddles.spot_visible(s)
+	if s.action == "lake":
+		return lake.spot_visible(s)
 	var i := int(str(s.id).get_slice(":", 1))
 	if s.action == "boulder":
 		return stones[i].visible and not rolls.has(i)
 	return game.my_pos.distance_to(Vector2(s.x, s.y)) < 60.0 and "glade:" + str(Land.glades[i].id) not in game.me.get("firsts", [])
+
+
+func label(s: Dictionary) -> String:
+	return lake.label(s) if s.action == "lake" else str(s.label)
 
 
 func c_land(what: String, i: int, to: Vector2, seconds: float) -> void:

@@ -16,6 +16,7 @@ const BOUNTIES := [
 	{"id": "ember5", "title": "Горячий след", "text": "Убей 5 тлеющих псов", "kind": "ember_dog", "need": 5, "reward": 100, "lvl": 4},
 	{"id": "arsonist1", "title": "Погасить факел", "text": "Победи Поджигателя", "kind": "arsonist", "need": 1, "reward": 220, "lvl": 5},
 	{"id": "wolf5", "title": "Волчья угроза", "text": "Убей 5 волков за мостом", "kind": "wolf", "need": 5, "reward": 160, "lvl": 6},
+	{"id": "crab6", "title": "Клешни у воды", "text": "Убей 6 крабов на Тихом озере", "kind": "crab", "need": 6, "reward": 140, "lvl": 5},
 	{"id": "spider8", "title": "Паутина на тропе", "text": "Убей 8 лесных пауков", "kind": "spider", "need": 8, "reward": 190, "lvl": 6},
 	{"id": "bear3", "title": "Хозяева чащи", "text": "Убей 3 медведей", "kind": "bear", "need": 3, "reward": 240, "lvl": 8},
 	{"id": "bat8", "title": "Шум в пещере", "text": "Убей 8 летучих мышей", "kind": "bat", "need": 8, "reward": 170, "lvl": 9},
@@ -186,7 +187,7 @@ const VALUE := {"map_meadow": 10, "map_burnt": 15, "family_locket": 1500, "live_
 	"boots": 6, "potion": 8, "abyss_blade": 6000, "dawn_crown": 6000}
 const LEVEL_VALUE := 0.25          # цена снаряжения: +25% за каждый уровень предмета сверх первого
 const RARITY_VALUE := [1, 3, 10, 40, 220, 1500]
-const COIN_DROPS := {"shade": [30, 60], "looter": [6, 16], "ember_dog": [3, 9], "arsonist": [40, 70], "shell": [12, 22], "ringer": [8, 15], "warden": [600, 950], "slime": [2, 7], "wolf": [8, 34], "boar": [5, 16], "spider": [7, 20], "wasp": [2, 6], "bear": [25, 60], "bat": [5, 12], "golem": [450, 900], "undead": [12, 30]}
+const COIN_DROPS := {"crab": [6, 17], "water_snake": [7, 18], "shade": [30, 60], "looter": [6, 16], "ember_dog": [3, 9], "arsonist": [40, 70], "shell": [12, 22], "ringer": [8, 15], "warden": [600, 950], "slime": [2, 7], "wolf": [8, 34], "boar": [5, 16], "spider": [7, 20], "wasp": [2, 6], "bear": [25, 60], "bat": [5, 12], "golem": [450, 900], "undead": [12, 30]}
 const ICON_SHEET := preload("res://assets/icons/shikashi_icons.png")
 # Своё оружие (tools/art/gen_art.py): строки — тип, столбцы — редкость 0..5.
 const WEAPON_SHEET := preload("res://assets/custom/weapons.png")
@@ -234,6 +235,10 @@ const ENEMIES := {
 		"aggro": 200.0, "cooldown": 1.1, "color": Color(0.95, 0.5, 0.2)},
 	"arsonist": {"name": "Поджигатель", "hp": 34, "dmg": 8, "speed": 92.0, "radius": 18.0, "leash": 260.0,
 		"aggro": 180.0, "cooldown": 1.7, "color": Color(0.95, 0.45, 0.15)},
+	"crab": {"name": "Краб", "hp": 46, "dmg": 10, "speed": 90.0, "radius": 14.0,
+		"aggro": 170.0, "cooldown": 1.4, "color": Color(0.42, 0.55, 0.66)},
+	"water_snake": {"name": "Водяная змея", "hp": 34, "dmg": 11, "speed": 124.0, "radius": 13.0,
+		"aggro": 210.0, "cooldown": 1.2, "color": Color(0.36, 0.7, 0.62)},
 	"undead": {"name": "Пещерный мертвец", "hp": 58, "dmg": 14, "speed": 95.0, "radius": 15.0,
 		"aggro": 180.0, "cooldown": 1.6, "color": Color(0.5, 0.75, 0.55)},
 	"slime": {"name": "Слизень", "hp": 24, "dmg": 6, "speed": 82.0, "radius": 14.0,

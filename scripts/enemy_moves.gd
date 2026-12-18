@@ -8,6 +8,7 @@ const Shape := preload("res://scripts/zone_shape.gd")
 const Sites := preload("res://scripts/adventure_sites.gd")
 const Leaders := preload("res://scripts/leader_moves.gd")
 const Burnt := preload("res://scripts/burnt_moves.gd")
+const AREAS := [Burnt, preload("res://scripts/lake_moves.gd")]   # атаки локаций: MOVES, can, build, finish, died, tick
 const BOSSES := ["golem", "warden", "arsonist"]   # бьют чаще и связками
 # hp — доля здоровья, ниже которой атака открывается; range — расстояние до цели; cast, rec, cd — секунды; pose — сколько враг стоит, если зоны падают уже без него; mult — доля урона вида
 const MOVES := {
@@ -31,7 +32,6 @@ const MOVES := {
 	"shell_hide": {"who": "shell", "hp": 0.75, "range": [0, 80], "cast": 1.4, "rec": 1.3, "cd": 12.0, "mult": 0.0},
 	"shell_roll": {"who": "shell", "range": [45, 135], "cast": 0.75, "rec": 1.4, "cd": 8.0, "mult": 1.4},
 	"ringer_deaf": {"who": "ringer", "range": [0, 80], "cast": 0.85, "rec": 0.25, "cd": 9.0, "mult": 1.4},
-
 	"golem_clap": {"who": "golem", "range": [0, 92], "cast": 0.7, "rec": 0.15, "cd": 6.0, "mult": 1.8},
 	"golem_charge": {"who": "golem", "hp": 0.7, "range": [60, 230], "cast": 0.95, "rec": 0.7, "cd": 9.0, "mult": 1.8},
 	"golem_cracks": {"who": "golem", "hp": 0.7, "range": [0, 190], "pose": 0.45, "cast": 0.9, "rec": 0.18, "cd": 8.0, "mult": 1.5},
@@ -39,7 +39,6 @@ const MOVES := {
 	"golem_wall": {"who": "golem", "hp": 0.35, "range": [30, 160], "pose": 0.35, "cast": 0.9, "rec": 0.06, "cd": 13.0, "mult": 1.1},
 	"golem_core": {"who": "golem", "hp": 0.35, "range": [0, 120], "cast": 2.4, "rec": 0.12, "cd": 18.0, "mult": 1.6},
 	"golem_fall": {"who": "golem", "hp": 0.35, "range": [0, 120], "cast": 1.3, "rec": 2.4, "cd": 12.0, "mult": 2.3},
-
 	"warden_clapper": {"who": "warden", "range": [40, 150], "cast": 0.7, "rec": 0.3, "cd": 7.0, "mult": 1.6},
 	"warden_shove": {"who": "warden", "range": [0, 66], "cast": 0.5, "rec": 0.24, "cd": 8.0, "mult": 1.1},
 	"warden_waves": {"who": "warden", "hp": 0.7, "range": [0, 130], "pose": 0.45, "cast": 0.9, "rec": 0.45, "cd": 11.0, "mult": 1.25},
@@ -65,13 +64,23 @@ func now() -> int:
 
 func list_for(e: Dictionary) -> Array:
 	var own: Array = MOVES.keys().filter(func(id): return MOVES[id].who == e.kind and MOVES[id].get("role", e.get("role", "")) == e.get("role", ""))
-	own += Burnt.MOVES.keys().filter(func(id): return Burnt.MOVES[id].who == e.kind)
+	for a in AREAS:
+		own += a.MOVES.keys().filter(func(id): return a.MOVES[id].who == e.kind)
 	return own + Leaders.MOVES.keys().filter(func(id): return Leaders.MOVES[id].leader == e.get("leader", ""))
 
 
 ## Описание атаки: общей или коронной у вожака.
 func info(id: String) -> Dictionary:
-	return MOVES[id] if MOVES.has(id) else Burnt.MOVES.get(id, Leaders.MOVES.get(id, {}))
+	var a = area(id)
+	return MOVES[id] if MOVES.has(id) else (a.MOVES[id] if a != null else Leaders.MOVES.get(id, {}))
+
+
+## Файл локации, в котором описана атака, или null.
+func area(id: String):
+	for a in AREAS:
+		if a.MOVES.has(id):
+			return a
+	return null
 
 
 # ---------- ход врага ----------
@@ -105,8 +114,8 @@ func _can(id: String, e: Dictionary, distance: float, t: int) -> bool:
 		return false
 	if float(e.hp) > float(e.max_hp) * float(m.get("hp", 1.0)):
 		return false
-	if Burnt.MOVES.has(id):
-		return Burnt.can(self, id, e)
+	if area(id) != null:
+		return area(id).can(self, id, e)
 	match id:
 		"wasp_call":
 			return not e.get("mini", false) and not e.get("called", false) and _mates(e, 220.0).is_empty()
@@ -140,8 +149,8 @@ func start(id: String, e: Dictionary, pid: int, stats: Dictionary, power: float)
 	host._all("c_enemy_windup", [e.id, pose, aim, "cast:%d" % m.row if m.has("row") else "cast"])
 	if MOVES.has(id):
 		_build(id, e, aim, dir)
-	elif Burnt.MOVES.has(id):
-		Burnt.build(self, id, e, aim, dir, host.players[pid].pos)
+	elif area(id) != null:
+		area(id).build(self, id, e, aim, dir, host.players[pid].pos)
 	else:
 		Leaders.build(self, id, e, aim, dir, host.players[pid].pos)
 
@@ -299,7 +308,8 @@ func _build(id: String, e: Dictionary, aim: Vector2, dir: Vector2) -> void:
 ## Замах окончен: выстрелы, призывы, усиления.
 func _finish(id: String, e: Dictionary, mv: Dictionary) -> void:
 	var dir: Vector2 = mv.dir
-	Burnt.finish(self, id, e, mv)
+	for a in AREAS:
+		a.finish(self, id, e, mv)
 	match id:
 		"wasp_call":
 			e.called = true
@@ -413,7 +423,8 @@ func died(e: Dictionary) -> void:
 	drop_zones(e.id)
 	if e.get("mini", false):
 		return
-	Burnt.died(self, e)
+	for a in AREAS:
+		a.died(self, e)
 	if e.kind == "slime" and (e.has("leader") or randf() < SPLIT):
 		for side in [-1, 1]:
 			spawn_mini("slime", Sites.open_point(World, e.pos + Vector2(14 * side, 4)), e, "warrior", int(e.get("target", -1)))
@@ -444,7 +455,8 @@ func update() -> void:
 		if t >= int(z.end):
 			zones.erase(id)
 	for e in host.enemies.values():
-		Burnt.tick(host, e)
+		for a in AREAS:
+			a.tick(host, e)
 		if e.has("expires") and t >= int(e.expires) and int(e.get("alert_until", 0)) < t:
 			host.host_enemies.despawn(int(e.id))
 

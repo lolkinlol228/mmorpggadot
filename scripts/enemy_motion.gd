@@ -1,10 +1,10 @@
 extends RefCounted
 ## Фазы нарисованных листов 8×3/4. Физика и длительности удара остаются у хоста.
-const KINDS := ["slime","wolf","golem","boar","bear","bat","wasp","spider","undead","shell","ringer","warden","looter","ember_dog"]
-const FPS := {"slime":8.0,"wolf":12.0,"golem":5.0,"boar":10.0,"bear":8.0,"bat":12.0,"wasp":16.0,"spider":10.0,"undead":8.0,"shell":6.0,"ringer":8.0,"warden":5.0,"looter":9.0,"ember_dog":12.0}
+const KINDS := ["slime","wolf","golem","boar","bear","bat","wasp","spider","undead","shell","ringer","warden","looter","ember_dog","crab","water_snake"]
+const FPS := {"slime":8.0,"wolf":12.0,"golem":5.0,"boar":10.0,"bear":8.0,"bat":12.0,"wasp":16.0,"spider":10.0,"undead":8.0,"shell":6.0,"ringer":8.0,"warden":5.0,"looter":9.0,"ember_dog":12.0,"crab":10.0,"water_snake":11.0}
 
 const WEIGHTY=["golem","warden","shell","bear"]
-const QUICK=["wolf","bat","wasp","spider","slime","ember_dog"]
+const QUICK=["wolf","bat","wasp","spider","slime","ember_dog","water_snake"]
 
 static func key(t:float,times:Array)->int:
 	for i in times.size():

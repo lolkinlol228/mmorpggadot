@@ -5,7 +5,7 @@ extends Node2D
 const Shape := preload("res://scripts/zone_shape.gd")
 const RED := Color(0.95, 0.31, 0.17, 0.86)
 const INK := {"hit": "ff9060", "goo": "73daa1", "web": "ceb6e5", "bone": "ded6b4", "sound": "ffce77", "chain": "c9d2dc",
-	"rock": "d0b48c", "blood": "ff6c6c", "arrow": "ffdb68", "wolf": "e8e2d2", "frost": "a8e4ff", "spark": "8fd3ff", "rise": "9ad9a0", "fire": "ffab52", "ash": "b9b2ae", "shade": "c39bff"}
+	"rock": "d0b48c", "blood": "ff6c6c", "arrow": "ffdb68", "wolf": "e8e2d2", "frost": "a8e4ff", "spark": "8fd3ff", "rise": "9ad9a0", "fire": "ffab52", "ash": "b9b2ae", "shade": "c39bff", "water": "7fc8f0"}
 const ROCK_PAL := {"k": "2c2b33", "s": "50505a", "m": "74747c", "l": "9a988f", "i": "bdb7a0", "g": "4d6a4c"}
 const ROCK := [
 	"......kkkk........",

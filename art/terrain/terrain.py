@@ -407,6 +407,5 @@ if __name__ == "__main__":
             img = lands[rid].img.clip(0, 255).astype("uint8")
             print(rid, len(data[rid]["walls"]), "полос")
             Image.fromarray(img).save(WORLD / "regions" / (rid + ".png"), optimize=True)
-    if not only:
-        atlas.water_mask(lands)
+    atlas.water_mask(lands, only)
     path.write_text(json.dumps(data, separators=(",", ":")))
