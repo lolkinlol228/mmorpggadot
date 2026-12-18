@@ -6,6 +6,8 @@ extends SceneTree
 ## Имена на камнях Круга: от старшего мастера к младшему, ошибка гасит знаки, Голем трескается до своей смерти.
 ## Шахта: заслонки решаются в три движения при любых рычагах, касса только при сухом желобе;
 ## немой колокольчик глушит звонарей на минуту, звонкий зовёт врагов.
+## Сюжет до Стража: шёпот мертвеца, клеймо отца у Горна, четвёртый удар, надпись Северина, пустая рама,
+## и стрелка цели ведёт по шагам шахты.
 var n := 0
 var bad := 0
 var h
@@ -52,6 +54,7 @@ func run() -> void:
 	await echo(game)
 	names(game)
 	mine(game)
+	story()
 	print("OK forest riddles: %d" % n if bad == 0 else "BAD %d of %d" % [bad, n])
 	quit(0 if bad == 0 else 1)
 
@@ -65,7 +68,7 @@ func places() -> void:
 	for at in R.COCOONS + [R.HOLLOW + Vector2(0, 18), R.WEB + Vector2(0, 16)]:
 		check(world.region_at(at) == "forest" and not world.blocked(at + Vector2(0, 10), 6.0), "место загадки в лесу и не занято: " + str(at))
 	var spots: Array = load("res://scripts/terrain_view.gd").spots()
-	check(spots.filter(func(s): return s.action == "riddle").size() == 28, "все места загадок можно потрогать")
+	check(spots.filter(func(s): return s.action == "riddle").size() == 29, "все места загадок и надпись Северина можно потрогать")
 	var M = load("res://scripts/mine_riddles.gd")
 	for at in M.LEVERS + M.BELLS + [M.CASH]:
 		check(world.region_at(at) == "mine" and not world.blocked(at + Vector2(0, 12), 6.0), "к рычагу, колокольчику и кассе можно подойти: " + str(at))
@@ -377,3 +380,49 @@ func _path(M, flows: Array) -> Array:
 				seen[str(next)] = seen[str(at)] + [i]
 				queue.append(next)
 	return []
+
+
+func story() -> void:
+	clear()
+	var Story = load("res://scripts/story.gd")
+	var J = load("res://scripts/journey.gd")
+	var Q = load("res://scripts/mine_quest.gd")
+	check(world.region_at(Story.SEVERIN) == "mine" and not world.blocked(Story.SEVERIN + Vector2(0, 14), 6.0), "к надписи Северина можно подойти")
+	var dead: int = h.host_enemies.spawn_at("undead", Vector2(1300, 3100))
+	h.host_enemies._kill(dead, 1)
+	check("story:words" in p.firsts, "мертвец в пещере шепчет «Не дай ему позвонить»")
+	dead = h.host_enemies.spawn_at("undead", Vector2(1300, 3100))
+	h.host_enemies._kill(dead, 1)
+	check(p.firsts.count("story:words") == 1, "сцена показывается один раз")
+	var ringer: int = h.host_enemies.spawn_at("ringer", Vector2(2955, 678))
+	h.enemies[ringer].phase = "ring"
+	h.mine.interrupt(h.enemies[ringer], 1, Time.get_ticks_msec())
+	check("story:fourth" in p.firsts, "сбитый звонарь бормочет про четвёртый удар")
+	clear()
+	p.pos = Story.SEVERIN + Vector2(0, 300)
+	h.land.handle(1, "riddle:severin")
+	check("story:severin" not in p.firsts, "издалека надпись не прочесть")
+	p.pos = Story.SEVERIN + Vector2(0, 14)
+	h.land.handle(1, "riddle:severin")
+	check("story:severin" in p.firsts, "надпись Северина: «Я почти собрал его»")
+	h.land.handle(1, "riddle:severin")
+	check(p.firsts.count("story:severin") == 1, "надпись можно перечитать, опыт один раз")
+	var warden: int = h.host_enemies.spawn_at("warden", Vector2(3400, 300))
+	h.host_enemies._kill(warden, 1)
+	check("story:frame" in p.firsts, "после Стража видно пустую раму")
+	var q := {"journey": J.STEPS.size(), "step": 1, "golem": true}
+	p.inv.append({"base": "golem_shard"})
+	check("клеймо моего отца" in Q.dialogue("smith", true, {"quests": q, "inv": p.inv}), "Горн узнаёт клеймо отца на осколке")
+	p.inv.pop_back()
+	var open: bool = world.mine_open
+	world.mine_open = true
+	for k in J.MINE_GOALS.size():
+		q.step = k
+		var goal: Vector2 = J.target(world, q)
+		check(goal == J.MINE_GOALS[k], "после Голема стрелка ведёт к шагу шахты %d" % k)
+		var wp: Vector2 = J.waypoint(world, Vector2(1100, 1000), goal)
+		check(wp != Vector2.INF, "из Брода есть дорога к шагу %d" % k)
+	q.step = 5
+	check(J.target(world, q) == Vector2.INF, "после Стража стрелки нет")
+	world.mine_open = open
+	clear()

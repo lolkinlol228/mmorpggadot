@@ -5,6 +5,7 @@ extends RefCounted
 ## Немой колокольчик: из пяти один не звенит. Ударь по нему рядом со звонарём — тот глохнет на минуту.
 
 const Progress := preload("res://scripts/progress.gd")
+const Story := preload("res://scripts/story.gd")
 const CHANNELS := [Vector2(2710, 450), Vector2(2760, 450), Vector2(2810, 450)]   # середина желоба
 const CHANNEL := Vector2(22, 70)                 # размер желоба
 const LEVERS := [Vector2(2710, 525), Vector2(2760, 525), Vector2(2810, 525)]
@@ -35,7 +36,7 @@ static func spots() -> Array:
 	out.append(_spot("cash", "Касса гильдии", CASH + Vector2(0, 10), 30))
 	for i in BELLS.size():
 		out.append(_spot("bell:%d" % i, "Ударить в колокольчик", BELLS[i] + Vector2(0, 12), 44))
-	return out
+	return out + Story.spots()
 
 
 static func _spot(id: String, label: String, at: Vector2, h: int) -> Dictionary:
@@ -97,6 +98,9 @@ func handle(pid: int, what: String, i: int) -> bool:
 		"bell":
 			if i >= 0 and i < BELLS.size() and p.pos.distance_to(BELLS[i]) <= REACH:
 				_bell(pid, p, i)
+		"severin":
+			if p.pos.distance_to(Story.SEVERIN) <= REACH and not Story.show(host, pid, "story:severin"):
+				tell(pid, str(Story.SCENES["story:severin"][1]), Story.VOICE)
 		_:
 			return false
 	return true

@@ -32,12 +32,16 @@ func _process(delta: float) -> void:
 	t += delta
 	for i in swing.size():
 		swing[i] = maxf(0.0, swing[i] - delta * 0.8)
-	if World.region_at(game.my_pos) == "mine" and game.my_pos.distance_to(M.CHANNELS[1]) < 520.0:
+	if World.region_at(game.my_pos) == "mine":
 		queue_redraw()
 
 
 func _draw() -> void:
-	if World.region_at(game.my_pos) != "mine" or game.my_pos.distance_to(M.CHANNELS[1]) > 520.0:
+	if World.region_at(game.my_pos) != "mine":
+		return
+	if game.my_pos.distance_to(M.Story.SEVERIN) < 360.0:
+		_scratches(M.Story.SEVERIN)
+	if game.my_pos.distance_to(M.CHANNELS[1]) > 520.0:
 		return
 	var levels: Array = water.get("water", M.START)
 	for i in M.CHANNELS.size():
@@ -88,6 +92,25 @@ func _lever(at: Vector2, flow: Array) -> void:
 	draw_line(from, mid, Color(0.4, 0.65, 0.9, 0.55), 1.0)
 	draw_line(mid, to, Color(0.4, 0.65, 0.9, 0.55), 1.0)
 	draw_rect(Rect2(to - Vector2(1, 1), Vector2(3, 3)), Color(0.5, 0.8, 1.0, 0.8))
+
+
+## Надпись Северина: три неровные процарапанные строки на стене и подпись крупной буквой.
+func _scratches(at: Vector2) -> void:
+	var base := (at + Vector2(-4, -30)).floor()
+	var c := Color(0.9, 0.86, 0.74, 0.95)
+	for row in 3:
+		var x := 0
+		var k := 0
+		while x < 28 - row * 5:
+			var w := 2 + (k * 7 + row * 3) % 4                  # «слова» разной длины
+			var dy := 1 if (k + row) % 3 == 0 else 0
+			draw_rect(Rect2(base + Vector2(x, row * 5 + dy), Vector2(w, 1)), c)
+			x += w + 2
+			k += 1
+	var s := base + Vector2(24, 13)                             # «С» в подписи
+	draw_rect(Rect2(s, Vector2(4, 1)), c)
+	draw_rect(Rect2(s + Vector2(0, 1), Vector2(1, 3)), c)
+	draw_rect(Rect2(s + Vector2(0, 4), Vector2(4, 1)), c)
 
 
 ## Колокольчик на столбике. После удара качается; звонкий вспыхивает золотом, немой остаётся тусклым.

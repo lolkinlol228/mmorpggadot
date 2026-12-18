@@ -58,10 +58,15 @@ static func progress(p: Dictionary, event: String) -> Array:
 	return [int(s.coins), int(s.xp)]
 
 
+## Куда вести после Голема, по шагам шахты (mine_quest.gd): Рыбак, Горн, панцирники, звонарь, Страж.
+const MINE_GOALS := [Vector2(2150, 2360), Vector2(931, 976), Vector2(2760, 785), Vector2(2955, 678), Vector2(3400, 300)]
+
+
 ## Точка, куда вести героя сейчас (Vector2.INF — некуда).
 static func target(world, q: Dictionary) -> Vector2:
 	if done(q):
-		return Vector2.INF
+		var k := int(q.get("step", 0))
+		return MINE_GOALS[k] if world.mine_open and k < MINE_GOALS.size() else Vector2.INF
 	match str(STEPS[step(q)].at):
 		"meadow": return world.regions.meadow.rect.get_center()
 		"arena": return world.regions.arena.rect.get_center()
@@ -91,6 +96,8 @@ static func waypoint(world, from: Vector2, goal: Vector2) -> Vector2:
 	var there: String = world.region_at(goal)
 	if here == there or here == "" or there == "":
 		return goal
+	if there == "mine":                                        # в шахту ведёт не край локации, а ворота у Пристани
+		return waypoint(world, from, Sites.MINE_GATE)
 	var first := {}                                            # регион -> первый выход на пути к нему
 	var queue := [here]
 	while not queue.is_empty():

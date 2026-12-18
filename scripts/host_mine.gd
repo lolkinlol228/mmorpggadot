@@ -112,6 +112,7 @@ func interrupt(e: Dictionary, pid: int, now: int) -> void:
 	e.ring_at = now + 12000
 	if e.kind == "ringer":
 		credit("interrupt", e.pos, pid)
+		preload("res://scripts/story.gd").show(host, pid, "story:fourth")
 
 
 static func armor(e: Dictionary, from: Vector2, damage: int, now: int) -> int:
