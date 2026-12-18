@@ -272,7 +272,7 @@ func travel() -> void:
 	check(not p.has("trip"), "к спящему камню не перейти")
 
 
-## Окно камня: карта с девятью камнями, у каждого подпись и подсказка, нажатие на проснувшийся ведёт туда.
+## Окно камня: восемь других камней списком, у каждого подсказка, нажатие на проснувшийся ведёт туда.
 func window(game) -> void:
 	heal()
 	p.pos = Stones.STONES.cave.pos + Vector2(0, 20)
@@ -280,21 +280,34 @@ func window(game) -> void:
 	h._send_self(1)
 	await create_timer(0.1).timeout
 	game.burnt_view.open_stone("cave")
-	var map: Control = game.burnt_view.stone_list.get_children().filter(func(c): return c.has_method("to_map"))[0]
-	var buttons: Array = map.get_children().filter(func(c): return c is TextureButton)
-	check(buttons.size() == Stones.STONES.size(), "на карте все камни")
-	check(buttons.all(func(b): return b.tooltip_text != ""), "у каждого камня подсказка")
-	check(map.get_children().filter(func(c): return c is Label).size() == Stones.STONES.size(), "у каждого камня подпись")
-	for b in buttons:
-		check(Rect2(Vector2.ZERO, map.custom_minimum_size).has_point(b.position + b.size * 0.5), "камень внутри карты")
-	var meadow: TextureButton = buttons[Stones.STONES.keys().find("meadow")]
+	var Settings = root.get_node("Settings")
+	var keep: Array = Settings.data.pins.duplicate()
+	Settings.data.pins = []
+	game.burnt_view.open_stone("cave")
+	var buttons: Array = game.burnt_view.stone_list.find_children("*", "Button", true, false)
+	var levels: Array = buttons.map(func(b): return int(Stones.STONES.values().filter(func(s): return b.text.begins_with(s.name))[0].lv))
+	var sorted := levels.duplicate()
+	sorted.sort()
+	check(levels == sorted, "камни идут по нарастанию уровня врагов")
+	check(buttons.all(func(b): return "ур." in b.text or "город" in b.text), "у каждого камня уровни")
+	var pin: TextureButton = game.burnt_view.stone_list.find_children("*", "TextureButton", true, false)[buttons.size() - 1]
+	pin.pressed.emit()
+	var first: Button = game.burnt_view.stone_list.find_children("*", "Button", true, false)[0]
+	check("Затопленная шахта" in first.text and Settings.data.pins == ["mine"], "закреплённый камень встаёт первым")
+	game.burnt_view.stone_list.find_children("*", "TextureButton", true, false)[0].pressed.emit()
+	check(Settings.data.pins.is_empty() and "Пепельный Брод" in game.burnt_view.stone_list.find_children("*", "Button", true, false)[0].text, "открепил: камень вернулся на место")
+	Settings.set_value("pins", keep)
+	buttons = game.burnt_view.stone_list.find_children("*", "Button", true, false)
+	check(buttons.size() == Stones.STONES.size() - 1, "в списке все камни, кроме этого")
+	check(buttons.all(func(b): return b.tooltip_text != "" and b.text != ""), "у каждого камня название и подсказка")
+	var meadow: Button = buttons.filter(func(b): return "Тихие луга" in b.text)[0]
 	check(not meadow.disabled and "Перейти" in meadow.tooltip_text, "проснувшийся камень можно нажать")
 	meadow.pressed.emit()
 	await create_timer(0.1).timeout
 	check(p.has("trip") and p.trip.to == "meadow", "нажатие на камень начинает переход")
 	p.erase("trip")
-	var forest: TextureButton = buttons[Stones.STONES.keys().find("forest")]
-	check("спит" in forest.tooltip_text and "вой" in forest.tooltip_text, "у спящего камня написано, как разбудить")
+	var forest: Button = buttons.filter(func(b): return "Волчий" in b.text)[0]
+	check("Спит" in forest.tooltip_text and "вой" in forest.tooltip_text, "у спящего камня написано, как разбудить")
 	game.burnt_view.open_stone("highlands")
 	check(game.burnt_view.stone_list.get_child(2) is HBoxContainer, "у спящего камня значки: что он просит")
 

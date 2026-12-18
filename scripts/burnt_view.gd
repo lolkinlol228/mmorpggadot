@@ -10,6 +10,7 @@ const Wake := preload("res://scripts/stone_wake.gd")
 const PORTRAIT := preload("res://assets/custom/ui/family_portrait.png")      # 96×72: семья у своего дома
 const STONE := preload("res://assets/custom/props/way_stone.png")
 const STONE_LIT := preload("res://assets/custom/props/way_stone_lit.png")
+const PIN := preload("res://assets/custom/ui/pin.png")              # 2 кадра 12×12: закреплён, нет
 const DOOR := {"ruin_a": -15, "ruin_forge": 10, "ruin_b": -3, "ruin_c": -10}   # где дверь на рисунке дома
 const PARTS := [Vector2(0, 36), Vector2(48, 36), Vector2(0, 0), Vector2(48, 0)]  # дощечка со знаком в последнем куске
 const ICONS := {"house": Vector2i(8, 10), "frame": Vector2i(1, 11), "stone": Vector2i(6, 2), "well": Vector2i(10, 0), "barrel": Vector2i(10, 0), "fire": Vector2i(2, 4), "flower": Vector2i(13, 11), "ember": Vector2i(2, 4)}
@@ -81,7 +82,7 @@ func build(parent: Control) -> void:
 	var v := Kit.window("Путевой камень", close)
 	stone_win = v[0]
 	parent.add_child(stone_win)
-	_center(stone_win, 370)
+	_center(stone_win, 330)
 	stone_list = v[1]
 
 
@@ -280,14 +281,61 @@ func open_stone(id: String) -> void:
 		_how(_secret() if id == "burnt" else str(Stones.STONES[id].how) + ".")
 	if not here:
 		stone_list.add_child(_need(id))
-	var map := preload("res://scripts/stone_map.gd").new()      # камни на карте мира, а не списком
-	map.setup(game.me, id, func(to: String):
-		game.adventure("burnt", "travel:" + to)
-		close())
-	stone_list.add_child(map)
+	var scroll := ScrollContainer.new()         # восемь камней не влезают в окно: список прокручивается
+	scroll.custom_minimum_size = Vector2(310, 132)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	stone_list.add_child(scroll)
+	var grid := VBoxContainer.new()             # закреплённые сверху, дальше по нарастанию уровня врагов
+	grid.add_theme_constant_override("separation", 2)
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(grid)
+	var pins: Array = Settings.data.get("pins", [])
+	var order: Array = Stones.STONES.keys().filter(func(k): return k != id)
+	order.sort_custom(func(a, b):
+		if (a in pins) != (b in pins):
+			return a in pins
+		return int(Stones.STONES[a].lv) < int(Stones.STONES[b].lv))
+	for to in order:
+		var s: Dictionary = Stones.STONES[to]
+		var ready := Stones.awake(game.me, to)
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 2)
+		var pinned: bool = to in pins
+		var pin := TextureButton.new()
+		var tex := AtlasTexture.new()
+		tex.atlas = PIN
+		tex.region = Rect2(0 if pinned else 12, 0, 12, 12)
+		pin.texture_normal = tex
+		pin.custom_minimum_size = Vector2(16, 18)
+		pin.stretch_mode = TextureButton.STRETCH_KEEP_CENTERED
+		pin.focus_mode = Control.FOCUS_NONE
+		pin.modulate = Color.WHITE if pinned else Color(1, 1, 1, 0.55)
+		pin.tooltip_text = "Открепить\nКамень уйдёт на своё место по уровню." if pinned else "Закрепить\nКамень встанет в начало списка."
+		pin.pressed.connect(func(): _pin(to, id))
+		row.add_child(pin)
+		var b := Icons.button(STONE_LIT if ready else STONE, "%s · %s%s" % [s.name, s.levels, "" if ready else " · спит"],
+			"%s\n%s" % [s.name, "Перейти к этому камню" if ready else "Спит. " + str(s.how) + "."], func():
+				game.adventure("burnt", "travel:" + str(to))
+				close(), ready and here, 9)
+		b.custom_minimum_size = Vector2(0, 18)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		row.add_child(b)
+		grid.add_child(row)
 	var awake := Stones.STONES.keys().filter(func(k): return Stones.awake(game.me, k)).size()
-	stone_list.add_child(Icons.chip(STONE_LIT, "Проснулось камней: %d из %d" % [awake, Stones.STONES.size()], "Светлые камни на карте проснулись. Наведи на камень, чтобы узнать, как его разбудить.", Kit.GOLD, 14, 9))
+	stone_list.add_child(Icons.chip(STONE_LIT, "Проснулось камней: %d из %d" % [awake, Stones.STONES.size()], "Светлые камни проснулись. Наведи на спящий, чтобы узнать, как его разбудить.", Kit.GOLD, 14, 9))
 	stone_win.show()
+
+
+## Закрепить камень наверху списка или открепить. Хранится в настройках игрока.
+func _pin(to: String, at: String) -> void:
+	var pins: Array = Settings.data.get("pins", []).duplicate()
+	if to in pins:
+		pins.erase(to)
+	else:
+		pins.append(to)
+	Settings.set_value("pins", pins)
+	open_stone(at)
 
 
 ## Что просит спящий камень: значок, коротко и сколько уже сделано.

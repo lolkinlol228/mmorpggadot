@@ -12,7 +12,7 @@ const MAPS := ["Вся локация", "Рядом с героем", "Проз�
 const BUSES := {"master": "Master", "sfx": "SFX", "ambient": "Ambient", "ui": "UI"}
 
 var data := {"mode": 0, "resolution": 0, "view": 0, "pixel_perfect": true, "vsync": true,
-	"chat": 0, "map": 0, "master": 80, "sfx": 100, "ambient": 70, "ui": 80}
+	"chat": 0, "map": 0, "master": 80, "sfx": 100, "ambient": 70, "ui": 80, "pins": []}   # pins: закреплённые путевые камни
 
 
 func _ready() -> void:
@@ -20,6 +20,9 @@ func _ready() -> void:
 	if cfg.load(PATH) == OK:
 		for k in data:
 			data[k] = cfg.get_value("settings", k, data[k])
+	if not data.pins is Array:
+		data.pins = []
+	data.pins = data.pins.filter(func(v): return v is String and v.length() < 20)
 	if data.resolution == 0 and not cfg.has_section_key("settings", "resolution"):
 		data.resolution = _fit_resolution()                 # первый запуск: самое большое окно, что влезает
 	apply.call_deferred()
