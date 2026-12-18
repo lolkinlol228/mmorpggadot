@@ -12,6 +12,7 @@ const THREAD := Color(0.78, 0.95, 1.0)
 const Art := preload("res://scripts/burnt_art.gd")
 const SNOW_NEAR := 420.0             # снег у жаровен виден отсюда
 const PITCH := [0.75, 0.9, 1.12, 1.34]
+const CAVE_EXIT := Vector2(1060, 3065)   # world_points.gd: «Выход из пещеры» — свет сверху и верёвка
 const SIGN_COLORS := [Color(0.45, 0.75, 1.0), Color(0.5, 0.95, 0.5), Color(1.0, 0.7, 0.3), Color(0.85, 0.55, 1.0)]
 ## Знаки труб 5×5: круг, треугольник, квадрат, волна. Различаются и формой, не только цветом.
 const SIGNS := [
@@ -29,6 +30,7 @@ var fire_got := 0.0                  # когда пришло состояни�
 var glow := [0.0, 0.0, 0.0, 0.0]     # как ярко горит знак трубы (гаснет сам)
 var glow_bad := [false, false, false, false]
 var over := Node2D.new()             # знаки на трубах и столбах рисуются поверх самих труб и столбов
+var mine = preload("res://scripts/mine_riddles_view.gd").new()   # желоба, рычаги и колокольчики шахты
 var names := {}                      # Круг: marks (знак на столбе), years (год знака), step, cracked
 ## Знаки литейщиков 5×5: молот, наковальня, колокол, ключ, звезда, колесо.
 const MARK_SIGNS := [
@@ -46,6 +48,8 @@ func _ready() -> void:
 	over.z_index = 3
 	over.draw.connect(_pipes)
 	add_child(over)
+	mine.game = game
+	add_child(mine)
 	for at in R.COCOONS:
 		var s := Sprite2D.new()
 		s.texture = COCOON
@@ -113,7 +117,7 @@ func _process(delta: float) -> void:
 		glow[i] = maxf(0.0, glow[i] - delta * 2.2)
 	if World.region_at(game.my_pos) in ["cave", "arena"]:
 		over.queue_redraw()
-	if World.region_at(game.my_pos) in ["forest", "highlands"]:
+	if World.region_at(game.my_pos) in ["forest", "highlands", "cave"]:
 		queue_redraw()
 
 
@@ -121,6 +125,8 @@ func _draw() -> void:
 	var me: Vector2 = game.my_pos
 	if World.region_at(me) == "highlands" and me.distance_to(R.BRAZIERS[1]) < SNOW_NEAR + 200.0:
 		_braziers(me)
+	if World.region_at(me) == "cave" and me.distance_to(CAVE_EXIT) < 420.0:
+		_exit_rope()
 	if World.region_at(me) != "forest":
 		return
 	if me.distance_to(R.WEB) < 460.0 and not state.is_empty() and "secret:threads" not in game.me.get("firsts", []):
@@ -204,6 +210,25 @@ func _sign(rows: Array, top: Vector2, c: Color) -> void:
 		for x in 5:
 			if rows[y][x] == "#":
 				over.draw_rect(Rect2(top + Vector2(x, y), Vector2(1, 1)), c)
+
+
+## Выход из пещеры: дыра в своде, на пол падает свет, сверху свисает верёвка с узлами.
+func _exit_rope() -> void:
+	var at := CAVE_EXIT.floor()
+	for k in 4:                                             # пятно света: от широкого бледного к яркому
+		var r := 20.0 - k * 4.0
+		draw_set_transform(at, 0, Vector2(1, 0.45))
+		draw_circle(Vector2.ZERO, r, Color(1, 0.93, 0.7, 0.08 + k * 0.05))
+	draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
+	for k in 6:                                             # столб света сверху, к полу гуще
+		draw_rect(Rect2(at + Vector2(-9 + k, -70 + k * 10), Vector2(18 - k * 2, 10)), Color(1, 0.95, 0.75, 0.03 + k * 0.012))
+	var sway := sin(t * 1.3) * 1.5
+	for y in range(-70, -2):
+		var x := roundf(sway * (y + 70) / 68.0)
+		draw_rect(Rect2(at + Vector2(x, y), Vector2(1, 1)), Color(0.55, 0.42, 0.25))
+		if (y + 70) % 9 == 8:
+			draw_rect(Rect2(at + Vector2(x - 1, y), Vector2(3, 2)), Color(0.42, 0.3, 0.17))
+	draw_rect(Rect2(at + Vector2(roundf(sway) - 2, -3), Vector2(5, 2)), Color(0.42, 0.3, 0.17))
 
 
 ## Жаровни: огонь в горящих, над ними секунды; поверх летит снег по ветру.

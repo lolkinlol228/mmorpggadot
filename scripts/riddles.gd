@@ -18,8 +18,8 @@ const BRAZIERS := [Vector2(4420, 330), Vector2(4560, 300), Vector2(4700, 330)]  
 const POST := Vector2(4700, 430)                 # сундук поста гильдии у развалин поста
 const FIRE := 30000                              # мс: столько горит первая зажжённая жаровня
 const OPEN := 90000                              # мс: столько открыт пост, когда горят все три
-const PIPES := [Vector2(1090, 2985), Vector2(1125, 2980), Vector2(1160, 2980), Vector2(1195, 2985)]
-const WORDS := Vector2(1050, 3075)               # камень с надписью «Эхо начинает с конца»
+const PIPES := [Vector2(1095, 3045), Vector2(1125, 3042), Vector2(1155, 3042), Vector2(1185, 3045)]
+const WORDS := Vector2(1120, 3110)               # камень с надписью «Эхо начинает с конца»
 const NOTE := 0.6                                # секунд на ноту, когда пещера играет
 const PILLARS := [Vector2(461, 3076), Vector2(561, 3138), Vector2(600, 3240), Vector2(461, 3403), Vector2(338, 3403), Vector2(238, 3138)]
 const BOARD := Vector2(330, 3480)                # доска со списком литейщиков у входа в Круг
@@ -41,6 +41,7 @@ static func install(data: Dictionary) -> void:
 	for at in PIPES:
 		data.props.append({"k": "echo_pipe", "x": at.x, "y": at.y})
 		data.rects.append([at.x - 5, at.y - 4, 10, 4])
+	preload("res://scripts/mine_riddles.gd").install(data)
 	data.props.append({"k": "board", "x": BOARD.x, "y": BOARD.y})
 	data.rects.append([BOARD.x - 10, BOARD.y - 5, 20, 5])
 	data.props.append({"k": "rock", "x": WORDS.x, "y": WORDS.y})
@@ -62,6 +63,7 @@ static func spots() -> Array:
 	out.append(_spot("listen", "Прочитать надпись", WORDS + Vector2(0, 10), 30))
 	for i in PILLARS.size():
 		out.append(_spot("pillar:%d" % i, "Коснуться знака", PILLARS[i] + Vector2(0, 12), 40))
+	out.append_array(preload("res://scripts/mine_riddles.gd").spots())
 	return out
 
 

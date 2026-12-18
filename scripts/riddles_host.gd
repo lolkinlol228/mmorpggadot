@@ -9,7 +9,11 @@ const SPIDERS := 2                   # столько пауков выпуск�
 const WOLF := "Белый волк"
 const WOLF_AGAIN := 300000           # мс: белый волк выходит не чаще раза в пять минут
 
-var host
+var host:
+	set(v):
+		host = v
+		mine.host = v
+var mine = preload("res://scripts/mine_riddles.gd").new()   # заслонки и немой колокольчик
 var wolf_at := -WOLF_AGAIN           # когда белый волк выходил в последний раз
 var lit := [false, false, false]     # жаровни перевала: общие для всех
 var fire_from := 0                   # мс: когда зажгли первую из горящих
@@ -43,6 +47,7 @@ func welcome(pid: int) -> void:
 	host._to(pid, "c_secret", ["riddles", state(pid)])
 	host._to(pid, "c_secret", ["braziers", fire()])
 	host._to(pid, "c_secret", ["names", names()])
+	mine.welcome(pid)
 
 
 func names() -> Dictionary:
@@ -111,6 +116,8 @@ func handle(pid: int, what: String, i: int) -> void:
 		"pillar":
 			if i >= 0 and i < R.PILLARS.size() and p.pos.distance_to(R.PILLARS[i]) <= REACH:
 				_pillar(pid, i)
+		_:
+			mine.handle(pid, what, i)
 
 
 ## Столб Круга. Верный по году — загорается; все шесть — броня Голема трескается. Ошибка гасит все.

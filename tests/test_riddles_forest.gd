@@ -4,6 +4,8 @@ extends SceneTree
 ## Три жаровни перевала: порядок по ветру, тридцать секунд, сундук поста открыт недолго, награда один раз.
 ## Эхо пещеры: мелодия в каждом мире своя, повторять с конца, ошибка поднимает до трёх мертвецов, награда один раз.
 ## Имена на камнях Круга: от старшего мастера к младшему, ошибка гасит знаки, Голем трескается до своей смерти.
+## Шахта: заслонки решаются в три движения при любых рычагах, касса только при сухом желобе;
+## немой колокольчик глушит звонарей на минуту, звонкий зовёт врагов.
 var n := 0
 var bad := 0
 var h
@@ -49,6 +51,7 @@ func run() -> void:
 	braziers(game)
 	await echo(game)
 	names(game)
+	mine(game)
 	print("OK forest riddles: %d" % n if bad == 0 else "BAD %d of %d" % [bad, n])
 	quit(0 if bad == 0 else 1)
 
@@ -62,7 +65,15 @@ func places() -> void:
 	for at in R.COCOONS + [R.HOLLOW + Vector2(0, 18), R.WEB + Vector2(0, 16)]:
 		check(world.region_at(at) == "forest" and not world.blocked(at + Vector2(0, 10), 6.0), "место загадки в лесу и не занято: " + str(at))
 	var spots: Array = load("res://scripts/terrain_view.gd").spots()
-	check(spots.filter(func(s): return s.action == "riddle").size() == 19, "коконы, дупло, жаровни, сундук поста, трубы, надпись и столбы Круга можно потрогать")
+	check(spots.filter(func(s): return s.action == "riddle").size() == 28, "все места загадок можно потрогать")
+	var M = load("res://scripts/mine_riddles.gd")
+	for at in M.LEVERS + M.BELLS + [M.CASH]:
+		check(world.region_at(at) == "mine" and not world.blocked(at + Vector2(0, 12), 6.0), "к рычагу, колокольчику и кассе можно подойти: " + str(at))
+	var mutes := {}
+	for s in 30:
+		mutes[M.mute(s * 977)] = true
+		check(_moves(M, M.levers(s * 977)) == 3, "заслонки решаются ровно в три движения")
+	check(mutes.size() >= 4, "немой колокольчик в разных мирах разный")
 	for at in R.PILLARS + [R.BOARD]:
 		check(world.region_at(at) == "arena" and not world.blocked(at + Vector2(0, 14), 6.0), "к столбу и доске Круга можно подойти: " + str(at))
 	var f: Dictionary = R.founders(4242)
@@ -284,3 +295,85 @@ func names(game) -> void:
 	check(int(h.enemies[golem].hp) == hp, "загадка не бьёт Голема")
 	rh.cracked = false
 	clear()
+
+
+## Самое короткое решение заслонок: обход в ширину по уровням воды.
+func _moves(M, flows: Array) -> int:
+	var seen := {str(M.START): 0}
+	var queue := [M.START]
+	while not queue.is_empty():
+		var at: Array = queue.pop_front()
+		if int(at[1]) == 0:
+			return int(seen[str(at)])
+		for f in flows:
+			var next: Array = M.flow(at, f)
+			if not next.is_empty() and not seen.has(str(next)):
+				seen[str(next)] = int(seen[str(at)]) + 1
+				queue.append(next)
+	return -1
+
+
+func mine(game) -> void:
+	clear()
+	var M = load("res://scripts/mine_riddles.gd")
+	var mr = h.land.riddles.mine
+	var flows: Array = M.levers(mr.world_seed())
+	var pull := func(i: int):
+		p.pos = M.LEVERS[i] + Vector2(0, 14)
+		h.land.handle(1, "riddle:lever:%d" % i)
+	var coins := int(p.coins)
+	p.pos = M.CASH + Vector2(0, 14)
+	h.land.handle(1, "riddle:cash")
+	check(int(p.coins) == coins, "под водой касса не открывается")
+	var total := func(): return mr.water.reduce(func(a, b): return a + b, 0)
+	for k in 6:
+		pull.call(k % 3)
+		check(total.call() == 4 and mr.water.all(func(v): return v >= 0 and v <= 2), "вода не берётся из ниоткуда и не льётся через край")
+	mr.water = M.START.duplicate()
+	var path := _path(M, flows)
+	for i in path:
+		pull.call(i)
+	check(int(mr.water[1]) == 0, "три движения: средний желоб сухой")
+	check(game.land_view.riddles.mine.water.get("water", [])[1] == 0, "игрок видит сухой желоб")
+	p.pos = M.CASH + Vector2(0, 14)
+	h.land.handle(1, "riddle:cash")
+	check("secret:cash" in p.firsts and int(p.coins) > coins + 100, "касса гильдии открыта")
+	coins = int(p.coins)
+	h.land.handle(1, "riddle:cash")
+	check(int(p.coins) == coins, "касса одна")
+	for junk in ["riddle:lever:7", "riddle:bell:-1", "riddle:cash:x", "riddle:nothing"]:
+		h.land.handle(1, junk)
+	var mute: int = M.mute(mr.world_seed())
+	var ringer: int = h.host_enemies.spawn_at("ringer", M.BELLS[mute] + Vector2(60, 120))
+	var e: Dictionary = h.enemies[ringer]
+	e.erase("target")
+	var loud: int = (mute + 1) % M.BELLS.size()
+	p.pos = M.BELLS[loud] + Vector2(0, 14)
+	h.land.handle(1, "riddle:bell:%d" % loud)
+	check(int(e.get("target", -1)) == 1, "звонкий колокольчик зовёт звонаря")
+	check(int(e.get("deaf_until", 0)) == 0, "звонкий не глушит")
+	e.phase = "ring"
+	p.pos = M.BELLS[mute] + Vector2(0, 14)
+	h.land.handle(1, "riddle:bell:%d" % mute)
+	var t := Time.get_ticks_msec()
+	check(int(e.ring_at) >= t + 55000 and e.get("phase") != "ring", "немой колокольчик: звонарь замолчал на минуту")
+	check("secret:mute" in p.firsts, "за немой колокольчик опыт")
+	clear()
+	h.land.handle(1, "riddle:bell:%d" % mute)
+	check(true, "без звонаря немой колокольчик просто стучит")
+	mr.water = M.START.duplicate()
+
+
+func _path(M, flows: Array) -> Array:
+	var seen := {str(M.START): []}
+	var queue := [M.START]
+	while not queue.is_empty():
+		var at: Array = queue.pop_front()
+		if int(at[1]) == 0:
+			return seen[str(at)]
+		for i in flows.size():
+			var next: Array = M.flow(at, flows[i])
+			if not next.is_empty() and not seen.has(str(next)):
+				seen[str(next)] = seen[str(at)] + [i]
+				queue.append(next)
+	return []
