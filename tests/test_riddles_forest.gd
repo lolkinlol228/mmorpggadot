@@ -2,7 +2,8 @@ extends SceneTree
 ## Загадки Волчьего леса: паучьи нити и следы без зверя. Всё стоит на открытом месте, ответ один на мир,
 ## ошибка выпускает пауков, награда один раз, белый волк ночью и не чаще раза в пять минут.
 ## Три жаровни перевала: порядок по ветру, тридцать секунд, сундук поста открыт недолго, награда один раз.
-## Эхо пещеры: мелодия в каждом мире своя, повторять с конца, ошибка поднимает одного мертвеца, награда один раз.
+## Эхо пещеры: мелодия в каждом мире своя, повторять с конца, ошибка поднимает до трёх мертвецов, награда один раз.
+## Имена на камнях Круга: от старшего мастера к младшему, ошибка гасит знаки, Голем трескается до своей смерти.
 var n := 0
 var bad := 0
 var h
@@ -47,6 +48,7 @@ func run() -> void:
 	hollow()
 	braziers(game)
 	await echo(game)
+	names(game)
 	print("OK forest riddles: %d" % n if bad == 0 else "BAD %d of %d" % [bad, n])
 	quit(0 if bad == 0 else 1)
 
@@ -60,7 +62,20 @@ func places() -> void:
 	for at in R.COCOONS + [R.HOLLOW + Vector2(0, 18), R.WEB + Vector2(0, 16)]:
 		check(world.region_at(at) == "forest" and not world.blocked(at + Vector2(0, 10), 6.0), "место загадки в лесу и не занято: " + str(at))
 	var spots: Array = load("res://scripts/terrain_view.gd").spots()
-	check(spots.filter(func(s): return s.action == "riddle").size() == 13, "коконы, дупло, жаровни, сундук поста, трубы и надпись можно потрогать")
+	check(spots.filter(func(s): return s.action == "riddle").size() == 19, "коконы, дупло, жаровни, сундук поста, трубы, надпись и столбы Круга можно потрогать")
+	for at in R.PILLARS + [R.BOARD]:
+		check(world.region_at(at) == "arena" and not world.blocked(at + Vector2(0, 14), 6.0), "к столбу и доске Круга можно подойти: " + str(at))
+	var f: Dictionary = R.founders(4242)
+	var sorted_marks: Array = f.marks.duplicate()
+	sorted_marks.sort()
+	var years := {}
+	for y in f.years:
+		years[y] = true
+	check(sorted_marks == range(6) and years.size() == 6, "шесть разных знаков и шесть разных годов")
+	var orders := {}
+	for s in 30:
+		orders[str(R.founder_order(s * 977))] = true
+	check(orders.size() > 10, "в разных мирах разный порядок мастеров")
 	for at in R.PIPES + [R.WORDS]:
 		check(world.region_at(at) == "cave" and not world.blocked(at + Vector2(0, 12), 6.0), "труба или надпись в пещере и подойти можно: " + str(at))
 	var tunes := {}
@@ -230,4 +245,42 @@ func echo(game) -> void:
 	p.pos = R.PIPES[0] + Vector2(0, 300)
 	h.land.handle(1, "riddle:pipe:%d" % back[0])
 	check(rh.echo_step == 0, "издалека в трубу не ударить")
+	clear()
+
+
+func names(game) -> void:
+	clear()
+	var rh = h.land.riddles
+	var order: Array = R.founder_order(rh.world_seed())
+	var f: Dictionary = R.founders(rh.world_seed())
+	for k in order.size() - 1:
+		check(int(f.years[f.marks[order[k]]]) < int(f.years[f.marks[order[k + 1]]]), "порядок от старшего к младшему")
+	var touch := func(i: int):
+		p.pos = R.PILLARS[i] + Vector2(0, 16)
+		h.land.handle(1, "riddle:pillar:%d" % i)
+	var golem: int = h.host_enemies.spawn_at("golem", R.RING)
+	touch.call(order[0])
+	touch.call(order[1])
+	check(rh.names_step == 2, "два верных столба загорелись")
+	check(game.land_view.riddles.names.get("step", 0) == 2, "игрок видит, сколько знаков горит")
+	touch.call(order[3])
+	check(rh.names_step == 0 and rh.names_wait > Time.get_ticks_msec(), "ошибка гасит знаки, камни остывают")
+	touch.call(order[0])
+	check(rh.names_step == 0, "пока камни остывают, касание не считается")
+	rh.names_wait = 0
+	for junk in ["riddle:pillar:9", "riddle:pillar:-1", "riddle:pillar:x"]:
+		h.land.handle(1, junk)
+	for i in order:
+		touch.call(i)
+	check(rh.cracked and float(h.enemies[golem].get("cracked", 1.0)) > 1.0, "все шесть знаков: броня Голема треснула")
+	check("secret:names" in p.firsts, "за разгадку опыт")
+	var hp := int(h.enemies[golem].hp)
+	var plain: int = h.host_enemies.spawn_at("golem", R.RING + Vector2(60, 0))
+	rh.tick(Time.get_ticks_msec())
+	check(float(h.enemies[plain].get("cracked", 1.0)) > 1.0, "и новый Голем, пока этот жив, тоже треснувший")
+	h.host_enemies.despawn(plain)
+	touch.call(order[0])
+	check(rh.names_step == 0, "пока трещина есть, столбы не трогаются заново")
+	check(int(h.enemies[golem].hp) == hp, "загадка не бьёт Голема")
+	rh.cracked = false
 	clear()

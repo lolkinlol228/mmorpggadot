@@ -58,6 +58,7 @@ func c_secret(what: String, data) -> void:
 		"riddles": game.land_view.riddles.c_secret(data)
 		"braziers": game.land_view.riddles.c_fire(data)
 		"echo": game.land_view.riddles.c_echo(data)
+		"names": game.land_view.riddles.names = data
 
 
 func done(key: String) -> bool:

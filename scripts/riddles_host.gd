@@ -1,5 +1,5 @@
 extends RefCounted
-## Хост: загадки Волчьего леса, три жаровни перевала и эхо пещеры. Где что стоит — riddles.gd.
+## Хост: загадки Волчьего леса, три жаровни перевала, эхо пещеры и имена на камнях Круга. Где что стоит — riddles.gd.
 
 const R := preload("res://scripts/riddles.gd")
 const Progress := preload("res://scripts/progress.gd")
@@ -19,6 +19,11 @@ var echo_dead: Array = []            # мертвецы, которых подн
 const ECHO_DEAD := 3                 # больше не встаёт, но и подбирать мелодию перебором дорого
 var echo_play_at := -10000           # мс: когда пещера играла мелодию в последний раз
 const ECHO_NEAR := 320.0             # кто ближе к трубам, тот слышит и делит награду
+var names_step := 0                  # сколько столбов Круга уже тронули верно
+var names_wait := 0                  # мс: после ошибки камни остывают
+var cracked := false                 # Голем выйдет с треснувшей бронёй, пока его не победят
+const NAMES_COOL := 5000
+const RING_NEAR := 420.0
 
 
 func world_seed() -> int:
@@ -37,6 +42,14 @@ func state(pid: int) -> Dictionary:
 func welcome(pid: int) -> void:
 	host._to(pid, "c_secret", ["riddles", state(pid)])
 	host._to(pid, "c_secret", ["braziers", fire()])
+	host._to(pid, "c_secret", ["names", names()])
+
+
+func names() -> Dictionary:
+	var f: Dictionary = R.founders(world_seed())
+	f.step = names_step
+	f.cracked = cracked
+	return f
 
 
 ## Жаровни для всех: какие горят, сколько осталось огню и посту, куда дует ветер.
@@ -48,6 +61,10 @@ func fire() -> Dictionary:
 
 
 func tick(t: int) -> void:
+	if cracked:
+		for e in host.enemies.values():
+			if e.kind == "golem" and not e.has("cracked"):
+				e.cracked = R.CRACK
 	if open_until > 0 and t >= open_until:
 		_out("")
 	elif lit.has(true) and open_until == 0 and t >= fire_from + R.FIRE:
@@ -91,6 +108,47 @@ func handle(pid: int, what: String, i: int) -> void:
 		"pipe":
 			if i >= 0 and i < R.PIPES.size() and p.pos.distance_to(R.PIPES[i]) <= REACH:
 				_pipe(pid, p, i)
+		"pillar":
+			if i >= 0 and i < R.PILLARS.size() and p.pos.distance_to(R.PILLARS[i]) <= REACH:
+				_pillar(pid, i)
+
+
+## Столб Круга. Верный по году — загорается; все шесть — броня Голема трескается. Ошибка гасит все.
+func _pillar(pid: int, i: int) -> void:
+	var t := Time.get_ticks_msec()
+	if t < names_wait:
+		tell(pid, "Камни ещё не остыли после ошибки. Подожди пару секунд.")
+		return
+	if cracked:
+		tell(pid, "Знаки уже горят: броня Голема треснула. Победи его, и камни уснут до следующего.")
+		return
+	var order: Array = R.founder_order(world_seed())
+	if order[names_step] != i:
+		names_step = 0
+		names_wait = t + NAMES_COOL
+		_ring("Знаки гаснут: не тот мастер. Старший отлил первым — смотри годы на доске у входа.", Color.ORANGE)
+	else:
+		names_step += 1
+		host._all("c_world_pulse", [R.PILLARS[i], 22.0, GOLD])
+		if names_step == order.size():
+			names_step = 0
+			cracked = true
+			for e in host.enemies.values():
+				if e.kind == "golem":
+					e.cracked = R.CRACK
+			host._all("c_world_pulse", [R.RING, 90.0, GOLD])
+			for other in host.players:
+				var q: Dictionary = host.players[other]
+				if q.pos.distance_to(R.RING) <= RING_NEAR:
+					Progress.first(host, other, "secret:names", "Имена на камнях", roundi(Rules.typical_xp(int(q.level)) * 8.0))
+			_ring("Все шесть знаков горят. По броне Голема бежит трещина: бить его теперь легче.", GOLD)
+	host._all("c_secret", ["names", names()])
+
+
+func _ring(text: String, color: Color) -> void:
+	for other in host.players:
+		if host.players[other].pos.distance_to(R.RING) <= RING_NEAR:
+			tell(other, text, color)
 
 
 ## Надпись у труб, и пещера играет мелодию. Не чаще, чем она успевает доиграть.

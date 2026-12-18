@@ -24,6 +24,8 @@ func participants(e: Dictionary, killer: int) -> Array:
 
 func distribute(e: Dictionary, party: Array) -> void:
 	var items: Node = host.get_node("/root/Items")
+	if e.kind == "golem":
+		host.land.riddles.cracked = false            # следующий Голем снова целый
 	for pid in party:
 		var p: Dictionary = host.players[pid]
 		var bases := ["bell_tongue", "recipe_scrap"]

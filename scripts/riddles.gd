@@ -4,6 +4,8 @@ extends RefCounted
 ## Следы без зверя: цепочка волчьих следов обрывается посреди пути, продолжается дальше и ведёт к дуплу.
 ## Три жаровни (перевал): ветер задувает огонь, зажигать надо с подветренной стороны и успеть за FIRE.
 ## Эхо (пещера): четыре трубы, пещера играет мелодию значками и звуком, повторять надо с конца.
+## Имена на камнях (Круг Голема): на шести столбах знаки литейщиков, на доске у входа их годы.
+## Коснуться столбов от старшего к младшему — и Голем выйдет с треснувшей бронёй.
 
 const WEB := Vector2(3250, 2190)                 # дерево, на котором сидит паутина
 const COCOONS := [Vector2(3190, 2228), Vector2(3250, 2250), Vector2(3310, 2228)]
@@ -19,6 +21,11 @@ const OPEN := 90000                              # мс: столько откр
 const PIPES := [Vector2(1090, 2985), Vector2(1125, 2980), Vector2(1160, 2980), Vector2(1195, 2985)]
 const WORDS := Vector2(1050, 3075)               # камень с надписью «Эхо начинает с конца»
 const NOTE := 0.6                                # секунд на ноту, когда пещера играет
+const PILLARS := [Vector2(461, 3076), Vector2(561, 3138), Vector2(600, 3240), Vector2(461, 3403), Vector2(338, 3403), Vector2(238, 3138)]
+const BOARD := Vector2(330, 3480)                # доска со списком литейщиков у входа в Круг
+const RING := Vector2(400, 3240)                 # середина Круга
+const MARKS := ["Молот", "Наковальня", "Колокол", "Ключ", "Звезда", "Колесо"]
+const CRACK := 1.2                               # во столько сильнее бьют по треснувшему Голему
 
 static var _track := PackedVector2Array()
 
@@ -34,6 +41,8 @@ static func install(data: Dictionary) -> void:
 	for at in PIPES:
 		data.props.append({"k": "echo_pipe", "x": at.x, "y": at.y})
 		data.rects.append([at.x - 5, at.y - 4, 10, 4])
+	data.props.append({"k": "board", "x": BOARD.x, "y": BOARD.y})
+	data.rects.append([BOARD.x - 10, BOARD.y - 5, 20, 5])
 	data.props.append({"k": "rock", "x": WORDS.x, "y": WORDS.y})
 	data.rects.append([WORDS.x - 8, WORDS.y - 5, 16, 5])
 	data.props.append({"k": "chest", "x": POST.x, "y": POST.y})
@@ -51,6 +60,8 @@ static func spots() -> Array:
 	for i in PIPES.size():
 		out.append(_spot("pipe:%d" % i, "Ударить в трубу", PIPES[i] + Vector2(0, 10), 24))
 	out.append(_spot("listen", "Прочитать надпись", WORDS + Vector2(0, 10), 30))
+	for i in PILLARS.size():
+		out.append(_spot("pillar:%d" % i, "Коснуться знака", PILLARS[i] + Vector2(0, 12), 40))
 	return out
 
 
@@ -89,6 +100,37 @@ static func melody(world_seed: int) -> Array:
 		if back != m and kinds.size() >= 3:
 			return m
 	return []
+
+
+## Литейщики этого мира: какой знак на каком столбе и в каком году мастер отлил первое.
+static func founders(world_seed: int) -> Dictionary:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = world_seed * 13 + 5
+	var marks := range(MARKS.size())
+	for k in range(marks.size() - 1, 0, -1):
+		var j := rng.randi_range(0, k)
+		var swap: int = marks[k]
+		marks[k] = marks[j]
+		marks[j] = swap
+	var years := []
+	var year := 1060
+	for k in MARKS.size():
+		year += rng.randi_range(3, 11)
+		years.append(year)
+	for k in range(years.size() - 1, 0, -1):
+		var j := rng.randi_range(0, k)
+		var swap: int = years[k]
+		years[k] = years[j]
+		years[j] = swap
+	return {"marks": marks, "years": years}
+
+
+## В каком порядке касаться столбов: от старшего мастера к младшему.
+static func founder_order(world_seed: int) -> Array:
+	var f := founders(world_seed)
+	var order := range(PILLARS.size())
+	order.sort_custom(func(a, b): return int(f.years[f.marks[a]]) < int(f.years[f.marks[b]]))
+	return order
 
 
 ## Отпечатки лап от дороги до дупла, без середины. Один и тот же у хоста и у игроков.

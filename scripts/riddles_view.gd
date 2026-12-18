@@ -2,6 +2,7 @@ extends Node2D
 ## Экран: светящиеся нити к коконам (одна не дрожит), вскрытые коконы и волчьи следы к дуплу.
 ## На перевале: огонь в жаровнях, сколько ему осталось, и снег, который показывает ветер.
 ## В пещере: над каждой трубой свой знак и цвет; когда труба звучит, знак вспыхивает.
+## В Круге Голема: знаки литейщиков на столбах (тронутые верно горят), у входа доска «знак — год».
 
 const R := preload("res://scripts/riddles.gd")
 const COCOON := preload("res://assets/custom/props/cocoon.png")
@@ -27,7 +28,17 @@ var fire := {}                       # жаровни: lit, wind, left, open (с
 var fire_got := 0.0                  # когда пришло состояние, чтобы считать секунды на месте
 var glow := [0.0, 0.0, 0.0, 0.0]     # как ярко горит знак трубы (гаснет сам)
 var glow_bad := [false, false, false, false]
-var over := Node2D.new()             # знаки на трубах рисуются поверх самих труб
+var over := Node2D.new()             # знаки на трубах и столбах рисуются поверх самих труб и столбов
+var names := {}                      # Круг: marks (знак на столбе), years (год знака), step, cracked
+## Знаки литейщиков 5×5: молот, наковальня, колокол, ключ, звезда, колесо.
+const MARK_SIGNS := [
+	["#####", "#####", "..#..", "..#..", "..#.."],
+	["#####", ".###.", "..#..", ".###.", "#####"],
+	["..#..", ".###.", ".###.", "#####", "..#.."],
+	[".##..", "#..#.", ".##..", "..###", "..#.#"],
+	["..#..", "#####", ".###.", ".#.#.", "#...#"],
+	[".###.", "#.#.#", "#####", "#.#.#", ".###."]]
+const STONE_MARK := Color(0.82, 0.78, 0.7)
 
 
 func _ready() -> void:
@@ -82,6 +93,8 @@ func fire_left(key: String) -> float:
 
 
 func spot_visible(s: Dictionary) -> bool:
+	if str(s.id).begins_with("riddle:pillar"):
+		return not names.get("cracked", false)
 	if str(s.id).begins_with("riddle:brazier"):
 		return not fire.get("lit", [false, false, false])[int(str(s.id).get_slice(":", 2))]
 	match str(s.id):
@@ -98,7 +111,7 @@ func _process(delta: float) -> void:
 	t += delta
 	for i in glow.size():
 		glow[i] = maxf(0.0, glow[i] - delta * 2.2)
-	if World.region_at(game.my_pos) == "cave" and game.my_pos.distance_to(R.PIPES[1]) < 400.0:
+	if World.region_at(game.my_pos) in ["cave", "arena"]:
 		over.queue_redraw()
 	if World.region_at(game.my_pos) in ["forest", "highlands"]:
 		queue_redraw()
@@ -140,7 +153,10 @@ func _threads() -> void:
 
 ## Знаки, выбитые на трубах: всегда видны тускло, вспыхивают, когда труба звучит. Ошибка — красная.
 func _pipes() -> void:
-	if World.region_at(game.my_pos) != "cave":
+	if World.region_at(game.my_pos) == "arena":
+		_ring()
+		return
+	if World.region_at(game.my_pos) != "cave" or game.my_pos.distance_to(R.PIPES[1]) > 400.0:
 		return
 	for i in R.PIPES.size():
 		var c: Color = Color(1, 0.3, 0.25) if glow_bad[i] and glow[i] > 0.0 else SIGN_COLORS[i]
@@ -152,6 +168,42 @@ func _pipes() -> void:
 			for x in 5:
 				if SIGNS[i][y][x] == "#":
 					over.draw_rect(Rect2(top + Vector2(x, y), Vector2(1, 1)), Color(c, a))
+
+
+## Столбы Круга со знаками и доска у входа. Тронутые по порядку знаки горят золотом.
+func _ring() -> void:
+	if names.is_empty():
+		return
+	var order := range(R.PILLARS.size())
+	order.sort_custom(func(a, b): return int(names.years[names.marks[a]]) < int(names.years[names.marks[b]]))
+	var done: Array = order.slice(0, int(names.get("step", 0)))
+	for i in R.PILLARS.size():
+		var hot: bool = names.get("cracked", false) or i in done
+		var top: Vector2 = (R.PILLARS[i] + Vector2(-2, -22)).floor()
+		if hot:
+			over.draw_circle(top + Vector2(2.5, 2.5), 7.0 + sin(t * 4.0 + i) * 1.0, Color(1, 0.8, 0.35, 0.25))
+		_sign(MARK_SIGNS[int(names.marks[i])], top, Color(1, 0.85, 0.4) if hot else STONE_MARK)
+	if game.my_pos.distance_to(R.BOARD) < 90.0:
+		_plaque()
+
+
+## Доска литейщиков: знак и год, шесть строк, на тёмной подложке над доской.
+func _plaque() -> void:
+	var font := ThemeDB.fallback_font
+	var box := Rect2(R.BOARD + Vector2(-62, -66), Vector2(44, 62))   # слева от доски: не закрывает столбы
+	over.draw_rect(box, Color(0.08, 0.07, 0.06, 0.88))
+	over.draw_rect(box, Color(0.75, 0.6, 0.35, 0.9), false, 1.0)
+	for k in R.MARKS.size():
+		var at := box.position + Vector2(4, 5 + k * 9)
+		_sign(MARK_SIGNS[k], at, STONE_MARK)
+		over.draw_string(font, at + Vector2(9, 6), str(names.years[k]), HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(1, 0.88, 0.6))
+
+
+func _sign(rows: Array, top: Vector2, c: Color) -> void:
+	for y in 5:
+		for x in 5:
+			if rows[y][x] == "#":
+				over.draw_rect(Rect2(top + Vector2(x, y), Vector2(1, 1)), c)
 
 
 ## Жаровни: огонь в горящих, над ними секунды; поверх летит снег по ветру.

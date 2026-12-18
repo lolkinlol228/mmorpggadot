@@ -130,6 +130,7 @@ func hit_enemy(pid: int, eid: int, mult: float, crit_bonus: float, opts: Diction
 	var sunder: Array = e.get("sunder", [0.0, 0])
 	if now_ms() < int(sunder[1]):
 		dmg *= 1.0 + float(sunder[0])
+	dmg *= float(e.get("cracked", 1.0))                   # Голем после загадки Круга
 	if crit and Gifts.has_flag(p, "fate_blade"):
 		p.gift_state.fate_blade = mini(2500, int(p.gift_state.get("fate_blade", 0)) + 1)
 		host._send_self(pid)
