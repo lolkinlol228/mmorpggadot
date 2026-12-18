@@ -10,6 +10,7 @@ class LocalGame:
 	var hits := 0
 	var elite := false
 	var moves := 0
+	func c_levelup(_pid: int, _level: int) -> void: pass
 	func c_work(_pid: int, _kind: String, _seconds: float, _at: Vector2, _tier: int) -> void: pass
 	func c_node(_id: String, _seconds: float, _pos: Vector2) -> void: pass
 	func c_nodes(_states: Dictionary) -> void: pass

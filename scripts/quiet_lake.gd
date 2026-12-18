@@ -8,16 +8,18 @@ const RECT := Rect2(3950, 2950, 1300, 1050)
 const MIN_LEVEL := 5
 # острова: название, середина (там стоит зеркало), где сойти на берег, где стоит лодка
 const ISLANDS := [
-	{"id": "willow", "name": "Ивовый остров", "mid": Vector2(4420, 3430), "land": Vector2(4420, 3466), "boat": Vector2(4420, 3488)},
-	{"id": "reed", "name": "Камышовый остров", "mid": Vector2(4710, 3350), "land": Vector2(4710, 3380), "boat": Vector2(4710, 3398)},
+	{"id": "willow", "name": "Ивовый остров", "mid": Vector2(4420, 3430), "land": Vector2(4420, 3466), "boat": Vector2(4420, 3494)},
+	{"id": "reed", "name": "Камышовый остров", "mid": Vector2(4710, 3350), "land": Vector2(4710, 3380), "boat": Vector2(4710, 3406)},
 	{"id": "fisher", "name": "Рыбачий остров", "mid": Vector2(4590, 3640), "land": Vector2(4590, 3600), "boat": Vector2(4590, 3584)},
-	{"id": "bird", "name": "Птичий остров", "mid": Vector2(4940, 3560), "land": Vector2(4940, 3592), "boat": Vector2(4940, 3610)},
-	{"id": "mist", "name": "Туманный остров", "mid": Vector2(4880, 3380), "land": Vector2(4880, 3398), "boat": Vector2(4880, 3414)}]
+	{"id": "bird", "name": "Птичий остров", "mid": Vector2(4940, 3560), "land": Vector2(4940, 3592), "boat": Vector2(4940, 3618)},
+	{"id": "mist", "name": "Туманный остров", "mid": Vector2(4880, 3380), "land": Vector2(4880, 3398), "boat": Vector2(4880, 3428)}]
 const MIST := 4                                          # Туманный остров: виден только в луче маяка
-const PIER_N := {"id": "north", "name": "Северный причал", "land": Vector2(4640, 3186), "boat": Vector2(4656, 3236)}
-const PIER_S := {"id": "south", "name": "Южный причал", "land": Vector2(4640, 3872), "boat": Vector2(4656, 3824)}
+const PIER_N := {"id": "north", "name": "Северный причал", "land": Vector2(4640, 3186), "boat": Vector2(4671, 3236)}
+const PIER_S := {"id": "south", "name": "Южный причал", "land": Vector2(4640, 3872), "boat": Vector2(4671, 3824)}
 const RING := ["north", "willow", "reed", "bird", "fisher", "south"]   # лодка везёт к следующему; к Туманному — с Рыбачьего
 const LIGHT := Vector2(5040, 3104)                       # маяк на мысу
+const LAMP_OFFSET := Vector2(0, -51)
+const MIRROR_OFFSET := Vector2(0, -15)
 const LIGHT_SPOT := Vector2(5010, 3120)
 # куда может смотреть зеркало каждого острова (индексы ISLANDS); луч маяка всегда приходит на Камышовый
 const AIMS := [[1, 2], [0, 3, 2], [0, 3, MIST], [1, 2]]
@@ -29,10 +31,10 @@ const DEEP_GATE := Rect2(4240, 2860, 80, 40)             # край Дальне
 const DEEP_PATH := [Vector2(4140, 2780), Vector2(4210, 2840), Vector2(4280, 2895)]
 const DOWN_GATE := Rect2(4600, 3960, 80, 40)
 # вид, x, y, уровень, сколько, радиус (местные координаты)
-const CAMPS := [["crab", 300, 300, 5, 3, 70], ["crab", 1150, 420, 6, 3, 70], ["crab", 500, 950, 5, 3, 70], ["crab", 470, 470, 6, 2, 24],
+const CAMPS := [["boss_pike", 790, 233, 7, 1, 20], ["crab", 300, 300, 5, 3, 70], ["crab", 1150, 420, 6, 3, 70], ["crab", 500, 950, 5, 3, 70], ["crab", 470, 470, 6, 2, 24],
 	["crab", 990, 600, 6, 2, 24], ["water_snake", 250, 850, 6, 3, 60], ["water_snake", 950, 940, 7, 3, 70], ["water_snake", 640, 680, 7, 2, 30],
 	["water_snake", 1180, 660, 7, 3, 60]]
-const LABELS := [["Тихое озеро", 4640, 3000], ["Маяк", 5040, 3050]]
+const LABELS := [["Тихое озеро", 4640, 3000], ["Маяк", 5040, 3025]]
 
 
 static func install(data: Dictionary) -> void:
@@ -113,12 +115,12 @@ static func next_stop(id: String, mist_seen: bool) -> String:
 
 ## Путь луча: точки от маяка через зеркала; последняя — где луч кончился. aims[i] — индекс в AIMS[i].
 static func beam(aims: Array) -> Array:
-	var pts := [LIGHT + Vector2(0, -30)]
+	var pts := [LIGHT + LAMP_OFFSET]
 	var at := FIRST
 	var seen := {}
 	while at >= 0 and at < 4 and not seen.has(at):
 		seen[at] = true
-		pts.append(ISLANDS[at].mid + Vector2(0, -8))
+		pts.append(ISLANDS[at].mid + MIRROR_OFFSET)
 		at = AIMS[at][int(aims[at]) % AIMS[at].size()]
 	if at == MIST:
 		pts.append(ISLANDS[MIST].mid + Vector2(0, -6))

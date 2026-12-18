@@ -9,7 +9,7 @@ const MOVES := {
 	"crab_guard": {"who": "crab", "range": [0, 150], "cast": 2.0, "rec": 0.1, "cd": 10.0, "mult": 2.0, "row": 2},
 	"snake_lunge": {"who": "water_snake", "range": [0, 150], "cast": 0.55, "rec": 0.25, "cd": 5.0, "mult": 1.8, "row": 1},
 	"snake_spit": {"who": "water_snake", "range": [70, 180], "cast": 0.6, "rec": 0.2, "cd": 7.0, "mult": 1.3, "row": 2},
-	"snake_dive": {"who": "water_snake", "range": [60, 200], "cast": 1.2, "rec": 0.25, "cd": 10.0, "mult": 2.0, "row": 0}}
+	"snake_dive": {"who": "water_snake", "range": [60, 200], "cast": 1.2, "rec": 0.25, "cd": 10.0, "mult": 2.0, "row": 3}}
 const GUARD := 0.15              # столько урона проходит в клешню спереди; сзади — с прибавкой
 
 

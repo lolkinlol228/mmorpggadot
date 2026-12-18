@@ -7,8 +7,8 @@ export const palette={
  u:'34212b',v:'5c2d32',r:'8b3b30',R:'b94b2a',f:'e25c25',F:'ff9434',Y:'ffcc54',W:'fff2b5',E:'fffdf0',
  a:'37404c',A:'566270',H:'86919a',I:'bab9ae',q:'715054',n:'9f6a54'
 };
-const colors=Object.fromEntries(Object.entries(palette).map(([k,v])=>[k,Buffer.from(v+'ff','hex')]));
-export function canvas(w=64,h=72,bg=null){
+export function canvas(w=64,h=72,bg=null,ink=palette){
+ const colors=Object.fromEntries(Object.entries(ink).map(([k,v])=>[k,Buffer.from(v+'ff','hex')]));
  const data=Buffer.alloc(w*h*4);
  if(bg)data.fill(Buffer.from(bg+'ff','hex'));
  function p(c,x,y){

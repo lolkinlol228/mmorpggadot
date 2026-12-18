@@ -33,6 +33,8 @@ const SLOT_NAMES := {"weapon": "Оружие", "head": "Голова", "body": "
 # "icon" — клетка в assets/icons/shikashi_icons.png (сетка 32×32).
 const BASES := {
 	"shield": {"name": "Щит", "slot": "offhand", "dmg": 0, "armor": 4, "icon": Vector2i(7, 7)},
+	"moon_trout": {"name": "Лунная форель", "slot": "material", "dmg": 0, "armor": 0, "icon": Vector2i(3, 16), "stack": 99},
+	"keeper_soup": {"name": "Уха смотрителя", "slot": "use", "dmg": 0, "armor": 0, "icon": Vector2i(9, 12), "stack": 10, "food": 60},
 	"meal": {"name": "Рыбное рагу", "slot": "use", "dmg": 0, "armor": 0, "icon": Vector2i(9, 12), "stack": 10},
 	"scroll": {"name": "Свиток силы", "slot": "use", "dmg": 0, "armor": 0, "icon": Vector2i(2, 10), "stack": 10},
 	"book": {"name": "Книга боя", "slot": "use", "dmg": 0, "armor": 0, "icon": Vector2i(3, 10), "stack": 10},
@@ -108,6 +110,13 @@ const BASES := {
 	"bear_claw": {"name": "Коготь Шатуна", "slot": "trophy", "dmg": 0, "armor": 0, "icon": Vector2i(15, 12), "stack": 20, "find": true, "glow": Color(0.6, 0.85, 1.0)},
 	"mute_throat": {"name": "Немая гортань", "slot": "trophy", "dmg": 0, "armor": 0, "icon": Vector2i(15, 12), "stack": 20, "find": true, "glow": Color(0.85, 0.65, 0.85)},
 	"name_plate": {"name": "Имя на медной пластинке", "slot": "trophy", "dmg": 0, "armor": 0, "icon": Vector2i(15, 12), "stack": 20, "find": true, "glow": Color(1.0, 0.65, 0.42)},
+	"scorched_key": {"name": "Закопчённый ключ", "slot": "trophy", "dmg": 0, "armor": 0, "icon": Vector2i(15, 12), "stack": 20, "find": true, "glow": Color(0.78, 0.88, 0.96)},
+	"violet_spore": {"name": "Лиловая спора", "slot": "trophy", "dmg": 0, "armor": 0, "icon": Vector2i(15, 12), "stack": 20, "find": true, "glow": Color(0.78, 0.88, 0.96)},
+	"amber_light": {"name": "Янтарная искра", "slot": "trophy", "dmg": 0, "armor": 0, "icon": Vector2i(15, 12), "stack": 20, "find": true, "glow": Color(0.78, 0.88, 0.96)},
+	"pike_hook": {"name": "Крючок Старой Щуки", "slot": "trophy", "dmg": 0, "armor": 0, "icon": Vector2i(15, 12), "stack": 20, "find": true, "glow": Color(0.78, 0.88, 0.96)},
+	"mother_pearl": {"name": "Сердце грибницы", "slot": "trophy", "dmg": 0, "armor": 0, "icon": Vector2i(15, 12), "stack": 20, "find": true, "glow": Color(0.78, 0.88, 0.96)},
+	"lake_pincer": {"name": "Перламутровая клешня", "slot": "trophy", "dmg": 0, "armor": 0, "icon": Vector2i(15, 12), "stack": 20, "find": true, "glow": Color(0.7, 0.82, 1.0)},
+	"reed_scale": {"name": "Изумрудная чешуйка", "slot": "trophy", "dmg": 0, "armor": 0, "icon": Vector2i(15, 12), "stack": 20, "find": true, "glow": Color(0.35, 0.95, 0.75)},
 	"bell_bronze": {"name": "Осколок колокольной бронзы", "slot": "trophy", "dmg": 0, "armor": 0, "icon": Vector2i(15, 12), "stack": 20, "find": true, "glow": Color(0.95, 0.8, 0.4)},
 	"cracked_bell": {"name": "Треснувший колокольчик", "slot": "trophy", "dmg": 0, "armor": 0, "icon": Vector2i(15, 12), "stack": 20, "find": true, "glow": Color(1.0, 0.82, 0.35)},
 	"core_spark": {"name": "Искра ядра", "slot": "trophy", "dmg": 0, "armor": 0, "icon": Vector2i(15, 12), "stack": 20, "find": true, "glow": Color(1.0, 0.6, 0.2)},
@@ -134,6 +143,7 @@ const BASES := {
 	"recipe_tusk_axe": {"name": "Рецепт: Топор Вепря", "slot": "use", "dmg": 0, "armor": 0, "icon": Vector2i(11, 13), "stack": 5, "teaches": "tusk_axe"},
 	"recipe_silent_dagger": {"name": "Рецепт: Кинжал Тишины", "slot": "use", "dmg": 0, "armor": 0, "icon": Vector2i(11, 13), "stack": 5, "teaches": "silent_dagger"},
 	"recipe_weaver_cloak": {"name": "Рецепт: Плащ Ткачихи", "slot": "use", "dmg": 0, "armor": 0, "icon": Vector2i(11, 13), "stack": 5, "teaches": "weaver_cloak"},
+	"recipe_backwater_charm": {"name": "Рецепт: Оберег заводи", "slot": "use", "dmg": 0, "armor": 0, "icon": Vector2i(11, 13), "stack": 5, "teaches": "backwater_charm"},
 	"recipe_hive_amulet": {"name": "Рецепт: Амулет Улья", "slot": "use", "dmg": 0, "armor": 0, "icon": Vector2i(11, 13), "stack": 5, "teaches": "hive_amulet"},
 	"recipe_winter_plate": {"name": "Рецепт: Латы Зимы", "slot": "use", "dmg": 0, "armor": 0, "icon": Vector2i(11, 13), "stack": 5, "teaches": "winter_plate"},
 	"recipe_deep_shield": {"name": "Рецепт: Щит Глубин", "slot": "use", "dmg": 0, "armor": 0, "icon": Vector2i(11, 13), "stack": 5, "teaches": "deep_shield"},
@@ -156,6 +166,8 @@ const BASES := {
 		"grants": ["deadly_crit", "counter"], "glow": Color(0.8, 0.55, 0.85), "icon": Vector2i(6, 5)},
 	"weaver_cloak": {"name": "Плащ Ткачихи", "slot": "back", "dmg": 0, "armor": 2, "stuff": "cloth", "relic": true,
 		"grants": ["evasive", "long_dash"], "glow": Color(0.8, 0.6, 1.0), "icon": Vector2i(6, 7)},
+	"backwater_charm": {"name": "Оберег заводи", "slot": "neck", "dmg": 0, "armor": 1, "stuff": "ingot", "relic": true,
+		"grants": ["evasive", "poison_immune"], "glow": Color(0.35, 0.95, 0.75), "icon": Vector2i(9, 8)},
 	"hive_amulet": {"name": "Амулет Улья", "slot": "neck", "dmg": 0, "armor": 1, "stuff": "ingot", "relic": true,
 		"grants": ["elemental_heart", "poison_immune"], "glow": Color(1.0, 0.72, 0.25), "icon": Vector2i(9, 8)},
 	"winter_plate": {"name": "Латы Зимы", "slot": "body", "dmg": 0, "armor": 5, "art": "armor", "kind": "plate", "relic": true,
@@ -181,13 +193,15 @@ const VALUE := {"map_meadow": 10, "map_burnt": 15, "family_locket": 1500, "live_
 	"slime_gel": 2, "wolf_fang": 6, "golem_shard": 40, "echo_dust": 5, "elite_mark": 30,
 	"acid_essence": 60, "pack_charm": 120, "golem_heart": 300, "lantern_soul": 150, "champion_seal": 260,
 	"acid_blade": 2500, "moon_bow": 3000, "mountain_hammer": 4500, "soul_lantern": 3500, "shadow_fang": 3500, "dawn_scepter": 3800,
+	"scorched_key": 1500, "violet_spore": 1500, "amber_light": 1500, "pike_hook": 1500, "mother_pearl": 1500,
+	"lake_pincer": 1500, "reed_scale": 1500, "backwater_charm": 3500, "recipe_backwater_charm": 1100,
 	"slime_tear": 1500, "wasp_amber": 1500, "split_tusk": 1500, "silver_fang": 1500, "live_thread": 1500, "bear_claw": 1500, "mute_throat": 1500, "name_plate": 1500, "bell_bronze": 1500, "cracked_bell": 1500, "core_spark": 3000, "severin_seal": 3000, "luck_dust": 300,
-	"shield": 14, "meal": 4, "scroll": 7, "book": 9,"sword": 12, "axe": 15, "dagger": 9, "staff": 14, "wand": 11, "bow": 13, "hammer": 15, "jerkin": 14,
+	"shield": 14, "meal": 4, "moon_trout": 32, "keeper_soup": 48, "scroll": 7, "book": 9,"sword": 12, "axe": 15, "dagger": 9, "staff": 14, "wand": 11, "bow": 13, "hammer": 15, "jerkin": 14,
 	"helm": 10, "hood": 6, "armor": 18, "robe": 12,
 	"boots": 6, "potion": 8, "abyss_blade": 6000, "dawn_crown": 6000}
 const LEVEL_VALUE := 0.25          # цена снаряжения: +25% за каждый уровень предмета сверх первого
 const RARITY_VALUE := [1, 3, 10, 40, 220, 1500]
-const COIN_DROPS := {"crab": [6, 17], "water_snake": [7, 18], "shade": [30, 60], "looter": [6, 16], "ember_dog": [3, 9], "arsonist": [40, 70], "shell": [12, 22], "ringer": [8, 15], "warden": [600, 950], "slime": [2, 7], "wolf": [8, 34], "boar": [5, 16], "spider": [7, 20], "wasp": [2, 6], "bear": [25, 60], "bat": [5, 12], "golem": [450, 900], "undead": [12, 30]}
+const COIN_DROPS := {"mushroomer": [7, 18], "firefly": [8, 19], "boss_pike": [200, 360], "boss_mushroom": [240, 400], "crab": [6, 17], "water_snake": [7, 18], "shade": [30, 60], "looter": [6, 16], "ember_dog": [3, 9], "arsonist": [40, 70], "shell": [12, 22], "ringer": [8, 15], "warden": [600, 950], "slime": [2, 7], "wolf": [8, 34], "boar": [5, 16], "spider": [7, 20], "wasp": [2, 6], "bear": [25, 60], "bat": [5, 12], "golem": [450, 900], "undead": [12, 30]}
 const ICON_SHEET := preload("res://assets/icons/shikashi_icons.png")
 # Своё оружие (tools/art/gen_art.py): строки — тип, столбцы — редкость 0..5.
 const WEAPON_SHEET := preload("res://assets/custom/weapons.png")
@@ -235,6 +249,10 @@ const ENEMIES := {
 		"aggro": 200.0, "cooldown": 1.1, "color": Color(0.95, 0.5, 0.2)},
 	"arsonist": {"name": "Поджигатель", "hp": 34, "dmg": 8, "speed": 92.0, "radius": 18.0, "leash": 260.0,
 		"aggro": 180.0, "cooldown": 1.7, "color": Color(0.95, 0.45, 0.15)},
+	"mushroomer": {"name": "Грибник", "hp": 55, "dmg": 10, "speed": 66.0, "radius": 14.0, "aggro": 165.0, "cooldown": 1.5, "color": Color(0.65, 0.8, 0.68)},
+	"firefly": {"name": "Светлячок", "hp": 34, "dmg": 9, "speed": 117.0, "radius": 10.0, "aggro": 165.0, "cooldown": 1.5, "color": Color(0.65, 0.8, 0.68), "fly": true},
+	"boss_pike": {"name": "Старая Щука", "hp": 195, "dmg": 11, "speed": 103.0, "radius": 22.0, "aggro": 230.0, "cooldown": 1.5, "color": Color(0.65, 0.8, 0.68)},
+	"boss_mushroom": {"name": "Мать-Гриб", "hp": 210, "dmg": 12, "speed": 54.0, "radius": 24.0, "aggro": 230.0, "cooldown": 1.5, "color": Color(0.65, 0.8, 0.68)},
 	"crab": {"name": "Краб", "hp": 46, "dmg": 10, "speed": 90.0, "radius": 14.0,
 		"aggro": 170.0, "cooldown": 1.4, "color": Color(0.42, 0.55, 0.66)},
 	"water_snake": {"name": "Водяная змея", "hp": 34, "dmg": 11, "speed": 124.0, "radius": 13.0,
@@ -518,6 +536,8 @@ func display_name(it: Dictionary) -> String:
 func tooltip(it: Dictionary) -> String:
 	var b: Dictionary = BASES[it.base]
 	var lines := PackedStringArray([display_name(it)])
+	if b.has("food"):
+		lines.append("Еда · лечит %d здоровья до бонусов" % b.food)
 	if b.has("heal"):
 		lines.append("Расходник · лечит %d здоровья" % b.heal)
 		lines.append("Клик в сумке — выпить")

@@ -26,8 +26,8 @@ func cond(pid: int, when: String, ctx: Dictionary = {}) -> bool:
 			return count >= 3 if when == "outnumbered" else count == 1
 		"target_low": return not e.is_empty() and ratio(e) < 0.5
 		"vs_slime", "vs_wolf", "vs_golem": return when == "vs_" + kind
-		"vs_big": return kind in ["golem", "warden"]
-		"vs_elite": return kind in ["golem", "warden"] or bool(e.get("elite", false))
+		"vs_big": return kind in preload("res://scripts/boss_kinds.gd").FULL
+		"vs_elite": return kind in preload("res://scripts/boss_kinds.gd").FULL or bool(e.get("elite", false))
 		"vs_undead": return kind == "undead"
 		"on_road": return Sites.on_road(p.pos)
 		"in_forest": return Sites.forest(p.pos)
@@ -234,14 +234,14 @@ func effect(pid: int, key: String, parameter: Variant, ctx: Dictionary, gift_id:
 				add_dot(pid, host.enemies[other], "burn", value, ctx)
 		"stun", "slow":
 			if not e.is_empty():
-				var duration := (2.0 if gift_id == "frost_touch" else value) * (float(Gifts.BOSS_RULES.cc_mult) if e.kind in ["golem", "warden"] or e.get("elite", false) else 1.0)
+				var duration := (2.0 if gift_id == "frost_touch" else value) * (float(Gifts.BOSS_RULES.cc_mult) if e.kind in preload("res://scripts/boss_kinds.gd").FULL or e.get("elite", false) else 1.0)
 				if key == "slow":
 					e.slow_factor = 0.6 if gift_id == "frost_touch" else 0.5
 				if key == "stun":
 					host.mine.interrupt(e, pid, now())
 				e[key + "_until"] = maxi(int(e.get(key + "_until", 0)), now() + int(duration * 1000.0))
 		"knockback":
-			if not e.is_empty() and e.kind not in ["golem", "warden"] and not e.get("elite", false):
+			if not e.is_empty() and e.kind not in preload("res://scripts/boss_kinds.gd").FULL and not e.get("elite", false):
 				host._step(e, (e.pos - p.pos).normalized() * value, Items.ENEMIES[e.kind])
 		"weaken", "sunder":
 			if not e.is_empty():
@@ -262,7 +262,7 @@ func effect(pid: int, key: String, parameter: Variant, ctx: Dictionary, gift_id:
 				deal(pid, other, maxi(1, int(dmg)))
 				origin = target
 		"instakill":
-			if not e.is_empty() and e.kind not in ["golem", "warden"] and not e.get("elite", false):
+			if not e.is_empty() and e.kind not in preload("res://scripts/boss_kinds.gd").FULL and not e.get("elite", false):
 				deal(pid, eid, int(e.hp))
 		"mana":
 			if Rules.res_kind(p) == "mana":
@@ -344,7 +344,7 @@ func tick_dots(time: int) -> void:
 	for eid in host.enemies.keys():
 		var e: Dictionary = host.enemies[eid]
 		var dots: Array = e.get("gift_dots", [])
-		var budget := float(e.max_hp) * float(Gifts.BOSS_RULES.dot_max_frac) * 0.5 if e.kind in ["golem", "warden"] or e.get("elite", false) else INF
+		var budget := float(e.max_hp) * float(Gifts.BOSS_RULES.dot_max_frac) * 0.5 if e.kind in preload("res://scripts/boss_kinds.gd").FULL or e.get("elite", false) else INF
 		var carry := float(e.get("gift_dot_fraction", 0.0))
 		for dot in dots.duplicate():
 			if time > int(dot.expiry):

@@ -6,7 +6,7 @@ const PAD := {"left": 120, "top": 104, "right": 156, "bottom": 84}   # мест�
 const LEAD := Vector2(64, 40)        # насколько камера сдвигается к врагу
 const SIGHT := 190.0
 const BOSS_SIGHT := 280.0
-const BOSSES := ["golem", "warden", "arsonist"]
+const BOSSES := preload("res://scripts/boss_kinds.gd").STAGED
 
 var game
 var lead := Vector2.ZERO

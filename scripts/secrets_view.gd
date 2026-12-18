@@ -61,6 +61,7 @@ func c_secret(what: String, data) -> void:
 		"names": game.land_view.riddles.names = data
 		"mine_riddles": game.land_view.riddles.mine.water = data
 		"mine_bell": game.land_view.riddles.mine.ring(data)
+		"grove_note": Sfx.tone(float(data.pitch))
 		"lake": game.land_view.lake.c_state(data)
 
 

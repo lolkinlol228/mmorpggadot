@@ -7,6 +7,7 @@ const Stones := preload("res://scripts/way_stones.gd")
 const Progress := preload("res://scripts/progress.gd")
 const GOLD := Color(1, 0.85, 0.4)
 const REACH := 60.0
+const TROUT_CHANCE := 0.25
 const NIGHT := 0.5                   # с этой темноты маяк горит
 
 var host
@@ -75,7 +76,10 @@ func _boat(pid: int, p: Dictionary) -> void:
 	host.professions.stop_work(pid)
 	host.talents.travel(pid, to.land)
 	host._all("c_world_pulse", [to.boat, 30.0, Color(0.6, 0.8, 1.0)])
-	tell(pid, "Лодка довезла: " + str(to.name) + ".")
+	if to.id == "mist":
+		tell(pid, "Туманный остров. На западном берегу клюёт лунная форель, пока маяк разгоняет туман. Из неё готовят уху смотрителя.", GOLD)
+	else:
+		tell(pid, "Лодка довезла: " + str(to.name) + ".")
 
 
 func _mirror(pid: int, i: int) -> void:
@@ -97,6 +101,13 @@ func _chest(pid: int, p: Dictionary) -> void:
 		tell(pid, "В сундуке смотрителя кошель, самоцвет и вяленая рыба. На крышке: «Свет найдёт, кто ищет ночью».", GOLD)
 	else:
 		tell(pid, "Сундук смотрителя пуст: свою долю ты уже забрал.")
+
+
+## Свет проверяем при завершении рыбалки. Первая форель гарантирована каждому герою.
+func trout(p: Dictionary, at: Vector2) -> bool:
+	if at.distance_to(Q.ISLANDS[Q.MIST].mid) > 44.0 or World.night < NIGHT or not Q.lit_mist(_aims()):
+		return false
+	return "gather:moon_trout" not in p.get("firsts", []) or randf() < TROUT_CHANCE
 
 
 ## После рыбалки: в омуте у камня на крючок попадается камень со знаком, и путевой камень просыпается.

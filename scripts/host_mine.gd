@@ -128,7 +128,7 @@ static func armor(e: Dictionary, from: Vector2, damage: int, now: int) -> int:
 
 func damage(pid: int, e: Dictionary, amount: int, silence := false, wound := false) -> int:
 	var now := Time.get_ticks_msec()
-	if e.kind in ["golem", "warden", "shade"] and host.players.has(pid):
+	if (e.kind == "shade" or e.kind in preload("res://scripts/boss_kinds.gd").FULL) and host.players.has(pid):
 		host.combat.join_boss(e, str(host.players[pid].hid))
 	if host.players.has(pid) and not wound:
 		amount = armor(e, host.players[pid].pos, amount, now)

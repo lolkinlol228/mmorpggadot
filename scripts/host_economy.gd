@@ -198,7 +198,7 @@ func _use(p: Dictionary, uid: String) -> String:
 			if it.count <= 0:
 				p.inv.remove_at(i)
 		return msg
-	if it.base in ["meal", "scroll", "book"]:
+	if it.base in ["meal", "keeper_soup", "scroll", "book"]:
 		it.count = int(it.count) - 1
 		if it.count <= 0:
 			p.inv.remove_at(i)

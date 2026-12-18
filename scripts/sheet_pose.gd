@@ -7,7 +7,7 @@ extends RefCounted
 const NORMAL := 6
 const BOSS := 8
 const AFTER := 0.42              # секунд на удар и возврат
-const STRIDE_FPS := {"looter": 24.0, "arsonist": 17.0, "ember_dog": 20.0}
+const STRIDE_FPS := {"looter": 24.0, "arsonist": 17.0, "ember_dog": 20.0, "crab": 24.0, "water_snake": 16.0}
 const ROAR := 0.9                # смена этапа
 
 
@@ -31,6 +31,13 @@ static func pose(s: Dictionary) -> Vector2i:
 		return Vector2i(2 + mini(5, int(float(s.death) / 0.12)) if boss else 1 + mini(3, int(float(s.death) / 0.15)), last)
 	if boss and float(s.roar) > 0.0:
 		return Vector2i(mini(5, int((1.0 - float(s.roar) / ROAR) * 6.0)), last + 1)
+	# Нырок занимает запасные ячейки покоя и укуса. С начала рывка видна только рябь.
+	if s.get("kind") == "water_snake" and int(s.row) == 3:
+		if float(s.windup) > 0.0:
+			var elapsed := float(s.windup_dur) - float(s.windup)
+			return Vector2i(4 if elapsed < 0.17 else (5 if elapsed < 0.35 else 6), 0)
+		if float(s.after) < AFTER:
+			return Vector2i(7, 0) if float(s.after) < AFTER / 3 else Vector2i(6 if float(s.after) < AFTER * 2 / 3 else 7, 2)
 	var row := 2 + clampi(int(s.row), 0, 3 if boss else 2)
 	var ready := 4 if boss else 3
 	if float(s.windup) > 0.0:

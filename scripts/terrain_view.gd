@@ -32,6 +32,9 @@ func _ready() -> void:
 	lake = preload("res://scripts/lake_view.gd").new()
 	lake.game = game
 	add_child(lake)
+	var grove = preload("res://scripts/grove_view.gd").new()
+	grove.game = game
+	add_child(grove)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 77
 	for t in Land.thickets:
@@ -77,6 +80,11 @@ static func spots() -> Array:
 		out.append({"kind": "land", "action": "cache", "id": "cache:%d" % i, "label": "Открыть тайник", "x": Land.glades[i].pos.x, "y": Land.glades[i].pos.y + 6, "h": 18})
 	var Secrets := preload("res://scripts/secrets.gd")
 	out.append_array(Secrets.spots())
+	out.append_array(preload("res://scripts/grove_view.gd").spots())
+	var road = preload("res://scripts/road_events.gd")
+	out.append({"kind":"land", "action":"road", "id":"road:hunt", "label":"Взять след зверя", "x":road.CAMP.x - 36, "y":road.CAMP.y, "h":14})
+	for cmd in road.ACTIONS:
+		out.append({"kind":"land", "action":"road", "id":"road:" + cmd, "label":road.ACTIONS[cmd], "x":0, "y":0, "h":14})
 	out.append_array(preload("res://scripts/riddles.gd").spots())
 	out.append_array(preload("res://scripts/quiet_lake.gd").spots())
 	for s in [["dig", "Копать в конце тени"], ["stash", "Откопать тайник"]]:      # место меняется, его ставит secrets_view.gd
@@ -85,6 +93,21 @@ static func spots() -> Array:
 
 
 func spot_visible(s: Dictionary) -> bool:
+	if s.action == "grove":
+		return s.id == "grove:bell" or World.night >= 0.5
+	if s.action == "road":
+		if game.event_view == null:
+			return false
+		var ev: Dictionary = game.event_view.state
+		var cmd := str(s.id).get_slice(":", 1)
+		if cmd == "hunt":
+			return ev.is_empty()
+		var kind := str(ev.get("kind", ""))
+		if not ((cmd in ["short", "long"] and kind == "caravan" and ev.phase == 0) or (cmd == "bait" and kind == "hunt" and ev.phase == 1) or (cmd == "trade" and kind == "trader")):
+			return false
+		s.x = ev.pos.x + (-16 if cmd == "short" else 16 if cmd == "long" else 0)
+		s.y = ev.pos.y
+		return true
 	if s.action == "secret":
 		return secrets.spot_visible(s)
 	if s.action == "riddle":

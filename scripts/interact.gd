@@ -4,6 +4,7 @@ extends Node2D
 ## Всё без значка — декорация.
 
 const Sites := preload("res://scripts/adventure_sites.gd")
+const Lake := preload("res://scripts/quiet_lake.gd")
 const Journey := preload("res://scripts/journey.gd")
 const GatherTools := preload("res://scripts/gather_tools.gd")
 const NODE_NAMES := {"vein_iron": "Железная жила", "vein_coal": "Угольная жила", "vein_rich": "Глубокая жила",
@@ -226,6 +227,8 @@ func move_node(id: String, p: Vector2) -> void:
 
 ## Скрывает подсказку тайника до подхода вплотную; выработанная точка добычи недоступна, пока не вырастет.
 func spot_visible(s: Dictionary) -> bool:
+	if s.get("action", "") == "fish" and Vector2(s.x, s.y).distance_to(Lake.ISLANDS[Lake.MIST].mid) <= 44.0:
+		return game.my_pos.distance_to(Lake.ISLANDS[Lake.MIST].mid) < 80.0
 	if s.kind == "burnt":
 		return game.burnt_view != null and game.burnt_view.spot_visible(s)
 	if s.kind == "land":

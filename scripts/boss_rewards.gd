@@ -33,8 +33,10 @@ func distribute(e: Dictionary, party: Array) -> void:
 			p.quests.golem = true
 			host.host_players.journey(pid, "golem")
 			bases = ["golem_shard", "gem"]
-		else:
+		elif e.kind == "warden":
 			host.mine.advance(pid, "warden")
+		else:
+			bases = ["recipe_scrap", "gem"]
 		for base in bases:
 			var item: Dictionary = items.make(base, 0, p.name, false)
 			var message := ("В мешке: " if items.slot_of(item) == "material" else "В сумке: ") + str(items.BASES[base].name)

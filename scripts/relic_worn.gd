@@ -14,7 +14,7 @@ static func worn(p: Dictionary, base: String) -> Dictionary:
 
 
 static func tough(e: Dictionary) -> bool:
-	return e.kind in ["golem", "warden"] or e.get("elite", false)
+	return e.kind in preload("res://scripts/boss_kinds.gd").FULL or e.get("elite", false)
 
 
 ## Готова ли сила: у каждой свой откат на герое.
@@ -43,6 +43,9 @@ static func dash(host, pid: int, from: Vector2, now: int) -> void:
 	var p: Dictionary = host.players[pid]
 	if not worn(p, "tusk_axe").is_empty():
 		p._tusk_until = now + 3000
+	var charm := worn(p, "backwater_charm")
+	if not charm.is_empty() and now >= int(p.get("_backwater_at", 0)):
+		_backwater(host, pid, from, now, charm)
 	var cloak := worn(p, "weaver_cloak")
 	if cloak.is_empty() or not ready(p, "_web_at", now, 4000):
 		return
@@ -54,6 +57,34 @@ static func dash(host, pid: int, from: Vector2, now: int) -> void:
 		host.get_tree().create_timer(0.5 * (i + 1)).timeout.connect(func():
 			if is_instance_valid(host) and host.players.has(pid):
 				web(host, pid, from, cloak, caught))
+
+
+static func _backwater(host, pid: int, origin: Vector2, now: int, charm: Dictionary) -> void:
+	var foes := near(host, origin, 70.0)
+	if foes.is_empty():
+		return
+	var world = host.get_node("/root/World")
+	var recipients := [pid]
+	if charm.get("awake", false):
+		for other in host.skills._allies_near(origin, 100.0):
+			if other != pid and world.region_at(host.players[other].pos) == world.region_at(origin):
+				recipients.append(other)
+	var gained := false
+	for other in recipients:
+		var ally: Dictionary = host.players[other]
+		var room := floori(ally.max_hp * 0.10) - int(ally.get("shield", 0))
+		var gain := mini(room, floori(ally.max_hp * 0.06))
+		if gain > 0:
+			host.gifts.shield(other, gain)
+			gained = true
+	if not gained:
+		return
+	host.players[pid]._backwater_at = now + 8000
+	host._all("c_world_pulse", [origin, 100.0 if charm.get("awake", false) else 70.0, Items.BASES.backwater_charm.glow])
+	for id in foes:
+		if Awake.strong(host.enemies[id]):
+			Awake.practice(host, pid, charm, host.enemies[id], now)
+			break
 
 
 static func web(host, pid: int, at: Vector2, cloak: Dictionary, caught: Dictionary) -> void:

@@ -31,6 +31,10 @@ const SPRITES := {
 	"looter": {"tex": preload("res://assets/custom/actors/looter.png"), "w": 32, "h": 38, "frames": 8, "fps": 9.0},
 	"ember_dog": {"tex": preload("res://assets/custom/actors/ember_dog.png"), "w": 40, "h": 26, "frames": 8, "fps": 12.0},
 	"arsonist": {"tex": preload("res://assets/custom/actors/boss_arsonist.png"), "w": 64, "h": 72, "frames": 8, "fps": 9.0},
+	"mushroomer": {"tex": preload("res://assets/custom/actors/mushroomer.png"), "w": 32, "h": 36, "frames": 8, "fps": 10.0},
+	"firefly": {"tex": preload("res://assets/custom/actors/firefly.png"), "w": 28, "h": 26, "frames": 8, "fps": 10.0},
+	"boss_pike": {"tex": preload("res://assets/custom/actors/boss_pike.png"), "w": 112, "h": 64, "frames": 8, "fps": 10.0},
+	"boss_mushroom": {"tex": preload("res://assets/custom/actors/boss_mushroom.png"), "w": 96, "h": 96, "frames": 8, "fps": 10.0},
 	"crab": {"tex": preload("res://assets/custom/actors/crab.png"), "w": 36, "h": 26, "frames": 8, "fps": 10.0},
 	"water_snake": {"tex": preload("res://assets/custom/actors/water_snake.png"), "w": 40, "h": 24, "frames": 8, "fps": 11.0},
 	"shade": {"tex": preload("res://assets/custom/actors/shade.png"), "w": 32, "h": 38, "frames": 1, "fps": 0.0},   # портрет; в бою — shade_view.gd
@@ -40,8 +44,8 @@ const MINE_KINDS := ["shell", "ringer", "warden"]
 # у этих зверей в листе 3 ряда (tools/art/enemy_poses.py): 0 — ходьба, 1 — замах ×2 и удар ×2, 2 — урон, падение, лежит
 const POSED := ["slime", "wolf", "boar", "bear", "spider", "wasp", "bat", "undead"]
 const DEATH_TIME := 1.4          # падение, полежать, раствориться
-const FACES_LEFT := ["wolf", "shell", "ringer", "warden", "undead", "boar", "spider", "wasp", "bear", "looter", "ember_dog", "arsonist", "crab", "water_snake"]
-const FLYERS := ["wasp", "bat"]                                  # парят над землёй: тень меньше, спрайт покачивается   # в листах эти враги смотрят влево
+const FACES_LEFT := ["wolf", "shell", "ringer", "warden", "undead", "boar", "spider", "wasp", "bear", "looter", "ember_dog", "arsonist", "crab", "water_snake", "mushroomer", "firefly", "boss_pike", "boss_mushroom"]
+const FLYERS := ["wasp", "bat", "firefly"]                                  # парят над землёй: тень меньше, спрайт покачивается   # в листах эти враги смотрят влево
 var phase_elapsed := 0.0
 var phase := "":
 	set(value):
@@ -160,9 +164,9 @@ func setup(k: String, pos: Vector2, h: int, mh: int, archetype:="warrior") -> vo
 	role=archetype
 	kind = k
 	data = Items.ENEMIES[k]
-	sheet_rows = Sheet.rows_of(SPRITES.get(k, SPRITES.slime).tex, int(SPRITES.get(k, SPRITES.slime).h)) if k in ["looter", "ember_dog", "arsonist", "crab", "water_snake"] else 0
+	sheet_rows = Sheet.rows_of(SPRITES.get(k, SPRITES.slime).tex, int(SPRITES.get(k, SPRITES.slime).h)) if k in ["looter", "ember_dog", "arsonist", "crab", "water_snake", "mushroomer", "firefly", "boss_pike", "boss_mushroom"] else 0
 	if Sheet.known(sheet_rows):
-		art_sheet = SPRITES[k].tex
+		art_sheet = preload("res://assets/custom/actors/pike_fry.png") if role == "fry" else SPRITES[k].tex
 	else:
 		art_sheet=Skeleton.new().build(role,SPRITES.undead) if k=="undead" else CreatureArt.new().build(k,SPRITES.get(k,SPRITES.slime))
 	idle_clock=randf()*3.6
@@ -184,7 +188,7 @@ func _ready() -> void:
 	overlay.z_index = 50
 	add_child(overlay)
 	overlay.draw.connect(_draw_overlay)
-	if kind in ["golem", "warden"]:
+	if kind in preload("res://scripts/boss_kinds.gd").FULL:
 		var l := Label.new()
 		title=l
 		l.text = data.name
@@ -264,7 +268,7 @@ func _process(delta: float) -> void:
 		var s: Dictionary = SPRITES.get(kind, SPRITES.slime)
 		level_label.text = ("%s · %d" % [Crypt.NAMES[role],level]) if kind=="undead" else "ур.%d" % level
 		level_label.add_theme_color_override("font_color", level_color())
-		level_label.position = Vector2(-level_label.size.x/2, (12.0 if kind in ["golem", "warden"] else 6.0) - s.h - 16.0 + plate_y)
+		level_label.position = Vector2(-level_label.size.x/2, (12.0 if kind in preload("res://scripts/boss_kinds.gd").FULL else 6.0) - s.h - 16.0 + plate_y)
 	var dx := target.x - position.x
 	if absf(dx) > 0.5 and windup_t<=0.0 and lunge_t<=0.0:
 		face = signf(dx)
@@ -328,16 +332,24 @@ func _draw() -> void:
 			Patterns.paint(self,warning_mode,windup_point-position,1.0-windup_t/windup_dur,false)
 		elif lunge_t>0:
 			Patterns.paint(self,warning_mode,windup_point-position,1.0-lunge_t/0.16,true)
-	var foot := 12.0 if kind in ["golem", "warden"] else 6.0
+	var foot := 12.0 if kind in preload("res://scripts/boss_kinds.gd").FULL else 6.0
 	draw_set_transform(Vector2(0, foot), 0, Vector2(1, 0.35))
 	var lift:=Patterns.lift(1.0-windup_t/windup_dur) if warning_mode=="burst" and windup_t>0 else 0.0
 	draw_circle(Vector2.ZERO, w * (0.25 if kind in FLYERS or kind == "arsonist" else 0.42)-lift*0.15, Color(0, 0, 0, 0.3-lift*0.005))
 	draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
+	if kind == "boss_pike" and windup_t > 0.0:
+		if cast_row == 6 and windup_t < 0.32:
+			foot -= roundf(sin(PI * windup_t / 0.32) * 26.0)
+		elif cast_row == 5 and windup_t < 0.65:
+			draw_arc(Vector2.ZERO, 19.0, 0, TAU, 24, Color.SKY_BLUE)
+			return
 	if kind in FLYERS and not dying:
 		foot -= 12.0 + sin(t * 6.0) * 2.0                       # в воздухе над своей тенью
 	elif kind in FLYERS:
 		foot -= 12.0 * maxf(0.0, 1.0 - death_t / 0.25)          # убитый летун падает на землю
 	var tint := Color(1, 0.45, 0.45) if hit_t > 0.0 else (Color.PLUM if elite and kind != "arsonist" else Color.WHITE)
+	if kind == "boss_mushroom" and hit_t <= 0.0:
+		tint = Color(0.86,0.83,0.9).lerp(Color(1.26,1.4,1.6),World.night)
 	if gold:
 		tint = Color(2.6, 1.3, 0.35) if hit_t <= 0.0 else Color(3.0, 2.4, 1.6)
 	var off := Vector2(0,-lift)
@@ -421,11 +433,11 @@ func _draw_overlay() -> void:
 		var angle := heading.angle()
 		var half:=acos(MineArc.ARMOR_DOT)
 		overlay.draw_arc(Vector2.ZERO, data.radius+4, angle-half, angle+half, 16, Color.LIGHT_STEEL_BLUE, 2)
-	if hp < max_hp or kind in ["golem", "warden"]:
+	if hp < max_hp or kind in preload("res://scripts/boss_kinds.gd").FULL:
 		var s: Dictionary = SPRITES.get(kind, SPRITES.slime)
 		var bw: float = s.w * 0.9
 		var ratio := clampf(float(hp) / max_hp, 0.0, 1.0)
-		var y: float = (12.0 if kind in ["golem", "warden"] else 6.0) - s.h - 5.0 + plate_y
+		var y: float = (12.0 if kind in preload("res://scripts/boss_kinds.gd").FULL else 6.0) - s.h - 5.0 + plate_y
 		overlay.draw_rect(Rect2(-bw / 2, y, bw, 3), Color(0, 0, 0, 0.7))
 		overlay.draw_rect(Rect2(-bw / 2, y, bw * ratio, 3), Color(0.85, 0.22, 0.2))
 

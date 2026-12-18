@@ -55,6 +55,7 @@ func tick(delta: float) -> void:
 	secrets.tick(t)
 	riddles.tick(Time.get_ticks_msec())
 	lake.tick()
+	preload("res://scripts/grove_rules.gd").tick(host)
 
 
 # ---------- прыжок ----------
@@ -87,7 +88,12 @@ func _landed(leap: Dictionary) -> void:
 func handle(pid: int, arg: String) -> void:
 	var p: Dictionary = host.players[pid]
 	var i := int(arg.get_slice(":", 1))
-	if arg.begins_with("boulder:"):
+	if arg.begins_with("grove:"):
+		preload("res://scripts/grove_rules.gd").act(host, pid, arg)
+	elif arg.begins_with("road:"):
+		if host.can_act(p):
+			host.events.Road.act(host.events, pid, arg.get_slice(":", 1))
+	elif arg.begins_with("boulder:"):
 		if i < 0 or i >= Land.boulders.size() or rolling.has(i) or back_at.has(i) or p.pos.distance_to(Land.boulders[i].pos) > REACH:
 			return
 		rolling[i] = {"pid": pid, "at": Land.boulders[i].pos, "hit": []}

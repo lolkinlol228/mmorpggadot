@@ -12,11 +12,20 @@ const HILLS_PATH := [Vector2(3230, 4765), Vector2(3280, 4715), Vector2(3332, 468
 const SOUTH_GATE := Rect2(3710, 5010, 80, 40)
 const RING_GATE := Rect2(760, 3220, 40, 80)              # восточный край Круга Голема
 const RING_PATH := [Vector2(640, 3265), Vector2(720, 3265), Vector2(800, 3265)]   # тропа прорисована на земле Круга
+const BELL := Vector2(4110, 4545)
+const STONE := Vector2(3820, 4700)
+const NOTES := [Vector2(3610, 4690), Vector2(3680, 4640), Vector2(3760, 4680)]
+const BLOOMS := [Vector2(3910, 4730), Vector2(4510, 4390)]
+const CAMPS := [["mushroomer", 3800, 4390, 6, 3], ["firefly", 4310, 4280, 6, 3],
+	["firefly", 4260, 4790, 7, 2], ["mushroomer", 4320, 4810, 7, 2],
+	["mushroomer", 3670, 4860, 6, 2], ["boss_mushroom", 4110, 4500, 8, 1]]
 const LABELS := [["Шепчущая роща", 4100, 4170], ["Грибная лощина", 4110, 4440]]
 
 
 static func install(data: Dictionary) -> void:
 	var z: Dictionary = data.zones
+	for c in CAMPS:
+		z.camps.append({"kind": c[0], "x": c[1], "y": c[2], "level": c[3], "n": c[4], "r": 46 if c[4] > 1 else 20, "leader": ""})
 	z.regions.append({"id": "grove", "name": "Шепчущая роща", "sub": "ур. 6–8 · грибники, светлячки, ночью всё светится",
 		"rect": [RECT.position.x, RECT.position.y, RECT.size.x, RECT.size.y]})
 	z.exits.append({"id": "grove_n", "region": "grove", "rect": _a(TOP_GATE), "side": "top", "to": [4640, 3930], "label": "Тихое озеро"})

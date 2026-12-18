@@ -13,6 +13,11 @@ const ELITE_DROP := "elite_mark"            # каждый элитный вра
 
 # items — предметы из сумки (трофеи / компоненты), mats — материалы ремёсел (p.materials)
 const COMPONENTS := {
+	"recipe_dawn_scepter": {"items": {"scorched_key": 1}, "mats": {"herb": 3}},
+	"recipe_acid_blade": {"items": {"violet_spore": 1}, "mats": {"herb": 3}},
+	"recipe_hive_amulet": {"items": {"amber_light": 1}, "mats": {"herb": 3}},
+	"recipe_moon_bow": {"items": {"pike_hook": 1}, "mats": {"herb": 3}},
+	"recipe_winter_plate": {"items": {"mother_pearl": 1}, "mats": {"herb": 3}},
 	"acid_essence": {"items": {"slime_gel": 20}, "mats": {"herb": 2}},
 	"pack_charm": {"items": {"wolf_fang": 15}, "mats": {"prime_hide": 3}},
 	"golem_heart": {"items": {"golem_shard": 5}, "mats": {"gem": 1}},
@@ -30,6 +35,7 @@ const RELICS := {
 	"tusk_axe": {"items": {"champion_seal": 1, "acid_essence": 1, "split_tusk": 1}, "mats": {"star_iron": 5}},
 	"silent_dagger": {"items": {"lantern_soul": 1, "pack_charm": 1, "mute_throat": 1}, "mats": {"star_iron": 4}},
 	"weaver_cloak": {"items": {"lantern_soul": 1, "live_thread": 1}, "mats": {"moon_silk": 5}},
+	"backwater_charm": {"items": {"lake_pincer": 1, "reed_scale": 1}, "mats": {"gem": 2}},
 	"hive_amulet": {"items": {"acid_essence": 2, "wasp_amber": 1}, "mats": {"gem": 3}},
 	"winter_plate": {"items": {"golem_heart": 1, "pack_charm": 1, "bear_claw": 1}, "mats": {"star_iron": 8}},
 	"deep_shield": {"items": {"golem_heart": 1, "champion_seal": 1, "bell_bronze": 1}, "mats": {"star_iron": 8}},
@@ -155,7 +161,7 @@ static func craft(host, pid: int, key: String) -> String:
 		preload("res://scripts/item_guard.gd").fit(item, int(p.level))
 		Save.store_world({"serial": host.serial})
 	else:
-		item = Items.make(key, 0, p.name, false)
+		item = Items.make(key, 3 if key.begins_with("recipe_") else 0, p.name, false)
 	if not host.eco.add_item(p, item):
 		host.drop(item, p.pos)                                # сумка полна — кладём под ноги
 	if RELICS.has(key):

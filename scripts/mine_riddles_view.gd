@@ -3,11 +3,10 @@ extends Node2D
 ## куда они гонят воду, и пять колокольчиков. Звонкий при ударе вспыхивает и качается, немой — нет.
 
 const M := preload("res://scripts/mine_riddles.gd")
-const WATER := Color(0.25, 0.5, 0.7, 0.85)
-const STONE := Color(0.32, 0.3, 0.34)
-const DARK := Color(0.12, 0.11, 0.13)
-const WET := Color(0.2, 0.3, 0.38)
-
+const TROUGH := preload("res://assets/custom/props/mine_trough.png")
+const LEVERS := preload("res://assets/custom/props/mine_levers.png")
+const POST := preload("res://assets/custom/props/bell_post.png")
+const BELLS := preload("res://assets/custom/props/mine_bells.png")
 var game
 var water := {}                     # от хоста: water (уровни), flows (рычаг -> из какого желоба в какой)
 var swing := [0.0, 0.0, 0.0, 0.0, 0.0]
@@ -19,8 +18,8 @@ func ring(data: Dictionary) -> void:
 	var i := int(data.get("i", -1))
 	if i < 0 or i >= swing.size():
 		return
-	swing[i] = 1.0
 	dull[i] = bool(data.get("mute", false))
+	swing[i] = 0.0 if dull[i] else 1.0
 	if game.my_pos.distance_to(M.BELLS[i]) < 500.0:
 		if dull[i]:
 			Sfx.play("hit_stone", -8.0, 0.6, false)
@@ -56,42 +55,44 @@ func _draw() -> void:
 ## Желоб: каменный край, дно, вода по уровню и мокрая полоса там, где вода стояла выше.
 func _channel(c: Vector2, level: int, cash: bool) -> void:
 	var box := Rect2(c - M.CHANNEL / 2.0, M.CHANNEL).abs()
-	draw_rect(box.grow(2), STONE)
-	draw_rect(box, DARK)
-	draw_rect(Rect2(box.position, Vector2(box.size.x, 3)), WET)                 # мокрая полоса: вода тут бывала
+	draw_texture(TROUGH, c - Vector2(17, 41))
 	var depth := box.size.y * level / 2.0
 	if level > 0:
 		var top := box.end.y - depth
-		draw_rect(Rect2(Vector2(box.position.x, top), Vector2(box.size.x, depth)), WATER)
-		for k in 3:                                                           # блики, бегут по воде
-			var x := box.position.x + fposmod(t * 9.0 + k * 9.0, box.size.x - 4.0)
-			draw_rect(Rect2(Vector2(x, top + 2 + k * 5), Vector2(3, 1)), Color(0.7, 0.85, 1.0, 0.6))
-	for k in 2:                                                               # риски уровней на стенке
-		var y := box.end.y - box.size.y * (k + 1) / 2.0
-		draw_rect(Rect2(Vector2(box.end.x + 2, y), Vector2(3, 1)), Color(0.85, 0.8, 0.6))
+		var start := Vector2(box.position.x, top)
+		draw_rect(Rect2(start, Vector2(22, depth)), Color("25435b"))
+		draw_rect(Rect2(start + Vector2(2, 1), Vector2(19, depth - 2)), Color("30688b"))
+		draw_rect(Rect2(start, Vector2(22, 1)), Color("85dbe2"))
+		for k in level * 4:
+			var x := floorf(fposmod(t * 7.0 + k * 9.0, 14.0))
+			draw_rect(Rect2(start + Vector2(2 + x, 3 + k * 8), Vector2(3 + k % 3, 1)), Color("5198b1"))
 	if cash:
-		draw_rect(Rect2(Vector2(box.position.x - 2, box.position.y - 6), Vector2(box.size.x + 4, 2)), Color(1, 0.85, 0.4, 0.7))
+		draw_rect(Rect2(c + Vector2(-6, -39), Vector2(12, 2)), Color("cf8e40"))
+		draw_rect(Rect2(c + Vector2(-2, -40), Vector2(4, 3)), Color("ffe59a"))
 
 
 ## Рычаг: столбик, ручка наклонена туда, куда он гонит воду, над ним стрелка «из желоба — в желоб».
 func _lever(at: Vector2, flow: Array) -> void:
 	var p := at.floor()
-	draw_rect(Rect2(p + Vector2(-4, -2), Vector2(9, 4)), STONE)
-	draw_rect(Rect2(p + Vector2(-1, -10), Vector2(3, 9)), Color(0.45, 0.33, 0.2))
-	if flow.size() < 2:
+	var dir := 0
+	if flow.size() >= 2:
+		dir = signi(int(M.CHANNELS[flow[1]].x - M.CHANNELS[flow[0]].x))
+	draw_texture_rect_region(LEVERS, Rect2(p - Vector2(11, 21), Vector2(22, 24)), Rect2((dir + 1) * 22, 0, 22, 24))
+	if dir == 0:
 		return
-	var dir := signf(M.CHANNELS[flow[1]].x - M.CHANNELS[flow[0]].x)
-	if absi(int(flow[1]) - int(flow[0])) > 1:                                  # с края на край стрелка идёт в обход
-		dir = -dir
-	for k in 5:
-		draw_rect(Rect2(p + Vector2(dir * k, -10 - k), Vector2(2, 2)), Color(0.55, 0.55, 0.6))
-	draw_rect(Rect2(p + Vector2(dir * 5 - 1, -17), Vector2(4, 3)), Color(0.8, 0.2, 0.15))
-	var from: Vector2 = M.CHANNELS[flow[0]] + Vector2(0, M.CHANNEL.y / 2.0 + 6)
-	var to: Vector2 = M.CHANNELS[flow[1]] + Vector2(0, M.CHANNEL.y / 2.0 + 6)
-	var mid := Vector2(p.x, from.y + 4)
-	draw_line(from, mid, Color(0.4, 0.65, 0.9, 0.55), 1.0)
-	draw_line(mid, to, Color(0.4, 0.65, 0.9, 0.55), 1.0)
-	draw_rect(Rect2(to - Vector2(1, 1), Vector2(3, 3)), Color(0.5, 0.8, 1.0, 0.8))
+	# У каждого рычага своя схема трёх желобов. Точка у истока, остриё у приёмника.
+	var origin := p + Vector2(-10, -30)
+	draw_rect(Rect2(origin - Vector2(6, 4), Vector2(33, 9)), Color("171720"), true)
+	for slot in 3:
+		var mark := origin + Vector2(slot * 10, 0)
+		draw_rect(Rect2(mark - Vector2(2, 2), Vector2(5, 5)), Color("635f69"))
+		draw_rect(Rect2(mark - Vector2(1, 1), Vector2(3, 3)), Color("2c2935"))
+	var source := origin + Vector2(int(flow[0]) * 10, 0)
+	var target := origin + Vector2(int(flow[1]) * 10, 0)
+	draw_rect(Rect2(Vector2(minf(source.x, target.x), origin.y), Vector2(absf(target.x - source.x), 1)), Color("78c6e3"))
+	draw_rect(Rect2(source - Vector2.ONE, Vector2(3, 3)), Color("78c6e3"))
+	for k in 4:
+		draw_rect(Rect2(target + Vector2(-k * dir, -k), Vector2(1, 1 + k * 2)), Color("ffe6a6"))
 
 
 ## Надпись Северина: три неровные процарапанные строки на стене и подпись крупной буквой.
@@ -115,16 +116,10 @@ func _scratches(at: Vector2) -> void:
 
 ## Колокольчик на столбике. После удара качается; звонкий вспыхивает золотом, немой остаётся тусклым.
 func _bell(at: Vector2, i: int) -> void:
-	var p := at.floor()
-	draw_rect(Rect2(p + Vector2(-1, -22), Vector2(2, 22)), Color(0.4, 0.3, 0.2))
-	draw_rect(Rect2(p + Vector2(-1, -22), Vector2(7, 2)), Color(0.4, 0.3, 0.2))
-	var tilt: float = sin(t * 14.0) * 3.0 * float(swing[i])
-	var b := (p + Vector2(5 + tilt, -19)).floor()
-	var c := Color(0.75, 0.6, 0.3)
-	if swing[i] > 0.0 and not dull[i]:
-		c = c.lerp(Color(1, 0.95, 0.6), swing[i])
-		draw_circle(b + Vector2(0, 4), 6.0 + swing[i] * 4.0, Color(1, 0.9, 0.5, 0.25 * swing[i]))
-	draw_rect(Rect2(b + Vector2(-1, 0), Vector2(3, 2)), c)
-	draw_rect(Rect2(b + Vector2(-2, 2), Vector2(5, 3)), c)
-	draw_rect(Rect2(b + Vector2(-3, 5), Vector2(7, 1)), c.darkened(0.3))
-	draw_rect(Rect2(b + Vector2(0, 6), Vector2(1, 1)), Color(0.3, 0.25, 0.2))
+	var strength := float(swing[i])
+	var elapsed := (1.0 - strength) / 0.8
+	var tilt := roundi(sin(elapsed * 14.0) * 3.4 * strength)
+	var flash := 16 if strength > 0.78 else 0
+	draw_texture(POST, at - Vector2(9, 29))
+	var dst := Rect2(at - Vector2(7, 19), Vector2(24, 16))
+	draw_texture_rect_region(BELLS, dst, Rect2((3 + tilt) * 24, flash, 24, 16))

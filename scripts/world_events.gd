@@ -8,12 +8,14 @@ extends RefCounted
 ## Проиграть можно, потерять от этого нельзя ничего.
 
 const Sites := preload("res://scripts/adventure_sites.gd")
+const Road := preload("res://scripts/road_events.gd")
+var hunt_at := 0
 const FIRST := 240.0                 # секунд до первого события после входа в мир
 const GAP := [420.0, 660.0]
-const XP := {"gold": 5, "star": 10, "pier": 15, "fire": 13, "rift": 18}        # награда в «врагах» уровня места
-const COINS := {"gold": 14, "star": 9, "pier": 14, "fire": 14, "rift": 16}     # медяков за уровень места
-const FIELDS := ["meadow", "forest", "highlands", "burnt"]
-const NAMES := {"gold": "Золотой слизень", "star": "Падающая звезда", "pier": "Набег на Пристань", "fire": "Пожар", "rift": "Разлом"}
+const XP := {"caravan": 12, "hunt": 9, "trader": 0, "fog": 12, "packs": 9, "gold": 5, "star": 10, "pier": 15, "fire": 13, "rift": 18}        # награда в «врагах» уровня места
+const COINS := {"caravan": 16, "hunt": 10, "trader": 0, "fog": 12, "packs": 10, "gold": 14, "star": 9, "pier": 14, "fire": 14, "rift": 16}     # медяков за уровень места
+const FIELDS := ["meadow", "forest", "highlands", "burnt", "grove", "lake"]
+const NAMES := {"caravan": "Караван", "hunt": "Охота по следам", "fog": "Чужаки в тумане", "packs": "Спор вожаков", "trader": "Бродячий торговец", "gold": "Золотой слизень", "star": "Падающая звезда", "pier": "Набег на Пристань", "fire": "Пожар", "rift": "Разлом"}
 const GOLD_TIME := 55.0
 const GOLD_SPEED := 108.0            # шагом почти не догнать, бегом можно
 const STAR_FALL := 22.0              # столько летит: успеть добежать
@@ -52,6 +54,7 @@ func tick(delta: float) -> void:
 	event.left = float(event.left) - delta
 	match str(event.kind):
 		"gold": _gold()
+		"hunt", "caravan", "trader", "packs", "fog": Road.tick(self, delta)
 		"star": _star(delta)
 		"pier": _pier(delta)
 		"fire": host.burnt.fire_tick(event, delta)
@@ -80,6 +83,8 @@ func begin(kind := "", pid := -1) -> bool:
 		pool.append("fire")
 	if region in FIELDS and int(p.level) >= RIFT_LEVEL:
 		pool.append("rift")
+	if int(p.level) >= 3:
+		pool.append_array(Road.KINDS)
 	pool.erase(last)
 	if kind == "":
 		kind = pool.pick_random()
@@ -95,6 +100,9 @@ func begin(kind := "", pid := -1) -> bool:
 	last = kind
 	_clear_foes()
 	event = {"kind": kind, "region": region, "pos": at, "level": level_of(region), "phase": 0, "progress": 0.0, "left": 0.0, "t": 0.0, "eid": -1}
+	if kind in Road.KINDS and not Road.begin(self):
+		event = {}
+		return false
 	match kind:
 		"gold":
 			event.left = GOLD_TIME
@@ -123,7 +131,7 @@ func begin(kind := "", pid := -1) -> bool:
 ## Открытая точка неподалёку, не в поселении и не в воде.
 ## clear — сколько места нужно до перехода в другую местность: из боя нельзя вывалиться случайно.
 func spot(near_to: Vector2, region: String, from: float, to: float, clear := 0.0) -> Vector2:
-	for i in 80:
+	for i in 144:
 		var at := near_to + Vector2.from_angle(randf() * TAU) * randf_range(from, to)
 		if World.region_at(at) == region and World.region_rect(at).grow(-130.0).has_point(at) and at.distance_to(Sites.CAMPS.east) > 170.0 \
 				and not World.in_town(at, 60.0) and not (clear > 0.0 and World.exits.any(func(x): return x.rect.grow(clear).has_point(at))) \
@@ -167,7 +175,7 @@ func level_of(region: String) -> int:
 func _kinds(region: String) -> Array:
 	var out := []
 	for c in World.zones.get("camps", []):
-		if World.region_at(Vector2(c.x, c.y)) == region and c.kind not in out and c.kind not in ["undead", "arsonist"]:
+		if World.region_at(Vector2(c.x, c.y)) == region and c.kind not in out and c.kind not in ["undead", "arsonist", "boss_pike", "boss_mushroom"]:
 			out.append(str(c.kind))
 	return out if not out.is_empty() else ["slime"]
 
@@ -249,6 +257,7 @@ func _escape(e: Dictionary, scare: Vector2) -> Vector2:
 func killed(e: Dictionary, party: Array) -> void:
 	if e.get("gold", false) and not event.is_empty() and event.eid == e.id:
 		finish(true, "Золотой слизень пойман!", party)
+	Road.killed(self, e, party)
 	rift.killed(e, party)
 
 
@@ -336,6 +345,8 @@ func finish(won: bool, text: String, party: Array = []) -> void:
 	event = {}
 	wait = randf_range(GAP[0], GAP[1])
 	Sites.siege = false
+	if done.kind in Road.KINDS:
+		_clear_foes()
 	leftovers = 0.0 if done.kind == "pier" else 40.0      # у причала снова безопасно: остатки стаи уходят сразу
 	host._all("c_event", [{}])
 	host._all("c_announce", [text, Color(1.0, 0.85, 0.4) if won else Color(0.75, 0.75, 0.8)])

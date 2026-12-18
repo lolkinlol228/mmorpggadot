@@ -15,7 +15,7 @@ const REST_TIME := 1800.0        # секунд двойного опыта по
 ## Опыт за заказ: враги нужного уровня, с теми же скидками за слишком слабых. Босс считается один раз.
 static func bounty_xp(b: Dictionary, level: int) -> int:
 	var one := kill_xp(str(b.kind), int(b.lvl), level)
-	return roundi(one * int(b.need) * (1.0 if b.kind in ["golem", "warden"] else BOUNTY))
+	return roundi(one * int(b.need) * (1.0 if b.kind in preload("res://scripts/boss_kinds.gd").FULL else BOUNTY))
 
 
 static func kill_xp(kind: String, lvl: int, level: int) -> int:
@@ -47,7 +47,7 @@ static func on_kill(host, pid: int, e: Dictionary, xp: int) -> float:
 	preload("res://scripts/story.gd").kill(host, pid, e)
 	if e.get("leader", "") != "":
 		first(host, pid, "leader:" + str(e.leader), str(e.leader), xp)
-	first(host, pid, "kill:" + str(e.kind), str(Items.ENEMIES[e.kind].name), xp if e.kind in ["golem", "warden"] or e.has("leader") else xp * FIRST_KILL)
+	first(host, pid, "kill:" + str(e.kind), str(Items.ENEMIES[e.kind].name), xp if e.kind in preload("res://scripts/boss_kinds.gd").FULL or e.has("leader") else xp * FIRST_KILL)
 	return tired(host, pid, int(e.get("camp", -1)))
 
 

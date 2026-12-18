@@ -16,6 +16,7 @@ const TEXT := {
 	"dawn_scepter": "Лечение умением обжигает врагов в радиусе 70 от цели\nна половину восстановленного здоровья.",
 	"tusk_axe": "Удар после рывка задевает всех в радиусе 55\nна 50% урона.",
 	"weaver_cloak": "Паутина сковывает пойманных на 1 с.\nКроме элиты и боссов.",
+	"backwater_charm": "Такой же щит получают союзники в радиусе 100\nот начала рывка.",
 	"hive_amulet": "Каждое жало возвращает тебе 2% здоровья.",
 	"winter_plate": "Вместе со щитом бьёт стужа: 80% урона и замедление\nна 2 с всем в радиусе 80.",
 	"silent_dagger": "Сорванный замах сокращает перезарядку умений на 1,5 с.",
@@ -25,7 +26,7 @@ const TEXT := {
 
 
 static func strong(e: Dictionary) -> bool:
-	return e.get("elite", false) or e.has("leader") or e.get("kind", "") in ["golem", "warden"]
+	return e.get("elite", false) or e.has("leader") or e.get("kind", "") in preload("res://scripts/boss_kinds.gd").FULL
 
 
 static func need(it: Dictionary) -> int:

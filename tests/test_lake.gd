@@ -55,6 +55,7 @@ func run() -> void:
 	pool()
 	roads()
 	enemies()
+	trout()
 	print("OK lake: %d" % n if bad == 0 else "lake: %d of %d failed" % [bad, n])
 	quit(1 if bad > 0 else 0)
 
@@ -212,3 +213,65 @@ func enemies() -> void:
 		check(s.has("move") and h.moves.zones.size() > before, "приём начался и видна зона: " + id)
 		h.moves.cancel(s)
 		h.host_enemies.despawn(sid)
+
+
+func trout() -> void:
+	var prof = h.professions
+	var lake = h.land.lake
+	var bank: Dictionary = {}
+	for s in prof.spots:
+		if s.label == "Лунная заводь":
+			bank = s
+	check(not bank.is_empty(), "есть место ловли")
+	if bank.is_empty():
+		return
+	var at := Vector2(bank.x, bank.y)
+	check(not world.blocked(at, 9.0) and at.distance_to(Q.ISLANDS[Q.MIST].land) > 18, "можно подойти отдельно от лодки")
+	current_scene.my_pos = Q.PIER_N.land
+	check(not current_scene.interact.spot_visible(bank), "заводь не выдаёт скрытый остров")
+	current_scene.my_pos = at
+	check(current_scene.interact.spot_visible(bank), "на острове видна точка рыбалки")
+	p.gifts = ["steady_craft"]
+	p.equip = {}
+	p.temp_gifts = {}
+	p.inv = []
+	p.materials = {}
+	p.tools = {"rod": 2}
+	p.pos = at
+	p.erase("hurt_at")
+	lake.aims = [1, 2, 2, 0]
+	world.night = 0.1
+	check(not lake.trout(p, at), "днём форели нет")
+	world.night = 0.9
+	check(not lake.trout(p, Q.POOL), "в другом омуте форели нет")
+	prof.handle(1, "spot", bank.id)
+	check(p.has("work"), "закинули удочку")
+	if not p.has("work"):
+		return
+	lake.aims = [1, 2, 0, 0]
+	p.work.done = 0
+	prof.update()
+	check(p.materials.get("rich_fish", 0) == 1 and not p.materials.has("moon_trout"), "луч ушёл во время ловли")
+	prof.ready_at.erase(bank.id)
+	lake.aims = [1, 2, 2, 0]
+	prof.handle(1, "spot", bank.id)
+	p.work.done = 0
+	prof.update()
+	check(p.materials.get("moon_trout", 0) == 1 and "gather:moon_trout" in p.firsts, "первая форель и опыт")
+	var kept: Dictionary = root.get_node("Save").sanitize_char({"materials": p.materials, "firsts": p.firsts})
+	check(kept.materials.get("moon_trout", 0) == 1 and "gather:moon_trout" in kept.firsts, "сохранились улов и открытие")
+	var shop: Dictionary = prof.spot_of("workshop")
+	p.pos = Vector2(shop.x, shop.y)
+	prof.handle(1, "make", "keeper_soup")
+	check(p.has("work"), "варим уху")
+	if not p.has("work"):
+		return
+	p.work.done = 0
+	prof.update()
+	check(p.materials.get("moon_trout", -1) == 0 and p.inv.size() == 1 and p.inv[0].base == "keeper_soup", "одна форель на уху")
+	if p.inv.is_empty():
+		return
+	p.max_hp = 200
+	p.hp = 50
+	h.eco._use(p, p.inv[0].uid)
+	check(p.hp == 110 and p.inv.is_empty(), "уха лечит на 60 и расходуется")

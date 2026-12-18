@@ -14,6 +14,7 @@ const TEXT := {
 	"tusk_axe": "После рывка первое попадание умением бьёт\nещё на 60% сильнее. Раз в 4 с.",
 	"silent_dagger": "Умение по врагу, который замахнулся, бьёт на 50% сильнее\nи срывает замах. Раз в 5 с. Боссу замах не сорвать.",
 	"weaver_cloak": "Рывок оставляет паутину на 3 с: враги в ней\nвдвое медленнее. Раз в 4 с.",
+	"backwater_charm": "Если враг в радиусе 70, рывок даёт щит на 6% здоровья.\nПредел 10%. Раз в 8 с.",
 	"hive_amulet": "Когда тебя ранят, рой жалит до трёх врагов рядом:\n40% урона и яд. Раз в 6 с.",
 	"winter_plate": "Удар на 12% здоровья и больше покрывает тебя льдом: щит 10%,\nа ударивший замедлен на 2 с. Раз в 12 с.",
 	"deep_shield": "Удачное парирование звенит: 80% урона всем в радиусе 70,\nчужой звон обрывается. Раз в 4 с.",
@@ -87,7 +88,7 @@ static func contact(host, pid: int, eid: int, dealt: int, crit: bool, now: int) 
 				host.gifts.deal(pid, eid, maxi(1, roundi(dealt * 0.6)))
 		"silent_dagger":
 			if (e.has("windup") or e.has("move")) and Worn.ready(p, "_hush_at", now, 5000):
-				if e.kind not in ["golem", "warden"]:
+				if e.kind not in preload("res://scripts/boss_kinds.gd").FULL:
 					host.combat.cancel(e)
 					if p.equip.weapon.get("awake", false):
 						for id in Rules.class_skills(p):
@@ -98,7 +99,7 @@ static func contact(host, pid: int, eid: int, dealt: int, crit: bool, now: int) 
 		"bell_hammer":
 			host.mine.interrupt(e, pid, now)
 		"mountain_hammer":
-			if now < int(e.get("slow_until", 0)) and not e.get("elite", false) and e.kind not in ["warden", "golem"]:
+			if now < int(e.get("slow_until", 0)) and not e.get("elite", false) and e.kind not in preload("res://scripts/boss_kinds.gd").FULL:
 				e.stun_until = maxi(int(e.get("stun_until", 0)), now + 600)
 				host.mine.interrupt(e, pid, now)
 		"soul_lantern":

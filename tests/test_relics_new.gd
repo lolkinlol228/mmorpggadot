@@ -1,5 +1,5 @@
 extends SceneTree
-## Шесть новых реликвий и пробуждение: ячейки, сила, откаты, испытание, отказы и сохранение.
+## Семь новых реликвий и пробуждение: ячейки, сила, откаты, испытание, отказы и сохранение.
 var items
 var h
 var p: Dictionary
@@ -79,6 +79,9 @@ func _run() -> void:
 
 	# каталог: у каждой находки есть дело, у каждой реликвии — рецепт, эффект, пробуждение, рисунок
 	var used := {}
+	for component in Relics.COMPONENTS.values():
+		for part in component.items:
+			used[part] = true
 	for key in Relics.RELICS:
 		var b: Dictionary = items.BASES[key]
 		check(b.get("relic", false) and Skills.TEXT.has(key) and Awake.TEXT.has(key) and items.BASES.has("recipe_" + key), key)
@@ -88,7 +91,7 @@ func _run() -> void:
 		for part in Relics.RELICS[key].items:
 			used[part] = true
 		check(ResourceLoader.exists("res://assets/custom/redesign/items/%s.png" % key) and ResourceLoader.exists("res://assets/custom/redesign/items/recipe_%s.png" % key), key + " рисунок")
-	check(Relics.RELICS.size() == 13, "тринадцать")
+	check(Relics.RELICS.size() == 14, "четырнадцать")
 	for kind in Finds.OF:
 		check(used.has(Finds.OF[kind]) or Finds.OF[kind] == Awake.SEAL or Finds.wearable(Finds.OF[kind]), "находке нужно дело: " + Finds.OF[kind])
 	var texts := {}
@@ -97,7 +100,7 @@ func _run() -> void:
 		texts[t] = true
 
 	# ковка каждой и честный размер
-	for key in ["tusk_axe", "silent_dagger", "weaver_cloak", "hive_amulet", "winter_plate", "deep_shield"]:
+	for key in ["tusk_axe", "silent_dagger", "weaver_cloak", "hive_amulet", "winter_plate", "deep_shield", "backwater_charm"]:
 		p.recipes = [key]
 		p.inv = []
 		p.materials = Relics.RELICS[key].mats.duplicate()
@@ -179,6 +182,28 @@ func _run() -> void:
 	Skills.contact(h, 1, e.id, 100, false, now + 12000)
 	check(int(p.cds[id]) == now + 18500, "перезарядка короче на 1,5 с")
 	p.cds = {}
+
+	# Оберег срабатывает только при полезном рывке рядом с врагом.
+	clear()
+	var charm := wear("backwater_charm")
+	now = Time.get_ticks_msec()
+	Worn.dash(h, 1, p.pos, now)
+	check(p.shield == 0 and not p.has("_backwater_at"), "вне боя нет щита и отката")
+	e = foe("crab", p.pos + Vector2(60, 0))
+	e.elite = true
+	h.players[9001] = {"pos": p.pos + Vector2(90, 0), "hp": 500, "max_hp": 500, "shield": 0}
+	Worn.dash(h, 1, p.pos, now)
+	check(p.shield == 60 and h.players[9001].shield == 0 and Awake.trial(charm)[0] == 1, "щит и испытание")
+	Worn.dash(h, 1, p.pos, now + 7999)
+	check(p.shield == 60, "откат оберега")
+	charm.awake = true
+	Worn.dash(h, 1, p.pos, now + 8000)
+	check(p.shield == 100 and h.players[9001].shield == 30, "лимит и щит напарника по его здоровью")
+	h.players[9001].pos += Vector2(20, 0)
+	p.shield = 150
+	Worn.dash(h, 1, p.pos, now + 16000)
+	check(p.shield == 150 and h.players[9001].shield == 30 and p._backwater_at == now + 16000, "дальний напарник и сильный щит")
+	h.players.erase(9001)
 
 	# плащ
 	clear()
@@ -349,7 +374,7 @@ func _run() -> void:
 			check(wolf.max_hp / blow >= 2.5, "%s убивает волка слишком быстро: %.1f" % [key, wolf.max_hp / blow])
 	p.equip = {}
 	p.inv = []
-	print("OK %d checks: 13 relics, 6 new, awakening" % n)
+	print("OK %d checks: %d relics, awakening" % [n, Relics.RELICS.size()])
 	root.get_node("Net").leave()
 	game.queue_free()
 	await process_frame

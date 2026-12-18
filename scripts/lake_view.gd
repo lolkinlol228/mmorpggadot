@@ -4,6 +4,7 @@ extends Node2D
 
 const Q := preload("res://scripts/quiet_lake.gd")
 const BOAT := preload("res://assets/custom/props/boat.png")
+const MIRROR := preload("res://assets/custom/props/lake_mirror.png")
 const CHEST := preload("res://assets/custom/props/chest.png")
 const NIGHT := 0.5
 
@@ -54,6 +55,8 @@ func _draw() -> void:
 		_mirror(i)
 	if dark > 0.0:
 		_beam(dark)
+	for i in 4:
+		_pointer(i)
 	var m: Vector2 = Q.ISLANDS[Q.MIST].mid
 	if seen or game.my_pos.distance_to(m) < 80.0:
 		draw_texture(CHEST, (m + Vector2(14, 8) - Vector2(CHEST.get_width() / 2.0, CHEST.get_height() - 3)).floor())
@@ -66,14 +69,22 @@ func _draw() -> void:
 ## Зеркало на столбике; светлая черта показывает, куда оно смотрит.
 func _mirror(i: int) -> void:
 	var at: Vector2 = Q.ISLANDS[i].mid
+	draw_texture(MIRROR, at + Q.MIRROR_OFFSET - Vector2(10, 9))
+
+
+func _pointer(i: int) -> void:
+	var at: Vector2 = Q.ISLANDS[i].mid
 	var to: int = Q.AIMS[i][int(aims[i]) % Q.AIMS[i].size()]
 	var dir: Vector2 = at.direction_to(Q.ISLANDS[to].mid)
-	draw_rect(Rect2(at + Vector2(-1, -12), Vector2(2, 12)), Color(0.33, 0.23, 0.19))
-	var c := at + Vector2(0, -16)
-	draw_circle(c, 5.0, Color(0.15, 0.14, 0.17))
-	draw_circle(c, 4.0, Color(0.72, 0.78, 0.84))
-	draw_circle(c + Vector2(-1.5, -1.5), 1.5, Color(0.95, 0.98, 1.0))
-	draw_line(c + dir * 4.0, c + dir * 9.0, Color(1.0, 0.92, 0.6, 0.9), 2.0)
+	var c := at + Q.MIRROR_OFFSET
+	var tip := (c + dir * 14.0).round()
+	var base := (c + dir * 7.0).round()
+	draw_line(base, tip, Color("382630"), 4.0)
+	draw_line(base, tip, Color("ffda79"), 2.0)
+	var wing := dir.orthogonal() * 3.0
+	var tail := tip - dir * 3.0
+	for edge in [(tail + wing).round(), (tail - wing).round()]:
+		draw_line(edge, tip, Color("fff5bd"), 2.0)
 
 
 ## Луч маяка от фонаря по зеркалам. Где кончился на воде — светлое пятно.

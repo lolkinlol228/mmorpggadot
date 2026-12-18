@@ -143,9 +143,9 @@ func hit_enemy(pid: int, eid: int, mult: float, crit_bonus: float, opts: Diction
 		dmg *= maxf(float(p.get("gift_riposte", Rules.PARRY.riposte)), 2.0 if forge == "riposte" else 0.0)
 		p.erase("gift_riposte")
 		p.riposte_until = 0
-	if e.kind not in ["golem", "warden"] and opts.has("execute") and float(e.hp) < float(e.max_hp) * float(opts.execute):
+	if e.kind not in preload("res://scripts/boss_kinds.gd").FULL and opts.has("execute") and float(e.hp) < float(e.max_hp) * float(opts.execute):
 		dmg *= 2.0
-	if e.kind not in ["golem", "warden"] and not e.get("elite", false) and Gifts.has_flag(p, "execute15") and gifts.ratio(e) < 0.15:
+	if e.kind not in preload("res://scripts/boss_kinds.gd").FULL and not e.get("elite", false) and Gifts.has_flag(p, "execute15") and gifts.ratio(e) < 0.15:
 		dmg = maxf(dmg, e.hp)
 	if forge == "crusher" and now_ms() < int(e.get("stun_until", 0)):
 		dmg *= 1.4
@@ -170,7 +170,7 @@ func hit_enemy(pid: int, eid: int, mult: float, crit_bonus: float, opts: Diction
 		drain = RelicSkills.contact(host, pid, eid, dealt, crit, now_ms())
 	if opts.has("slow"):
 		e.slow_factor = 0.5
-		e.slow_until = now_ms() + int(float(opts.slow) * 1000.0 * (Gifts.BOSS_RULES.cc_mult if e.kind in ["golem", "warden"] or e.get("elite", false) else 1.0))
+		e.slow_until = now_ms() + int(float(opts.slow) * 1000.0 * (Gifts.BOSS_RULES.cc_mult if e.kind in preload("res://scripts/boss_kinds.gd").FULL or e.get("elite", false) else 1.0))
 	var leech := clampf(drain + float(opts.get("leech", 0.0)) + host.events.rift.leech(pid) + float(gifts.mod(pid, "lifesteal", ctx)), 0.0, Gifts.CAPS.lifesteal)
 	_heal(pid, int(dealt * leech))
 	if forge == "bleed" and e.hp > 0:
@@ -325,14 +325,18 @@ func on_kill(killer: int, kind: String, pos: Vector2, ctx: Dictionary = {}) -> v
 		var p: Dictionary = host.players[pid]
 		if pid == killer or (World.region_at(p.pos) == World.region_at(pos) and p.pos.distance_to(pos) <= Rules.SHARE_XP_RADIUS):
 			var xp: int = host.combat.xp_for(e, base_xp, int(p.level)) if not e.is_empty() else base_xp
+			var before_kill := int(p.get("_xp_total", 0))
 			give_xp(pid, roundi(xp * Progress.on_kill(host, pid, e, xp)), float(Rules.race_of(p).get("xp_mult", 1.0)), ctx)
+			p._xp_kills = int(p.get("_xp_kills", 0)) + int(p.get("_xp_total", 0)) - before_kill
 			host.host_players.journey(pid, kind)            # слизни и волки засчитываются всей группе рядом
 
 
 func give_xp(pid: int, amount: int, race_mult: float = 1.0, ctx: Dictionary = {}) -> void:
 	var p: Dictionary = host.players[pid]
 	var rested := 2.0 if float(p.get("rest", 0.0)) > 0.0 else 1.0
-	p.xp = int(p.xp) + int(amount * rested * minf(1.0 + Gifts.CAPS.xp, race_mult * host.gifts.factor(pid, "xp", ctx)))
+	var earned := int(amount * rested * minf(1.0 + Gifts.CAPS.xp, race_mult * host.gifts.factor(pid, "xp", ctx)))
+	p.xp = int(p.xp) + earned
+	p._xp_total = int(p.get("_xp_total", 0)) + earned
 	var leveled := false
 	while int(p.level) < Rules.MAX_LEVEL and int(p.xp) >= Rules.xp_to_next(int(p.level)):
 		p.xp = int(p.xp) - Rules.xp_to_next(int(p.level))

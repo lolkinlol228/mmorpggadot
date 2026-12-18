@@ -53,7 +53,7 @@ func camps_tick(delta: float) -> void:
 	var camps: Array = World.zones.get("camps", [])
 	for i in camps.size():
 		var c: Dictionary = camps[i]
-		var full: float = CAMP_RESPAWN * (4.0 if c.leader != "" and int(c.n) == 1 else 1.0)
+		var full: float = 180.0 if c.kind in ["boss_pike", "boss_mushroom"] else CAMP_RESPAWN * (4.0 if c.leader != "" and int(c.n) == 1 else 1.0)
 		if _camp_alive(i) >= int(c.n):
 			camp_wait[i] = full
 			continue
@@ -105,7 +105,7 @@ func spawn_at(kind: String, pos: Vector2, level := 0, role := "warrior", mini :=
 	host.enemies[eid] = {"id": eid, "kind": kind, "pos": pos, "hp": k.hp, "max_hp": k.hp, "cd": 0.0,
 		"wander": Vector2.ZERO, "wander_t": 0.0, "home": pos, "fly": k.get("fly", false)}
 	var e: Dictionary = host.enemies[eid]
-	if kind=="undead":e.role=role
+	if kind=="undead" or role == "fry":e.role=role
 	if k.has("leash"):e.leash=k.leash
 	host.combat.setup(e, level)                                    # уровень и здоровье по уровню
 	if mini:                                                       # малыш, призванный или поднятый: слабее и без добычи
@@ -134,10 +134,17 @@ func _enemy_ai(delta: float) -> void:
 			continue
 		if int(e.get("stun_until", 0)) > Time.get_ticks_msec():
 			host.combat.cancel(e)
+			e.erase("duel_hit")
 			continue                                        # оглушён (парирование): стоит и не бьёт
 		if e.kind == "golem":
 			rock_tick(e, k)
+		if e.has("duel_hit"):
+			host.events.Road.strike(host.events,e)
+			continue
 		var target: int = host.enemy_gift_ai.target(e, k)
+		if e.has("pack") and (target == -1 or (host.players[target].pos.distance_to(e.pos)>58 and int(e.get("alert_until",0))<Time.get_ticks_msec())):
+			if host.events.Road.duel(host.events,e,k,delta):
+				continue
 		if target == -1:host.combat.cancel(e)
 		if e.kind == "golem" and target == -1 and e.pos.distance_to(e.get("home", e.pos)) > 24.0:
 			_go_home(e, k, delta)                           # все ушли с арены — назад к центру круга
@@ -239,7 +246,7 @@ func _kill(eid: int, killer: int) -> void:
 	if e.get("mini", false):
 		return
 	host.mine.killed(e, killer)
-	var boss: bool = e.kind in ["golem", "warden"]
+	var boss: bool = e.kind in preload("res://scripts/boss_kinds.gd").FULL
 	if e.has("leader"):
 		host._all("c_announce", ["%s повержен!" % e.leader, Color(1, 0.85, 0.4)])
 	var party: Array = host.rewards.participants(e, killer) if boss else []

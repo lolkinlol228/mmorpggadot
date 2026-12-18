@@ -5,6 +5,8 @@ const Kit := preload("res://scripts/ui_kit.gd")
 const WIDTH := 244.0
 const NEAR := 330.0
 const HINTS := {
+	"boss_pike": ["Шагни в сторону от прыжка", "Уходи из кругов у берега", "Бей после броска на берег"],
+	"boss_mushroom": ["Выходи из спор", "Во сне разбуди золотым грибом", "После кольца покинь центр"],
 	"golem": ["Замани его таран в валун", "Край круга горит: держись внутри", "Места почти нет: не дай прижать себя к огню"],
 	"warden": ["Спереди броня: бей со спины", "Темно: замани его удар в колокол", "Слушай шаги. Колокол оглушает Стража и даёт свет"],
 	"arsonist": ["Факел жжёт землю: не стой в огне", "Огонь ползёт по двору: опрокинь бочку", "Огня всё больше. Облей его у бочки и бей"],
@@ -81,7 +83,7 @@ func _process(delta: float) -> void:
 	ghost.size.x = maxf(fill.size.x, move_toward(ghost.size.x, fill.size.x, delta * 60.0))
 	var lines: Array = HINTS.get(str(state.name), HINTS.get(str(state.kind), [""]))
 	hint.text = lines[mini(int(state.stage), lines.size() - 1)]
-	_notches(state.kind in ["golem", "warden", "arsonist"])
+	_notches(state.kind in preload("res://scripts/boss_kinds.gd").STAGED)
 
 
 ## Золотые отметки: здесь бой изменится.

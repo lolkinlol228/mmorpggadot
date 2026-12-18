@@ -20,7 +20,7 @@ const BELL_R := 15.0
 const BELL_CD := 16000
 const BELL_LIGHT := 6.0                      # секунд света после звона
 const BELL_OPEN := 2200                      # мс: Страж оглушён собственным ударом
-const ANGER := {"golem": [1.0, 1.15, 1.3], "warden": [1.0, 1.15, 1.3]}
+const ANGER := {"boss_pike": [1.0, 1.1, 1.2], "boss_mushroom": [1.0, 1.1, 1.2], "golem": [1.0, 1.15, 1.3], "warden": [1.0, 1.15, 1.3]}
 
 var host
 
@@ -30,7 +30,7 @@ func now() -> int:
 
 
 static func is_boss(e: Dictionary) -> bool:
-	return e.kind in ["golem", "warden"]
+	return e.kind in preload("res://scripts/boss_kinds.gd").FULL
 
 
 static func anger(e: Dictionary) -> float:

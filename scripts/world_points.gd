@@ -27,7 +27,7 @@ const SOURCES := [
 	["fish", "Рыбалка", Vector2(4640, 3828), 2],
 	["fish", "Рыбалка", Vector2(5045, 3700), 2],
 	["fish", "Рыбалка", Vector2(4590, 3600), 2],
-	["fish", "Рыбалка", Vector2(4880, 3398), 2]
+	["fish", "Лунная заводь", Vector2(4856, 3384), 2]
 ]
 const HAZARDS := [
 	["cold", Vector2(3150, 1760)], ["fire", Vector2(3100, 2780)], ["poison", Vector2(3030, 2660)], ["trap", Vector2(3320, 2650)]

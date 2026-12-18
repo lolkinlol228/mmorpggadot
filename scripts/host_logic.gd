@@ -257,7 +257,7 @@ func _hurt_player(pid: int, dmg: int, eid: int = -1, kind: String = "melee") -> 
 		p.riposte_until = now + int(Rules.PARRY.riposte_time * 1000.0)
 		var e: Dictionary = enemies[eid]
 		mine.interrupt(e, pid, now)
-		e.stun_until = now + int(Rules.PARRY.stun * (Rules.Gifts.BOSS_RULES.cc_mult if e.kind in ["golem", "warden"] else 1.0) * 1000.0)
+		e.stun_until = now + int(Rules.PARRY.stun * (Rules.Gifts.BOSS_RULES.cc_mult if e.kind in preload("res://scripts/boss_kinds.gd").FULL else 1.0) * 1000.0)
 		if Rules.res_kind(p) == "rage":
 			skills.add_res(p, Rules.PARRY.rage)
 		var ctx := {"eid": eid, "enemy": e, "damage": dmg}

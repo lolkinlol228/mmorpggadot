@@ -9,10 +9,11 @@ const Guard := preload("res://scripts/item_guard.gd")
 const Progress := preload("res://scripts/progress.gd")
 const NAMES := {"ore": "Железная руда", "coal": "Уголь", "ingot": "Железный слиток", "silver": "Серебряный слиток", "wood": "Берёзовая древесина", "cloth": "Льняное волокно", "hide": "Шкура", "fish": "Рыба", "herb": "Травы",
 	"rich_ore": "Серебряная руда", "oak": "Дубовая древесина", "rich_wood": "Сосновая древесина", "rich_cloth": "Тонкий шёлк", "rich_hide": "Крепкая шкура",
-	"rich_fish": "Крупная рыба", "rich_herb": "Редкие травы", "gem": "Самоцвет", "ancient_wood": "Древняя древесина",
+	"moon_trout": "Лунная форель", "rich_fish": "Крупная рыба", "rich_herb": "Редкие травы", "gem": "Самоцвет", "ancient_wood": "Древняя древесина",
 	"moon_silk": "Лунный шёлк", "prime_hide": "Отборная шкура", "star_iron": "Звёздное железо",
 	"cobalt_ore":"Кобальтовая руда", "ironwood":"Железная древесина", "frostleaf":"Морозник", "moonflower":"Луноцвет", "thick_hide":"Толстая медвежья шкура"}
 const RECIPES := {
+	"keeper_soup": ["cook", "moon_trout", 1],
 	"frost_potion":["cook","frostleaf",3], "moon_potion":["cook","moonflower",3],
 	"sword": ["smith", "ingot", 2], "shield": ["smith", "ingot", 2], "robe": ["tailor", "cloth", 3],
 	"jerkin": ["tanner", "hide", 3], "staff": ["carpenter", "wood", 3], "meal": ["cook", "fish", 2],
@@ -294,6 +295,8 @@ func finish_gather(pid: int, job: Dictionary) -> String:
 	elif int(job.tier) >= 4:
 		item = str({"wood":"ancient_wood", "ore":"star_iron", "herb":"moonflower", "cloth":"moon_silk", "hide":"prime_hide"}.get(job.kind, item))
 	item = str(World.nodes.get(str(job.id).trim_prefix("n:"), {}).get("yield_base", item))
+	if job.kind == "fish" and host.land.lake.trout(p, Vector2(job.get("source_pos", Vector2.INF))):
+		item = "moon_trout"
 	if job.kind == "herb" and int(job.tier) == 1 and randf() < 0.15:
 		item = "rich_herb"
 	var additions: Dictionary = context.bonus.duplicate()
@@ -322,7 +325,8 @@ func finish_gather(pid: int, job: Dictionary) -> String:
 	if job.kind == "ore":
 		gain_xp(pid, "mining", 10)
 		host.host_players.journey(pid, "ore")
-	Progress.first_of(host, pid, "gather", "%s%d" % [job.kind, int(job.tier)], str(NAMES[item]))
+	var discovery := item if item == "moon_trout" else "%s%d" % [job.kind, int(job.tier)]
+	Progress.first_of(host, pid, "gather", discovery, str(NAMES[item]))
 	if job.kind == "fish":
 		host.land.lake.fished(pid, Vector2(job.get("source_pos", Vector2.INF)))
 	var gained := PackedStringArray()
@@ -443,7 +447,7 @@ func finish_craft(pid: int, key: String, material: String) -> String:
 			rarity = 5
 		var item := Items.make(key, rarity, p.name, false)
 		Items.apply_level(item, craft_level(p, key, material))
-		if host.gifts.has(p, "craft_extra_affix") and key not in ["meal", "scroll", "book"]:
+		if host.gifts.has(p, "craft_extra_affix") and key not in ["meal", "keeper_soup", "scroll", "book"]:
 			var affix := "dmg" if randf() < 0.5 else "armor"
 			item[affix] += 1
 		if not host.eco.add_item(p, item):
@@ -571,8 +575,8 @@ func gain_xp(pid: int, job: String, amount: int) -> void:
 func consume(pid: int, item: Dictionary) -> String:
 	var p: Dictionary = host.players[pid]
 	match str(item.base):
-		"meal":
-			var amount := roundi(30.0 * host.gifts.factor(pid, "food") * host.gifts.factor(pid, "cook"))
+		"meal", "keeper_soup":
+			var amount := roundi(float(Items.BASES[item.base].get("food", 30)) * host.gifts.factor(pid, "food") * host.gifts.factor(pid, "cook"))
 			host.skills._heal(pid, amount)
 			if host.gifts.has(p, "food_share"):
 				for ally in host.talents.allies(pid, 120.0):

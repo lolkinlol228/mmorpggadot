@@ -5,7 +5,8 @@ extends RefCounted
 const OF := {"slime": "slime_tear", "wasp": "wasp_amber", "boar": "split_tusk", "wolf": "silver_fang", "spider": "live_thread",
 	"bear": "bear_claw", "bat": "mute_throat", "undead": "name_plate", "shell": "bell_bronze", "ringer": "cracked_bell",
 	"golem": "core_spark", "warden": "severin_seal",
-	"looter": "family_locket", "crab": "bell_bronze", "water_snake": "bell_bronze", "ember_dog": "live_ember", "arsonist": "live_ember",
+	"looter": "family_locket", "crab": "lake_pincer", "water_snake": "reed_scale", "ember_dog": "live_ember",
+	"arsonist": "scorched_key", "mushroomer": "violet_spore", "firefly": "amber_light", "boss_pike": "pike_hook", "boss_mushroom": "mother_pearl",
 	"shade": "spare_minute"}
 const SURE := 600                # на этом счёте находка выпадает точно
 const ODDS := 300.0              # обычный враг: 1 к 300
@@ -21,7 +22,7 @@ const HOLD := 180                # секунд находку поднимае�
 static func weight(e: Dictionary) -> int:
 	if e.kind == "shade":
 		return SHADE
-	return BOSS if e.kind in ["golem", "warden"] else (LEADER if e.has("leader") or e.get("gold", false) else 1)
+	return BOSS if e.kind in preload("res://scripts/boss_kinds.gd").FULL else (LEADER if e.has("leader") or e.get("gold", false) else 1)
 
 
 ## Находка, которую носят: в пыль не идёт и на пыль не меняется.

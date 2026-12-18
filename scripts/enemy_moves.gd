@@ -8,8 +8,8 @@ const Shape := preload("res://scripts/zone_shape.gd")
 const Sites := preload("res://scripts/adventure_sites.gd")
 const Leaders := preload("res://scripts/leader_moves.gd")
 const Burnt := preload("res://scripts/burnt_moves.gd")
-const AREAS := [Burnt, preload("res://scripts/lake_moves.gd")]   # атаки локаций: MOVES, can, build, finish, died, tick
-const BOSSES := ["golem", "warden", "arsonist"]   # бьют чаще и связками
+const AREAS := [Burnt, preload("res://scripts/grove_moves.gd"), preload("res://scripts/lake_moves.gd")]   # атаки локаций: MOVES, can, build, finish, died, tick
+const BOSSES := preload("res://scripts/boss_kinds.gd").STAGED   # бьют чаще и связками
 # hp — доля здоровья, ниже которой атака открывается; range — расстояние до цели; cast, rec, cd — секунды; pose — сколько враг стоит, если зоны падают уже без него; mult — доля урона вида
 const MOVES := {
 	"slime_spit": {"who": "slime", "range": [25, 150], "pose": 0.25, "cast": 0.5, "rec": 0.15, "cd": 7.0, "mult": 0.8},
@@ -409,7 +409,7 @@ func guard(e: Dictionary, from: Vector2) -> float:
 
 # ---------- малыши, призывы, вторая жизнь ----------
 
-func spawn_mini(kind: String, at: Vector2, from: Dictionary, role := "warrior", target := -1) -> void:
+func spawn_mini(kind: String, at: Vector2, from: Dictionary, role := "warrior", target := -1) -> Dictionary:
 	var eid: int = host.host_enemies.spawn_at(kind, at, maxi(1, int(from.get("level", 1)) - 1), role, true)
 	var e: Dictionary = host.enemies[eid]
 	e.home = from.get("home", at)
@@ -417,6 +417,7 @@ func spawn_mini(kind: String, at: Vector2, from: Dictionary, role := "warrior", 
 	e.expires = now() + MINI_LIFE
 	if target != -1:
 		host.combat.provoked(e, target)
+	return e
 
 
 func died(e: Dictionary) -> void:
@@ -449,9 +450,9 @@ func update() -> void:
 			host.fights.landed(z)
 			if z.has("rise"):
 				spawn_mini("undead", z.pos, z.rise)
-		elif t >= int(z.get("next", 0)) and z.has("fx"):
+		elif t >= int(z.get("next", 0)) and (z.has("fx") or z.get("pulse", false)):
 			z.next = t + 400
-			_land(z, 0, z.fx)                                  # лужа вяжет, стена выталкивает
+			_land(z, int(z.dmg) / 3 if z.get("pulse", false) else 0, z.get("fx", {}))                                  # лужа вяжет, стена выталкивает
 		if t >= int(z.end):
 			zones.erase(id)
 	for e in host.enemies.values():
@@ -470,6 +471,8 @@ func _land(z: Dictionary, dmg: int, fx: Dictionary) -> void:
 		if int(p.get("hp", 0)) <= 0 or not Shape.hits(z, p.pos) or World.region_at(p.pos) != region or Sites.is_safe(World, p.pos):
 			continue
 		if Sites.MINE.has_point(p.pos) and Sites.mine_wall_between(z.pos, p.pos):
+			continue
+		if z.get("flash", false) and Vector2(p.get("facing", Vector2.ZERO)).dot(p.pos.direction_to(z.pos)) < 0:
 			continue
 		var landed := dmg <= 0 and now() >= int(p.get("invuln_until", 0))
 		if dmg > 0:

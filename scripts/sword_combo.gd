@@ -127,6 +127,6 @@ static func contact(host,pid:int,e:Dictionary,opts:Dictionary,now:int):
 		var old:Array=e.get("sunder",[0,0])
 		if now>=int(old[1]) or float(old[0])<float(opts.sunder) or (old[0]==opts.sunder and old[1]<now+2000):
 			e.sunder=[opts.sunder,now+2000]
-	if opts.has("stun") and e.kind not in ["warden","golem"] and not e.get("elite",false):
+	if opts.has("stun") and e.kind not in preload("res://scripts/boss_kinds.gd").FULL and not e.get("elite",false):
 		e.stun_until=maxi(int(e.get("stun_until",0)),now+roundi(1000*opts.stun))
 		host.mine.interrupt(e,pid,now)

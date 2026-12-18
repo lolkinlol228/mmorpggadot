@@ -235,7 +235,12 @@ func _relics(p: Dictionary) -> void:
 	_awakening(p)
 	owner.rows.add_child(Kit.label("Компоненты", 9, Kit.GOLD))
 	for key in Relics.COMPONENTS:
-		_relic_card(p, key)
+		if not key.begins_with("recipe_"):
+			_relic_card(p, key)
+	owner.rows.add_child(Kit.label("Свитки из редких находок", 9, Kit.GOLD))
+	for key in Relics.COMPONENTS:
+		if key.begins_with("recipe_"):
+			_relic_card(p, key)
 	owner.rows.add_child(Kit.label("Реликвии · изучено рецептов: %d из %d" % [known.size(), Relics.RELICS.size()], 9, Kit.GOLD))
 	for key in Relics.RELICS:
 		_relic_card(p, key)

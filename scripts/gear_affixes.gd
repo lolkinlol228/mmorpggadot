@@ -152,7 +152,7 @@ static func damage(p: Dictionary, e: Dictionary, skill: bool, now: int) -> float
 				"finish" when hp < 0.35: extra += 0.05
 				"opening" when hp > 0.8: extra += 0.05
 				"resolve" when p.hp * 2 < p.max_hp: extra += 0.04
-				"hunter" when e.get("elite", false) or e.get("kind") in ["warden", "golem"]: extra += 0.03
+				"hunter" when e.get("elite", false) or e.get("kind") in preload("res://scripts/boss_kinds.gd").FULL: extra += 0.03
 				"cast" when skill: extra += 0.03
 				"edge" when not skill: extra += 0.03
 	return extra

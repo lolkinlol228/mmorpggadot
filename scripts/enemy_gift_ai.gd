@@ -28,7 +28,7 @@ func target(enemy: Dictionary, stats: Dictionary) -> int:
 		if distance <= 150.0:
 			curse = curse or host.gifts.has(p, "enemies_stronger25")
 			elite = elite or host.gifts.has(p, "all_elite")
-		var hunted: bool = enemy.kind in ["golem", "warden"] and host.gifts.has(p, "boss_aggro_loot")
+		var hunted: bool = enemy.kind in preload("res://scripts/boss_kinds.gd").FULL and host.gifts.has(p, "boss_aggro_loot")
 		if host.combat.leashed(enemy):
 			continue                                    # бросил погоню и идёт домой
 		if distance > host.combat.aggro_range(enemy, float(stats.aggro)) and not hunted:
@@ -42,7 +42,7 @@ func target(enemy: Dictionary, stats: Dictionary) -> int:
 			score = weighted
 			result = pid
 	enemy.gift_cursed = curse
-	if elite and enemy.kind not in ["golem", "warden"] and not enemy.get("elite", false):
+	if elite and enemy.kind not in preload("res://scripts/boss_kinds.gd").FULL and not enemy.get("elite", false):
 		enemy.elite = true
 		var extra := roundi(enemy.max_hp * 0.5)
 		enemy.max_hp += extra

@@ -19,6 +19,10 @@ const TIPS := {
 	"bat": "Пикирует и пьёт здоровье. Сбей её, пока пьёт.",
 	"looter": "Бросает пепел в глаза и крадёт монеты. Догони вора: вернёшь с прибавкой.",
 	"ember_dog": "Оставляет огненный след. Убил — отойди: угли вспыхнут.",
+	"mushroomer": "Выйди из спор. Уведи грибника от лечебной грибницы.",
+	"firefly": "Отвернись от вспышки и выйди из линии между светлячками.",
+	"boss_pike": "Уходи поперёк прыжка. После броска на берег долго лежит без сил.",
+	"boss_mushroom": "Во сне лечится. Ударь по золотому грибу у центра лощины. Следи за сменой опасных кругов.",
 	"crab": "Шагает вбок и щиплет. Закрылся клешнёй — спереди не пробить, а в конце щёлкнет: зайди со спины.",
 	"water_snake": "Бросается по прямой, бьёт струёй воды. Ушла под воду — беги: выйдет прямо под тобой.",
 	"arsonist": "Огонь ползёт сам. Опрокинь бочку, когда он рядом с ней.",
@@ -35,6 +39,10 @@ var grid: GridContainer
 var detail: VBoxContainer
 var chosen := "slime"
 var shown := []
+var journal := false
+var pages: ScrollContainer
+var notes: VBoxContainer
+var switcher: Button
 
 
 func build(parent: Control) -> void:
@@ -49,12 +57,18 @@ func build(parent: Control) -> void:
 	grid.columns = 6
 	grid.add_theme_constant_override("h_separation", 3)
 	grid.add_theme_constant_override("v_separation", 3)
-	var pages := ScrollContainer.new()                    # видно два ряда, дальше — колесом: врагов будет больше
-	pages.custom_minimum_size = Vector2(0, 123)
+	switcher = Kit.button("Журнал истории", _switch)
+	w[1].add_child(switcher)
+	pages = ScrollContainer.new()                    # видно два ряда, дальше — колесом: врагов будет больше
+	pages.custom_minimum_size = Vector2(0, 102)
 	pages.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	pages.follow_focus = true
 	w[1].add_child(pages)
 	pages.add_child(grid)
+	notes = VBoxContainer.new()
+	notes.custom_minimum_size.x = 304
+	notes.hide()
+	pages.add_child(notes)
 	w[1].add_child(Kit.divider())
 	detail = VBoxContainer.new()
 	detail.add_theme_constant_override("separation", 4)
@@ -71,15 +85,59 @@ func toggle() -> void:
 func refresh(me: Dictionary) -> void:
 	if panel == null or not panel.visible or me.is_empty():
 		return
-	var view := [chosen, me.get("book", {}).duplicate(true)]
+	var view := [chosen, me.get("book", {}).duplicate(true), journal]
+	if journal:
+		view.append(me.get("firsts", []).duplicate())
+		view.append(me.get("quests", {}).duplicate(true))
+		view.append(me.get("mine_open",false))
 	if view == shown:
 		return
 	shown = view
+	if journal:
+		_clear(notes)
+		var scenes: Dictionary = preload("res://scripts/story.gd").SCENES
+		var q := preload("res://scripts/mine_quest.gd").sanitize(me.get("quests", {}))
+		var next := preload("res://scripts/journey.gd").objective(q)
+		if not next.is_empty():
+			_note("Путь героя", next)
+		if q.step > 0 or me.get("mine_open",false):
+			_note("Затопленная шахта", preload("res://scripts/mine_quest.gd").objective(q))
+		elif next.is_empty():
+			_note("Затопленная шахта", "В этом мире вход под водой. Победи Голема у Круга.")
+		if q.golem:
+			_note("Ядро", "Когда Голем пал, вода у Пристани отступила. Рыбак заметил вход в старую шахту.")
+		if q.step >= 2:
+			_note("Клеймо", "Горн узнал на ядре клеймо отца. Голем запирал шахту. Кто спрятал здесь колокол?")
+		for key in me.get("firsts", []):
+			if scenes.has(key):
+				_note(scenes[key][0], scenes[key][1])
+		if notes.get_child_count() == 3:
+			_note("Записи", "Здесь останутся услышанные в пути истории.")
+		return
 	_clear(grid)
 	for kind in Finds.OF:
 		grid.add_child(_tile(me, kind))
 	_clear(detail)
 	_page(me)
+
+
+func _switch() -> void:
+	journal = not journal
+	grid.visible = not journal
+	detail.visible = not journal
+	notes.visible = journal
+	switcher.text = "Вернуться к врагам" if journal else "Журнал истории"
+	pages.custom_minimum_size.y = 252 if journal else 102
+	pages.scroll_vertical = 0
+	refresh(game.me)
+
+
+func _note(title: String, body: String) -> void:
+	notes.add_child(Kit.label(title, 11, Kit.GOLD))
+	var line := Kit.label(body, 10, Kit.TEXT)
+	line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	notes.add_child(line)
+	notes.add_child(Kit.divider())
 
 
 func _clear(box: Control) -> void:

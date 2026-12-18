@@ -4,8 +4,8 @@ extends Node2D
 const Kit := preload("res://scripts/ui_kit.gd")
 const Icons := preload("res://scripts/ui_icons.gd")
 const Events := preload("res://scripts/world_events.gd")
-const ICON := {"gold": Vector2i(10, 12), "star": Vector2i(5, 0), "pier": Vector2i(7, 7), "fire": Vector2i(2, 4), "rift": Vector2i(14, 3)}
-const FILL := {"gold": Color(1.0, 0.8, 0.3), "star": Color(0.55, 0.85, 1.0), "pier": Color(0.45, 0.85, 0.5), "fire": Color(0.45, 0.75, 1.0), "rift": Color(0.72, 0.55, 1.0)}
+const ICON := {"caravan": Vector2i(2, 4), "hunt": Vector2i(7, 7), "fog": Vector2i(5, 0), "packs": Vector2i(7, 7), "trader": Vector2i(10, 12), "gold": Vector2i(10, 12), "star": Vector2i(5, 0), "pier": Vector2i(7, 7), "fire": Vector2i(2, 4), "rift": Vector2i(14, 3)}
+const FILL := {"caravan": Color.GOLD, "hunt": Color.CORAL, "fog": Color.LIGHT_BLUE, "packs": Color.ORANGE, "trader": Color.GOLD, "gold": Color(1.0, 0.8, 0.3), "star": Color(0.55, 0.85, 1.0), "pier": Color(0.45, 0.85, 0.5), "fire": Color(0.45, 0.75, 1.0), "rift": Color(0.72, 0.55, 1.0)}
 const Rift := preload("res://scripts/rift_host.gd")
 const WIDTH := 196.0
 
@@ -119,6 +119,8 @@ func _process(delta: float) -> void:
 func _hint() -> String:
 	if not here():
 		return "Где: %s" % World.regions[state.region].name
+	if state.kind in Events.Road.KINDS:
+		return Events.Road.hint(state)
 	var far: float = game.my_pos.distance_to(state.pos)
 	if state.kind == "gold":
 		return "Догони: сыплет монетами и скоро уйдёт"
@@ -183,6 +185,20 @@ func _draw_arrow() -> void:
 # ---------- звезда на земле ----------
 
 func _draw() -> void:
+	if here() and state.kind in Events.Road.KINDS:
+		var at: Vector2 = state.pos
+		if state.kind in ["caravan", "trader"]:
+			draw_texture(preload("res://assets/custom/props/cart.png"), at - Vector2(23, 31))
+		elif state.kind == "hunt" and state.phase < 2:
+			for i in 4:
+				var foot := at + Vector2(i * 6 - 10, 4 * (i % 2))
+				draw_circle(foot, 2.5, Color.SANDY_BROWN)
+				for j in 3:
+					draw_circle(foot + Vector2(3, (j - 1) * 2), 0.9, Color.WHEAT)
+		elif state.kind == "fog":
+			for k in 9:
+				draw_circle(at + Vector2.from_angle(k * 2.4 + t * 0.08) * 65, 50, Color(0.7, 0.8, 0.9, 0.13))
+		return
 	if state.is_empty() or state.kind != "star":
 		return
 	var p: Vector2 = state.pos

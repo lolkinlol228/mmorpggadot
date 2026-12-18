@@ -56,6 +56,12 @@ func _draw() -> void:
 	var edge := Shape.outline(z)
 	if t < warn:
 		_warning(edge, ink, clampf(t / maxf(0.01, warn), 0.0, 1.0))
+		if z.get("bud", false):
+			draw_texture(preload("res://assets/custom/props/song_cap.png"),Vector2(-10,-14),Color.PLUM)
+		if z.get("fin", false):
+			draw_colored_polygon(PackedVector2Array([Vector2(-10,2),Vector2(6,-12),Vector2(9,2)]),Color.DARK_OLIVE_GREEN)
+		if z.get("pulse",false) and z.shape == "ring":
+			draw_arc(Vector2.ZERO,z.inner,0,TAU,40,Color.AQUAMARINE,2)
 		return
 	var since := t - warn
 	if since < 0.22:

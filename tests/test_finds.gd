@@ -42,6 +42,13 @@ func run() -> void:
 	for base in F.OF.values() + [F.DUST]:
 		check(items.BASES.has(base) and items.VALUE.has(base) and items.DrawnIcons.get_icon(base) != null, "вещь описана: " + base)
 		check(load("res://scripts/item_guide.gd").find_use(base) != "—", "ясно, зачем нужна: " + base)
+	check(F.OF.crab == "lake_pincer" and F.OF.water_snake == "reed_scale" and F.OF.shell == "bell_bronze", "находки озера и шахты разделены")
+	for kind in ["crab", "water_snake"]:
+		F.page(p, kind).luck = F.SURE - 1
+		F.on_kill(h, {"kind":kind, "pos":p.pos}, [1])
+		var base: String = F.OF[kind]
+		check(h.loots.values().any(func(drop): return drop.item.base == base) and p.book[kind].luck == 0, "личная находка " + kind)
+		check("Оберег заводи" in R.used_in(base), "книга ведёт к оберегу")
 	# шансы честные: обычный враг, вожак, босс; точно выпадает к обещанному разу
 	check(is_equal_approx(F.chance(0, 1), 1.0 / 300.0) and is_equal_approx(F.chance(0, F.LEADER), 1.0 / 25.0), "первый бросок")
 	for w in [[1, 600], [F.LEADER, 50], [F.BOSS, 25]]:
