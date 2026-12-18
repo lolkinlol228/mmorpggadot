@@ -4,6 +4,7 @@ extends Node2D
 const Crypt=preload("res://scripts/crypt_roles.gd")
 const Patterns=preload("res://scripts/field_patterns.gd")
 const MineArc := preload("res://scripts/mine_arc.gd")
+const SCORCHED := preload("res://assets/custom/actors/boss_arsonist_embers.png")
 const Sheet := preload("res://scripts/sheet_pose.gd")   # листы в раскладке книги врагов
 var sheet_rows := 0           # 6 или 8 — новая раскладка, иначе старые 3 ряда
 var cast_row := 0
@@ -92,6 +93,10 @@ var death_t := 0.0
 ## Смерть: проиграть падение, полежать и раствориться (узел удаляет себя сам).
 func die() -> void:
 	dying = true
+	if Sheet.known(sheet_rows):
+		hit_t = 0.0
+		knock_t = 0.0
+		evade_t = 0.0
 	if title: title.hide()
 	death_t = 0.0
 	windup_t = 0.0
@@ -116,7 +121,10 @@ func windup(dur: float, point: Vector2, mode := "melee") -> void:
 	windup_t = windup_dur
 	windup_point = point
 	lunge_dir = (point - position).normalized()
-	if absf(lunge_dir.x)>0.05:face=signf(lunge_dir.x)
+	if kind == "arsonist" and cast_row == 2:
+		face = 1 if point.x > position.x else -1
+	elif absf(lunge_dir.x) > 0.05:
+		face = signf(lunge_dir.x)
 
 
 func lunge() -> void:
@@ -286,7 +294,7 @@ func _draw() -> void:
 	var frame := int(t * fps) % int(s.frames)
 	var row := 0
 	if Sheet.known(sheet_rows):
-		var cell := Sheet.pose({"rows": sheet_rows, "moving": moving, "gait": gait_clock, "idle": idle_clock, "dying": dying, "death": death_t,
+		var cell := Sheet.pose({"kind": kind, "rows": sheet_rows, "moving": moving, "gait": gait_clock, "idle": idle_clock, "dying": dying, "death": death_t,
 			"windup": windup_t, "windup_dur": windup_dur, "after": after_t, "row": cast_row, "hit": hit_t, "roar": roar_t})
 		frame = cell.x
 		row = cell.y
@@ -334,14 +342,15 @@ func _draw() -> void:
 	var squash := Vector2.ONE
 	if windup_t > 0.0:                                   # замах: присел, дрожит, наливается красным
 		var k := 1.0 - windup_t / windup_dur
-		if kind in Motion.KINDS:
-			if warning_mode!="burst" and kind!="undead":off = -lunge_dir*1.5*k
-		else:
-			squash = Vector2(1.0+0.12*k,1.0-0.12*k)
-			off = Vector2(sin(t*60.0)*k*1.2,0)-lunge_dir*3.0*k
+		if not Sheet.known(sheet_rows): # У новых листов перенос веса уже есть в кадрах.
+			if kind in Motion.KINDS:
+				if warning_mode!="burst" and kind!="undead":off = -lunge_dir*1.5*k
+			else:
+				squash = Vector2(1.0+0.12*k,1.0-0.12*k)
+				off = Vector2(sin(t*60.0)*k*1.2,0)-lunge_dir*3.0*k
 		tint = tint.lerp(Color(1.0, 0.5, 0.3), 0.6 * k)
 		if kind not in ["warden","shell"] and warning_mode != "cast" and warning_mode not in Patterns.REACH:_draw_warning(k)
-	if lunge_t > 0.0 and warning_mode not in Patterns.REACH and kind!="undead":
+	if lunge_t > 0.0 and warning_mode not in Patterns.REACH and kind!="undead" and not Sheet.known(sheet_rows):
 		# Host already moves the enemy. Keep heavy contact poses planted.
 		var reach:=1.0 if kind in Motion.WEIGHTY else (3.0 if kind in Motion.QUICK else 2.0)
 		off += lunge_dir * reach * sin(lunge_t / 0.16 * PI)
@@ -352,7 +361,8 @@ func _draw() -> void:
 			off += evade_dir * 10.0 * sin(evade_t / 0.22 * PI)
 			tint.a = 0.7
 		else:
-			squash *= Vector2(1.08, 0.92)
+			if not Sheet.known(sheet_rows):
+				squash *= Vector2(1.08, 0.92)
 			tint = tint.lerp(Color(0.8, 0.85, 1.0), 0.5)
 	if kind in MINE_KINDS and hit_t <= 0.0 and phase == "open":
 		tint = Color(0.6, 1.0, 0.9)          # окно уязвимости после замаха
@@ -361,7 +371,14 @@ func _draw() -> void:
 	draw_set_transform(Vector2(0, foot) * (1.0 - big * squash.y) + off.round(), 0, Vector2((-big if (kind in FACES_LEFT and right) else big) * squash.x, big * squash.y))
 	if dying:
 		tint = Color(tint, clampf((DEATH_TIME - death_t) / 0.5, 0.0, 1.0))      # растворяется в конце
-	draw_texture_rect_region(art_sheet if art_sheet else s.tex, Rect2(-w / 2.0, foot - h + 3, w, h), Rect2(frame * w, row * h, w, h), tint)   # +3: запас холста
+	var dest := Rect2(-w / 2.0, foot - h + (0 if Sheet.known(sheet_rows) else 3), w, h)
+	var source := Rect2(frame * w, row * h, w, h)
+	if kind == "arsonist" and ((row == 2 and frame in [4, 5]) or (row == 3 and frame == 4)):
+		var trail := frame if row == 2 else 6
+		draw_texture_rect_region(SCORCHED, dest, Rect2(trail * w, 0, w, h), Color(1, 1, 1, 0.8))
+	draw_texture_rect_region(art_sheet if art_sheet else s.tex, dest, source, tint)
+	if kind == "arsonist" and not dying and hp * 10 <= max_hp * 7:
+		draw_texture_rect_region(SCORCHED, dest, source, tint)
 	draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
 
 

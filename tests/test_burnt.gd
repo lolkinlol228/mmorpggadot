@@ -304,12 +304,21 @@ func boss(game) -> void:
 		heal()
 		var foes: int = h.enemies.size()
 		h.moves.start(id, e, 1, stats, 3.0)
+		if id == "fire_bottle":
+			check(bottles(game).is_empty(), "Нет вылета до замаха")
 		check(e.has("move"), id + ": начат")
 		var zones: int = h.moves.zones.size()
 		e.move.until = 0
 		if e.move.has("dash"):
 			e.move.dash.at = 0
 		h.moves.tick(e)
+		if id == "fire_bottle":
+			var shots := bottles(game)
+			check(shots.size() == 1, "Бутыль вылетает в конце замаха")
+			if shots.size() == 1:
+				var m: Dictionary = Moves.MOVES.fire_bottle
+				check(is_equal_approx(shots[0].dur + m.pose, m.cast), "Время полёта до появления огня")
+				check(shots[0].launch_offset == Vector2(22, -38), "Выпуск из руки при броске вправо")
 		check(not e.has("move") and (zones > 0 or h.enemies.size() == foes + 2), id + ": зоны или псы, и конец")
 		check(not world.blocked(e.pos, 4.0) and world.region_at(e.pos) == "burnt", id + ": не застрял")
 	for eid in h.enemies.keys():
@@ -424,6 +433,11 @@ func saves() -> void:
 	check("burnt" in save.sanitize_char({"name": "А", "maps": ["burnt"]}).maps, "карта квартала сохраняется")
 
 
+func bottles(game) -> Array:
+	var projectile = load("res://scripts/projectile.gd")
+	return game.get_children().filter(func(child): return child.get_script() == projectile and child.kind == "fire_bottle")
+
+
 func poses() -> void:
 	var S = load("res://scripts/sheet_pose.gd")
 	for rows in [6, 8]:
@@ -437,4 +451,17 @@ func poses() -> void:
 	var V = load("res://scripts/enemy_view.gd")
 	for kind in ["looter", "ember_dog", "arsonist"]:
 		var s: Dictionary = V.SPRITES[kind]
-		check(s.tex.get_width() == s.w * 8 and s.tex.get_height() % int(s.h) == 0, kind + ": размер листа")
+		var counts := [4, 8, 8, 8, 8, 8, 8, 6] if kind == "arsonist" else [4, 8, 6, 6, 6, 5]
+		check(s.tex.get_width() == s.w * 8 and s.tex.get_height() == int(s.h) * counts.size(), kind + ": размер листа")
+		var img := Image.new()
+		check(img.load_png_from_buffer(FileAccess.get_file_as_bytes(s.tex.resource_path)) == OK, kind + ": PNG")
+		for row in counts.size():
+			for col in 8:
+				var rect := img.get_region(Rect2i(col * s.w, row * s.h, s.w, s.h)).get_used_rect()
+				check(rect.has_area() == (col < counts[row]), "%s · ячейка %d,%d" % [kind, col, row])
+				if row == 0 and col < 4:
+					check(rect.end.y == s.h, kind + ": опора в покое")
+	check(V.SCORCHED.get_size() == V.SPRITES.arsonist.tex.get_size(), "Подкладка огня совпадает с листом босса")
+	for pair in [[0.59, 4, 5], [0.60, 0, 4], [0.99, 2, 4], [1.0, 3, 4], [1.39, 5, 4]]:
+		var pose: Vector2i = S.pose({"kind": "ember_dog", "rows": 6, "dying": true, "death": pair[0]})
+		check(pose == Vector2i(pair[1], pair[2]), "Вспышка пса на отметке 1 с")

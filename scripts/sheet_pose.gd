@@ -7,6 +7,7 @@ extends RefCounted
 const NORMAL := 6
 const BOSS := 8
 const AFTER := 0.42              # секунд на удар и возврат
+const STRIDE_FPS := {"looter": 24.0, "arsonist": 17.0, "ember_dog": 20.0}
 const ROAR := 0.9                # смена этапа
 
 
@@ -18,11 +19,15 @@ static func known(rows: int) -> bool:
 	return rows in [NORMAL, BOSS]
 
 
-## s: rows, moving, gait, idle, dying, death, windup (осталось), windup_dur, after (прошло с удара), row, hit, roar (осталось).
+## s: kind, rows, moving, gait, idle, dying, death, windup (осталось), windup_dur, after (прошло с удара), row, hit, roar (осталось).
 static func pose(s: Dictionary) -> Vector2i:
 	var boss: bool = int(s.rows) == BOSS
 	var last := int(s.rows) - (2 if boss else 1)
 	if s.dying:
+		# Подрыв через секунду после гибели. Первые 0,6 с — падение,
+		# затем угли накаляются и разлетаются в момент срабатывания зоны.
+		if s.get("kind") == "ember_dog" and float(s.death) >= 0.60:
+			return Vector2i(clampi(int((float(s.death) - 0.60) * 7.5 + 0.0001), 0, 5), 4)
 		return Vector2i(2 + mini(5, int(float(s.death) / 0.12)) if boss else 1 + mini(3, int(float(s.death) / 0.15)), last)
 	if boss and float(s.roar) > 0.0:
 		return Vector2i(mini(5, int((1.0 - float(s.roar) / ROAR) * 6.0)), last + 1)
@@ -35,5 +40,7 @@ static func pose(s: Dictionary) -> Vector2i:
 	if float(s.hit) > 0.0:
 		return Vector2i(int(float(s.hit) < 0.07) if boss else 0, last)
 	if s.moving:
-		return Vector2i(int(float(s.gait) * 9.0) % 8, 1)
+		# gait — пройденное расстояние, делённое на скорость. Темп под опорную фазу каждого листа.
+		var fps := float(STRIDE_FPS.get(s.get("kind", ""), 9.0))
+		return Vector2i(int(float(s.gait) * fps) % 8, 1)
 	return Vector2i(int(float(s.idle) * 3.0) % 4, 0)

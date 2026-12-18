@@ -2,6 +2,7 @@ extends Node2D
 ## Видимый снаряд: летит от from к to со скоростью speed. Летящие снаряды хоста (c_shot_fly)
 ## обрываются в точке попадания через finish(); урон считает хост в момент касания.
 
+const BOTTLE := preload("res://assets/custom/actors/arsonist_bottle.png")
 const SPEED := 520.0
 const LOOKS := {   # цвет ядра, цвет следа, толщина
 	"arrow": [Color(0.95, 0.9, 0.75), Color(0.75, 0.6, 0.4, 0.5), 1.0],
@@ -29,6 +30,12 @@ var landed := false
 
 func _ready() -> void:
 	z_index = 40
+	if kind == "fire_bottle":
+		var move: Dictionary = preload("res://scripts/burnt_moves.gd").MOVES.fire_bottle
+		dur = float(move.cast) - float(move.pose)
+		# Рука в кадре выпуска (10,28), ноги в (32,72) на 6 пикселей ниже центра.
+		launch_offset = Vector2(22 if to.x > from.x else -22, -38)
+		return
 	dur = 0.6 if kind == "rock" else maxf(0.08, from.distance_to(to) / speed)   # камень падает вместе с уроном
 
 
@@ -49,13 +56,21 @@ func _process(delta: float) -> void:
 	if t >= dur and not landed and game and game.client_combat:
 		landed = true
 		game.client_combat.skill_fx.game = game
-		game.client_combat.skill_fx.impact(kind, to, boom)       # взрыв / столп света / искры
+		game.client_combat.skill_fx.impact("fire" if kind == "fire_bottle" else kind, to, boom)       # взрыв / столп света / искры
 	queue_redraw()
 
 
 func _draw() -> void:
 	var lk: Array = LOOKS.get(kind, LOOKS.arcane)
 	var k := clampf(t / dur, 0.0, 1.0)
+	if kind == "fire_bottle":
+		if t < dur:
+			var center := (from + launch_offset).lerp(to, k) - Vector2(0, 20.0 * sin(PI * k))
+			var cell := int(k * 8.0) % 4
+			var right := launch_offset.x > 0.0
+			draw_set_transform(center.round(), 0, Vector2(1 if right else -1, 1))
+			draw_texture_rect_region(BOTTLE, Rect2(-5, -5, 11, 11), Rect2(11 * cell, 0, 11, 11))
+		return
 	var lift := Vector2(0, -12)                         # снаряд летит на уровне рук, а не по земле
 	var head := (from+launch_offset).lerp(to, k) + lift
 	var tail := (from+launch_offset).lerp(to, maxf(0.0, k - (0.35 if kind == "arrow" else 0.25))) + lift

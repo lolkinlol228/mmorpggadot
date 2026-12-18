@@ -69,7 +69,6 @@ static func build(m, id: String, e: Dictionary, aim: Vector2, dir: Vector2, hero
 		"fire_swing":
 			m._zone(e, "cone", o, cast, {"dir": dir, "r": 72.0, "half": 1.0, "look": "fire", "melee": true})
 		"fire_bottle":
-			m.host._all("c_shot", [o, aim, "fire", 0.0])
 			pool(m, e, aim, cast, 32.0, 5.0)
 		"fire_path":
 			for i in 7:
@@ -108,6 +107,10 @@ static func build(m, id: String, e: Dictionary, aim: Vector2, dir: Vector2, hero
 
 ## Псы выскакивают с края двора, со стороны ближнего дома.
 static func finish(m, id: String, e: Dictionary, mv: Dictionary) -> void:
+	if id == "fire_bottle":
+		# Лужа уже размечена. Бутыль отделяется от руки в конце замаха.
+		m.host._all("c_shot", [e.pos, mv.aim, "fire_bottle", 0.0])
+		return
 	if id != "fire_dogs":
 		return
 	var door: Vector2 = Quarter.HOUSES[0]
