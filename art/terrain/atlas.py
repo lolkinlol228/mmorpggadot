@@ -77,7 +77,7 @@ def pave(img, roads, rng, color, half, alien):
     m = d < half
     img[m] = (base * tone[..., None])[m]
     rim = (d >= half) & (d < half + 2)
-    img[rim] = img[rim] * 0.72
+    img[rim] = img[rim] * 0.94
     tongue = (d < half) & (d > half - 5) & (noise(rng, h, w, 6) > 0.60)       # трава заходит на край
     gy, gx = np.gradient(low)
     Y, X = np.mgrid[0:h, 0:w]
@@ -321,7 +321,7 @@ def joined(specs):
 
 def water_mask(lands, only=()):
     """Маска воды всей карты: старая, разложенная по новым местам, и вода новых земель.
-    only — пересобраны не все локации: остальная маска берётся готовой."""
+    lands: id -> вода локации; only — пересобраны не все локации, остальная маска берётся готовой."""
     W, H = ATLAS["size"]
     path = HERE / "base" / "water_mask.png"
     old = np.array(Image.open(path).convert("L"))
@@ -339,5 +339,11 @@ def water_mask(lands, only=()):
             out[y:y + got.shape[0], x:x + got.shape[1]] = got
         elif spec["in"] in lands:
             ox, oy = x - RECTS[spec["in"]][0], y - RECTS[spec["in"]][1]
-            out[y:y + h, x:x + w] = lands[spec["in"]].water[oy:oy + h, ox:ox + w] * 255
-    Image.fromarray(out).save(WORLD / "water_mask.png", optimize=True)
+            out[y:y + h, x:x + w] = lands[spec["in"]][oy:oy + h, ox:ox + w] * 255
+    return out
+
+
+def corner(home):
+    """Левый верхний угол локации в мире."""
+    parts = [RECTS[k] for k in RECTS if HOME[k] == home]
+    return min(r[0] for r in parts), min(r[1] for r in parts)

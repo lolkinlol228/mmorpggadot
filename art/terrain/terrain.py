@@ -6,6 +6,7 @@
 Формы мест — в layouts.py. Запускать можно сколько угодно раз: исходник не меняется."""
 import json
 import sys
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -14,6 +15,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).parent))
 import atlas
+import finish
 import layouts
 import stairs
 
@@ -60,6 +62,7 @@ class Land:
         b = self.img
         self.water = (b[..., 2] > b[..., 0] + 34) & (b[..., 2] > b[..., 1] + 14)
         self.water = grow(erode(erode(grow(self.water, 2), 2), 5), 5) if spec.get("water", True) else np.zeros_like(self.solid)
+        self.pebbles = np.zeros_like(self.solid)   # камни у воды
         self.paved = np.zeros_like(self.solid)     # лестницы и площадки: сюда не лезут пятна и травинки
         self.level = np.zeros((self.h, self.w), int)
         self.bare = np.zeros_like(self.solid)
@@ -240,7 +243,6 @@ class Land:
         deep = np.quantile(f[free], 1 - amount * 0.4)
         self.img[m] = np.where((f > deep)[..., None], pal[0], pal[1])[m]
         self.img[m & (n > 0.8)] = pal[2]
-        self.img[m & ~erode(m, 1)] = pal[0] * 0.86
         self.bare = m
 
     def tufts(self, count, pal, where=None):
@@ -285,7 +287,8 @@ class Land:
         ring = grow(self.water, 5) & ~grow(self.water, 0) & ~self.solid
         for r in self.spec.get("roads", []):
             ring &= self.road(r) > 34
-        seen = ring & (self.noise(30) > 0.34)
+        seen = ring & (self.noise(30) > 0.66)             # камни лежат кучками, а не каймой
+        self.pebbles = seen
         self.masonry(seen, self.Y, 10, 8, np.zeros((self.h, self.w), int), 91)
         self.img[seen & ~erode(seen | self.water, 1)] = self.rock[0] * 0.9
         for i in (1, 2):
@@ -392,20 +395,46 @@ def build(rid, img):
     return land
 
 
+def make(job):
+    """Одна локация целиком: рельеф и последний проход."""
+    rid, img = job
+    protect = np.zeros(img.shape[:2], bool)
+    water = protect.copy()
+    data = None
+    if rid in layouts.LANDS:
+        land = build(rid, atlas.lay_roads(rid, img, layouts.LANDS[rid]))
+        data, img, water = land.result(), land.img.clip(0, 255).astype("uint8"), land.water
+        protect = land.solid | land.ramps | land.paved | land.pebbles
+        for x, y, w, h in layouts.LANDS[rid].get("bridges", []) + layouts.LANDS[rid].get("decks", []):
+            protect[y:y + h, x:x + w] = True
+        for x, y, rx, ry in layouts.LANDS[rid].get("plazas", []):
+            protect |= np.hypot((land.X - x) / rx, (land.Y - y) / ry) < 1
+    return rid, data, img, water, protect
+
+
+def polish(job):
+    rid, img, water, protect = job
+    Image.fromarray(finish.finish(rid, img, water, protect)).save(WORLD / "regions" / (rid + ".png"), optimize=True)
+    return rid
+
+
 if __name__ == "__main__":
     only = sys.argv[1:]
     path = WORLD / "terrain.json"
     data = json.loads(path.read_text()) if only and path.exists() else {}
     ground = atlas.joined(layouts.PARTS)
-    lands = {}
-    for rid, img in ground.items():
-        if only and rid not in only:
-            continue
-        if rid in layouts.LANDS:
-            lands[rid] = build(rid, atlas.lay_roads(rid, img, layouts.LANDS[rid]))
-            data[rid] = lands[rid].result()
-            img = lands[rid].img.clip(0, 255).astype("uint8")
-            print(rid, len(data[rid]["walls"]), "полос")
-            Image.fromarray(img).save(WORLD / "regions" / (rid + ".png"), optimize=True)
-    atlas.water_mask(lands, only)
+    with ProcessPoolExecutor(4) as pool:
+        made = list(pool.map(make, [(rid, img) for rid, img in ground.items() if not only or rid in only]))
+        for rid, spec, *_ in made:
+            if spec is not None:
+                data[rid] = spec
+                print(rid, len(spec["walls"]), "полос")
+        sheet = atlas.water_mask({rid: water for rid, spec, _, water, _ in made if spec is not None}, only)
+        jobs = []
+        for rid, spec, img, water, protect in made:
+            x, y = atlas.corner(rid)
+            h, w = img.shape[:2]
+            jobs.append((rid, img, sheet[y:y + h, x:x + w] > 0, protect))
+        print(*pool.map(polish, jobs))
+    Image.fromarray(finish.mask(sheet > 0)).save(WORLD / "water_mask.png", optimize=True)
     path.write_text(json.dumps(data, separators=(",", ":")))
