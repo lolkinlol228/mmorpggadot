@@ -17,7 +17,7 @@ func check_ears(expected:Image,got:Image,row:int):
    elif old.get_pixel(x,y).a==0 and not (row==1 and y in [19,20] and x in [26,27,37]) and not (row==0 and y>=19 and (x in range(25,28) or x in range(37,40))):
     continue
    expected.set_pixelv(p,got.get_pixelv(p))
-func _initialize():call_deferred("run")
+func _initialize():preload("res://scripts/kin_baker.gd").enabled=false;call_deferred("run")
 func run():
  assert(OS.get_cmdline_user_args().has("--autotest"))
  var items=root.get_node("Items");var checked=0

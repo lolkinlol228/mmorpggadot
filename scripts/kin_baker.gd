@@ -6,7 +6,7 @@ extends RefCounted
 const DIR := "res://assets/custom/kin/"
 const CELL := 64
 const BASE := 42
-const RACES := ["human"]
+const RACES := ["human", "elf", "dwarf", "orc", "undead", "felin", "goblin"]
 const BOWS := ["bow", "moon_bow"]
 const ARTS := {"body": ["armor", "jerkin", "robe"], "feet": ["boots"], "head": ["helm", "hood", "dawn_crown"], "offhand": ["shield"],
 	"weapon": ["sword", "abyss_blade", "acid_blade", "axe", "dagger", "shadow_fang", "hammer", "bell_hammer", "mountain_hammer",
@@ -60,12 +60,15 @@ static func stacks(equip: Dictionary, look: Dictionary) -> Array:
 	var weapon: String = "weapon-" + art.weapon if art.weapon != "" else ""
 	var shield := "shield" if art.offhand != "" else ""
 	var locks: String = "locks-" + look.hair if art.head != "helm" else ""
+	var open: bool = look.race != "felin" or not art.head in ["helm", "hood"]      # кошачьи уши прячутся под капюшоном
+	var ears: String = "ears-" + look.sex if look.race in ["elf", "orc", "felin", "goblin"] and open else ""
+	var tail := "tail" if look.race == "felin" else ""
 	return [
-		[[weapon, true], [shield, true], [locks, true], [arms, true], ["fists" + bow, true]],
+		[[weapon, true], [shield, true], [locks, true], [tail, true], [arms, true], ["fists" + bow, true]],
 		[["legs-" + look.sex, false], ["boots" if art.feet != "" else "", false]],
 		[["torso-%s-%s" % [body, look.sex], false], ["head", false], ["marks-" + look.marks, false], ["eyes-" + look.sex, false],
 			["scarf", false], ["beard-" + look.beard, false], ["hair-" + look.hair if not art.head in ["helm", "hood"] else "", false],
-			["hat-" + art.head if art.head != "" else "", false], [locks, false], [arms, false], [shield, false], [weapon, false],
+			["hat-" + art.head if art.head != "" else "", false], [ears, false], [tail, false], [locks, false], [arms, false], [shield, false], [weapon, false],
 			["fists" + bow, false]]]
 
 
@@ -92,7 +95,7 @@ static func bake(equip: Dictionary, look: Dictionary) -> Texture2D:
 	for img in sheets:
 		flat.blend_rect(img, Rect2i(0, 0, CELL * BASE, size.y), Vector2i.ZERO)
 	var texture := ImageTexture.create_from_image(flat)
-	texture.set_meta("kin", preload("res://scripts/kin_motion.gd").new(sheets, data.grips[look.race]))
+	texture.set_meta("kin", preload("res://scripts/kin_motion.gd").new(sheets, data.grips[look.race], int(data.shoulders[look.race])))
 	if _cache.size() >= 40:
 		_cache.erase(_cache.keys()[0])
 	_cache[key] = texture
@@ -118,6 +121,7 @@ static func _tones(ramp: Array) -> Array:
 ## Код пикселя слоя -> готовый цвет.
 static func colors(look: Dictionary, grades: Array) -> Dictionary:
 	var lut := {}
+	var fur := "fur" if look.race == "felin" else "skin"
 	for slot in SLOTS.size():
 		var grade: int = grades[slot]
 		var accent: Color = Old.ACCENTS[grade]
@@ -125,7 +129,7 @@ static func colors(look: Dictionary, grades: Array) -> Dictionary:
 			var role: String = data.roles[r]
 			var tones: Array
 			match role:
-				"skin": tones = _tones(data.skin[look.skin])
+				"skin": tones = _tones(data[fur][look.skin])
 				"hair": tones = _tones(data.hair[look.hair_color])
 				"iris": tones = [0, 0, 0, 0, 0].map(func(_i): return Color(data.eyes[look.eyes]))
 				_: tones = _tones(data.ramps[role])

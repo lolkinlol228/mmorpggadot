@@ -15,13 +15,15 @@ var back: Texture2D
 var legs: Texture2D
 var upper: Texture2D
 var grips := {}
+var lower := 7                   # на сколько голова ниже, чем у прежних героев: по ней ставится имя
 
 
-func _init(sheets: Array, points: Dictionary) -> void:
+func _init(sheets: Array, points: Dictionary, shoulders: int) -> void:
 	back = ImageTexture.create_from_image(sheets[0])
 	legs = ImageTexture.create_from_image(sheets[1])
 	upper = ImageTexture.create_from_image(sheets[2])
 	grips = points
+	lower = shoulders - 24
 
 
 ## Рука с инструментом относительно ступней.

@@ -549,7 +549,7 @@ func _draw_skill_fx() -> void:
 
 
 func _draw_overlay() -> void:
-	overlay.position.y = 7.0 if sheet.has_meta("kin") else 0.0      # новые герои ниже ростом
+	overlay.position.y = float(sheet.get_meta("kin").lower) if sheet.has_meta("kin") else 0.0      # новые герои ниже ростом
 	if npc or hp <= 0:
 		return
 	WorkAnim.draw_bar(self, overlay)

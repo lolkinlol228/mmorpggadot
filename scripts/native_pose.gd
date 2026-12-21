@@ -64,7 +64,8 @@ static func body_rect(cell: int)->Rect2:
  return Rect2(-cell/2.0,-cell/2.0-14.0,cell,cell)
 static func portrait_region(sheet: Texture2D)->Rect2:
  var padding=(cell_size(sheet)-48)/2
- return Rect2(16+padding,9+padding,16,16)
+ var lower=int(sheet.get_meta("kin").lower)-7 if sheet!=null and sheet.has_meta("kin") else 0   # гоблин ниже, орк выше
+ return Rect2(16+padding,9+padding+lower,16,16)
 
 ## Explicit layout supports extended clips without reinterpreting legacy columns.
 static func bind_layout(sheet: Texture2D,layout: Dictionary)->Texture2D:

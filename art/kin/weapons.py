@@ -1,6 +1,7 @@
 """Оружие и щит в натуральный размер под любым углом. Рукоять в точке хвата."""
 import math
 
+import hero
 from hero import anchors, hand, in_front
 from layer import Layer, polar
 from poses import DOWN, REST, SIDE, UP
@@ -23,6 +24,8 @@ def angle(kind, p, row, col):
         return {SIDE: -62, DOWN: -92, UP: -88}[row] if col < 18 or col >= 36 else p["ang"]
     if kind in RODS and col < 18:
         return {SIDE: -40, DOWN: -115, UP: -65}[row]
+    if col < 18:                                                       # низкие расы держат клинок выше земли
+        return p["ang"] + hero.B["tilt"] * (1 if row == DOWN else -1)
     return p["ang"]
 
 

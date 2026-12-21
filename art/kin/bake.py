@@ -1,5 +1,6 @@
-"""Листы слоёв и цвета для игры: python art/kin/bake.py"""
+"""Листы слоёв всех рас и цвета для игры: python art/kin/bake.py"""
 import json
+from multiprocessing import Pool
 from pathlib import Path
 
 import numpy as np
@@ -8,15 +9,14 @@ from PIL import Image
 import hero
 import weapons as W
 from layer import CELL, ROLES, Layer
-from palette import EYES, HAIR, INK, R, SKIN
+from palette import EYES, FUR, HAIR, INK, R, SKIN
 from poses import COLS, DOWN, UP, sheet
+from races import BUILDS
 
 OUT = Path(__file__).resolve().parents[2] / "assets/custom/kin"
 OUTFITS = ("base", "jerkin", "armor", "robe")
-HAIRS = ("short", "crop", "slick", "straight", "long", "tail", "spiky", "braid", "bob", "bun")
+LOOKS = json.loads((OUT.parent / "char_v2/char.json").read_text(encoding="utf-8"))["races"]   # что выбирают в меню
 LOCKS = ("straight", "long", "tail", "braid", "bob")
-BEARDS = ("full", "moustache", "stubble", "goatee")
-MARKS = ("scar", "freckles", "warpaint")
 HATS = ("helm", "hood", "dawn_crown")
 
 
@@ -49,11 +49,15 @@ def pair(draw, slot=""):
     return paint
 
 
-def layers():
+def layers(race="human"):
+    hero.use(race)
+    look = {k: [v for v in LOOKS[race][k] if v not in ("none", "bald")] for k in ("hair", "beards", "marks")}
     out = {"boots": lay(lambda p, r, c: hero.legs(p, r, "feet", "m")), "scarf": lay(lambda p, r, c: hero.scarf(p, r)),
            "head": lay(lambda p, r, c: hero.head(p, r))}
     for sex in "mf":
         out[f"legs-{sex}"] = lay(lambda p, r, c: hero.legs(p, r, "", sex))
+        if race in ("elf", "goblin", "orc", "felin"):
+            out[f"ears-{sex}"] = lay(lambda p, r, c: hero.ears(p, r, sex))
         out[f"eyes-{sex}"] = lay(lambda p, r, c: hero.eyes(p, r, sex))
         for o in OUTFITS:
             key = "" if o == "base" else o
@@ -63,13 +67,15 @@ def layers():
     for tail in ("", "-bow"):
         out["fists" + tail] = lay(pair(hero.fist), True, tail != "")
     out["shield"] = lay(lambda p, r, c: split(r == DOWN, W.shield(p, r)), True)
-    for h in HAIRS:
+    if race == "felin":
+        out["tail"] = lay(lambda p, r, c: split(r == UP, hero.tail(p, r, c)), True)
+    for h in look["hair"]:
         out[f"hair-{h}"] = lay(lambda p, r, c: hero.hair(p, r, h))
-    for h in LOCKS:
+    for h in [v for v in LOCKS if v in look["hair"]]:
         out[f"locks-{h}"] = lay(lambda p, r, c: split(r == UP, hero.locks(p, r, h)), True)
-    for b in BEARDS:
+    for b in look["beards"]:
         out[f"beard-{b}"] = lay(lambda p, r, c: hero.beard(p, r, b))
-    for m in MARKS:
+    for m in look["marks"]:
         out[f"marks-{m}"] = lay(lambda p, r, c: hero.marks(p, r, m))
     for h in HATS:
         out[f"hat-{h}"] = lay(lambda p, r, c: hero.hat(p, r, h))
@@ -79,14 +85,20 @@ def layers():
     return out
 
 
-def main():
-    folder = OUT / "human"
+def build(race):
+    """Рисует листы одной расы и отдаёт точки хвата."""
+    folder = OUT / race
     folder.mkdir(parents=True, exist_ok=True)
-    for name, a in layers().items():
+    for name, a in layers(race).items():
         Image.fromarray(a).save(folder / f"{name}.png", optimize=True)
-    grips = {f"{r}:{c}": list(hero.hand(p, r, True)[1]) for r in range(3) for c, p in enumerate(sheet(r))}
-    data = {"cell": CELL, "columns": COLS, "roles": ROLES, "ink": INK, "ramps": R, "skin": SKIN, "hair": HAIR, "eyes": EYES,
-            "grips": {"human": grips}}
+    return {f"{r}:{c}": list(hero.hand(p, r, True)[1]) for r in range(3) for c, p in enumerate(sheet(r))}
+
+
+def main():
+    with Pool(4) as pool:
+        grips = dict(zip(BUILDS, pool.map(build, BUILDS)))
+    data = {"cell": CELL, "columns": COLS, "roles": ROLES, "ink": INK, "ramps": R, "skin": SKIN, "fur": FUR, "hair": HAIR, "eyes": EYES,
+            "shoulders": {k: v["y"] for k, v in BUILDS.items()}, "grips": grips}
     (OUT / "kin.json").write_text(json.dumps(data, separators=(",", ":")) + "\n", encoding="utf-8", newline="\n")
 
 

@@ -37,32 +37,56 @@ func run() -> void:
 	# каждая вещь видна на герое, редкость меняет её цвет
 	for slot in Kin.ARTS:
 		for art in Kin.ARTS[slot]:
-			var worn := Baker.bake({slot: {"base": art, "rarity": 0}}, plain).get_image().get_data()
-			check(worn != bare.get_image().get_data(), "Вещь не видна: " + art)
+			var shown := Baker.bake({slot: {"base": art, "rarity": 0}}, plain).get_image().get_data()
+			check(shown != bare.get_image().get_data(), "Вещь не видна: " + art)
 			if art in ["dawn_crown", "dawn_scepter"]:
 				continue                                     # цвет реликвии рассвета не зависит от редкости
-			check(Baker.bake({slot: {"base": art, "rarity": 4}}, plain).get_image().get_data() != worn, "Редкость не видна: " + art)
+			check(Baker.bake({slot: {"base": art, "rarity": 4}}, plain).get_image().get_data() != shown, "Редкость не видна: " + art)
 	for base in items.BASES:
 		var slot := str(items.BASES[base].get("slot", ""))
 		if slot in Kin.ARTS:
 			check(Kin.supported({slot: {"base": base, "rarity": 0}}, plain), "Нет рисунка для " + base)
-	# все позы непустые и стоят на земле, ничего не обрезано краем клетки
-	var full := Baker.bake({"weapon": {"base": "sword", "rarity": 1}, "body": {"base": "armor", "rarity": 1}, "feet": {"base": "boots", "rarity": 0}}, plain)
-	var kin = full.get_meta("kin")
-	var legs: Image = kin.legs.get_image()
-	var upper: Image = kin.upper.get_image()
-	for row in 3:
-		for col in int(Kin.data.columns):
-			var cell := Rect2i(col * 64, row * 64, 64, 64)
-			var foot := legs.get_region(cell).get_used_rect()
-			var top := upper.get_region(cell).get_used_rect()
-			check(foot.end.y >= 43 and foot.end.y <= 49, "Ноги висят в столбце %d:%d" % [row, col])
-			check(top.position.x > 0 and top.end.x < 64 and top.position.y > 0, "Рисунок обрезан в столбце %d:%d" % [row, col])
-	# шаг: соседние кадры разные, половина цикла зеркалит опору
-	for row in 3:
-		for col in range(2, 18):
-			var next := col + 1 if col != 9 and col != 17 else col - 7
-			check(legs.get_region(Rect2i(col * 64, row * 64, 64, 64)).get_data() != legs.get_region(Rect2i(next * 64, row * 64, 64, 64)).get_data() or row != 2, "Ноги замерли в столбце %d" % col)
+	# у каждой расы все позы стоят на земле, ничего не обрезано краем клетки, рука с оружием на месте
+	var worn := {"weapon": {"base": "sword", "rarity": 1}, "body": {"base": "armor", "rarity": 1}, "feet": {"base": "boots", "rarity": 0}}
+	var sheets := {}
+	for race in Kin.RACES:
+		for sex in ["m", "f"]:
+			var look := Baker.sanitize_look({"race": race, "sex": sex})
+			var sheet := Baker.bake(worn, look)
+			check(sheet.has_meta("kin"), "Раса собрана старым способом: " + race)
+			sheets[race + sex] = sheet.get_image().get_data()
+			var kin = sheet.get_meta("kin")
+			var face := sheet.get_image().get_region(Rect2i(Pose.portrait_region(sheet)))
+			check(face.get_pixel(8, 8).a == 1.0 and face.get_pixel(5, 9).a == 1.0, "Портрет мимо лица: " + race)
+			var legs: Image = kin.legs.get_image()
+			var upper: Image = kin.upper.get_image()
+			var back: Image = kin.back.get_image()
+			for row in 3:
+				for col in int(Kin.data.columns):
+					var at := "%s %d:%d" % [race, row, col]
+					var cell := Rect2i(col * 64, row * 64, 64, 64)
+					var foot := legs.get_region(cell).get_used_rect()
+					var top := upper.get_region(cell).get_used_rect()
+					check(foot.end.y >= 43 and foot.end.y <= 49, "Ноги висят: " + at)
+					check(top.position.x > 0 and top.end.x < 64 and top.position.y > 0, "Рисунок обрезан: " + at)
+					var hand := cell.position + Vector2i(kin.grip(row, col) + Pose.PIVOT)
+					check(upper.get_pixelv(hand).a > 0.0 or back.get_pixelv(hand).a > 0.0, "Рука не на месте: " + at)
+				for col in range(2, 18):
+					var next := col + 1 if col != 9 and col != 17 else col - 7
+					check(row != 2 or legs.get_region(Rect2i(col * 64, row * 64, 64, 64)).get_data() != legs.get_region(Rect2i(next * 64, row * 64, 64, 64)).get_data(), "Ноги замерли: %s %d" % [race, col])
+	for a in sheets:
+		for b in sheets:
+			check(a == b or sheets[a] != sheets[b], "Не отличить: %s и %s" % [a, b])
+	# каждый цвет кожи и каждая черта меняют облик, шлем прячет кошачьи уши
+	for race in Kin.RACES:
+		for pair in [["skin", "tones"], ["hair", "hair"], ["eyes", "eyes"], ["beard", "beards"], ["marks", "marks"]]:
+			var seen := {}
+			for value in Baker.options(race, pair[1]):
+				var data := Baker.bake({}, Baker.sanitize_look({"race": race, pair[0]: value})).get_image().get_data()
+				check(not seen.has(data), "Не видно разницы: %s %s" % [race, value])
+				seen[data] = true
+	for part in Kin.stacks({"head": {"base": "helm", "rarity": 0}}, Baker.sanitize_look({"race": "felin"}))[2]:
+		check(not part[0].begins_with("ears"), "Уши торчат сквозь шлем")
 	# касание попадает внутрь позы реза
 	for style in Motion.CONTACT:
 		var length: float = load("res://scripts/player_view.gd").STYLES[style][1]
