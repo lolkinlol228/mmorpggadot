@@ -12,13 +12,16 @@ static func build(parent: Control) -> Control:
 	panel.append(w[0])
 	var win: Control = w[0]
 	var body: VBoxContainer = w[1]
-	win.set_anchors_preset(Control.PRESET_CENTER)
-	win.offset_left = -130
-	win.offset_right = 130
-	win.offset_top = -172
+	Kit.place(win, Kit.PAGE)
 	win.visible = false
 	parent.add_child(win)
-	body.add_theme_constant_override("separation", 3)
+	var cols := HBoxContainer.new()                    # слева картинка, справа звук
+	cols.add_theme_constant_override("separation", 6)
+	cols.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	body.add_child(cols)
+	var sound := _column(cols, "Звук", 210)
+	body = _column(cols, "Картинка", 0)
+	cols.move_child(cols.get_child(1), 0)
 	_choice(body, "Режим", Settings.MODES, "mode")
 	var res := PackedStringArray()
 	for r in Settings.RESOLUTIONS:
@@ -33,15 +36,29 @@ static func build(parent: Control) -> Control:
 	_toggle(body, "Чёткие пиксели (целый масштаб)", "pixel_perfect", "Снимешь — картинка растянется на весь экран без чёрных полос, но станет чуть мягче.")
 	_toggle(body, "Вертикальная синхронизация", "vsync")
 	for s in [["Общая громкость", "master"], ["Эффекты", "sfx"], ["Фон локаций", "ambient"], ["Интерфейс", "ui"]]:
-		_slider(body, s[0], s[1])
+		_slider(sound, s[0], s[1])
 	return win
 
 
-static func _row(body: Control, title: String) -> HBoxContainer:
+static func _column(parent: Control, title: String, width: float) -> VBoxContainer:
+	var well := Kit.well(8)
+	if width > 0.0:
+		well.custom_minimum_size.x = width
+	else:
+		well.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	parent.add_child(well)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 5)
+	well.add_child(v)
+	v.add_child(Kit.label(title, 11, Kit.GOLD))
+	return v
+
+
+static func _row(body: Control, title: String, width := 100.0) -> HBoxContainer:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 6)
 	var l := Kit.label(title, 9)
-	l.custom_minimum_size = Vector2(110, 0)
+	l.custom_minimum_size = Vector2(width, 0)
 	h.add_child(l)
 	body.add_child(h)
 	return h
@@ -51,7 +68,8 @@ static func _choice(body: Control, title: String, options: PackedStringArray, ke
 	var h := _row(body, title)
 	var b := OptionButton.new()
 	b.add_theme_font_size_override("font_size", 9)
-	b.custom_minimum_size = Vector2(130, 0)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.clip_text = true
 	for o in options:
 		b.add_item(o)
 	b.select(clampi(int(Settings.data[key]), 0, options.size() - 1))
@@ -71,13 +89,13 @@ static func _toggle(body: Control, title: String, key: String, tip := "") -> voi
 
 
 static func _slider(body: Control, title: String, key: String) -> void:
-	var h := _row(body, title)
+	var h := _row(body, title, 82.0)
 	var s := HSlider.new()
 	s.min_value = 0
 	s.max_value = 100
 	s.step = 5
 	s.value = float(Settings.data[key])
-	s.custom_minimum_size = Vector2(100, 12)
+	s.custom_minimum_size = Vector2(84, 14)
 	var val := Kit.label("%d" % int(s.value), 9)
 	s.value_changed.connect(func(v: float):
 		val.text = "%d" % int(v)

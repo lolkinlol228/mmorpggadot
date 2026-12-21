@@ -85,8 +85,8 @@ func _power(p: Dictionary, it: Dictionary, material: String) -> void:
 		return
 	var foot := _cost(p, cost)
 	var ok := GearWork.enough(p, cost)
-	foot.add_child(Icons.button(Items.icon_at(Icons.ANVIL), "Усилить", "Усилить\n" + ("Материалы спишутся сразу, вещь станет сильнее навсегда." if ok else "Не хватает материалов."),
-		func(): shop.owner.game.adventure("smith", GearWork.request(it, slot)), ok, 20))
+	foot.add_child(_main(Icons.button(Items.icon_at(Icons.ANVIL), "Усилить", "Усилить\n" + ("Материалы спишутся сразу, вещь станет сильнее навсегда." if ok else "Не хватает материалов."),
+		func(): shop.owner.game.adventure("smith", GearWork.request(it, slot)), ok, 20)))
 	v.add_child(foot)
 
 
@@ -154,8 +154,8 @@ func _swap(p: Dictionary, it: Dictionary, cost: Dictionary) -> void:
 	var foot := _cost(p, cost)
 	foot.add_child(Kit.label("Цена", 9, Kit.GOLD))
 	foot.move_child(foot.get_child(-1), 0)
-	foot.add_child(Icons.button(Items.icon_at(Icons.SWAP), "Заменить", "Заменить\n" + why,
-		func(): shop.owner.game.adventure("smith", GearWork.request(it, slot, old, fresh)), ok and fresh != "", 14))
+	foot.add_child(_main(Icons.button(Items.icon_at(Icons.SWAP), "Заменить", "Заменить\n" + why,
+		func(): shop.owner.game.adventure("smith", GearWork.request(it, slot, old, fresh)), ok and fresh != "", 14)))
 	foot.add_child(Control.new())
 	shop.owner.rows.add_child(foot)
 
@@ -163,7 +163,7 @@ func _swap(p: Dictionary, it: Dictionary, cost: Dictionary) -> void:
 ## Половина сравнения «Сейчас → Станет»: крупный значок и действие бонуса словами.
 func _side(title: String, key: String, color: Color) -> Control:
 	var box := PanelContainer.new()
-	box.add_theme_stylebox_override("panel", Kit.box("slot", 3))
+	box.add_theme_stylebox_override("panel", Kit.box("card", 4))
 	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	box.custom_minimum_size = Vector2(0, 28)
 	var h := HBoxContainer.new()
@@ -181,6 +181,11 @@ func _side(title: String, key: String, color: Color) -> Control:
 	v.add_child(text)
 	h.add_child(v)
 	return box
+
+
+## Главная кнопка выделена, только когда её можно нажать.
+func _main(b: Button) -> Button:
+	return b if b.disabled else Kit.primary(b)
 
 
 func _effect(key: String) -> String:
@@ -219,7 +224,7 @@ func _cost(p: Dictionary, cost: Dictionary) -> HBoxContainer:
 
 func _block() -> VBoxContainer:
 	var box := PanelContainer.new()
-	box.add_theme_stylebox_override("panel", Kit.box("slot", 6))
+	box.add_theme_stylebox_override("panel", Kit.box("card", 6))
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 2)
 	box.add_child(v)

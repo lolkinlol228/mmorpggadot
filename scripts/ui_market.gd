@@ -47,8 +47,7 @@ func build() -> void:
 	var built := Kit.window("Рынок", func(): game.ui.shop.close_all())
 	window = built[0]
 	body = built[1]
-	window.position = Vector2(8, 28)
-	window.custom_minimum_size = Vector2(624, 0)
+	Kit.place(window, Kit.PAGE)
 	add_child(window)
 	tabs = HBoxContainer.new()
 	body.add_child(tabs)
@@ -65,7 +64,7 @@ func build() -> void:
 	build_filters()
 	build_sale()
 	scroll = ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(600, 172)
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	body.add_child(scroll)
 	rows = VBoxContainer.new()
@@ -130,7 +129,7 @@ func build_sale() -> void:
 	price.custom_minimum_size.x = 130
 	price.value_changed.connect(func(_value): update_charges())
 	row.add_child(price)
-	post_button = Icons.button(Items.icon_at(Icons.GIVE), "Выставить", "", post, true, 18)
+	post_button = Kit.primary(Icons.button(Items.icon_at(Icons.GIVE), "Выставить", "", post, true, 18))
 	row.add_child(post_button)
 	charges = HBoxContainer.new()
 	charges.add_theme_constant_override("separation", 12)
@@ -183,12 +182,10 @@ func set_tab(value: int) -> void:
 	tab = value
 	for i in tab_buttons.size():
 		tab_buttons[i].button_pressed = i == tab
-		tab_buttons[i].modulate = Color(1, 1, 1, 1.0 if i == tab else 0.6)
 	confirmation.hide()
 	filter_row.visible = tab == 0
 	sale.visible = tab == 1
 	navigation.visible = tab == 0
-	scroll.custom_minimum_size.y = 120 if tab == 1 else 172
 	render()
 
 
@@ -275,8 +272,11 @@ func render() -> void:
 
 ## Добавляет привычную ячейку с подсказкой Tips и читаемым именем вещи.
 func add_item_row(item: Dictionary, detail: Array, action: String, callback: Callable, disabled: bool = false) -> void:
+	var frame := PanelContainer.new()
+	frame.add_theme_stylebox_override("panel", Kit.box("card", 3))
+	rows.add_child(frame)
 	var row := HBoxContainer.new()
-	rows.add_child(row)
+	frame.add_child(row)
 	var cell := ItemSlot.new()
 	cell.set_item(item)
 	row.add_child(cell)
@@ -294,6 +294,9 @@ func add_item_row(item: Dictionary, detail: Array, action: String, callback: Cal
 			info.add_child(part)
 		text.add_child(info)
 	var button := Icons.button(Items.icon_at({"Купить": Vector2i(11, 12), "Снять": Icons.BACK}.get(action, Vector2i(2, 2))), action, "", callback, not disabled, 16)
+	button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	if action == "Купить" and not disabled:
+		Kit.primary(button)
 	row.add_child(button)
 
 

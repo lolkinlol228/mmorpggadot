@@ -3,7 +3,7 @@ extends Control
 ## Настройка "chat": 0 — гаснут, 1 — видны всегда, 2 — скрыты до Enter.
 
 const Kit := preload("res://scripts/ui_kit.gd")
-const WIDTH := 226.0
+const WIDTH := 166.0
 const SHOWN := 5                 # строк на экране, пока чат закрыт
 const FADE := 1.5
 const KEEP := 200                # строк в истории
@@ -23,8 +23,8 @@ func build() -> void:
 	anchor_bottom = 1.0
 	offset_left = 6
 	offset_right = 6 + WIDTH
-	offset_top = -176
-	offset_bottom = -42
+	offset_top = -160
+	offset_bottom = -23
 	recent = VBoxContainer.new()
 	recent.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	recent.alignment = BoxContainer.ALIGNMENT_END
@@ -33,12 +33,10 @@ func build() -> void:
 	add_child(recent)
 	panel = PanelContainer.new()
 	panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var bg := StyleBoxFlat.new()
-	bg.bg_color = Color(0.04, 0.04, 0.06, 0.82)
-	bg.border_color = Color(0.45, 0.4, 0.3, 0.8)
-	bg.set_border_width_all(1)
-	bg.set_corner_radius_all(2)
-	bg.set_content_margin_all(4)
+	panel.offset_top = -40                                       # открытый чат шире и стоит над нижней панелью
+	panel.offset_right = 80
+	panel.offset_bottom = -48
+	var bg := Kit.box("small", 7)
 	panel.add_theme_stylebox_override("panel", bg)
 	panel.visible = false
 	add_child(panel)

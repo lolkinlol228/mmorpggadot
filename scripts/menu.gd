@@ -41,9 +41,8 @@ var race_info: Label
 # класс и судьба
 var cls := "warrior"
 var fate := {}                 # {gifts: [...], cls: ...} — пока герой не создан
-var cls_label: Label
 var cls_info: Label
-var cls_buttons: Array = []
+var cls_buttons := {}
 var gifts_box: VBoxContainer
 var reroll_btn: Button
 var lock_label: Label
@@ -61,113 +60,125 @@ func _ready() -> void:
 	bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	add_child(bg)
 	var shade := ColorRect.new()
-	shade.color = Color(0.04, 0.03, 0.07, 0.55)
+	shade.color = Color(0.05, 0.03, 0.06, 0.4)
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(shade)
-	var center := CenterContainer.new()
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(center)
-	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 6)
-	center.add_child(col)
 	var logo := Kit.label("ОСКОЛКИ УДАЧИ", 36, Kit.GOLD)
-	logo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	logo.add_theme_constant_override("shadow_offset_x", 2)
 	logo.add_theme_constant_override("shadow_offset_y", 2)
-	col.add_child(logo)
-	var tag := Kit.label("кооперативная RPG · до 8 героев · мега-редкий лут", 9, Kit.DIM)
-	tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	col.add_child(tag)
+	var tag := Kit.label("Игра на компанию до 8 героев", 9, Kit.TEXT)
+	for l in [logo, tag]:
+		l.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		add_child(l)
+	logo.offset_top = 0
+	tag.offset_top = 41
 	var row_main := HBoxContainer.new()
-	row_main.add_theme_constant_override("separation", 6)
-	col.add_child(row_main)
+	row_main.add_theme_constant_override("separation", 5)
+	row_main.position = Vector2(8, 62)
+	row_main.custom_minimum_size = Vector2(624, 290)
+	add_child(row_main)
 	_build_look(row_main)
 	_build_fate(row_main)
-	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(200, 0)
-	row_main.add_child(panel)
-	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 3)
-	panel.add_child(box)
+	_build_play(row_main)
+	Net.last_error = ""
+	_refresh_fate()
+	_apply_cmdline_args()
 
+
+## Правая колонка: имя и вход в игру. Главная кнопка одна и заметна сразу.
+func _build_play(parent: Control) -> void:
+	var box := _column(parent, 158, "Игра")
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var saved_name := Save.load_last_name()
 	name_edit = _field(box, "Имя героя", saved_name if saved_name != "" else "Герой%d" % (randi() % 900 + 100))
+	name_edit.max_length = 16
 	name_edit.text_changed.connect(func(_t): _refresh_fate())
-	box.add_child(Kit.button("Создать мир  (ты — хост)", _on_host))
+	var play := Kit.primary(Kit.button("Создать мир", _on_host))
+	play.tooltip_text = "Создать мир\nТы играешь у себя, друзья подключаются к тебе."
+	play.custom_minimum_size.y = 28
+	play.add_theme_font_size_override("font_size", 11)
+	box.add_child(play)
 	box.add_child(Kit.divider())
+	box.add_child(Kit.label("К другу в мир", 11, Kit.GOLD))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 4)
 	box.add_child(row)
 	var ipb := VBoxContainer.new()
 	ipb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(ipb)
-	ip_edit = _field(ipb, "IP хоста", "127.0.0.1")
+	ip_edit = _field(ipb, "IP друга", "127.0.0.1")
 	var pb := VBoxContainer.new()
-	pb.custom_minimum_size = Vector2(56, 0)
+	pb.custom_minimum_size = Vector2(42, 0)
 	row.add_child(pb)
 	port_edit = _field(pb, "Порт", str(Net.DEFAULT_PORT))
-	box.add_child(Kit.button("Подключиться к миру", _on_join))
-	var settings: Control = preload("res://scripts/settings_panel.gd").build(self)
-	box.add_child(Kit.button("Настройки", func(): settings.visible = not settings.visible))
-
+	var join := Kit.button("Подключиться", _on_join)
+	join.tooltip_text = "По интернету: друг открывает порт 7777 (UDP) или все ставят Radmin VPN / ZeroTier.\nВ одной Wi-Fi сети подключайся по локальному IP."
+	box.add_child(join)
 	status = Kit.label(Net.last_error, 9, Kit.RED)
 	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	status.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	box.add_child(status)
-	Net.last_error = ""
+	var settings: Control = preload("res://scripts/settings_panel.gd").build(self)
+	var last := HBoxContainer.new()
+	box.add_child(last)
+	for r in [["Настройки", func(): settings.visible = not settings.visible], ["Выход", func(): get_tree().quit()]]:
+		var b := Kit.tight(Kit.button(r[0], r[1]))
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		last.add_child(b)
+	settings.z_index = 5
 
-	var hint := Kit.label("По интернету: хост открывает порт 7777 (UDP) или все ставят Radmin VPN / ZeroTier. " +
-		"В одной Wi-Fi сети — подключайтесь по локальному IP.", 9, Kit.DIM)
-	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	hint.custom_minimum_size = Vector2(190, 0)
-	box.add_child(Kit.divider())
-	box.add_child(hint)                  # в правой колонке: внизу экрана на 720p она обрезалась
 
-	_refresh_fate()
-	_apply_cmdline_args()
+func _column(parent: Control, width: float, title: String) -> VBoxContainer:
+	var p := PanelContainer.new()
+	p.custom_minimum_size.x = width
+	parent.add_child(p)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 3)
+	p.add_child(v)
+	v.add_child(Kit.label(title, 11, Kit.GOLD))
+	return v
 
 
 # ---------- класс и судьба ----------
 
 func _build_fate(parent: Control) -> void:
-	var p := PanelContainer.new()
-	p.custom_minimum_size = Vector2(170, 0)
-	parent.add_child(p)
-	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 2)
-	p.add_child(v)
-	var t := Kit.label("Класс и судьба", 9, Kit.GOLD)
-	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	v.add_child(t)
-	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 2)
-	v.add_child(h)
-	var cap := Kit.label("Класс", 9, Kit.DIM)
-	cap.custom_minimum_size = Vector2(34, 0)
-	h.add_child(cap)
-	var keys: Array = Rules.CLASSES.keys()
-	cls_buttons = [Kit.button("<", _cycle_class.bind(keys, -1)), Kit.button(">", _cycle_class.bind(keys, 1))]
-	h.add_child(cls_buttons[0])
-	cls_label = Kit.label("", 9, Color.WHITE)
-	cls_label.custom_minimum_size = Vector2(70, 0)
-	cls_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	h.add_child(cls_label)
-	h.add_child(cls_buttons[1])
+	var v := _column(parent, 190, "Класс и судьба")
+	var g := GridContainer.new()
+	g.columns = 2
+	g.add_theme_constant_override("h_separation", 3)
+	g.add_theme_constant_override("v_separation", 2)
+	v.add_child(g)
+	for key in Rules.CLASSES:
+		var c: Dictionary = Rules.CLASSES[key]
+		var b := Kit.card(Kit.button(c.name, _pick_class.bind(key)))
+		b.icon = Items.icon({"base": c.weapons[0], "rarity": 0})
+		b.add_theme_constant_override("icon_max_width", 18)
+		b.toggle_mode = true
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.custom_minimum_size = Vector2(83, 24)
+		b.tooltip_text = "%s\n%s" % [c.name, c.role]
+		g.add_child(b)
+		cls_buttons[key] = b
 	cls_info = Kit.label("", 9, Color(0.6, 0.9, 0.6))
 	cls_info.autowrap_mode = TextServer.AUTOWRAP_WORD
-	cls_info.custom_minimum_size = Vector2(160, 0)
+	cls_info.custom_minimum_size = Vector2(168, 0)
 	v.add_child(cls_info)
 	v.add_child(Kit.divider())
 	v.add_child(Kit.label("Дары судьбы", 9, Kit.GOLD))
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	v.add_child(scroll)
 	gifts_box = VBoxContainer.new()
 	gifts_box.add_theme_constant_override("separation", 1)
-	v.add_child(gifts_box)
+	scroll.add_child(gifts_box)
 	reroll_btn = Kit.button("Перебросить дары", _reroll)
-	v.add_child(reroll_btn)
 	lock_label = Kit.label("", 9, Kit.DIM)
 	lock_label.autowrap_mode = TextServer.AUTOWRAP_WORD
-	lock_label.custom_minimum_size = Vector2(160, 0)
+	lock_label.custom_minimum_size = Vector2(164, 0)
 	v.add_child(lock_label)
+	v.add_child(reroll_btn)
 	new_hero_btn = Kit.button("Новый герой", _new_hero)
 	new_hero_btn.tooltip_text = "Свободное имя — снова можно выбрать класс и перебросить дары"
 	v.add_child(new_hero_btn)
@@ -179,12 +190,11 @@ func _build_fate(parent: Control) -> void:
 	cls = str(fate.get("cls", "warrior")) if Rules.CLASSES.has(str(fate.get("cls", ""))) else "warrior"
 
 
-func _cycle_class(keys: Array, dir: int) -> void:
-	if locked:
-		return
-	cls = keys[(keys.find(cls) + dir + keys.size()) % keys.size()]
-	fate.cls = cls
-	Save.store_fate(fate)
+func _pick_class(key: String) -> void:
+	if not locked:
+		cls = key
+		fate.cls = cls
+		Save.store_fate(fate)
 	_refresh_fate()
 
 
@@ -212,20 +222,20 @@ func _reroll() -> void:
 
 ## Показывает класс и дары. Если герой с этим именем уже есть — его класс и дары, без выбора.
 func _refresh_fate() -> void:
-	if cls_label == null:
+	if cls_info == null or name_edit == null:
 		return
 	var saved := Save.peek_char(name_edit.text.strip_edges()) if name_edit else {}
 	locked = saved.has("cls")
 	var show_cls: String = str(saved.cls) if locked else cls
 	var gifts: Array = Gifts.sanitize(saved.get("gifts", [])) if locked else Gifts.sanitize(fate.get("gifts", []))
 	var c: Dictionary = Rules.CLASSES.get(show_cls, Rules.CLASSES.warrior)
-	cls_label.text = c.name
 	var wn := PackedStringArray()
 	for b in c.weapons:
 		wn.append(Items.BASES[b].name.to_lower())
-	cls_info.text = "%s\nОружие: %s\nГлавное: %s · %s на умения" % [c.role, ", ".join(wn), Rules.STAT_NAMES[c.main], Rules.RES_NAMES[c.res].to_lower()]
-	for b in cls_buttons:
-		b.disabled = locked
+	cls_info.text = "%s.\nОружие: %s\nГлавное: %s · %s на умения" % [c.role, ", ".join(wn), Rules.STAT_NAMES[c.main], Rules.RES_NAMES[c.res].to_lower()]
+	for key in cls_buttons:                    # у готового героя остальные классы погашены
+		cls_buttons[key].set_pressed_no_signal(key == show_cls)
+		cls_buttons[key].modulate.a = 0.4 if locked and key != show_cls else 1.0
 	for ch in gifts_box.get_children():
 		ch.queue_free()
 	if gifts.is_empty():
@@ -238,11 +248,11 @@ func _refresh_fate() -> void:
 		gifts_box.add_child(n)
 		var d := Kit.label(str(g.desc), 9, Kit.TEXT)
 		d.autowrap_mode = TextServer.AUTOWRAP_WORD
-		d.custom_minimum_size = Vector2(160, 0)
+		d.custom_minimum_size = Vector2(164, 0)
 		gifts_box.add_child(d)
 	reroll_btn.visible = not locked
-	lock_label.text = "Герой «%s» уже создан: класс и дары закреплены. Другое имя — новый герой." % name_edit.text.strip_edges() \
-		if locked else "Перебросы без лимита. При входе класс и дары закрепятся."
+	lock_label.text = "Герой «%s» уже создан, класс и дары не меняются." % name_edit.text.strip_edges() \
+		if locked else "Перебрасывай сколько хочешь. При входе в игру выбор закрепится."
 	new_hero_btn.visible = locked
 	Net.player_class = show_cls
 	Net.player_gifts = gifts
@@ -255,32 +265,37 @@ func _refresh_fate() -> void:
 
 func _build_look(parent: Control) -> void:
 	look = CharBaker.sanitize_look(Save.load_look())
-	var p := PanelContainer.new()
-	parent.add_child(p)
+	var all := _column(parent, 262, "Твой герой")
+	var h2 := HBoxContainer.new()
+	h2.add_theme_constant_override("separation", 6)
+	h2.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	all.add_child(h2)
 	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 2)
-	p.add_child(v)
-	var t := Kit.label("Создание героя", 9, Kit.GOLD)
-	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	v.add_child(t)
+	v.add_theme_constant_override("separation", 3)
+	h2.add_child(v)
+	var stage := Kit.well(4)
+	stage.custom_minimum_size = Vector2(100, 112)
+	stage.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	v.add_child(stage)
 	var holder := CenterContainer.new()
-	holder.custom_minimum_size = Vector2(110, 84)
-	v.add_child(holder)
+	stage.add_child(holder)
 	var box := Control.new()
 	box.custom_minimum_size = Vector2(64, 64)
 	holder.add_child(box)
 	doll = DollView.new()
 	box.add_child(doll)
 	var tools := HBoxContainer.new()
-	tools.alignment = BoxContainer.ALIGNMENT_CENTER
-	tools.add_theme_constant_override("separation", 4)
 	v.add_child(tools)
-	var turn := Kit.button("Повернуть", _turn_doll)
+	var turn := Kit.tight(Kit.button("Повернуть", _turn_doll))
 	turn.tooltip_text = "Посмотреть героя спереди, сбоку и со спины"
 	tools.add_child(turn)
-	var rnd := Kit.button("Случайно", _random_look)
+	var rnd := Kit.tight(Kit.button("Случайно", _random_look))
 	rnd.tooltip_text = "Случайная внешность в пределах выбранной расы"
 	tools.add_child(rnd)
+	var choices := VBoxContainer.new()
+	choices.add_theme_constant_override("separation", 5)
+	choices.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	h2.add_child(choices)
 	CharBaker._load_meta()
 	var m: Dictionary = CharBaker.meta
 	# у причёски, кожи, глаз, бороды и черт свой список у каждой расы (CharBaker.options)
@@ -288,23 +303,26 @@ func _build_look(parent: Control) -> void:
 			["hair", "Причёска", []], ["hair_color", "Волосы", m.hair_colors],
 			["eyes", "Глаза", []], ["beard", "Борода", []], ["marks", "Черты", []]]:
 		var h := HBoxContainer.new()
-		h.add_theme_constant_override("separation", 2)
-		v.add_child(h)
+		h.add_theme_constant_override("separation", 1)
+		h.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		choices.add_child(h)
 		look_rows[key[0]] = h
 		var cap := Kit.label(key[1], 9, Kit.DIM)
-		cap.custom_minimum_size = Vector2(46, 0)
+		cap.custom_minimum_size = Vector2(40, 0)
 		h.add_child(cap)
-		h.add_child(Kit.button("<", _cycle.bind(key[0], key[2], -1)))
+		h.add_child(Kit.tight(Kit.button("<", _cycle.bind(key[0], key[2], -1))))
 		var l := Kit.label("", 9)
-		l.custom_minimum_size = Vector2(66, 0)
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		h.add_child(l)
 		look_labels[key[0]] = l
-		h.add_child(Kit.button(">", _cycle.bind(key[0], key[2], 1)))
-	v.add_child(Kit.divider())
+		h.add_child(Kit.tight(Kit.button(">", _cycle.bind(key[0], key[2], 1))))
+		for b in [h.get_child(1), h.get_child(3)]:
+			b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			b.custom_minimum_size = Vector2(16, 18)
 	race_info = Kit.label("", 9, Color(0.6, 0.9, 0.6))
 	race_info.autowrap_mode = TextServer.AUTOWRAP_WORD
-	race_info.custom_minimum_size = Vector2(150, 0)
+	race_info.custom_minimum_size = Vector2(100, 0)
 	v.add_child(race_info)
 	_apply_look()
 

@@ -84,23 +84,33 @@ func run() -> void:
 	check(hud.big_map.visible, "большая карта открыта")
 	game.ui.close_panels()
 	check(not hud.big_map.visible and not game.ui.menu_panel.visible, "Esc закрывает карту")
-	hud.toggle_map()
-	for id in world.regions:
-		var rect: Rect2 = world.regions[id].rect
-		for at in [rect.get_center(), rect.position + Vector2(20, 20), rect.end - Vector2(20, 20)]:
-			game.my_pos = at
-			for known in [[], [id]]:
-				game.me.maps = known
-				for mode in 4:
-					settings.data.map = mode
-					hud.map.queue_redraw()
-					hud.big_map.queue_redraw()
-					await process_frame
-					if mode == 3:
-						continue
-					for m in [hud.map, hud.big_map]:
-						if m == hud.map or mode == 0:
-							check(m.src.has_point(at) and Rect2(Vector2.ZERO, m.size).grow(0.5).encloses(m.dst), "%s: герой на карте, вид %d" % [id, mode])
-							check(absf(m.dst.size.x / m.src.size.x - m.dst.size.y / m.src.size.y) < 0.001, id + ": без растяжения")
+	# большая карта закрывает угловую, поэтому каждую проверяем отдельно
+	for big in [false, true]:
+		hud.big_map.visible = big
+		var m = hud.big_map if big else hud.map
+		check(m.is_visible_in_tree(), "карта видна")
+		for id in world.regions:
+			var rect: Rect2 = world.regions[id].rect
+			for at in [rect.get_center(), rect.position + Vector2(20, 20), rect.end - Vector2(20, 20)]:
+				game.my_pos = at
+				for known in [[], [id]]:
+					game.me.maps = known
+					for mode in (1 if big else 3):
+						settings.data.map = mode
+						m.queue_redraw()
+						await process_frame
+						check(m.src.has_point(at) and Rect2(Vector2.ZERO, m.size).grow(0.5).encloses(m.dst), "%s: герой на карте, вид %d" % [id, mode])
+						check(absf(m.dst.size.x / m.src.size.x - m.dst.size.y / m.src.size.y) < 0.001, id + ": без растяжения")
+	# большое окно: открыта одна вкладка, здоровье видно, карта и цель уступают место
+	hud.big_map.visible = false
+	var ui = game.ui
+	for id in ui.pages.list:
+		ui.pages.list[id].toggle.call()
+		check(ui.pages.current == id and ui.pages.list.values().filter(func(t): return t.panel.visible).size() == 1, "открыта только вкладка " + id)
+		check(hud.dock.visible and not hud.menu_box.visible, id + ": нижняя панель на месте")
+		await process_frame
+		check(ui.pages.list[id].panel.get_rect().end.y <= hud.dock.get_rect().position.y + 1.0, id + ": окно не закрывает здоровье")
+	ui.close_panels()
+	check(ui.pages.current == "" and hud.menu_box.visible, "Esc закрывает окно")
 	print("OK hud: %d" % n if bad == 0 else "BAD %d of %d" % [bad, n])
 	quit(0 if bad == 0 else 1)

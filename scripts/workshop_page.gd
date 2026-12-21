@@ -27,7 +27,7 @@ const Guide := preload("res://scripts/item_guide.gd")
 const GearWork := preload("res://scripts/gear_work.gd")
 
 const TABS := [["gear", "Снаряжение"], ["smith", "Улучшение"], ["supplies", "Расходники"], ["smelt", "Плавильня"], ["tools", "Инструменты"],
-	["relics", "Реликвии"], ["misc", "Перековка и разбор"]]
+	["relics", "Реликвии"], ["misc", "Перековка, разбор"]]
 const TAB_ICONS := {"gear": Vector2i(5, 7), "smith": Vector2i(4, 4), "supplies": Vector2i(0, 9), "smelt": Vector2i(8, 19),
 	"tools": Vector2i(2, 10), "relics": Vector2i(5, 8), "misc": Vector2i(6, 2)}
 const HINTS := {
@@ -35,7 +35,7 @@ const HINTS := {
 	"smith": "Сделай надетую вещь сильнее или поменяй её бонусы. Неудач не бывает.",
 	"supplies": "Еда, свитки и книги. Карты местности рисует картограф Лина у колодца.",
 	"smelt": "Руда и уголь превращаются в слитки — из них куются оружие и инструменты.",
-	"tools": "Простой → железный → серебряный → кобальтовый. Каждый тир открывает свои источники. Кобальт и железное дерево добываются серебряными инструментами; древнее дерево требует кобальтового.",
+	"tools": "Простой → железный → серебряный → кобальтовый. Чем лучше инструмент, тем ценнее добыча.",
 	"relics": "Трофеи с врагов → компонент → реликвия. Для реликвии нужен изученный рецепт.",
 	"misc": "Разобрать ненужные вещи на материалы, вставить самоцвет, перековать оружие.",
 }
@@ -62,22 +62,19 @@ func build(p: Dictionary) -> void:
 
 
 func _tabs() -> void:
-	var flow := HFlowContainer.new()
-	flow.custom_minimum_size = Vector2(330, 0)
-	flow.add_theme_constant_override("h_separation", 2)
-	flow.add_theme_constant_override("v_separation", 2)
 	for t in TABS:
-		var b := Icons.button(Items.icon_at(TAB_ICONS[t[0]]), t[1], t[1] + "\n" + HINTS[t[0]], func(): _open(t[0]), true, 16)
+		var b := Kit.card(Icons.button(Items.icon_at(TAB_ICONS[t[0]]), t[1], t[1] + "\n" + HINTS[t[0]], func(): _open(t[0]), true, 18))
 		b.toggle_mode = true
 		b.button_pressed = t[0] == tab
-		if t[0] != tab:
-			b.modulate = Color(1, 1, 1, 0.6)
-		flow.add_child(b)
-	owner.head.add_child(flow)
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		owner.head.add_child(b)
+	owner.hint.text = HINTS[tab]
 
 
 func _open(t: String) -> void:
 	tab = t
+	owner.scroll.scroll_vertical = 0
 	owner.refresh()
 
 
@@ -87,7 +84,7 @@ func _open(t: String) -> void:
 ## facts: [[пояснение, иконка, число]]. Подробности sub — во всплывающей подсказке карточки.
 func card(icon: Texture2D, title: String, sub: String, pairs: Array, buttons: Array, title_color: Color = Kit.TEXT, facts: Array = [], made := {}) -> void:
 	var box := PanelContainer.new()
-	box.add_theme_stylebox_override("panel", Kit.box("slot", 3))
+	box.add_theme_stylebox_override("panel", Kit.box("card", 4))
 	if made.is_empty():
 		box.tooltip_text = title + ("\n" + sub if sub != "" else "")
 	else:
@@ -121,6 +118,8 @@ func card(icon: Texture2D, title: String, sub: String, pairs: Array, buttons: Ar
 		var btn := Icons.button(Items.icon_at(Icons.ACTION[b[0]]) if known else null, b[0], HELP.get(b[0], "") if b[3] else b[0] + "\nСейчас недоступно: проверь материалы на карточке.",
 			func(): owner.game.adventure(b[1], b[2]), b[3], 16)
 		btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		if b[3] and b == buttons[0] and b[0] not in ["Разобрать", "В пыль"]:      # необратимое не выделяем
+			Kit.primary(btn)
 		h.add_child(btn)
 	owner.rows.add_child(box)
 

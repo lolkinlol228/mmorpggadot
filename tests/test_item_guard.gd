@@ -144,6 +144,31 @@ func _run() -> void:
 	h.pickup(h.loots.keys()[0])
 	check(junk in p.inv and not junk.has("tossed") and h.loots.is_empty(), "выброшенное можно поднять снова")
 	# Предел уровня
+	# Продажа простого одной кнопкой и порядок в сумке
+	var keep := [items.make("acid_blade", 4, "", false), items.make("sword", 1, "", false), items.make("boots", 0, "", true)]
+	var shut: Dictionary = items.make("sword", 0, "", false)
+	shut.lock = true
+	var was: Dictionary = p.equip.duplicate(true)
+	p.equip.weapon = items.make("sword", 4, "", false)
+	p.inv = keep + [shut]
+	for i in 11:
+		p.inv.append(items.make("sword", 0, "", false))
+	p.buyback = []
+	p.coins = 100
+	h.eco._sell_plain(p)
+	check(p.buyback.size() == G.BUYBACK and p.inv.size() == 15 - G.BUYBACK, "за раз уходит не больше, чем можно выкупить")
+	check(keep.all(func(it): return p.inv.has(it)) and p.inv.has(shut), "редкое, сияющее и запертое остаётся")
+	for lot in p.buyback.duplicate():
+		G.buyback(h, p, lot.item.uid)
+	check(p.coins == 100 and p.inv.size() == 15, "продать всё и выкупить не приносит денег")
+	var ids: Array = p.inv.map(func(it): return it.uid)
+	h.eco._sort(p)
+	var after: Array = p.inv.map(func(it): return it.uid)
+	ids.sort()
+	var same: Array = after.duplicate()
+	same.sort()
+	check(ids == same and int(p.inv[0].rarity) == 4 and p.inv[-1].base == "boots", "раскладка ничего не теряет, лучшее впереди")
+	p.equip = was
 	p.level = 99
 	p.xp = 0
 	h.skills.give_xp(1, 9000000)

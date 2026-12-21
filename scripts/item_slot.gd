@@ -5,6 +5,8 @@ extends Control
 signal clicked
 signal alt_clicked             # правый клик: замок
 signal tossed                  # Q над вещью: выбросить
+signal activated               # двойной щелчок: надеть, выпить
+signal pointed(on: bool)       # мышь пришла и ушла
 
 const Kit := preload("res://scripts/ui_kit.gd")
 const Icons := preload("res://scripts/ui_icons.gd")
@@ -25,6 +27,8 @@ var placeholder: Texture2D   # бледная иконка пустого сло
 var upgrade := false         # лучше того, что надето: зелёная стрелка
 var marked := false          # предмет выложен в обмен
 var hovered := false
+var picked := false          # выбрана: о ней рассказывает карточка
+var quiet := false           # без всплывающей подсказки: всё уже в карточке
 var check_t := 0.0
 var t := 0.0
 
@@ -39,9 +43,11 @@ func _init() -> void:
 		hovered = true
 		if item != null:
 			Sfx.play("hover")
+		pointed.emit(true)
 		queue_redraw())
 	mouse_exited.connect(func():
 		hovered = false
+		pointed.emit(false)
 		queue_redraw())
 
 
@@ -50,7 +56,7 @@ func set_item(it, mark := false) -> void:
 	marked = mark
 	upgrade = is_upgrade(item)
 	# текст зависит от самой вещи: Tips перестраивает подсказку, когда в ячейке оказался другой предмет
-	tooltip_text = "item:%d" % hash(item) if item != null else ""
+	tooltip_text = "item:%d" % hash(item) if item != null and not quiet else ""
 	queue_redraw()
 
 
@@ -77,7 +83,10 @@ func _input(event: InputEvent) -> void:
 
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		clicked.emit()
+		if event.double_click and not activated.get_connections().is_empty():
+			activated.emit()
+		else:
+			clicked.emit()
 		accept_event()
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT and item != null:
 		alt_clicked.emit()
@@ -86,10 +95,10 @@ func _gui_input(event: InputEvent) -> void:
 
 func _draw() -> void:
 	var r := Rect2(Vector2.ZERO, size)
-	draw_style_box(_sb_hover if hovered else _sb_normal, r)
+	draw_style_box(_sb_hover if hovered or picked else _sb_normal, r)
 	if item == null:
 		if placeholder:
-			draw_texture_rect(placeholder, r.grow(-5), false, Color(1, 1, 1, 0.16))
+			draw_texture_rect(placeholder, r.grow(-5), false, Color(1, 1, 1, 0.3))
 		return
 	var c := Items.color(item)
 	var rar := int(item.rarity)
@@ -106,6 +115,8 @@ func _draw() -> void:
 		draw_colored_polygon(PackedVector2Array([Vector2(1, 1), Vector2(1 + n, 1), Vector2(1, 1 + n)]), c)
 	if upgrade:
 		draw_arrow(self, Vector2(size.x - 6, 6))
+	if picked:
+		draw_rect(r.grow(-0.5), Color("#fff0c4"), false, 1.0)
 	if item.shiny:
 		for i in 3:
 			var a := t * 2.0 + i * TAU / 3.0
@@ -128,7 +139,9 @@ func _draw() -> void:
 
 
 func _make_custom_tooltip(_for_text: String) -> Object:
-	if item == null:
+	if item == null or quiet:
+		return null
+	if not tooltip_text.begins_with("item:"):          # своя короткая подсказка, как у зелья внизу экрана
 		return null
 	return make_item_tooltip(item)
 

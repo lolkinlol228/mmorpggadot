@@ -21,43 +21,50 @@ var current_weapon := ""
 
 
 func build(parent: Control) -> void:
-	var w := Kit.window("Умения  [K]", toggle)
+	var w := Kit.page()
 	panel = w[0]
-	panel.offset_left = 6
-	panel.offset_right = 350
-	panel.offset_top = 8
-	panel.offset_bottom = 352
-	panel.visible = false
 	parent.add_child(panel)
-	w[1].size_flags_vertical = Control.SIZE_EXPAND_FILL
-	var keys := HBoxContainer.new()
+	var keys := VBoxContainer.new()                       # слева клавиши с выбранными умениями, справа четыре варианта
+	keys.custom_minimum_size.x = 132
+	keys.add_theme_constant_override("separation", 3)
 	w[1].add_child(keys)
+	keys.add_child(Kit.label("Умения на клавишах", 9, Kit.GOLD))
 	for i in 4:
-		var b := Icons.button(null, "", "", select_slot.bind(i), true, 18)
-		b.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.add_theme_color_override("icon_disabled_color", Color.WHITE)
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.add_theme_font_size_override("font_size", 11)
-		keys.add_child(b)
-		tabs.append(b)
-	combo_tab = Icons.button(Items.icon_at(Vector2i(9, 5)), "Комбо", "Комбо\nСерии ударов надетого оружия.", _show_combos, true, 14)
-	combo_tab.custom_minimum_size.x = 51
-	combo_tab.add_theme_font_size_override("font_size", 12)
-	combo_tab.add_theme_color_override("font_disabled_color", Kit.GOLD)
-	combo_tab.add_theme_stylebox_override("disabled", Kit.box("button_pressed", 2))
-	keys.add_child(combo_tab)
-	hint = Kit.label("", 10, Kit.DIM)
-	w[1].add_child(hint)
+		tabs.append(_side_button(keys, null, str(i + 1), select_slot.bind(i)))
+	keys.add_child(Kit.divider())
+	keys.add_child(Kit.label("Удары оружием", 9, Kit.GOLD))
+	combo_tab = _side_button(keys, Items.icon_at(Vector2i(9, 5)), "Комбо", _show_combos)
+	combo_tab.tooltip_text = "Комбо\nСерии ударов надетого оружия."
+	note = Kit.label(NOTE, 9, Kit.DIM)
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	note.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	note.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	keys.add_child(note)
+	var main := VBoxContainer.new()
+	main.add_theme_constant_override("separation", 3)
+	main.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	w[1].add_child(main)
+	hint = Kit.label("", 9, Kit.DIM)
+	main.add_child(hint)
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	w[1].add_child(scroll)
+	main.add_child(scroll)
 	rows = VBoxContainer.new()
 	rows.add_theme_constant_override("separation", 3)
 	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(rows)
-	note = Kit.label(NOTE, 10, Kit.DIM)
-	w[1].add_child(note)
+
+
+func _side_button(parent: Control, icon: Texture2D, text: String, cb: Callable) -> Button:
+	var b := Kit.card(Icons.button(icon, text, "", cb, true, 20))
+	b.custom_minimum_size.y = 27
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.clip_text = true
+	b.add_theme_color_override("icon_disabled_color", Color.WHITE)
+	b.add_theme_color_override("font_disabled_color", Kit.GOLD)
+	parent.add_child(b)
+	return b
 
 
 func toggle() -> void:
@@ -95,11 +102,9 @@ func refresh(me: Dictionary) -> void:
 		var open: bool = level >= Rules.SKILL_LEVELS[i]
 		var chosen: Dictionary = Rules.SKILLS[Rules.class_skills(me)[i]]
 		b.icon = Items.icon_at(chosen.icon)
-		b.text = str(i + 1) if open else "ур. %d" % Rules.SKILL_LEVELS[i]
+		b.text = "%d  %s" % [i + 1, chosen.name if open else "с %d уровня" % Rules.SKILL_LEVELS[i]]
 		b.tooltip_text = "Клавиша %d: %s" % [i + 1, chosen.name]
 		b.disabled = i == slot
-		b.add_theme_color_override("font_disabled_color", Kit.GOLD)
-		b.add_theme_stylebox_override("disabled", Kit.box("button_pressed", 2))
 	var lvl: int = Rules.SKILL_LEVELS[slot]
 	hint.text = "Выбери умение заранее · откроется на %d уровне" % lvl if level < lvl else "Ранг 2: сила или откат. Ранг 3: новое действие. Смена после перезарядки."
 	for ch in rows.get_children():
@@ -178,15 +183,9 @@ func _option(me: Dictionary, id: String, active: bool) -> void:
 	var rank := Book.rank(uses)
 	var need := Book.next_need(uses)
 	var card := PanelContainer.new()
-	var bg := StyleBoxFlat.new()
-	bg.bg_color = Color("#302d27" if active else "#24232d")
-	bg.border_color = Kit.GOLD if active else Color("#494654")
-	bg.set_border_width_all(1)
-	bg.border_width_left = 3 if active else 1
-	bg.set_content_margin_all(4)
+	var bg := Kit.box("card_on" if active else "card", 5)
 	bg.content_margin_top = 2
-	bg.content_margin_bottom = 2
-	bg.content_margin_left = 6
+	bg.content_margin_bottom = 3
 	card.add_theme_stylebox_override("panel", bg)
 	rows.add_child(card)
 	var stack := VBoxContainer.new()
@@ -194,7 +193,7 @@ func _option(me: Dictionary, id: String, active: bool) -> void:
 	card.add_child(stack)
 	var line := HBoxContainer.new()
 	stack.add_child(line)
-	line.add_child(Kit.icon(sk.icon, 17))
+	line.add_child(Kit.icon(sk.icon, 18))
 	var name_label := Kit.label(sk.name, 12, Kit.GOLD if active else Color.WHITE)
 	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	line.add_child(name_label)
@@ -212,7 +211,8 @@ func _option(me: Dictionary, id: String, active: bool) -> void:
 	else:
 		var select := Kit.button("✓ Выбрано" if active else "Выбрать", _choose.bind(slot, id))
 		select.disabled = active
-		select.add_theme_font_size_override("font_size", 10)
+		if not active:
+			Kit.primary(select)
 		select.add_theme_color_override("font_disabled_color", Kit.OK)
 		line.add_child(select)
 	var desc := Kit.label(sk.desc, 11, Kit.TEXT)

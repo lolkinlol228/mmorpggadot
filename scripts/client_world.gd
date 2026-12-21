@@ -99,8 +99,7 @@ func start() -> void:
 		game.ui.add_feed("Мир создан на порту %d. Друзья подключаются по твоему IP." % Net.port, Color(0.7, 0.9, 1.0))
 	else:
 		game.rpc_id(1, "h_register", char_data)
-	game.ui.add_feed("WASD — ходьба · Shift — бег · Пробел — рывок · ЛКМ — удар · ПКМ/F — парирование · E — взаимодействие · I — сумка · M — карта · N — вид карты", game.GREY)
-	game.ui.add_feed("1 2 3 4 — умения (зажми — прицел) · K — выбор умений · C — герой и класс · F1 — админка (хост)", game.GREY)
+	game.ui.add_feed("WASD — идти, ЛКМ — удар, E — действие. Все клавиши: Esc → Управление", game.GREY)
 	_maybe_autotest()
 
 

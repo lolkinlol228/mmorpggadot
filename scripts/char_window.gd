@@ -1,11 +1,14 @@
 extends Node
 ## Окно персонажа (C): компактно, иконками. Название и пояснение каждой цифры — во всплывающей подсказке.
-## Сверху класс/раса/уровень и опыт, затем дары, 8 характеристик с «+», ниже сетка итоговых параметров.
+## Слева класс, опыт и дары, посередине 8 характеристик с «+», справа итоговые числа по смыслу: бой, защита, удача.
 
 const Kit := preload("res://scripts/ui_kit.gd")
 const Gifts := preload("res://scripts/gifts.gd")
 
-const W := 388.0
+const Icons := preload("res://scripts/ui_icons.gd")
+const XP_W := 118.0
+const TOTALS := [[["Бой", ["dmg", "skill", "crit", "crit_dmg", "aspd", "cd", "heal", "leech", "thorns"]]],
+	[["Защита и движение", ["hp", "armor", "dodge", "res", "res_regen", "stam", "speed"]], ["Удача", ["loot", "find", "coin", "xp"]]]]
 const STAT_ICONS := {"str": Vector2i(4, 1), "agi": Vector2i(12, 3), "vit": Vector2i(0, 1), "spi": Vector2i(0, 21),
 	"int": Vector2i(3, 1), "def": Vector2i(2, 6), "luk": Vector2i(13, 13), "spd": Vector2i(13, 3)}
 const SHORT := {"hp": "Здоровье", "res": "Ресурс", "res_regen": "Прирост", "dmg": "Удар", "skill": "Умения", "crit": "Крит",
@@ -22,36 +25,42 @@ const RES_ICONS := {"mana": Vector2i(1, 18), "rage": Vector2i(0, 18), "energy": 
 
 var game
 var panel: PanelContainer
-var title: Label
 var head: Label
 var warn: TextureRect
-var gifts_box: HFlowContainer
+var race_note: Label
+var gifts_box: VBoxContainer
 var shown_gifts := ["?"]
-var xp_fill: ColorRect
+var xp_fill: Control
 var xp_label: Label
 var points_label: Label
 var reset_button: Button
 var reset_dialog: ConfirmationDialog
 var stat_cells := {}         # stat -> [value label, + button, cell]
-var grid: GridContainer
 var cells := {}              # ключ параметра -> [value label, cell]
 
 
 func build(parent: Control) -> void:
-	var w := Kit.window("Герой", toggle)
+	var w := Kit.page()
 	panel = w[0]
-	title = w[2]
-	var body: VBoxContainer = w[1]
-	body.add_theme_constant_override("separation", 3)
-	panel.offset_left = 6
-	panel.offset_right = 6 + W
-	panel.offset_top = 18
-	panel.visible = false
 	parent.add_child(panel)
+	_build_who(w[1])
+	_build_stats(w[1])
+	_build_totals(w[1])
 
+
+func _column(parent: Control, width: float) -> VBoxContainer:
+	var v := VBoxContainer.new()
+	v.custom_minimum_size.x = width
+	v.add_theme_constant_override("separation", 3)
+	parent.add_child(v)
+	return v
+
+
+func _build_who(parent: Control) -> void:
+	var v := _column(parent, 118)
 	var top := HBoxContainer.new()
-	body.add_child(top)
-	head = Kit.label("", 9, Kit.GOLD)
+	v.add_child(top)
+	head = Kit.label("", 11, Kit.GOLD)
 	head.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.mouse_filter = Control.MOUSE_FILTER_PASS
 	top.add_child(head)
@@ -59,90 +68,106 @@ func build(parent: Control) -> void:
 	warn.mouse_filter = Control.MOUSE_FILTER_PASS
 	warn.modulate = Color(1, 0.5, 0.45)
 	top.add_child(warn)
-
-	var xp_bg := ColorRect.new()
-	xp_bg.color = Color(0.05, 0.05, 0.08)
-	xp_bg.custom_minimum_size = Vector2(W - 16, 8)
-	body.add_child(xp_bg)
-	xp_fill = ColorRect.new()
-	xp_fill.color = Color(0.45, 0.55, 0.95)
-	xp_fill.size = Vector2(0, 8)
-	xp_bg.add_child(xp_fill)
+	v.add_child(Icons.chip(Items.icon_at(Vector2i(0, 21)), "Опыт", "", Kit.DIM, 12, 9))
+	var bar := Kit.bar(XP_W, 13, Color("#8570c4"))
+	xp_fill = bar[1]
+	v.add_child(bar[0])
 	xp_label = Kit.label("", 9)
-	xp_label.size = Vector2(W - 16, 10)
 	xp_label.position = Vector2(0, -1)
+	xp_label.size = Vector2(XP_W, 15)
 	xp_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	xp_bg.add_child(xp_label)
-
-	gifts_box = HFlowContainer.new()
-	gifts_box.custom_minimum_size = Vector2(W - 16, 0)
-	gifts_box.add_theme_constant_override("h_separation", 6)
-	body.add_child(gifts_box)
-	body.add_child(Kit.divider())
-
-	# 8 характеристик: 2×4, иконка · число · «+»
-	var sh := HBoxContainer.new()
-	body.add_child(sh)
-	points_label = Kit.label("", 9, Kit.GOLD)
-	points_label.mouse_filter = Control.MOUSE_FILTER_PASS
-	points_label.tooltip_text = "Свободные очки: +%d за каждый уровень" % Rules.POINTS_PER_LEVEL
-	sh.add_child(points_label)
-	reset_button = Kit.button("Сброс", func(): reset_dialog.popup_centered())
-	sh.add_child(reset_button)
+	bar[0].add_child(xp_label)
+	v.add_child(Kit.divider())
+	v.add_child(Icons.chip(Items.icon_at(Vector2i(13, 13)), "Дары судьбы", "Дары судьбы\nПолучены при создании героя и остаются с ним. Наведи на дар, чтобы узнать, что он делает.", Kit.GOLD, 12, 9))
+	var well := Kit.well(4)
+	well.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	v.add_child(well)
+	gifts_box = VBoxContainer.new()
+	gifts_box.add_theme_constant_override("separation", 2)
+	well.add_child(gifts_box)
+	race_note = Kit.label("", 9, Kit.DIM)
+	race_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(race_note)
+	reset_button = Kit.tight(Kit.button("Сброс", func(): reset_dialog.popup_centered()))
+	v.add_child(reset_button)
 	reset_dialog = ConfirmationDialog.new()
 	reset_dialog.title = "Перераспределение характеристик"
 	reset_dialog.confirmed.connect(func(): game.add_stat("reset"))
 	panel.add_child(reset_dialog)
-	var sgrid := GridContainer.new()
-	sgrid.columns = 2
-	sgrid.add_theme_constant_override("h_separation", 8)
-	sgrid.add_theme_constant_override("v_separation", 2)
-	body.add_child(sgrid)
-	for s in Rules.STATS:
-		var cell := HBoxContainer.new()
-		cell.custom_minimum_size = Vector2((W - 24) / 2.0, 0)
-		cell.add_theme_constant_override("separation", 3)
-		cell.mouse_filter = Control.MOUSE_FILTER_PASS
-		cell.add_child(Kit.icon(STAT_ICONS[s], 14))
-		cell.add_child(Kit.label(Rules.STAT_NAMES[s], 9, Kit.DIM))
-		var v := Kit.label("", 9, Color.WHITE)
-		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		v.mouse_filter = Control.MOUSE_FILTER_PASS
-		cell.add_child(v)
-		var gain_icon := Kit.icon(Vector2i(6, 0), 12)      # что вырастет от очка: значок и прибавка
-		cell.add_child(gain_icon)
-		var gain_name := Kit.label("", 9, Kit.DIM)
-		cell.add_child(gain_name)
-		var preview := Kit.label("", 9, Color(0.6, 0.95, 0.6))
-		preview.custom_minimum_size.x = 26
-		cell.add_child(preview)
-		var b := Kit.button("+", func(): game.add_stat(s))
-		b.custom_minimum_size = Vector2(16, 14)
-		cell.add_child(b)
-		sgrid.add_child(cell)
-		stat_cells[s] = [v, b, cell, preview, gain_icon, gain_name]
-	body.add_child(Kit.divider())
 
-	# итоговые параметры: сетка 3 колонки, иконка + число
-	grid = GridContainer.new()
-	grid.columns = 3
-	grid.add_theme_constant_override("h_separation", 4)
-	grid.add_theme_constant_override("v_separation", 2)
-	body.add_child(grid)
+
+## 8 характеристик: значок, название, что даст следующее очко, число и «+».
+func _build_stats(parent: Control) -> void:
+	var v := _column(parent, 186)
+	points_label = Kit.label("", 11, Kit.GOLD)
+	points_label.mouse_filter = Control.MOUSE_FILTER_PASS
+	points_label.tooltip_text = "Свободные очки: +%d за каждый уровень" % Rules.POINTS_PER_LEVEL
+	v.add_child(points_label)
+	for s in Rules.STATS:
+		var row := PanelContainer.new()
+		row.add_theme_stylebox_override("panel", Kit.box("card", 3))
+		row.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		row.mouse_filter = Control.MOUSE_FILTER_PASS
+		v.add_child(row)
+		var h := HBoxContainer.new()
+		h.add_theme_constant_override("separation", 4)
+		h.mouse_filter = Control.MOUSE_FILTER_PASS
+		row.add_child(h)
+		h.add_child(Kit.icon(STAT_ICONS[s], 16))
+		var name := Kit.label(Rules.STAT_NAMES[s], 9, Kit.TEXT)
+		name.custom_minimum_size.x = 52
+		h.add_child(name)
+		var value := Kit.label("", 11, Color.WHITE)
+		value.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		h.add_child(value)
+		var gain_icon := Kit.icon(Vector2i(6, 0), 10)      # что вырастет от очка: значок, подпись и прибавка
+		h.add_child(gain_icon)
+		var gain_name := Kit.label("", 9, Kit.DIM)
+		h.add_child(gain_name)
+		var preview := Kit.label("", 9, Kit.OK)
+		h.add_child(preview)
+		var b := Kit.primary(Kit.button("+", func(): game.add_stat(s)))
+		b.custom_minimum_size = Vector2(20, 18)
+		h.add_child(b)
+		stat_cells[s] = [value, b, row, preview, gain_icon, gain_name, name]
+
+
+func _build_totals(parent: Control) -> void:
+	var well := Kit.well(6)
+	well.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	parent.add_child(well)
+	var cols := HBoxContainer.new()
+	cols.add_theme_constant_override("separation", 6)
+	well.add_child(cols)
+	var defs := {}
 	for d in _derived_defs():
-		var cell := HBoxContainer.new()
-		cell.custom_minimum_size = Vector2((W - 24) / 3.0, 0)
-		cell.add_theme_constant_override("separation", 2)
-		cell.mouse_filter = Control.MOUSE_FILTER_PASS
-		var ic := Kit.icon(d[1], 12)
-		cell.add_child(ic)
-		var caption := Kit.label(SHORT[d[0]], 9, Kit.DIM)
-		cell.add_child(caption)
-		var v := Kit.label("", 9, Kit.TEXT)
-		v.mouse_filter = Control.MOUSE_FILTER_PASS
-		cell.add_child(v)
-		grid.add_child(cell)
-		cells[d[0]] = [v, cell, ic, caption]
+		defs[d[0]] = d
+	for column in TOTALS:
+		var v := _column(cols, 0)
+		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		v.add_theme_constant_override("separation", 2)
+		for group in column:
+			if v.get_child_count() > 0:
+				v.add_child(Kit.divider())
+			v.add_child(Kit.label(group[0], 9, Kit.GOLD))
+			for key in group[1]:
+				_total(v, defs[key])
+
+
+func _total(parent: Control, d: Array) -> void:
+	var cell := HBoxContainer.new()
+	cell.add_theme_constant_override("separation", 2)
+	cell.mouse_filter = Control.MOUSE_FILTER_PASS
+	var ic := Kit.icon(d[1], 12)
+	cell.add_child(ic)
+	var caption := Kit.label(SHORT[d[0]], 9, Kit.DIM)
+	caption.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cell.add_child(caption)
+	var v := Kit.label("", 9, Kit.TEXT)
+	v.mouse_filter = Control.MOUSE_FILTER_PASS
+	cell.add_child(v)
+	parent.add_child(cell)
+	cells[d[0]] = [v, cell, ic, caption]
 
 
 ## [ключ, иконка, название, пояснение]
@@ -184,13 +209,14 @@ func _show_gifts(list: Array) -> void:
 	for ch in gifts_box.get_children():
 		ch.queue_free()
 	if list.is_empty():
-		gifts_box.add_child(Kit.label("без даров", 9, Kit.DIM))
+		gifts_box.add_child(Kit.label("Даров нет", 9, Kit.DIM))
 		return
 	for id in list:
 		var g := Gifts.get_gift(str(id))
 		var l := Kit.label("◆ " + str(g.get("name", id)), 9, Gifts.color(str(id)))
 		l.tooltip_text = Gifts.tooltip(str(id))
 		l.mouse_filter = Control.MOUSE_FILTER_PASS
+		Kit.wrap(l, 9, 106.0)
 		gifts_box.add_child(l)
 
 
@@ -259,7 +285,7 @@ func refresh(me: Dictionary) -> void:
 	var r: Dictionary = Rules.race_of(me)
 	var c: Dictionary = Rules.class_of(me)
 	var lvl := int(me.get("level", 1))
-	head.text = "%s · %s · ур. %d" % [c.name, r.name, lvl]
+	head.text = "%s · %s\nуровень %d" % [c.name, r.name, lvl]
 	var wn := PackedStringArray()
 	for b in c.weapons:
 		wn.append(Items.BASES[b].name.to_lower())
@@ -271,8 +297,9 @@ func refresh(me: Dictionary) -> void:
 	warn.visible = Rules.heavy_caster(me)
 	warn.tooltip_text = "Латы мешают колдовать: умения дороже на 30%, мана восстанавливается вдвое медленнее"
 	_show_gifts(Gifts.ids(me))
+	race_note.text = "%s: %s" % [r.name, r.passive]
 	var need := Rules.xp_to_next(lvl)
-	xp_fill.size.x = (W - 16) * clampf(float(me.get("xp", 0)) / need, 0.0, 1.0)
+	xp_fill.size.x = (XP_W - 4.0) * clampf(float(me.get("xp", 0)) / need, 0.0, 1.0)
 	xp_label.text = "%d / %d" % [int(me.get("xp", 0)), need]
 	xp_label.tooltip_text = "Опыт до следующего уровня"
 
@@ -284,7 +311,7 @@ func refresh(me: Dictionary) -> void:
 	reset_button.disabled = training.invested(me) == 0 or int(me.coins) < training.price(me) or not World.town.has_point(game.my_pos)
 	reset_button.tooltip_text = "Сбросить характеристики. В Пепельном Броде, вне боя. Вернёт вложенные очки, сохранив бонусы расы и класса."
 	reset_dialog.dialog_text = "Вернуть %d очков за %s?\nБонусы расы и класса сохранятся." % [training.invested(me), Items.format_coins(training.price(me))]
-	points_label.text = "Очки: %d" % pts if pts > 0 else "Характеристики"
+	points_label.text = "Свободные очки: %d" % pts if pts > 0 else "Характеристики"
 	for s in Rules.STATS:
 		var bonus := int(r.stats.get(s, 0)) + int(c.stats.get(s, 0))
 		var cell: Array = stat_cells[s]
@@ -308,7 +335,8 @@ func refresh(me: Dictionary) -> void:
 				cell[5].text = "Мана" if d[0] == "res" else SHORT[d[0]]
 		var main: bool = s == c.main
 		cell[0].add_theme_color_override("font_color", Kit.GOLD if main else Color(0.7, 1.0, 0.7) if bonus > 0 else Color.WHITE)
-		cell[2].get_child(1).add_theme_color_override("font_color", Kit.GOLD if main else Kit.DIM)
+		cell[6].add_theme_color_override("font_color", Kit.GOLD if main else Kit.TEXT)
+		cell[2].add_theme_stylebox_override("panel", Kit.box("card_on" if main else "card", 3))
 		var tip := "%s%s\nДаёт: %s" % [Rules.STAT_NAMES[s], " — главная для класса %s" % c.name if main else "", _stat_help(c.main, s)]
 		if bonus > 0:
 			tip += "\nРаса и класс: +%d" % bonus

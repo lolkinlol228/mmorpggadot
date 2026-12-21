@@ -19,6 +19,7 @@ const GOLD := Color(1.0, 0.85, 0.35)
 const STONE_COLOR := Color(0.45, 0.95, 0.88)
 const FRIEND := Color(0.4, 0.75, 1.0)
 const FOE := Color(1.0, 0.35, 0.3)
+const LEGEND := 136.0            # место под условные знаки справа от большой карты
 const PLACES := ["bank", "shop", "board", "market"]
 
 var game
@@ -103,13 +104,13 @@ func _draw() -> void:
 	var r := Rect2(Vector2.ZERO, size)
 	_used = []
 	_words = []
-	_fit(r.grow(-5) if not big else r)
+	_fit(r.grow(-7) if not big else Rect2(4, 4, r.size.x - LEGEND - 12, r.size.y - 8))
 	if big:
 		draw_rect(dst.grow(3), Color(0.03, 0.03, 0.05, 0.6))
 		draw_rect(dst.grow(3), Color(Kit.GOLD, 0.6), false, 1.0)
 	elif not clear:
 		draw_style_box(_frame, r)
-		draw_rect(r.grow(-5), Color(0.05, 0.06, 0.06))
+		draw_rect(r.grow(-6), Color(0.05, 0.06, 0.06))
 	var known: bool = id == "town" or not World.regions.has(id) or id in game.me.get("maps", [])
 	_draw_ground(id, known, 0.42 if clear else (0.75 if big else 1.0))
 	if clear:
@@ -348,14 +349,19 @@ func _draw_hero() -> void:
 
 func _draw_legend(known: bool) -> void:
 	var font := get_theme_default_font()
-	var y := dst.end.y + 14.0
-	var x := dst.position.x
+	var x := size.x - LEGEND
+	var y := 16.0
+	draw_string(font, Vector2(x, y), str(World.regions.get(region(), {}).get("name", "")), HORIZONTAL_ALIGNMENT_LEFT, LEGEND, 18, Kit.GOLD)
+	y += 20.0
 	for row in [["Ты", Color.WHITE], ["Друзья", FRIEND], ["Враги рядом", FOE], ["Выход и цель", GOLD], ["Путевой камень", STONE_COLOR]]:
-		draw_rect(Rect2(x, y - 6, 5, 5), Color.BLACK)
-		draw_rect(Rect2(x + 1, y - 5, 4, 4), row[1])
-		draw_string_outline(font, Vector2(x + 8, y), row[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 11, 4, Color.BLACK)
-		draw_string(font, Vector2(x + 8, y), row[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Kit.TEXT)
-		x += font.get_string_size(row[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x + 18.0
-	var note := "M — закрыть" if known else "Лагеря покажет карта местности от Лины · M — закрыть"
-	draw_string_outline(font, Vector2(dst.position.x, y + 12), note, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, 4, Color.BLACK)
-	draw_string(font, Vector2(dst.position.x, y + 12), note, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Kit.DIM)
+		draw_rect(Rect2(x, y - 7, 8, 8), Color.BLACK)
+		draw_rect(Rect2(x + 1, y - 6, 6, 6), row[1])
+		draw_string(font, Vector2(x + 13, y), row[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Kit.TEXT)
+		y += 14.0
+	y += 8.0
+	var notes := ["N — вид карты в углу", "Можно идти, не закрывая карту"]
+	if not known:
+		notes.push_front("Лагеря зверей покажет карта местности. Её рисует Лина в городе.")
+	for text in notes:
+		draw_multiline_string(font, Vector2(x, y), text, HORIZONTAL_ALIGNMENT_LEFT, LEGEND, 9, -1, Kit.DIM)
+		y += font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, LEGEND, 9).y + 5.0

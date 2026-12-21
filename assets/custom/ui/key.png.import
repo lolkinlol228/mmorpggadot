@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bw0d5sj3upxwj"
-path="res://.godot/imported/bar_hp.png-46d5035bd3978648771100f7fc0574ec.ctex"
+uid="uid://c7wcdsltyi10"
+path="res://.godot/imported/key.png-64bfa5efdc5e30cb3803582ab4ff5064.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/custom/ui/bar_hp.png"
-dest_files=["res://.godot/imported/bar_hp.png-46d5035bd3978648771100f7fc0574ec.ctex"]
+source_file="res://assets/custom/ui/key.png"
+dest_files=["res://.godot/imported/key.png-64bfa5efdc5e30cb3803582ab4ff5064.ctex"]
 
 [params]
 

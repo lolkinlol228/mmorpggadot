@@ -19,15 +19,8 @@ var hp_available := 0
 
 
 func build() -> void:
-	anchor_left = 0.5
-	anchor_right = 0.5
-	anchor_top = 1.0
-	anchor_bottom = 1.0
-	offset_left = 56
-	offset_right = 196
-	offset_top = -38
-	offset_bottom = -6
-	add_theme_constant_override("separation", 4)
+	add_theme_constant_override("separation", 2)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
 func sync(me: Dictionary) -> void:
@@ -65,30 +58,30 @@ func _rebuild(me: Dictionary) -> void:
 	for i in ids.size():
 		var id: String = ids[i]
 		var s = ItemSlot.new()
-		s.custom_minimum_size = Vector2(30, 30)
+		s.custom_minimum_size = Vector2(26, 26)
 		s.clicked.connect(func(): game.use_skill(id))
 		var ic := Kit.icon(Rules.SKILLS[id].icon, 22)
-		ic.position = Vector2(4, 3)
+		ic.position = Vector2(2, 2)
 		ic.size = Vector2(22, 22)
 		s.add_child(ic)
 		var shade := ColorRect.new()
 		shade.color = Color(0, 0, 0, 0.62)
 		shade.position = Vector2(3, 3)
-		shade.size = Vector2(24, 0)
+		shade.size = Vector2(20, 0)
 		shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		s.add_child(shade)
 		var timer := Kit.label("", 18, Color.WHITE)       # крупная цифра перезарядки по центру ячейки
-		timer.position = Vector2(0, 5)
-		timer.size = Vector2(30, 20)
+		timer.position = Vector2(0, 3)
+		timer.size = Vector2(26, 20)
 		timer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		s.add_child(timer)
 		var lock := Kit.label("ур.%d" % Rules.skill_level(me, id), 9, Kit.DIM)
 		lock.position = Vector2(0, 10)
-		lock.size = Vector2(30, 10)
+		lock.size = Vector2(26, 10)
 		lock.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		s.add_child(lock)
-		var k := Kit.label(Rules.SKILL_KEYS[i] if i < Rules.SKILL_KEYS.size() else "5", 9, Kit.GOLD)
-		k.position = Vector2(2, 18)
+		var k := Kit.key(Rules.SKILL_KEYS[i] if i < Rules.SKILL_KEYS.size() else "5")
+		k.position = Vector2(-1, -2)
 		s.add_child(k)
 		add_child(s)
 		slots[id] = {"slot": s, "shade": shade, "timer": timer, "lock": lock, "icon": ic, "cost": Rules.skill_cost(me, id)}
@@ -144,7 +137,7 @@ func _process(_delta: float) -> void:
 		var left := cd_left(id)
 		var total: float = maxf(0.1, float(cd_total.get(id, 1.0)))
 		var s: Dictionary = slots[id]
-		s.shade.size.y = 24.0 * clampf(left / total, 0.0, 1.0)
+		s.shade.size.y = 20.0 * clampf(left / total, 0.0, 1.0)
 		s.timer.text = ("%d" % ceili(left)) if left > 0.0 and not s.lock.visible else ""
 		var buff := str(Rules.SKILLS[id].get("buff", id))
 		if s.lock.visible:

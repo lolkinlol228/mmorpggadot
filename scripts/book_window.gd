@@ -7,7 +7,7 @@ const Icons := preload("res://scripts/ui_icons.gd")
 const Finds := preload("res://scripts/finds.gd")
 const EnemyView := preload("res://scripts/enemy_view.gd")
 const Guide := preload("res://scripts/item_guide.gd")
-const DARK := Color(0.10, 0.09, 0.13)
+const DARK := Color(0.34, 0.31, 0.4)          # невстреченный: узнаётся очертание, но не вид
 const PLACE := {"shade": "Событие «Разлом»", "shell": "Затопленная шахта", "ringer": "Затопленная шахта", "warden": "Затопленная шахта, нижний зал", "golem": "Круг Голема"}
 const TIPS := {
 	"slime": "Плюётся под ноги и делится после смерти. Не стой в лужах.",
@@ -33,6 +33,8 @@ const TIPS := {
 	"golem": "Замани его таран в валун. Круг горит с краёв: держись середины.",
 	"warden": "Спереди броня. В темноте замани его удар в колокол."}
 
+const SIDE := 214.0
+
 var game
 var panel: PanelContainer
 var grid: GridContainer
@@ -42,38 +44,48 @@ var shown := []
 var journal := false
 var pages: ScrollContainer
 var notes: VBoxContainer
-var switcher: Button
+var switches: Array[Button] = []
+var side: PanelContainer
 
 
 func build(parent: Control) -> void:
-	var w := Kit.window("Книга врагов  [B]", toggle)
+	var w := Kit.page()
 	panel = w[0]
-	panel.offset_left = 6
-	panel.offset_right = 350
-	panel.offset_top = 8
-	panel.visible = false
 	parent.add_child(panel)
-	grid = GridContainer.new()
-	grid.columns = 6
-	grid.add_theme_constant_override("h_separation", 3)
-	grid.add_theme_constant_override("v_separation", 3)
-	switcher = Kit.button("Журнал истории", _switch)
-	w[1].add_child(switcher)
-	pages = ScrollContainer.new()                    # видно два ряда, дальше — колесом: врагов будет больше
-	pages.custom_minimum_size = Vector2(0, 102)
+	var left := VBoxContainer.new()
+	left.add_theme_constant_override("separation", 3)
+	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	w[1].add_child(left)
+	var tabs := HBoxContainer.new()
+	tabs.add_theme_constant_override("separation", 2)
+	left.add_child(tabs)
+	for row in [[false, "Враги", Vector2i(0, 0)], [true, "Журнал истории", Icons.BOOK]]:
+		var b := Icons.button(Items.icon_at(row[2]), row[1], "", _switch.bind(row[0]), true, 14)
+		b.toggle_mode = true
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tabs.add_child(b)
+		switches.append(b)
+	pages = ScrollContainer.new()
+	pages.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	pages.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	pages.follow_focus = true
-	w[1].add_child(pages)
+	left.add_child(pages)
+	grid = GridContainer.new()
+	grid.columns = 5
+	grid.add_theme_constant_override("h_separation", 2)
+	grid.add_theme_constant_override("v_separation", 2)
 	pages.add_child(grid)
 	notes = VBoxContainer.new()
-	notes.custom_minimum_size.x = 304
+	notes.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	notes.hide()
 	pages.add_child(notes)
-	w[1].add_child(Kit.divider())
+	side = Kit.well(8)
+	w[1].add_child(side)
 	detail = VBoxContainer.new()
-	detail.add_theme_constant_override("separation", 4)
-	detail.custom_minimum_size = Vector2(328, 148)
-	w[1].add_child(detail)
+	detail.add_theme_constant_override("separation", 5)
+	detail.custom_minimum_size.x = SIDE
+	side.add_child(detail)
+	_switch(false)
 
 
 func toggle() -> void:
@@ -121,13 +133,13 @@ func refresh(me: Dictionary) -> void:
 	_page(me)
 
 
-func _switch() -> void:
-	journal = not journal
+func _switch(to_journal := not journal) -> void:
+	journal = to_journal
 	grid.visible = not journal
-	detail.visible = not journal
+	side.visible = not journal
 	notes.visible = journal
-	switcher.text = "Вернуться к врагам" if journal else "Журнал истории"
-	pages.custom_minimum_size.y = 252 if journal else 102
+	for i in 2:
+		switches[i].set_pressed_no_signal((i == 1) == journal)
 	pages.scroll_vertical = 0
 	refresh(game.me)
 
@@ -151,12 +163,12 @@ func _row(me: Dictionary, kind: String) -> Dictionary:
 
 
 ## Первый кадр врага из его же листа, без уменьшения.
-func portrait(kind: String, known: bool) -> TextureRect:
+func portrait(kind: String, known: bool, size := 46) -> TextureRect:
 	var s: Dictionary = EnemyView.SPRITES[kind]
 	var tex := AtlasTexture.new()
 	tex.atlas = s.tex
 	tex.region = Rect2(0, 0, s.w, s.h)
-	var t := Icons.picture(tex, 46)
+	var t := Icons.picture(tex, size)
 	t.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
 	t.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	t.clip_contents = true
@@ -169,7 +181,8 @@ func _tile(me: Dictionary, kind: String) -> Control:
 	var row := _row(me, kind)
 	var known: bool = int(row.kills) > 0
 	var b := Button.new()
-	b.custom_minimum_size = Vector2(52, 60)
+	Kit.card(b)
+	b.custom_minimum_size = Vector2(53, 60)
 	b.toggle_mode = true
 	b.button_pressed = kind == chosen
 	b.tooltip_text = str(Items.ENEMIES[kind].name) if known else "Ещё не встречен\nПобеди его, и страница откроется."
@@ -201,7 +214,16 @@ func _page(me: Dictionary) -> void:
 	var row := _row(me, chosen)
 	var known: bool = int(row.kills) > 0
 	var found: bool = int(row.found) > 0
-	detail.add_child(Kit.label(str(Items.ENEMIES[chosen].name) if known else "Неизвестный враг", 14, Kit.GOLD))
+	var name := Kit.label(str(Items.ENEMIES[chosen].name) if known else "Неизвестный враг", 18, Kit.GOLD)
+	name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	detail.add_child(name)
+	var stage := PanelContainer.new()                  # портрет на листе книги
+	stage.add_theme_stylebox_override("panel", Kit.box("paper", 6))
+	var pic := portrait(chosen, true, clampi(int(EnemyView.SPRITES[chosen].h), 64, 92))
+	if not known:
+		pic.modulate = Color(0.12, 0.08, 0.07)
+	stage.add_child(pic)
+	detail.add_child(stage)
 	var facts := HFlowContainer.new()
 	facts.add_theme_constant_override("h_separation", 12)
 	facts.add_child(Icons.chip(Items.icon_at(Vector2i(7, 10)), where(chosen), "Где искать", Kit.TEXT, 14, 9))
@@ -210,17 +232,17 @@ func _page(me: Dictionary) -> void:
 	var tip := Icons.hint(TIPS[chosen] if known else "Победи его хотя бы раз, и здесь появится совет.")
 	var words: Label = tip.get_child(1)
 	words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	words.custom_minimum_size.x = 308
+	words.custom_minimum_size.x = SIDE - 16
 	detail.add_child(tip)
 	detail.add_child(Kit.divider())
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 8)
 	detail.add_child(h)
 	var base: String = Finds.OF[chosen]
-	var pic := Icons.picture(_icon(chosen), 32)
+	var prize := Icons.picture(_icon(chosen), 32)
 	if not found:
-		pic.modulate = DARK
-	h.add_child(pic)
+		prize.modulate = DARK
+	h.add_child(prize)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 2)
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -230,7 +252,7 @@ func _page(me: Dictionary) -> void:
 	if found:
 		var use := Kit.label("Нужно для: " + Guide.find_use(base), 9, Kit.DIM)
 		use.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		use.custom_minimum_size.x = 280
+		use.custom_minimum_size.x = SIDE - 42
 		v.add_child(use)
 	v.add_child(_luck(int(row.luck)))
 
@@ -243,12 +265,12 @@ func _luck(luck: int) -> Control:
 	box.add_child(Icons.chip(Items.icon_at(Vector2i(13, 13)), "След удачи %d / %d" % [luck, Finds.SURE], "", Kit.TEXT, 12, 9))
 	var back := ColorRect.new()
 	back.color = Color("#413a46")
-	back.custom_minimum_size = Vector2(240, 4)
+	back.custom_minimum_size = Vector2(SIDE - 42, 5)
 	back.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	back.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var fill := ColorRect.new()
 	fill.color = Kit.GOLD
-	fill.size = Vector2(240.0 * luck / Finds.SURE, 4)
+	fill.size = Vector2((SIDE - 42.0) * luck / Finds.SURE, 5)
 	fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	back.add_child(fill)
 	box.add_child(back)

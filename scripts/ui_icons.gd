@@ -111,5 +111,5 @@ static func button(texture: Texture2D, text: String, tip: String, cb: Callable, 
 	b.tooltip_text = tip
 	b.disabled = not enabled
 	if not enabled:
-		b.modulate = Color(1, 1, 1, 0.45)
+		b.modulate = Color(1, 1, 1, 0.75)
 	return b

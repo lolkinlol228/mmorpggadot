@@ -26,8 +26,8 @@ var ghost: ColorRect
 func _ready() -> void:
 	anchor_left = 0.5
 	anchor_right = 0.5
-	offset_left = 37.0 - WIDTH * 0.5                     # между портретом и мини-картой
-	offset_right = 37.0 + WIDTH * 0.5
+	offset_left = -WIDTH * 0.5
+	offset_right = WIDTH * 0.5
 	offset_top = 5.0
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_theme_constant_override("separation", 1)

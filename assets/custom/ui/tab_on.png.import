@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dn774p7dpmr3g"
-path="res://.godot/imported/divider.png-6e917b3d3eea6b904bed264c74162a1a.ctex"
+uid="uid://cshscnvh07lal"
+path="res://.godot/imported/tab_on.png-b6681b38d1141d78056b9904339e3113.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/custom/ui/divider.png"
-dest_files=["res://.godot/imported/divider.png-6e917b3d3eea6b904bed264c74162a1a.ctex"]
+source_file="res://assets/custom/ui/tab_on.png"
+dest_files=["res://.godot/imported/tab_on.png-b6681b38d1141d78056b9904339e3113.ctex"]
 
 [params]
 

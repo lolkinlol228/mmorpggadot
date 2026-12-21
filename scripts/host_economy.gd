@@ -89,6 +89,12 @@ func handle(op: String, arg: String) -> void:
 		"look":                                          # открыл лавку: свежий редкий товар
 			if not _near(p, "shop"):
 				return
+		"sell_plain":
+			if not _near(p, "shop"):
+				return
+			msg = _sell_plain(p)
+		"sort":
+			_sort(p)
 		"buyback":
 			if not _near(p, "shop"):
 				return
@@ -149,6 +155,32 @@ func _bank(p: Dictionary, op: String, uid: String) -> String:
 				moved += 1
 			return "В хранилище: %d предм." % moved if moved > 0 else ""
 	return ""
+
+
+## Простые вещи, которые не лучше надетых. Не больше, чем Мира придержит для выкупа: всё можно вернуть.
+static func plain(p: Dictionary) -> Array:
+	var out := []
+	for it in p.inv:
+		if Items.slot_of(it) in Items.SLOTS and int(it.rarity) == 0 and not it.get("shiny", false) and not Guard.locked(it) and not Rules.is_upgrade(p, it):
+			out.append(it)
+	return out.slice(0, Guard.BUYBACK)
+
+
+func _sell_plain(p: Dictionary) -> String:
+	var before := int(p.coins)
+	var list := plain(p)
+	for it in list:
+		_shop(p, "sell", it.uid)
+	return "Продано простых вещей: %d за %s. Любую можно выкупить." % [list.size(), Items.format_coins(int(p.coins) - before)] if not list.is_empty() else ""
+
+
+## Порядок в сумке: зелья и свитки, оружие, броня, ресурсы; лучшее впереди.
+func _sort(p: Dictionary) -> void:
+	var order := ["use", "weapon", "offhand", "head", "body", "feet", "back", "neck"]
+	var rank := func(it) -> Array:
+		var at := order.find(Items.slot_of(it))
+		return [at if at >= 0 else 99, -int(it.rarity), -int(it.get("lvl", 1)), str(it.base), str(it.uid)]
+	p.inv.sort_custom(func(a, b): return rank.call(a) < rank.call(b))
 
 
 func _shop(p: Dictionary, op: String, arg: String) -> String:
