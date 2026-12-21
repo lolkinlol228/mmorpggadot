@@ -3,7 +3,6 @@ extends Node2D
 
 const Sites := preload("res://scripts/adventure_sites.gd")
 const MINE_FLOOR := preload("res://assets/custom/world/mine_floor.png")   # tools/art/mine.py
-const ASH_ROAD := preload("res://assets/custom/world/town_ash_road.png")   # тропа из Брода к Сгоревшему кварталу
 const DIR := "res://assets/custom/world/regions/"
 
 var _grounds: Array = []    # [Texture2D, Vector2]
@@ -42,5 +41,4 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2(-400, -400), World.size + Vector2(800, 800)), Color(0.05, 0.06, 0.06))   # пустота между локациями
 	for g in _grounds:
 		draw_texture(g[0], g[1])
-	draw_texture_rect_region(ASH_ROAD, Rect2(1278, 1010, 150, 410), Rect2(0, 0, 150, 410))
 	draw_texture(MINE_FLOOR, Sites.MINE.position)

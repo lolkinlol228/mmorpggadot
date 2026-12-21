@@ -43,6 +43,8 @@ func _ready() -> void:
 	preload("res://scripts/terrain.gd").install(data)
 	preload("res://scripts/quiet_lake.gd").clear(data)
 	preload("res://scripts/whisper_grove.gd").clear(data)
+	preload("res://scripts/buildings.gd").install(data)
+	preload("res://scripts/town_plan.gd").install(data)
 	zones = data.zones
 	spawn = Vector2(zones.spawn[0], zones.spawn[1])
 	var t: Array = zones.town

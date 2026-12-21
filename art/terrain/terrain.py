@@ -288,6 +288,8 @@ class Land:
         for r in self.spec.get("roads", []):
             ring &= self.road(r) > 34
         seen = ring & (self.noise(30) > 0.66)             # камни лежат кучками, а не каймой
+        if not self.spec.get("shore_stones", True):
+            seen.fill(False)
         self.pebbles = seen
         self.masonry(seen, self.Y, 10, 8, np.zeros((self.h, self.w), int), 91)
         self.img[seen & ~erode(seen | self.water, 1)] = self.rock[0] * 0.9
@@ -399,22 +401,56 @@ def make(job):
     """Одна локация целиком: рельеф и последний проход."""
     rid, img = job
     protect = np.zeros(img.shape[:2], bool)
-    water = protect.copy()
+    water, solid = protect.copy(), protect.copy()
     data = None
     if rid in layouts.LANDS:
         land = build(rid, atlas.lay_roads(rid, img, layouts.LANDS[rid]))
         data, img, water = land.result(), land.img.clip(0, 255).astype("uint8"), land.water
+        solid = land.solid
         protect = land.solid | land.ramps | land.paved | land.pebbles
         for x, y, w, h in layouts.LANDS[rid].get("bridges", []) + layouts.LANDS[rid].get("decks", []):
             protect[y:y + h, x:x + w] = True
         for x, y, rx, ry in layouts.LANDS[rid].get("plazas", []):
             protect |= np.hypot((land.X - x) / rx, (land.Y - y) / ry) < 1
-    return rid, data, img, water, protect
+    return rid, data, img, water, protect, solid
+
+
+def pier_posts(img, water, bridges):
+    """Brown timber at the edge of the deck, with a short water-only contact shadow."""
+    for x, y, w, h in bridges:
+        # Determine the submerged end from the pixels outside the two deck edges.
+        def wet(row):
+            return sum(water[row, xx] for xx in (x - 1, x + w))
+        end = y + h - 1 if wet(y + h - 1) >= wet(y) else y
+        for edge, outside in ((x, x - 1), (x + w - 1, x + w)):
+            for offset in (3, 19):
+                top = end - offset if end > y else end + offset
+                if not water[top:top + 8, outside].all():
+                    continue
+                cols = min(edge, outside)
+                shadow_x = outside - 2 if outside < edge else outside - 1
+                shadow = img[top + 7:top + 10, shadow_x:shadow_x + 6]
+                mask = water[top + 7:top + 10, shadow_x:shadow_x + 6].copy()
+                mask[0, [0, -1]] = False
+                mask[-1, [0, 1, -2, -1]] = False
+                shadow[mask] = (shadow[mask].astype(float) * 0.77).astype(np.uint8)
+                # Join the post to the side board; leave the walking surface untouched.
+                img[top:top + 7, cols:cols + 2] = (82, 59, 42)
+                img[top + 2:top + 6, cols] = (125, 91, 58)
+                img[top + 6, cols:cols + 2] = (52, 49, 42)
+
+
+def render(rid, img, water, protect, solid):
+    result = finish.finish(rid, img, water, protect, solid)
+    spec = layouts.LANDS.get(rid, {})
+    if spec.get("pier_posts"):
+        pier_posts(result, water, spec["bridges"])
+    return result
 
 
 def polish(job):
-    rid, img, water, protect = job
-    Image.fromarray(finish.finish(rid, img, water, protect)).save(WORLD / "regions" / (rid + ".png"), optimize=True)
+    rid, img, water, protect, solid = job
+    Image.fromarray(render(rid, img, water, protect, solid)).save(WORLD / "regions" / (rid + ".png"), optimize=True)
     return rid
 
 
@@ -429,12 +465,12 @@ if __name__ == "__main__":
             if spec is not None:
                 data[rid] = spec
                 print(rid, len(spec["walls"]), "полос")
-        sheet = atlas.water_mask({rid: water for rid, spec, _, water, _ in made if spec is not None}, only)
+        sheet = atlas.water_mask({rid: water for rid, spec, _, water, *_ in made if spec is not None}, only)
         jobs = []
-        for rid, spec, img, water, protect in made:
+        for rid, spec, img, water, protect, solid in made:
             x, y = atlas.corner(rid)
             h, w = img.shape[:2]
-            jobs.append((rid, img, sheet[y:y + h, x:x + w] > 0, protect))
+            jobs.append((rid, img, sheet[y:y + h, x:x + w] > 0, protect, solid))
         print(*pool.map(polish, jobs))
     Image.fromarray(finish.mask(sheet > 0)).save(WORLD / "water_mask.png", optimize=True)
     path.write_text(json.dumps(data, separators=(",", ":")))

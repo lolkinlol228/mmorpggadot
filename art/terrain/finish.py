@@ -1,42 +1,52 @@
-"""Последний проход по земле: глубина воды, мягкий берег, живая трава, края троп без обводки.
+"""Последний проход по земле: один стиль для всех локаций.
 
-Вызывается из terrain.py для каждой локации. Меняет только цвета: стены, подъёмы и очертания воды остаются прежними."""
+Правило одно: материалы не режутся линией, а перетекают друг в друга несколькими тонами (melt), контуры скруглены,
+камень одинаковый на площадях и улицах (cobbles), тень у скал мягкая. Вызывается из terrain.py для каждой локации.
+Меняет только цвета: стены, подъёмы и очертания воды для игры остаются прежними."""
 import numpy as np
 from PIL import Image
 from scipy import ndimage as nd
+from scipy.spatial import cKDTree
 
+import farm
+import town_plan
+from forms import finish_forms
 from atlas import hx, noise
 
-WATER = [hx(c) for c in ("5b877f", "437581", "356479", "2c556e", "274a63", "234159")]   # от берега к глубине
-DEPTH = (3, 9, 20, 40, 72)                                                             # где меняется тон
+WATER = [hx(c) for c in ("5f8b81", "457883", "37677c", "2d5770", "274b64", "23415a")]   # от берега к глубине
+DEPTH = (0, 5, 14, 30, 56, 96)                                                         # глубина каждого тона
 DEPTH_STEP = 2            # единиц маски на пиксель глубины: их читает shaders/water.gdshader
-# берег: мокрая земля, основа, свет, обрыв
-BANKS = {"sand": ("665d47", "877757", "a3916b", "4a3f33"), "mud": ("3f3a30", "554a3a", "6b5d48", "2e2a26"), "cold": ("4b5357", "666d70", "858b8b", "363c42")}
+BANKS = {"sand": ("6b634a", "86795a", "978a68"), "mud": ("403d32", "524a3b", "5f5544"), "cold": ("505a5c", "656e70", "798181")}   # мокрый, основа, свет
 STYLE = {"forest": "mud", "grove": "mud", "highlands": "cold"}
+STONE = [hx(c) for c in ("57524f", "645f5b", "6f6963", "7c756d")]      # шов, тень, камень, свет: тёплый, швы неглубокие
+# площади [cx, cy, rx, ry] и поля [x, y, w, h], нарисованные на старой земле
+PLAZAS = {"arena": [(400, 330, 229, 201)], "burnt": [(1001, 371, 158, 136)], "meadow": [(1330, 251, 103, 88)]}
+FIELDS = {"town": [(38, 288, 254, 152), (38, 500, 254, 152)], "meadow": [(170, 610, 250, 180)]}
+LEVELS = 6                # тонов в переходе
 
 
 def blur(img, mask, sigma):
     """Размытие только по своим пикселям: чужой цвет не подмешивается. Заполняет и соседние дыры."""
-    w = nd.gaussian_filter(mask.astype(np.float32), sigma)
-    out = np.stack([nd.gaussian_filter(img[..., c] * mask, sigma) for c in range(3)], -1)
-    return out / np.maximum(w, 1e-4)[..., None], w > 1e-3
+    w = nd.gaussian_filter(mask.astype(np.float32), sigma, truncate=3)
+    out = np.stack([nd.gaussian_filter(img[..., c] * mask, sigma, truncate=3) for c in range(3)], -1)
+    return out / np.maximum(w, 1e-5)[..., None], w > 2e-3
 
 
-def up(m, n):
-    """Сдвиг маски вверх (n > 0) или вниз (n < 0)."""
-    out = np.zeros_like(m)
-    if n > 0:
-        out[:-n] = m[n:]
-    else:
-        out[-n:] = m[:n]
-    return out
+def soft(x, lo, hi):
+    t = ((x - lo) / (hi - lo)).clip(0, 1)
+    return t * t * (3 - 2 * t)
 
 
-def blades(rng, shape):
-    """Высота травинки в каждом столбце: соседние разные, полосы по высоте не повторяются."""
-    h, w = shape
-    row = rng.integers(0, 5, (h // 9 + 1, w))
-    return np.repeat(row, 9, 0)[:h]
+def melt(mask, rng, sigma=3.2, rough=0.16):
+    """Доля материала 0..1 ступенями: край скруглён и волнист, без зубцов и одиночных точек."""
+    h, w = mask.shape
+    m = nd.gaussian_filter(mask.astype(np.float32), sigma) + (noise(rng, h, w, 13) - 0.5) * rough * 2
+    return np.rint(soft(m, 0.22, 0.78) * LEVELS) / LEVELS
+
+
+def lay(img, color, share, ok):
+    k = (share * ok)[..., None]
+    img[:] = img * (1 - k) + color * k
 
 
 def stamp(img, ok, rng, count, where, glyph):
@@ -51,99 +61,156 @@ def stamp(img, ok, rng, count, where, glyph):
         img[yy[fit], xx[fit]] = (img[yy[fit], xx[fit]] * np.array(k, np.float32)).clip(0, 255)
 
 
-LIGHT, DARK = (1.20, 1.15, 0.98), (0.80, 0.85, 0.90)
-GRASS = [[(0, 0, DARK), (0, -1, LIGHT), (2, 0, DARK), (2, -1, LIGHT), (2, -2, LIGHT)],
-         [(0, 0, LIGHT), (1, 1, DARK), (2, 0, LIGHT)],
-         [(0, 0, DARK), (0, -1, LIGHT), (1, 0, DARK), (-1, -2, LIGHT)],
-         [(0, 0, LIGHT), (1, 0, LIGHT), (0, 1, DARK), (1, 1, DARK)]]
+TUFTS = [["..l....", ".ll..l.", ".ml.ll.", "..mlml.", ".dmmmd.", "..ddd.."],
+         [".l...l..", ".ll.ll..", "..mlm.l.", "..mmmll.", ".dmmmm..", "..dddd.."],
+         ["...l...", ".l.ll..", ".lmlm.l", "..mmmml", ".dmmmm.", "..ddd.."]]
+
+
+def tuft(img, ok, x, y, shape, tone):
+    """Кустик травы целиком: тёмный низ, светлые кончики. Одиночных точек на земле нет."""
+    h, w = len(shape), len(shape[0])
+    if not (h <= y < ok.shape[0] - 1 and w <= x < ok.shape[1] - w and ok[y - h:y + 1, x - 1:x + w].all()):
+        return
+    for j, row in enumerate(shape):
+        for i, k in enumerate(row):
+            if k != ".":
+                img[y - h + 1 + j, x + i] = (tone * {"l": 1.24, "m": 1.06, "d": 0.80}[k]).clip(0, 255)
 
 
 def grass(img, g, rng, lush):
-    """Вместо сетки точек — крупные пятна тёплого и холодного тона и пучки травинок."""
+    """Ровная трава с плавными тёплыми и холодными полянами и редкие кустики, собранные в куртины."""
     h, w = g.shape
-    base, _ = blur(img, g, 7)
-    own = np.abs(img - base).max(-1) > 17                        # цветы и травинки, нарисованные раньше, остаются
-    flat = g & ~own
-    img[flat] = (base * 0.86 + img * 0.14)[flat]
-    n = noise(rng, h, w, 150) * 0.5 + noise(rng, h, w, 44) * 0.32 + noise(rng, h, w, 12) * 0.12 + noise(rng, h, w, 4) * 0.06
+    near, _ = blur(img, g, 9)
+    wide, _ = blur(img, g, 44)
+    base = near * 0.35 + wide * 0.65
+    n = noise(rng, h, w, 170) * 0.6 + noise(rng, h, w, 60) * 0.4
     lo, hi = np.quantile(n[g], (0.03, 0.97))
-    step = np.rint(((n - lo) / (hi - lo)).clip(0, 1) * 5) / 5 - 0.5      # шесть тонов с рваными границами
-    img[g] = (img * (1 + step[..., None] * np.array([0.30, 0.20, -0.02], np.float32) * lush))[g]
-    thick = (noise(rng, h, w, 30) * 0.65 + noise(rng, h, w, 9) * 0.35)
-    thick = ((thick - 0.42) * 4).clip(0.06, 1)
-    for k, glyph in enumerate(GRASS):
-        stamp(img, g, rng, int(h * w / 60 * lush), thick if k < 3 else 1.06 - thick, glyph)
+    step = np.rint(((n - lo) / (hi - lo)).clip(0, 1) * 12) / 12 - 0.5
+    base *= 1 + (step * lush)[..., None] * np.array([0.30, 0.19, 0.0], np.float32)
+    img[g] = base[g]
+    inner = nd.binary_erosion(g, iterations=4)
+    patch = noise(rng, h, w, 46) * 0.7 + noise(rng, h, w, 18) * 0.3
+    for y in range(12, h - 4, 9):
+        for x in range(10, w - 12, 12):
+            xx, yy = x + int(rng.integers(-4, 5)), y + int(rng.integers(-3, 4))
+            v = patch[min(yy, h - 1), min(xx, w - 1)]
+            if rng.random() < max(0.0, (v - 0.56) * 4.5) * lush + 0.012:
+                tuft(img, inner, xx, yy, TUFTS[int(rng.integers(3))], base[yy, xx])
 
 
-def edges(img, g, d, rng):
-    """Трава и голая земля: вместо обводки — редеющая трава, крошки земли и травинки, нависшие над тропой."""
-    h, w = g.shape
-    turf, close = blur(img, g, 5)
-    soil, near = blur(img, d, 5)
-    rim = d & (nd.distance_transform_edt(d) < 3)                          # прежняя тёмная кромка
-    img[rim] = (soil * 0.97)[rim]
-    far = nd.distance_transform_edt(~d)
-    halo = g & near & (far < 7)
-    fine, mid = noise(rng, h, w, 3), noise(rng, h, w, 11)
-    dry = halo & (far < 2 + mid * 6)
-    img[dry] = (turf * 0.58 + soil * 0.42)[dry]
-    crumbs = halo & (fine > 0.60 + far * 0.035)
-    img[crumbs] = (soil * 0.92 + turf * 0.08)[crumbs]
-    inside = nd.distance_transform_edt(d)
-    tongue = d & close & (inside < 1 + mid * 5) & (fine > 0.56)
-    img[tongue] = (turf * 0.80 + soil * 0.20)[tongue]
-    tall = blades(rng, g.shape)
-    for i in range(1, 5):
-        m = up(g, i) & d & (tall >= i)
-        img[m] = (turf * (1.16 if i >= 3 else 0.92))[m]
+def trails(img, ground, soil, rng):
+    """Голая земля: спокойная внутри, к траве сходит на нет."""
+    turf, _ = blur(img, ground, 6)
+    dirt, near = blur(img, soil, 5)
+    h, w = soil.shape
+    worn = 0.95 + np.rint(noise(rng, h, w, 26) * 5) / 5 * 0.11
+    img[soil] = (dirt * worn[..., None] * 0.82 + img * 0.18)[soil]
+    share = melt(soil, rng, 3.6)
+    zone = near & (ground | soil)
+    out = zone & ground                                          # чужой тон заходит за границу с обеих сторон
+    lay(img, dirt * 0.97, share, out & (share > 0))
+    back = zone & soil & (share < 1)
+    lay(img, turf, 1 - share, back)
 
 
-def bank(img, water, free, dry, rng, pal):
-    """Берег: выше воды земля обрывается, ниже — полого сходит к воде."""
+def cobbles(h, w, rng, size=(17, 12)):
+    """Окатанный булыжник: камни разной формы, светлее слева сверху, шов без чёрного."""
+    cw, ch = size
+    gy, gx = np.mgrid[-1:h // ch + 2, -1:w // cw + 2]
+    px = (gx + 0.5 + (gy % 2) * 0.5 + (rng.random(gx.shape) - 0.5) * 0.5) * cw
+    py = (gy + 0.5 + (rng.random(gx.shape) - 0.5) * 0.45) * ch
+    pts = np.stack([px.ravel(), py.ravel() * cw / ch], 1)
+    Y, X = np.mgrid[0:h, 0:w]
+    d, i = cKDTree(pts).query(np.stack([X.ravel(), Y.ravel() * cw / ch], 1), k=2)
+    gap = (d[:, 1] - d[:, 0]).reshape(h, w)
+    lit = -((X.ravel() - pts[i[:, 0], 0]) * 0.6 + (Y.ravel() * cw / ch - pts[i[:, 0], 1]) * 0.8).reshape(h, w) / cw
+    tone = 2 + (lit > 0.24) - (lit < -0.28) * 1
+    tone = np.where(gap < 1.9, 0, tone)
+    out = np.array(STONE, np.float32)[tone]
+    own = 0.95 + rng.integers(0, 4, len(pts))[i[:, 0]].reshape(h, w) * 0.032
+    out *= np.where(tone == 0, 1, own)[..., None]
+    return out, tone == 0
+
+
+def paving(img, mask, ground, rng, tint=1.0):
+    """Площади и улицы: булыжник, в швах трава, к краю камни тонут в земле."""
+    h, w = mask.shape
+    mask = nd.binary_fill_holes(nd.binary_closing(mask, iterations=4))
+    mask = nd.gaussian_filter(mask.astype(np.float32), 5) > 0.45
+    return slabs(img, mask, ground, rng, tint)
+
+
+def slabs(img, mask, ground, rng, tint=1.0):
+    """Мостовая по готовой форме: булыжник, по краю ровный бордюр."""
+    h, w = mask.shape
+    if not mask.any():
+        return mask
+    turf, near = blur(img, ground, 8)
+    stone, seam = cobbles(h, w, rng)
+    inner = nd.distance_transform_edt(mask)
+    worn = np.rint((noise(rng, h, w, 48) - 0.5) * 8) / 8
+    stone *= (tint * (1 + worn * 0.18))[..., None]
+    moss = seam & near & (noise(rng, h, w, 30) * 0.8 + 0.5 * np.exp(-inner / 9) > 0.62)
+    stone[moss] = (stone * 0.35 + turf * 0.65)[moss]
+    img[mask] = stone[mask]
+    edge = mask & (inner <= 4)                                   # бордюр: светлые бруски вдоль края, шов внутрь
+    Y, X = np.mgrid[0:h, 0:w]
+    gy, gx = np.gradient(nd.gaussian_filter(inner, 2))
+    along = np.where(np.abs(gx) > np.abs(gy), Y, X)
+    bar = np.where(along % 11 == 0, 0.80, 1.0) * np.where(inner <= 1, 0.84, np.where(inner > 3, 0.86, 1.06))
+    img[edge] = (np.array(STONE[3], np.float32) * tint * bar[..., None])[edge]
+    fall = nd.distance_transform_edt(~mask)                      # трава у бордюра чуть темнее
+    lay(img, img * 0.80, np.rint((1 - soft(fall, 0.5, 5)) * 3) / 3, ground & ~mask)
+    return mask
+
+
+def bank(img, water, free, rng, pal):
+    """Берег: земля полого сходит к воде и темнеет у кромки."""
     h, w = water.shape
-    wet, base, lit, cliff = [hx(c) for c in pal]
-    out = nd.distance_transform_edt(~water)
-    fine, mid = noise(rng, h, w, 3), noise(rng, h, w, 19)
-    wide = 2 + mid * 6.5
-    turf = img.copy()
-    soft = free & (out < wide + 2)
-    img[soft & (fine > 0.5)] = (turf * 0.6 + base * 0.4)[soft & (fine > 0.5)]
-    m = free & (out < wide)
-    img[m] = np.where((noise(rng, h, w, 7) > 0.62)[..., None], lit, base)[m]
-    img[m & (fine > 0.80)] = base * 0.82
-    img[free & (out < 1.6 + mid * 2.2)] = wet
-    tall = blades(rng, water.shape)                                       # трава заходит на песок снизу и сбоку
-    lawn = free & (out >= wide)
-    for i in range(1, 5):
-        t = up(lawn, i) & m & (tall >= i)
-        img[t] = (nd.shift(turf, (-i, 0, 0), order=0, mode="nearest") * (1.12 if i > 2 else 0.9))[t]
-    drop = np.zeros_like(water)
-    for i in range(1, 4):
-        drop |= up(~water & dry, -i) & water
-    return drop, cliff
+    wet, base, lit = [np.array(hx(c), np.float32) for c in pal]
+    d = nd.distance_transform_edt(~water) + (noise(rng, h, w, 15) - 0.5) * 3
+    wide = 4 + noise(rng, h, w, 40) * 8
+    sand = base + (lit - base) * (np.rint(noise(rng, h, w, 18) * 4) / 4)[..., None]
+    sand = sand + (wet - sand) * (np.rint((1 - soft(d, 0.5, 4.5)) * 4) / 4)[..., None]
+    share = np.rint((1 - soft(d, wide * 0.45, wide * 1.25)) * LEVELS) / LEVELS
+    lay(img, sand, share, free & (share > 0))
 
 
-def sea(img, water, depth, rng, cold):
-    """Вода: у берега светлая, дальше темнеет неровными полосами; рябь короткими штрихами."""
+def sea(img, water, depth, rng, cold, dim):
+    """Вода: у берега светлая, дальше плавно темнеет; рябь короткими штрихами."""
     h, w = water.shape
-    k, far = (depth / 9).clip(0, 1), (depth / 45).clip(0, 1)                # у берега кромка ровнее, вдали размыта сильнее
-    d = depth + far * (noise(rng, h, w, 58) - 0.5) * 44 + k * ((noise(rng, h, w, 17) - 0.5) * 9 + (noise(rng, h, w, 3) - 0.5) * (4 + far * 16))
-    idx = np.searchsorted(DEPTH, d.ravel()).reshape(h, w)
-    pal = np.array(WATER) * (np.array([0.94, 0.97, 1.04]) if cold else 1.0)
-    img[water] = pal[idx][water]
-    weed = water & (depth > 3) & (depth < 24) & (noise(rng, h, w, 13) * 0.6 + noise(rng, h, w, 4) * 0.4 > 0.66)
-    img[weed] = (img * np.array([0.84, 0.93, 0.86]))[weed]
+    k, far = (depth / 12).clip(0, 1), (depth / 45).clip(0, 1)
+    d = depth + far * (noise(rng, h, w, 70) - 0.5) * 50 + k * (noise(rng, h, w, 22) - 0.5) * 11
+    t = np.rint(np.interp(d, DEPTH, np.arange(len(DEPTH))) * 4) / 4      # между соседними тонами ещё три
+    pal = np.array(WATER, np.float32) * (np.array([0.94, 0.97, 1.04]) if cold else 1.0)
+    col = np.stack([np.interp(t, np.arange(len(pal)), pal[:, c]) for c in range(3)], -1)
+    img[water] = col[water] * dim
+    weed = soft(noise(rng, h, w, 20) * 0.75 + noise(rng, h, w, 8) * 0.25, 0.58, 0.72) * soft(depth, 2, 8) * (1 - soft(depth, 16, 30))
+    weed = np.rint(weed * 4) / 4
+    img[water] *= (1 - weed[..., None] * np.array([0.14, 0.06, 0.12], np.float32))[water]
     calm = ((noise(rng, h, w, 50) - 0.40) * 3).clip(0.03, 0.8)
-    for size, share in ((3, 0.5), (6, 0.3), (9, 0.2)):
-        glyph = [(i, 0, (1.20, 1.15, 1.10)) for i in range(size)] + [(i, 1, (0.92, 0.94, 0.96)) for i in range(1, size)]
-        pad = water & (depth > 2)
-        count = int(h * w / 110 * share)
-        y, x = rng.integers(4, h - 4, count), rng.integers(2, w - 12, count)
-        keep = pad[y, x] & (rng.random(count) < calm[y, x])
-        y, x = y[keep], x[keep]
-        for dx, dy, m in glyph:
-            fit = pad[y + dy, x + dx]
-            img[y[fit] + dy, x[fit] + dx] *= np.array(m, np.float32)
+    pad = water & (depth > 4)
+    for size, share in ((4, 0.4), (7, 0.35), (11, 0.25)):
+        stamp(img, pad, rng, int(h * w / 170 * share), calm, [(i, 0, (1.11, 1.08, 1.06)) for i in range(min(size, 5))])
+
+
+def calm(img, mask, keep):
+    """Камень скал и ступеней: тот же рисунок, но без чёрных щелей и белых бликов."""
+    mid, _ = blur(img, mask, 6)
+    out = mid + (img - mid) * keep
+    low = 50.0                                                   # самое тёмное поднимаем к общему тону швов
+    lum = out.mean(-1, keepdims=True)
+    out = np.where(lum < low, out + (low - lum) * 0.55, out)
+    img[mask] = out[mask]
+
+
+def shade(img, solid, free):
+    """Мягкая тень под скалой вместо сетки тёмных точек."""
+    s = np.zeros(solid.shape, np.float32)
+    s[7:, 3:] = solid[:-7, :-3]
+    s = nd.gaussian_filter(s, 5)
+    k = 1 - np.rint(soft(s, 0.05, 0.9) * 8) / 8 * 0.32
+    img[free] *= k[..., None][free]
 
 
 def whole(water):
@@ -152,45 +219,111 @@ def whole(water):
     return water | (land & ~nd.binary_opening(land, iterations=6))
 
 
-def classes(img, water, protect):
-    """Что где лежит: трава, голая земля."""
-    r, g, b = img[..., 0], img[..., 1], img[..., 2]
-    free = ~water & ~protect
-    soil = free & (r > g * 1.07) & (r > b * 1.22)
-    soil = nd.binary_opening(nd.binary_closing(soil, iterations=2), iterations=3) & free
-    lawn = free & ~soil & (g > r * 1.03) & (g > b * 1.0)
-    lawn = nd.binary_closing(lawn, iterations=1) & free & ~soil
-    return lawn, soil
+def ellipse(shape, e, grow=0):
+    Y, X = np.mgrid[0:shape[0], 0:shape[1]]
+    return np.hypot((X - e[0]) / (e[2] + grow), (Y - e[1]) / (e[3] + grow)) < 1
 
 
-def finish(rid, img, water, protect):
-    """img — готовая земля локации, water — маска воды, protect — камень, доски, ступени: их не трогаем."""
+def finish(rid, img, water, protect, solid=None):
+    """img — готовая земля локации, water — маска воды, protect — камень, доски, ступени, solid — из них скалы."""
     out = img.astype(np.float32).copy()
     rng = np.random.default_rng(sum(map(ord, rid)) * 31)
     style = STYLE.get(rid, "sand")
     water = whole(water)
-    lawn, soil = classes(out, water, protect)
+    solid = np.zeros_like(water) if solid is None else solid
+    plaza = np.zeros_like(water)
+    for e in PLAZAS.get(rid, []):
+        plaza |= ellipse(water.shape, e, 4)
+    plaza &= ~solid
+    r, g, b = out[..., 0], out[..., 1], out[..., 2]
+    glyph = plaza & (b > r + 14) & (b > 100)                      # знак на плитах Круга остаётся
+    if rid == "town":
+        paved, dirt = town_plan.masks(water.shape)
+        stone = (np.abs(r - g) < 12) & (b > g) & (b < g + 22) & (r > 48)
+        plaza |= nd.binary_opening(nd.binary_closing(stone, iterations=3), iterations=4)
+    free = ~water & ~(protect & ~plaza)
+    soil = free & ~plaza & (r > g * 1.07) & (r > b * 1.22)
+    soil = nd.binary_opening(nd.binary_closing(soil, iterations=2), iterations=3) & free & ~plaza
+    boxes = np.zeros_like(water)
+    if rid == "town":                                             # прежние улицы и тропы уходят под траву
+        boxes |= nd.binary_dilation(plaza | soil, iterations=9)
+        plaza = np.zeros_like(water)
+        free = ~water
+    for x, y, w, h in FIELDS.get(rid, []):                        # старое поле с каймой убирается под траву
+        boxes[max(0, y - 16):y + h + 16, max(0, x - 16):x + w + 16] = True
+    boxes &= free
+    soil &= ~boxes
+    lawn = free & ~soil & ~plaza & (g > r * 1.03) & (g > b)
+    lawn = nd.binary_closing(lawn, iterations=1) & free & ~soil & ~plaza
+    if boxes.any():
+        lawn &= ~boxes
+        turf, near = blur(out, lawn, 14)
+        out[boxes] = np.where(near[..., None], turf, out[lawn].mean(0))[boxes]
+        lawn |= boxes
+    if lawn.mean() > 0.04:                                        # старые цветы и травинки в пару точек уходят под траву
+        spot = free & ~soil & ~plaza & ~lawn
+        ids, count = nd.label(spot, np.ones((3, 3)))
+        tiny = (np.bincount(ids.ravel(), minlength=count + 1) < 26)[ids] & spot & nd.binary_dilation(lawn, iterations=2)
+        turf, near = blur(out, lawn, 5)
+        out[tiny & near] = turf[tiny & near]
+        lawn |= tiny & near
+    rest = free & ~soil & ~plaza & ~lawn                          # зола, щебень, камень пещеры
+    snow = rest & (out.min(-1) > 120)
+    ash = nd.binary_opening(rest & ~snow, iterations=1)
+    line = rest & ~ash & (out.max(-1) < 60) & nd.binary_dilation(soil, iterations=5)     # остатки чёрного контура у троп
+    if line.any() and (ash | lawn).any():
+        fill, near = blur(out, ash | lawn, 4)
+        line &= near
+        out[line] = fill[line]
+        ash |= line
+    if ash.any():
+        flat, _ = blur(out, ash, 6.0 if style == "cold" else 4.0)
+        out[ash] = (flat * 0.78 + out * 0.22)[ash]
     if lawn.mean() > 0.04:
-        lush = {"grove": 1.15, "highlands": 0.7, "burnt": 0.6}.get(rid, 1.0)
-        grass(out, lawn, rng, lush)
-        if soil.any():
-            edges(out, lawn, soil, rng)
-    if rid == "burnt":                                                   # зола вместо травы: тропа уходит в неё без чёрной линии
-        ash = ~water & ~protect & ~soil & (out.max(-1) < 92)
-        seam = ash & nd.binary_dilation(soil, iterations=4) & (out.max(-1) < 48)
-        ash &= ~seam
-        dust, _ = blur(out, ash, 4)
-        out[seam] = dust[seam]
-        edges(out, ash | seam, soil, rng)
+        grass(out, lawn, rng, {"grove": 1.1, "highlands": 0.7, "burnt": 0.6}.get(rid, 1.0))
+        if ash.mean() > 0.04:                                     # трава и зола или щебень тоже без границы
+            gray, near = blur(out, ash, 4)
+            share = melt(ash, rng, 4.5)
+            green, by = blur(out, lawn, 4)
+            lay(out, gray, share, lawn & near)
+            lay(out, green, 1 - share, ash & by)
+    if snow.any():                                                # снег ложится мягкими пятнами
+        snow = nd.binary_closing(snow, iterations=2) & (lawn | ash | snow)
+        white, near = blur(out, snow & (out.min(-1) > 120), 14)
+        under, _ = blur(out, lawn | ash, 5)
+        share = melt(snow, rng, 1.8, 0.1)
+        out[snow] = under[snow]
+        lay(out, white, share * 0.8, near & (lawn | ash | snow))
+    ground = lawn | ash | snow
+    if rid == "town":
+        soil = dirt & ~water
+        Y = np.arange(out.shape[0])[:, None, None]
+        clay = np.array([112, 88, 64]) + (np.array([84, 78, 80]) - np.array([112, 88, 64])) * soft(Y, town_plan.ASH_FROM, 800)
+        out[soil] = np.broadcast_to(clay, out.shape)[soil]
+        ground &= ~soil
+    if soil.any():
+        trails(out, ground, soil, rng)
+    for i, box in enumerate(FIELDS.get(rid, [])):
+        farm.field(out, (rid, i), box, rng, melt, lay)
+    if rid == "town":
+        slabs(out, paved, ground & ~paved, rng)
+    if plaza.any():
+        mark = glyph.copy()
+        paving(out, plaza, ground | soil, rng, 0.86 if rid == "burnt" else 1.0)
+        if mark.any():
+            line = np.rint(nd.gaussian_filter(mark.astype(np.float32), 1.4) * 5) / 5
+            lay(out, np.array(hx("8d82ad"), np.float32), (line * 0.95).clip(0, 0.8), plaza)
     if water.any():
         depth = nd.distance_transform_edt(water)
-        free = ~water & ~protect
-        drop, cliff = bank(out, water, free, ~protect, rng, BANKS[style])
-        sea(out, water, depth, rng, style == "cold")
-        out[drop] = cliff
-        lip = up(drop, -2) & water & ~drop
-        out[lip] *= 0.74
-    return out.clip(0, 255).astype(np.uint8)
+        bank(out, water, free & ~plaza, rng, BANKS[style])
+        sea(out, water, depth, rng, style == "cold", {"grove": 0.78, "forest": 0.88, "highlands": 0.92}.get(rid, 1.0))
+    if solid.any():
+        shade(out, solid, ~solid & ~water)
+    hard = protect & ~plaza
+    if hard.any():
+        calm(out, hard, 0.72)
+    out = out.clip(0, 255).astype(np.uint8)
+    return out if rid == "town" else finish_forms(rid, out)        # город целиком по плану town_plan.py
 
 
 def mask(water):

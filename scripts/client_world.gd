@@ -36,6 +36,10 @@ func start() -> void:
 	var pl = PropsLayer.new()
 	game.add_child(pl)
 	pl.populate(game.entities, shadows)
+	var buildings = preload("res://scripts/buildings.gd").new()
+	game.add_child(buildings)
+	buildings.populate(game.entities, shadows, pl)
+	preload("res://scripts/wheat.gd").populate(game.entities)
 	game.nodes_layer = preload("res://scripts/nodes_layer.gd").new()
 	game.nodes_layer.game = game
 	game.add_child(game.nodes_layer)

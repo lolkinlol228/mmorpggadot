@@ -37,12 +37,13 @@ void fragment() {
 	float wob = soft(px / 11.0);
 	// волна идёт из глубины к берегу и рвётся на куски
 	float wave = fract((depth + wob * 5.0) / 9.0 + t * 0.16);
-	float foam = step(wave, 0.12) * step(depth, 8.0) * step(0.40, soft(px / 6.0 + vec2(t * 0.15, 0.0))) * (0.50 - depth * 0.05);
-	float lip = step(depth, 1.6) * step(0.45, soft(px / 5.0 + vec2(0.0, t * 0.35))) * 0.42;
+	float crest = 1.0 - smoothstep(0.0, 0.30, abs(wave - 0.15) * 2.0);                  // гребень мягкий, без жёсткой линии
+	float foam = crest * (1.0 - smoothstep(3.0, 12.0, depth)) * smoothstep(0.30, 0.65, soft(px / 8.0 + vec2(t * 0.15, 0.0))) * 0.34;
+	float lip = (1.0 - smoothstep(0.5, 3.5, depth)) * smoothstep(0.30, 0.70, soft(px / 7.0 + vec2(0.0, t * 0.35))) * 0.30;
 	float deep = clamp(depth / 14.0, 0.0, 1.0);
 	float gust = smoothstep(0.35, 0.75, soft(px / 70.0 + vec2(t * 0.10, t * 0.04)));      // порывы ветра
-	float ripple = dash(px, vec2(19.0, 6.0), t, 0.10 + gust * 0.42) * (0.10 + gust * 0.16) * deep;
+	float ripple = dash(px, vec2(19.0, 6.0), t, 0.10 + gust * 0.42) * (0.07 + gust * 0.11) * deep;
 	float spark = step(0.9988, hash(px + floor(TIME * 3.0) * vec2(7.0, 3.0))) * gust * deep * 0.7;
 	float a = max(max(foam, lip), max(ripple, spark));
-	COLOR = vec4(0.80, 0.91, 0.93, a);
+	COLOR = vec4(0.74, 0.87, 0.89, floor(a * 16.0 + 0.5) / 16.0);
 }
