@@ -3,7 +3,7 @@ extends Node
 ## листопад в лесу, бабочки на лугу, жители города. Время суток общее для всех игроков
 ## (считается от системных часов), поэтому синхронизировать его по сети не нужно.
 
-const PlayerView := preload("res://scripts/player_view.gd")
+const FolkView := preload("res://scripts/folk_view.gd")
 const Sites := preload("res://scripts/adventure_sites.gd")
 const WATER_MASK := preload("res://assets/custom/world/water_mask.png")
 const CHIMNEY := {"house": 24.0, "forge": 26.0, "tavern": 28.0}
@@ -145,18 +145,11 @@ func _butterflies() -> void:
 
 func _npcs(entities: Node2D) -> void:
 	for n in World.zones.get("npcs", []):
-		var v := PlayerView.new()
-		v.pid = -1
+		var v := FolkView.new()
 		v.pname = n[0]
 		v.role = n[1]
-		v.look = n[4]
-		var eq := {}
-		for slot in n[5]:
-			eq[slot] = Items.make(n[5][slot][0], int(n[5][slot][1]), "", false)
-		v.equip = eq
 		v.position = Vector2(n[2], n[3])
-		v.target = v.position
-		v.move_dir = {"down": Vector2.DOWN, "up": Vector2.UP, "side_left": Vector2.LEFT, "side_right": Vector2.RIGHT}.get(n[6], Vector2.DOWN)
-		v.npc = true
+		v.folk = n[4]
+		v.flip = n[5] == "side_left"
 		entities.add_child(v)
 		World.add_circle(v.position, 6.0)
