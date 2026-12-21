@@ -2,7 +2,7 @@ extends SceneTree
 const Finish=preload("res://scripts/sword_finish.gd")
 const Pose=preload("res://scripts/native_pose.gd")
 const Baker=preload("res://scripts/char_baker.gd")
-func _initialize():call_deferred("run")
+func _initialize():preload("res://scripts/kin_baker.gd").enabled=false;call_deferred("run")
 
 # Rear slash shifts the hips above two fixed heels. Check the complete
 # production clip, including both breaths and the transition back to idle.

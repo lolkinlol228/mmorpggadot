@@ -9,6 +9,7 @@ extends RefCounted
 const CompactSlash := preload("res://scripts/compact_slash.gd")
 const NativeElf := preload("res://scripts/native_elf_baker.gd")
 const NativeHuman := preload("res://scripts/native_human_baker.gd")
+const Kin := preload("res://scripts/kin_baker.gd")
 const DIR := "res://assets/custom/char_v2/"
 const SLOT_FOR_LAYER := {"torso": "body", "arms_front": "body", "arms_back": "body", "skirt": "body",
 	"feet": "feet", "headgear": "head", "hat": "head", "weapon": "weapon", "weapon_back": "weapon"}
@@ -118,6 +119,8 @@ static func sanitize_look(look) -> Dictionary:
 static func bake(equip: Dictionary, look: Dictionary = {}) -> Texture2D:
 	_load_meta()
 	look = sanitize_look(look)
+	if Kin.supported(equip, look):
+		return Kin.bake(equip, look)
 	if NativeHuman.supported(equip, look):
 		return NativeHuman.bake(equip, look)
 	if NativeElf.supported(equip, look):

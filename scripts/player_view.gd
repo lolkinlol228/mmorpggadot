@@ -6,6 +6,7 @@ const CharBaker := preload("res://scripts/char_baker.gd")
 const ViewDirection := preload("res://scripts/view_direction.gd")
 const NativePose := preload("res://scripts/native_pose.gd")
 # стиль удара по оружию: первый кадр в листе и длительность
+const Kin := preload("res://scripts/kin_motion.gd")
 const STYLES := {"slash": [18, 0.24], "chop": [24, 0.34], "stab": [30, 0.16], "bolt": [30, 0.22], "shot": [30, 0.22]}
 const ARC_SWING := false   # проба: тело идёт обычным шагом, удар показывает дуга, а не перерисованные руки
 const RUN_SPEED := 150.0   # быстрее — играем анимацию бега
@@ -143,7 +144,7 @@ func swing(dir: Vector2,phase:=0) -> void:
 
 func finish_swing(kind:String,code:String)->float:
 	if swing_t<=0.0:return 0.0
-	if kind=="sword" and style=="slash" and sheet.has_meta("sword_finish"):
+	if kind=="sword" and style=="slash" and (sheet.has_meta("sword_finish") or sheet.has_meta("kin")):
 		swing_phase=3
 		guard_time=swing_t+0.16
 		finish_move=Finish.MOVES.get(code,-1)
@@ -151,6 +152,8 @@ func finish_swing(kind:String,code:String)->float:
 
 
 func impact_delay()->float:
+	if sheet!=null and sheet.has_meta("kin"):
+		return maxf(0.0,float(Kin.CONTACT.get(style,0.0))-(swing_len-swing_t))
 	var contact:float={"slash":0.108,"stab":0.062,"chop":0.16}.get(style,0.0)
 	if combat_gait:
 		contact={"stab":0.049 if swing_phase==2 else 0.057,"chop":0.131}.get(style,contact)
@@ -166,7 +169,7 @@ func impact_delay()->float:
 
 
 func finish_column()->int:
-	if finish_move<0 or swing_t<=0.0:return -1
+	if finish_move<0 or swing_t<=0.0 or sheet.has_meta("kin"):return -1
 	var phase:=NativePose.key_at(Finish.TIMES[finish_move],1.0-swing_t/swing_len)
 	if phase==0 or phase==7:return -1
 	return finish_move*6+phase-1
@@ -311,6 +314,8 @@ func _frame_col() -> int:
 	if work_kind != "" and swing_t <= 0.0:
 		return WorkAnim.frame(self)
 	if swing_t > 0.0:
+		if sheet!=null and sheet.has_meta("kin"):
+			return Kin.column(style,swing_phase,finish_move,1.0-swing_t/swing_len)
 		if finish_move>=0:return 0
 		var progress := 1.0 - swing_t / swing_len
 		if style=="slash" and sheet!=null and sheet.has_meta("compact_slash"):
@@ -408,9 +413,10 @@ func _draw() -> void:
 		for i in 6:
 			var a := t * 1.5 + i * TAU / 6.0
 			draw_rect(Rect2(Vector2(cos(a) * 9.0, 0.0 - fmod(t * 14.0 + i * 6.0, 26.0)), Vector2(1, 1)), Color(c, 0.95))
-	draw_set_transform(Vector2(0, 0), 0, Vector2(1, 0.4))
-	draw_circle(Vector2.ZERO, 7, Color(0, 0, 0, 0.3))
-	draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
+	if not sheet.has_meta("kin"):
+		draw_set_transform(Vector2(0, 0), 0, Vector2(1, 0.4))
+		draw_circle(Vector2.ZERO, 7, Color(0, 0, 0, 0.3))
+		draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
 	for g in trail:                         # шлейф рывка: полупрозрачные силуэты
 		var gp: Vector2 = g[0] - position
 		draw_set_transform(gp, 0, Vector2(-1 if (g[2] == 2 and g[3]) else 1, 1))
@@ -424,7 +430,7 @@ func _draw() -> void:
 	var arc:=ARC_SWING and style=="slash" and swing_t>0.0
 	if arc:
 		col=_gait_col()
-	var combat_step:=not (ARC_SWING and style=="slash") and combat_gait and dash_t<=0.0 and (swing_t>0.0 or guard_time>0.0) and sheet.has_meta("attack_stride")
+	var combat_step:=not (ARC_SWING and style=="slash") and combat_gait and dash_t<=0.0 and (swing_t>0.0 or guard_time>0.0) and (sheet.has_meta("attack_stride") or sheet.has_meta("kin"))
 	if swing_t > 0.0 or combat_step:         # взгляд остаётся на цели между ударами
 		look = swing_dir
 		dir = _swing_row
@@ -456,9 +462,14 @@ func _draw() -> void:
 	if extra>=0:
 		body=sheet.get_meta("sword_finish")
 		col=extra
-	var stride=sheet.get_meta("attack_stride") if combat_step else null
+	var kin=body.get_meta("kin") if body.has_meta("kin") and not arc else null
+	var stride=sheet.get_meta("attack_stride") if combat_step and sheet.has_meta("attack_stride") else null
 	var slot:=_combat_col(col) if combat_step else col
-	if stride and stride.slots.has(slot):
+	if kin:
+		kin.shadow(self,body,_support_col() if combat_step else col,dir,flip)
+		if combat_step and moving:kin.stride(self,col if swing_t>0.0 else _support_col(),dir,flip,_support_col(),_view_row,move_dir.x<0)
+		else:kin.draw(self,col,dir,flip)
+	elif stride and stride.slots.has(slot):
 		stride.draw(self,slot,dir,flip,_support_col() if stride.cell==80 else _gait_col(),_view_row,move_dir.x<0)
 	else:
 		draw_texture_rect_region(body, NativePose.body_rect(body_cell), Rect2(col * body_cell, dir * body_cell, body_cell, body_cell))
@@ -466,7 +477,7 @@ func _draw() -> void:
 	if arc:
 		if not arc_back:_draw_arc_swing()
 	elif swing_t > 0.0:
-		if not NativePose.has_sweep(sheet, style, _swing_row):
+		if not NativePose.has_sweep(sheet, style, _swing_row) and not (kin and style in ["slash","stab"]):
 			_draw_swing_fx()
 	elif work_kind != "":
 		WorkAnim.draw(self)
@@ -538,6 +549,7 @@ func _draw_skill_fx() -> void:
 
 
 func _draw_overlay() -> void:
+	overlay.position.y = 7.0 if sheet.has_meta("kin") else 0.0      # новые герои ниже ростом
 	if npc or hp <= 0:
 		return
 	WorkAnim.draw_bar(self, overlay)

@@ -8,7 +8,7 @@ var actor
 var hero
 var enemy
 
-func _initialize():call_deferred("run")
+func _initialize():preload("res://scripts/kin_baker.gd").enabled=false;call_deferred("run")
 
 func key(code:int,down:bool):
 	var event=InputEventKey.new()

@@ -3,7 +3,7 @@ const Baker=preload("res://scripts/char_baker.gd")
 const Pose=preload("res://scripts/native_pose.gd")
 func pixels(path: String)->Image:
  var im=Image.new();assert(im.load_png_from_buffer(FileAccess.get_file_as_bytes(path))==OK);return im
-func _initialize():call_deferred("run")
+func _initialize():preload("res://scripts/kin_baker.gd").enabled=false;call_deferred("run")
 func run():
  assert(OS.get_cmdline_user_args().has("--autotest"))
  var items=root.get_node("Items");var checked=0

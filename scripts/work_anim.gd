@@ -102,6 +102,8 @@ static func draw(v) -> void:
 	point.y += int(race.get("dy",0))
 	var hand := (point-Vector2(24,38))*Vector2(side,1)
 	var body = v._sheet_bare if v._sheet_bare != null else v.sheet
+	var kin=body.get_meta("kin") if body.has_meta("kin") else null
+	if kin:hand=kin.grip(2,frame(v))*Vector2(side,1)
 	if NativePose.authored(body) and body.has_meta("native_layout"):
 		var sex := "male" if str(v.look.get("sex","m")) == "m" else "female"
 		var grip = body.get_meta("native_layout").get("grips",{}).get("%s:2:%d"%[sex,frame(v)],[])
@@ -122,7 +124,10 @@ static func draw(v) -> void:
 		if style=="rod":
 			v.draw_texture_rect_region(SHEET,Rect2(-4,-12,16,16),Rect2(col*20,tier*20+4,16,16))
 	# Пальцы и манжета остаются перед рукоятью.
-	if NativePose.authored(body):
+	if kin:
+		v.draw_set_transform(hand.round(),0,Vector2(side,1))
+		v.draw_texture_rect_region(body,Rect2(-1,-1,3,3),Rect2(kin.grip(2,frame(v))+NativePose.PIVOT+Vector2(frame(v)*64-1,127),Vector2(3,3)))
+	elif NativePose.authored(body):
 		var grip_at:=Vector2i(Vector2(40,54)+hand*Vector2(side,1))
 		v.draw_set_transform(hand.round(),0,Vector2(side,1))
 		v.draw_texture_rect_region(body,Rect2(-1,-1,3,3),Rect2(Vector2i(frame(v)*80,160)+grip_at-Vector2i.ONE,Vector2i(3,3)))
