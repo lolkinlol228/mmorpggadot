@@ -39,6 +39,7 @@ func _ready() -> void:
 	preload("res://scripts/whisper_grove.gd").install(data)
 	preload("res://scripts/swamp.gd").install(data)
 	preload("res://scripts/tract.gd").install(data)
+	preload("res://scripts/crossroads.gd").install(data)
 	size = Vector2(data.size[0], data.size[1])
 	preload("res://scripts/secrets.gd").install(data)
 	preload("res://scripts/riddles.gd").install(data)
@@ -189,7 +190,7 @@ func move(p: Vector2, delta: Vector2, r := 5.0) -> Vector2:
 
 
 func in_town(p: Vector2, margin := 24.0) -> bool:
-	return town.grow(margin).has_point(p)
+	return town.grow(margin).has_point(p) or preload("res://scripts/crossroads.gd").RECT.has_point(p)
 
 
 ## Случайная свободная точка в зоне врагов ("slime" — эллипс, "wolf" — прямоугольник, "golem" — центр).

@@ -111,7 +111,7 @@ func _draw() -> void:
 	elif not clear:
 		draw_style_box(_frame, r)
 		draw_rect(r.grow(-6), Color(0.05, 0.06, 0.06))
-	var known: bool = id == "town" or not World.regions.has(id) or id in game.me.get("maps", [])
+	var known: bool = id in preload("res://scripts/exploration.gd").TOWNS or not World.regions.has(id) or id in game.me.get("maps", [])
 	_draw_ground(id, known, 0.42 if clear else (0.75 if big else 1.0))
 	if clear:
 		draw_rect(dst, Color(0, 0, 0, 0.55), false, 1.0)
@@ -136,7 +136,7 @@ func _draw() -> void:
 ## Подсказка карты: вид, клавиши и то, что под курсором.
 func _hint(what: String) -> void:
 	var text := (what + "\n" if what != "" else "") + "Карта: %s\nN или щелчок — другой вид · M — большая" % Settings.MAPS[mode()]
-	if region() not in game.me.get("maps", []) and region() != "town":
+	if region() not in game.me.get("maps", []) and region() not in preload("res://scripts/exploration.gd").TOWNS:
 		text += "\nКарту местности с лагерями рисует Лина."
 	if tooltip_text != text:
 		tooltip_text = text

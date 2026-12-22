@@ -22,7 +22,7 @@ STYLE = {"forest": "mud", "grove": "mud", "swamp": "mud", "highlands": "cold"}
 STONE = [hx(c) for c in ("57524f", "645f5b", "6f6963", "7c756d")]      # шов, тень, камень, свет: тёплый, швы неглубокие
 # площади [cx, cy, rx, ry] и поля [x, y, w, h], нарисованные на старой земле
 PLAZAS = {"arena": [(400, 330, 229, 201)], "burnt": [(1001, 371, 158, 136)], "meadow": [(1330, 251, 103, 88)]}
-FIELDS = {"town": [(38, 288, 254, 152), (38, 500, 254, 152)], "meadow": [(170, 610, 250, 180)], "tract": [(1690, 690, 254, 152)]}
+FIELDS = {"cross": [(116, 716, 254, 100)], "town": [(38, 288, 254, 152), (38, 500, 254, 152)], "meadow": [(170, 610, 250, 180)], "tract": [(1690, 690, 254, 152)]}
 LEVELS = 6                # тонов в переходе
 
 
@@ -235,6 +235,8 @@ def finish(rid, img, water, protect, solid=None):
     plaza = np.zeros_like(water)
     for e in PLAZAS.get(rid, []):
         plaza |= ellipse(water.shape, e, 4)
+    if rid in town_plan.STREETS:
+        plaza |= town_plan.rounded(town_plan.STREETS[rid], water.shape, 4)
     plaza &= ~solid
     r, g, b = out[..., 0], out[..., 1], out[..., 2]
     glyph = plaza & (b > r + 14) & (b > 100)                      # знак на плитах Круга остаётся

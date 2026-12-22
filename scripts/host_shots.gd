@@ -74,7 +74,7 @@ func _wall(s: Dictionary, prev: Vector2) -> bool:
 
 func _hit_enemy(s: Dictionary) -> bool:
 	var pid: int = s.pid
-	if not host.players.has(pid):
+	if not host.players.has(pid) or host.land.riddles.cross.arena.shot(s):
 		return true
 	for eid in host.enemies.keys():
 		var e: Dictionary = host.enemies.get(eid, {})

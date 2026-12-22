@@ -295,7 +295,7 @@ func persistence() -> void:
 	check(market.payouts["Продавец".md5_text()] == 940 and market.lots.has(id), "Лоты и остаток выплаты переживают перезапуск")
 	var world := root.get_node("World")
 	var boards: Array = world.zones.interact.filter(func(spot): return spot.kind == "market")
-	check(boards.size() == 2, "Есть две доски рынка")
+	check(boards.size() == 3, "Есть три доски рынка: Брод, Пристань, Перекрёсток")
 	host.players[1].pos = Vector2(boards[1].x, boards[1].y)
 	host.players[1].coins -= 1000
 	act(1, "collect")

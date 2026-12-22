@@ -308,7 +308,7 @@ func refresh(me: Dictionary) -> void:
 	reset_button.icon = Items.icon_at(Vector2i(6, 2))
 	reset_button.add_theme_constant_override("icon_max_width", 12)
 	reset_button.text = "Сброс · " + Items.format_coins(training.price(me))
-	reset_button.disabled = training.invested(me) == 0 or int(me.coins) < training.price(me) or not World.town.has_point(game.my_pos)
+	reset_button.disabled = training.invested(me) == 0 or int(me.coins) < training.price(me) or not World.in_town(game.my_pos, 0.0)
 	reset_button.tooltip_text = "Сбросить характеристики. В Пепельном Броде, вне боя. Вернёт вложенные очки, сохранив бонусы расы и класса."
 	reset_dialog.dialog_text = "Вернуть %d очков за %s?\nБонусы расы и класса сохранятся." % [training.invested(me), Items.format_coins(training.price(me))]
 	points_label.text = "Свободные очки: %d" % pts if pts > 0 else "Характеристики"

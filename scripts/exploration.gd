@@ -7,6 +7,7 @@ const CELL := 48.0
 const SIGHT := 150.0
 const ENEMY_SIGHT := 170.0      # враги на мини-карте — только в этом радиусе
 
+const TOWNS := ["town", "cross"]                                      # города известны сразу, тумана нет
 const WAS_COLS := {"meadow": 34, "forest": 38, "highlands": 19, "burnt": 25}   # ширина локаций до расширения вправо
 
 var seen := {}                  # регион -> PackedByteArray (1 — видел)
@@ -29,7 +30,7 @@ func cols(id: String) -> int:
 ## Открыть клетки вокруг героя.
 func reveal(pos: Vector2) -> void:
 	var id := World.region_at(pos)
-	if id == "" or id == "town" or not World.regions.has(id):
+	if id == "" or id in TOWNS or not World.regions.has(id):
 		return
 	var g := _grid(id)
 	var r: Rect2 = World.regions[id].rect
@@ -47,7 +48,7 @@ func reveal(pos: Vector2) -> void:
 
 
 func is_seen(id: String, x: int, y: int) -> bool:
-	if id == "town" or not World.regions.has(id):
+	if id in TOWNS or not World.regions.has(id):
 		return true
 	var g := _grid(id)
 	var i := y * cols(id) + x

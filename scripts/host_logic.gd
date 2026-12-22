@@ -285,7 +285,7 @@ func _hurt_player(pid: int, dmg: int, eid: int = -1, kind: String = "melee") -> 
 	var armor := float(Rules.armor(p, gifts.factor(pid, "armor", ctx)))
 	mult = maxf(Rules.MIN_DMG_TAKEN, mult * gifts.factor(pid, "dmg_taken_" + kind, ctx) * talents.resistance(pid, str(ctx.enemy.get("kind", "")))) * events.rift.power(pid)
 	var dealt: int = gifts.protect(pid, maxi(floor_dmg, int(dmg * (1.0 - armor / (armor + 60.0)) * mult)), floor_dmg)   # броня режет долю, а не вычитает
-	dealt = talents.intervene(pid, dealt)
+	dealt = land.riddles.cross.arena.spare(pid, talents.intervene(pid, dealt))
 	if dealt >= int(p.hp) and SpareMinute.save(self, pid, eid): return
 	skills.on_hurt(pid)
 	ctx.damage = mini(int(p.hp), dealt)

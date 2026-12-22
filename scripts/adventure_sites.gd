@@ -88,9 +88,12 @@ static func water(pos: Vector2) -> bool:
 
 
 
+static var bout := false           # идёт бой с наёмниками: внутри ограды круга бьют по-настоящему
 static var siege := false          # идёт набег на Пристань: причал пока не безопасен
 
 
 ## Стража защищает Брод и рыбацкую пристань.
 static func is_safe(world, pos: Vector2, margin: float = 0.0) -> bool:
+	if bout and preload("res://scripts/crossroads.gd").in_ring(pos):
+		return false
 	return world.in_town(pos, margin) or (not siege and pos.distance_to(CAMPS.east) <= 110.0)

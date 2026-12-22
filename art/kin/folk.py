@@ -277,6 +277,88 @@ def suspect(kind, sway=0, bob=0, shut=False, look=0):
     return k.arm(False, outfit).fist(False).arm(True, outfit).put(d).fist(True)
 
 
+# ---------- Перекрёсток: весовщица с гирей, хранитель с ключами, торговка с пузырьком, напёрсточник, хозяйка круга, конюх
+CROSS = {"agata": ("felin", "f"), "bruno": ("dwarf", "m"), "zarina": ("elf", "f"), "lis": ("goblin", "m"), "marta": ("orc", "f"), "savva": ("human", "m")}
+
+
+def cross(who, sway=0, bob=0, shut=False, look=0, lift=0):
+    race, sex = CROSS[who]
+    k = Doll(race, DOWN, sex, main=(-8, 6 - lift), off=(7, 6), bob=bob, gaze=look, shut=shut)
+    if who == "agata":
+        k.put(hero.tail(k.p, DOWN, sway))
+    k.legs().torso("jerkin" if who in ("savva", "marta") else "")
+    x, y, hx, hy = k.x, k.y, k.hx, k.hy
+    d = k.new()
+    if who == "agata":                                                 # серый передник с кармашком для гирек
+        d.part("linen", ("p", [(x - 4, y + 2), (x + 3, y + 2), (x + 5, y + 13), (x - 6, y + 13)]), dark=1)
+        d.part("steel", ("r", [x - 2, y + 7, x + 2, y + 9]))
+    elif who == "bruno":                                               # бархатный жилет, широкий пояс, пряжка
+        d.part("violet", ("p", [(x - 7, y), (x - 2, y), (x - 3, y + 6), (x - 7, y + 6)]), ("p", [(x + 1, y), (x + 6, y), (x + 6, y + 6), (x + 2, y + 6)]))
+        d.part("leather", ("r", [x - 7, y + 5, x + 6, y + 7]))
+        d.part("gold", ("r", [x - 2, y + 5, x + 1, y + 7]))
+    elif who == "zarina":                                              # юбка до земли и платок с монетками
+        d.part("cloth", ("p", [(x - 5, y + 6), (x + 4, y + 6), (x + 7, 43), (x - 8, 43)]), lit=1, dark=2)
+        d.part("violet", ("p", [(x - 6, y + 5), (x + 5, y + 5), (x + 1, y + 11), (x - 2, y + 9)]))
+        d.dots("gold", 0, (x - 4, y + 7), (x - 1, y + 9), (x + 1, y + 10), (x + 3, y + 7))
+    elif who == "lis":                                                 # клетчатая жилетка
+        d.part("cloth", ("p", [(x - 6, y), (x + 5, y), (x + 5, y + 6), (x - 6, y + 6)]))
+        d.dots("gold", 1, *[(x + i, y + j) for i in range(-5, 5, 2) for j in (1, 4)])
+    elif who == "marta":                                               # красный кушак
+        d.part("cloth", ("p", [(x - 7, y + 7), (x + 6, y + 7), (x + 6, y + 9), (x - 7, y + 9)]))
+    else:                                                              # соломинки на куртке и верёвка через плечо
+        d.part("linen", ("l", [(x - 5, y), (x + 5, y + 8)], 1), line=False, tone=1)
+        d.dots("gold", 0, (x - 3, y + 5), (x + 2, y + 2), (x + 4, y + 9))
+    k.put(d).head({"agata": "short", "zarina": "long", "marta": "tail", "savva": "short", "bruno": "short", "lis": ""}[who], {"bruno": "full", "savva": "moustache"}.get(who, ""), ears=race in ("felin", "elf", "goblin"), scarf=who in ("bruno",))
+    hat = Layer()
+    if who == "lis":                                                   # высокая мятая шляпа с картой за лентой
+        hat.part("dark", ("p", [(hx - 5, hy - 9), (hx - 4 + (sway in (2, 3)), hy - 18), (hx + 4 + (sway in (2, 3)), hy - 17), (hx + 5, hy - 9)]))
+        hat.part("dark", ("r", [hx - 9, hy - 9, hx + 8, hy - 8]))
+        hat.part("cloth", ("r", [hx - 5, hy - 12, hx + 4, hy - 11]), line=False)
+        hat.part("white", ("r", [hx + 2, hy - 15, hx + 4, hy - 11]))
+        hat.dots("cloth", 0, (hx + 3, hy - 13))
+    elif who == "savva":                                               # соломенная шляпа
+        hat.part("gold", ("p", [(hx - 5, hy - 9), (hx - 4, hy - 14), (hx + 4, hy - 14), (hx + 5, hy - 9)]))
+        hat.part("gold", ("r", [hx - 9, hy - 9, hx + 8, hy - 8]))
+        hat.part("cloth", ("r", [hx - 5, hy - 10, hx + 4, hy - 10]), line=False)
+    elif who == "zarina":                                              # повязка с монеткой
+        hat.part("cloth", ("r", [hx - 6, hy - 9, hx + 5, hy - 8]), line=False)
+        hat.dots("gold", 0, (hx - 1, hy - 8), (hx, hy - 7), (hx - 1, hy - 7))
+    elif who == "marta":
+        hat.part("cloth", ("r", [hx - 6, hy - 11, hx + 5, hy - 10]), line=False)
+    k.put(hat)
+    if who == "bruno":                                                 # очки
+        g = Layer()
+        g.dots("gold", 0, *[(hx + i, hy - 6) for i in (-5, -1, 0, 4)], *[(hx + i, hy - 5) for i in (-4, -3, -2, 1, 2, 3)])
+        k.put(g)
+    h = k.hand(True)
+    d = Layer()
+    if who == "agata":
+        d.part("steel", ("p", [(h[0] - 4, h[1] + 2), (h[0] + 2, h[1] + 2), (h[0] + 3, h[1] + 8), (h[0] - 5, h[1] + 8)]))
+        d.part("steel", ("r", [h[0] - 2, h[1], h[0], h[1] + 1]), tone=2)
+    elif who == "bruno":
+        d.part("gold", ("e", [h[0] - 4, h[1] - 1, h[0] + 1, h[1] + 4]))
+        d.dots("dark", 2, (h[0] - 2, h[1] + 1), (h[0] - 1, h[1] + 2), (h[0] - 1, h[1] + 1), (h[0] - 2, h[1] + 2))
+        for i in (-3, 0):
+            d.part("steel", ("l", [(h[0] + i, h[1] + 3), (h[0] + i + (sway in (2, 3)), h[1] + 6)], 1))
+    elif who == "zarina":
+        d.part("moss", ("p", [(h[0] - 3, h[1] - 3), (h[0] + 1, h[1] - 3), (h[0] + 2, h[1] + 1), (h[0] - 4, h[1] + 1)]))
+        d.part("wood", ("r", [h[0] - 2, h[1] - 6, h[0], h[1] - 4]))
+        d.dots("white", 0, (h[0] - 2, h[1] - 2))
+    elif who == "lis":                                                 # напёрсток
+        d.part("wood", ("p", [(h[0] - 3, h[1] - 5), (h[0] + 1, h[1] - 5), (h[0] + 2, h[1]), (h[0] - 4, h[1])]))
+        d.part("gold", ("r", [h[0] - 3, h[1] - 3, h[0] + 1, h[1] - 3]), line=False)
+    elif who == "marta":                                               # колотушка для гонга
+        d.part("wood", ("l", [(h[0], h[1] + 3), (h[0] - 3, h[1] - 10)], 1))
+        d.part("linen", ("e", [h[0] - 7, h[1] - 16, h[0] - 1, h[1] - 10]))
+        d.part("cloth", ("r", [h[0] - 6, h[1] - 13, h[0] - 2, h[1] - 13]), line=False)
+    else:                                                              # вилы
+        d.part("wood", ("l", [(h[0], 44), (h[0], h[1] - 14)], 1))
+        d.part("steel", ("l", [(h[0] - 3, h[1] - 14), (h[0] + 3, h[1] - 14)], 1), *[("l", [(h[0] + i, h[1] - 20), (h[0] + i, h[1] - 14)], 1) for i in (-3, 0, 3)])
+    outfit = "jerkin" if who in ("savva", "marta") else ""
+    k.arm(False, outfit).fist(False).arm(True, outfit)
+    return (k.put(d).fist(True))
+
+
 def iv(rub=None, bob=0, show=0, shut=False):
     main = (-4, 7) if rub is None else [(-1, 6), (1, 4), (3, 6), (1, 7)][rub]
     k = Doll("human", DOWN, main=main, off=(8, 1) if show == 1 else (5, 6), bob=bob, shut=shut)
@@ -363,6 +445,12 @@ FOLK = {
     "prokhor": (lambda **k: suspect(0, **k), "human", "mid", "brown", "brown", sway(8) + BLINK + STAND + [(700, dict(look=1)), (200, {})] + sway(8)),
     "frol": (lambda **k: suspect(1, **k), "dwarf", "light", "black", "grey", sway(8) + STAND + BLINK + [(900, dict(look=-1)), (200, {})] + sway(8)),
     "erema": (lambda **k: suspect(2, **k), "human", "light", "blond", "blue", STAND + sway(8) + BLINK + [(500, dict(look=-1)), (300, {}), (500, dict(look=1))]),
+    "agata": (lambda **k: cross("agata", **k), "felin", "light", "white", "green", sway(8) + BLINK + STAND + [(260, dict(lift=2)), (600, dict(lift=4)), (260, dict(lift=2))] + sway(8)),
+    "bruno": (lambda **k: cross("bruno", **k), "dwarf", "mid", "white", "brown", sway(8) + BLINK + STAND + [(900, dict(look=1)), (200, {})] + sway(8)),
+    "zarina": (lambda **k: cross("zarina", **k), "elf", "mid", "black", "brown", STAND + BLINK + [(220, dict(lift=2)), (700, dict(lift=5)), (220, dict(lift=2))] + STAND + [(700, dict(look=-1)), (200, {})]),
+    "lis": (lambda **k: cross("lis", **k), "goblin", "olive", "black", "amber", sway(8) + [(500, dict(look=-1)), (140, {}), (500, dict(look=1)), (140, {})] + BLINK + [(200, dict(lift=2)), (400, dict(lift=4)), (200, dict(lift=2))]),
+    "marta": (lambda **k: cross("marta", **k), "orc", "olive", "red", "amber", STAND * 2 + BLINK + [(260, dict(lift=3)), (500, dict(lift=6)), (120, dict(lift=0))] + STAND + [(800, dict(look=-1)), (200, {})]),
+    "savva": (lambda **k: cross("savva", **k), "human", "light", "white", "blue", STAND * 2 + BLINK + [(900, dict(look=1)), (200, {}), (700, dict(look=-1)), (200, {})] + STAND),
     "lina": (lina, "human", "light", "blond", "blue", STAND + PEN * 3 + [(300, dict(pen=0))] + PEN * 2 + [(900, {}), (120, dict(shut=True)), (700, {})]),
     "iv": (iv, "human", "light", "white", "blue", STAND + RUB * 3 + [(800, dict(show=1)), (120, dict(show=1, shut=True)), (400, dict(show=1))] + RUB * 2 + BLINK),
     "fisher": (fisher, "orc", "olive", "black", "amber",

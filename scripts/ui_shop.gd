@@ -18,6 +18,7 @@ var bank_slots: Array = []
 var bank_space: Label
 var plain_btn: Button
 var shop_win: PanelContainer
+var shop_title: Label
 var shop_grid: GridContainer
 var offer_grid: GridContainer
 var offer_title: Label
@@ -71,6 +72,7 @@ func open(kind: String, spot: Dictionary) -> void:
 			ui.inv_panel.show()
 			_refresh_bank()
 		"shop":
+			shop_title.text = str(spot.get("label", "Лавка Миры"))
 			shop_win.show()
 			game.eco("look")
 			_refresh_prices()
@@ -212,6 +214,7 @@ func _on_bank_slot(i: int) -> void:
 func _build_shop() -> void:
 	var w := Kit.window("Лавка Миры", close_all)
 	shop_win = w[0]
+	shop_title = shop_win.find_children("*", "Label", true, false)[0]
 	var body: VBoxContainer = w[1]
 	_place_left(shop_win)
 	var goods := _scroll(body)

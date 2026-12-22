@@ -148,7 +148,7 @@ func gate() -> void:
 	p.portal_at = 0
 	h.host_players.portal(1, "tract_e")
 	check(world.region_at(p.pos) == "town", "и обратно в город")
-	check(exit("tract_w").locked, "Перекрёсток ещё закрыт")
+	check(not S.allowed(p, exit("tract_w")), "Перекрёсток закрыт, пока жив Атаман")
 	fresh()
 
 

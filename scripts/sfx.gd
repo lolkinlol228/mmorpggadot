@@ -133,7 +133,7 @@ func play_at(group: String, pos: Vector2, listener: Vector2, pitch := 1.0) -> vo
 func set_ambience(region: String, near_water: float, night: float) -> void:
 	var t := {"amb_wind": -60.0, "amb_birds": -60.0, "amb_river": -60.0, "amb_cave": -60.0, "amb_crickets": -60.0}
 	match region:
-		"town":
+		"town", "cross":
 			t.amb_birds = -16.0
 			t.amb_wind = -24.0
 		"meadow":
@@ -152,7 +152,7 @@ func set_ambience(region: String, near_water: float, night: float) -> void:
 			t.amb_wind = -10.0
 		"cave", "mine":
 			t.amb_cave = -8.0
-	if region in ["town", "meadow", "forest"]:
+	if region in ["town", "cross", "meadow", "forest"]:
 		t.amb_birds -= night * 20.0                       # ночью птицы стихают, слышны сверчки
 		t.amb_crickets = lerpf(-60.0, -15.0, night)
 	t.amb_river = lerpf(-60.0, -11.0, clampf(near_water, 0.0, 1.0))

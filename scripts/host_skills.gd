@@ -102,7 +102,7 @@ const Forge := preload("res://scripts/weapon_forge.gd")
 func hit_enemy(pid: int, eid: int, mult: float, crit_bonus: float, opts: Dictionary = {}) -> void:
 	var p: Dictionary = host.players[pid]
 	var e: Dictionary = host.enemies.get(eid, {})
-	if e.is_empty():
+	if e.is_empty() or int(e.get("bout", pid)) != pid:       # наёмника в круге бьёт только вызвавший
 		return
 	var w: Dictionary = p.equip.get("weapon", {})
 	var forge: String = w.get("forge", "")
@@ -200,6 +200,8 @@ func strike(pid: int, center: Vector2, radius: float, mult: float, crit_bonus: f
 		if World.region_at(e.pos) == World.region_at(host.players[pid].pos):
 			hit.append(eid)
 	var n := hit.size()
+	if host.land.riddles.cross.arena.swing(pid, center, radius, mult, crit_bonus):     # поединок в кулачном круге
+		n += 1
 	opts.splash = preload("res://scripts/enemy_combat.gd").splash_mult(n, bool(opts.get("skill", false)))
 	for eid in hit:                                          # чем больше задето, тем меньше каждому
 		hit_enemy(pid, eid, mult, crit_bonus, opts)
@@ -365,7 +367,7 @@ func add_stat(s: String) -> void:
 	var pid: int = host._sender()
 	var p = host.players.get(pid)
 	if s == "reset":
-		if p == null or not host.can_act(p) or int(p.trade) != 0 or not World.town.has_point(p.pos):
+		if p == null or not host.can_act(p) or int(p.trade) != 0 or not World.in_town(p.pos, 0.0):
 			return
 		if now_ms() - maxi(int(p.get("hurt_at", 0)), int(p.get("atk_at", 0))) < 5000:
 			return
@@ -545,7 +547,7 @@ func basic_attack(pid: int, dir: Vector2, key := "") -> void:
 		var w: Dictionary = p.equip.get("weapon", {})
 		var look := "arrow" if style == "shot" else ("holy" if Items.art_base(w.get("base", "")) == "wand" else "arcane")
 		bolt(pid, dir, float(st[4]), float(st[1]), 0.0, float(st[3]), look, opts)
-	elif p.equip.get("weapon", {}).get("forge") == "cleave":
+	elif p.equip.get("weapon", {}).get("forge") == "cleave" and host.land.riddles.cross.arena.foe(pid) == -1:
 		var center: Vector2 = p.pos + dir * float(st[4])
 		var nearby: Array = host.gifts.nearby(center, float(st[2]) + 34)
 		nearby.sort_custom(func(a, b): return host.enemies[a].pos.distance_squared_to(center) < host.enemies[b].pos.distance_squared_to(center))
