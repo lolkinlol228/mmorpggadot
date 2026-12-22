@@ -1,17 +1,24 @@
-"""Листы врагов: python art/foes/bake.py [кто]. Берёт позы из art/foes/base, красит их и добавляет глаза, ядро, колокола и стойку.
-Стойка (4 кадра) и раскрытый Страж лежат рядом в <кто>_rest.png. Пёс и краб рисованы сразу начисто и сюда не входят."""
+"""Листы врагов: python art/foes/bake.py [кто]. Берёт позы из art/foes/base, красит их и добавляет глаза, ядро и стойку.
+Стойка (4 кадра) и раскрытый Страж лежат рядом в <кто>_rest.png. Кого в основе не узнать, рисует с нуля drawn.py. Пёс рисован сразу начисто и сюда не входит."""
 import sys
 from pathlib import Path
 
 import numpy as np
 from PIL import Image
 
+import drawn
+import kit
 import marks
 import paint
 import skeletons
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE.parents[1] / "assets/custom/actors"
+
+
+RING = [kit.P(special="ring", i=i) for i in range(8)]
+DRAWN = {"crab": (drawn.crab, 36, 26, kit.NEW), "bat": (drawn.bat, 36, 26, kit.OLD), "wasp": (drawn.wasp, 28, 26, kit.OLD),
+         "shell": (drawn.shell, 42, 32, kit.OLD + [RING]), "ringer": (drawn.ringer, 34, 38, kit.OLD + [RING])}
 
 
 def load(name):
@@ -51,8 +58,6 @@ def build(kind, out=OUT):
             inner &= np.roll(t, 2, 1) >= 0
             inner &= np.roll(t, -2, 1) >= 0
             q[(t == 0) & inner] = 2
-        elif kind == "shell" and r != 3:
-            q[(t == 4) | (t == 6)] = 0
         a = paint.coat(kind, q)
         marks.draw(kind, a, t, first, r, f, blink)
         if breach is not None:
@@ -76,7 +81,13 @@ def build(kind, out=OUT):
 
 
 if __name__ == "__main__":
-    for foe in sys.argv[1:] or [*paint.SIZE, *skeletons.ROLES]:
+    for foe in sys.argv[1:] or [*paint.SIZE, *skeletons.ROLES, *DRAWN]:
+        if foe in DRAWN:
+            fn, w, h, rows = DRAWN[foe]
+            kit.sheet(fn, w, h, rows).save(OUT / f"{foe}.png", optimize=True)
+            if rows is not kit.NEW:
+                kit.sheet(fn, w, h, [kit.IDLE]).save(OUT / f"{foe}_rest.png", optimize=True)
+            continue
         if foe in skeletons.ROLES:
             sheet = skeletons.paint(foe, load(f"undead_{foe}"))
             name = "undead" if foe == "warrior" else f"undead_{foe}"
