@@ -15,7 +15,14 @@ BOWS = ("bow", "moon_bow")
 CAST = {SIDE: [-75, -118, -60, -38, -46, -80], DOWN: [-92, -98, -86, -78, -82, -90], UP: [-88, -82, -94, -102, -98, -90]}
 
 
+def aiming(col):
+    """Лук натягивают: обычный выстрел и выстрел в небо."""
+    return 30 <= col < 36 or 66 <= col < 72
+
+
 def angle(kind, p, row, col):
+    if col >= 66:                                                      # в умениях угол всегда из позы
+        return p["ang"]
     if kind in HEAVY and (col < 18 or 36 <= col < 40):
         return {SIDE: -146, DOWN: -100, UP: -80}[row] + (p["ang"] - REST[row][2]) // 2
     if kind in POLE:
@@ -32,7 +39,7 @@ def angle(kind, p, row, col):
 def carried(kind, p, row, col):
     """Впереди ли оружие тела. Сбоку древко в покое уходит за голову, чтобы не закрывать лицо."""
     if kind in BOWS:
-        return row == DOWN or row == SIDE and 30 <= col < 36 or row == UP and col < 18
+        return row == DOWN or row == SIDE and aiming(col) or row == UP and col < 18
     if row == SIDE and (col < 18 or 36 <= col < 40) and kind in HEAVY:
         return False
     return in_front(p, row, True)
@@ -95,7 +102,7 @@ def rod(d, h, g, kind):
 
 def bow(d, h, at, p, kind, row, col):
     """Лук в дальней руке, тетива тянется к руке стрелка."""
-    shoot = 30 <= col < 36
+    shoot = aiming(col)
     g = p["ang"] if shoot else {SIDE: 20, DOWN: 60, UP: -60}[row]
     flat = 0.55 if shoot and row != SIDE else 1.0                        # к зрителю и от него лук короче
     bend = [polar(at, g, a, b * flat) for a, b in ((-3, -9), (0, -5), (1, 0), (0, 5), (-3, 9))]

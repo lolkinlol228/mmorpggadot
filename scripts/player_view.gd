@@ -7,6 +7,8 @@ const ViewDirection := preload("res://scripts/view_direction.gd")
 const NativePose := preload("res://scripts/native_pose.gd")
 # стиль удара по оружию: первый кадр в листе и длительность
 const Kin := preload("res://scripts/kin_motion.gd")
+const SkillLook := preload("res://scripts/skill_look.gd")
+const SkillAura := preload("res://scripts/skill_aura.gd")
 const STYLES := {"slash": [18, 0.24], "chop": [24, 0.34], "stab": [30, 0.16], "bolt": [30, 0.22], "shot": [30, 0.22]}
 const ARC_SWING := false   # проба: тело идёт обычным шагом, удар показывает дуга, а не перерисованные руки
 const RUN_SPEED := 150.0   # быстрее — играем анимацию бега
@@ -55,6 +57,8 @@ var hurt_t := 0.0
 var skill_id := ""        # эффект умения: вспышка в момент применения
 var skill_t := 0.0
 var skill_dir := Vector2.RIGHT
+var shaded := false         # «Уход в тень»: вместо камней дым и полупрозрачный герой
+var act := {}               # движение умения (skill_look.gd), пока идёт взмах
 var auras := {}             # усиления, видимые всем: id -> секунд осталось
 var work_kind := ""         # добыча/ремесло (work_anim.gd): вид, сколько идёт, сколько всего, где источник
 var work_t := 0.0
@@ -66,14 +70,6 @@ var work_tier := 1             # тир инструмента в руке (сп
 var work_side := 1.0           # куда герой развёрнут во время работы: 1 — вправо, -1 — влево
 var work_from := Vector2.ZERO   # где герой стоял, когда начал: отошёл дальше 8 px — работа прервана
 const WorkAnim := preload("res://scripts/work_anim.gd")
-# цвета аур (по имени баффа) и вспышек умений (по id умения; иначе — по виду умения)
-const SKILL_COLORS := {"stoneskin": Color(0.75, 0.7, 0.6), "warcry": Color(1.0, 0.35, 0.25),
-	"pounce": Color(1.0, 0.85, 0.3), "dirty_trick": Color(0.5, 0.95, 0.3), "barrier": Color(0.5, 0.75, 1.0),
-	"divine": Color(1.0, 0.92, 0.5),
-	"fireball": Color(1.0, 0.55, 0.2), "meteor": Color(1.0, 0.45, 0.15), "frost_nova": Color(0.6, 0.9, 1.0),
-	"blink": Color(0.6, 0.75, 1.0), "smite": Color(1.0, 0.95, 0.6), "holy_strike": Color(1.0, 0.92, 0.55),
-	"arrow_rain": Color(0.85, 0.75, 0.55), "assassinate": Color(0.6, 1.0, 0.4), "blade_fan": Color(0.8, 0.95, 0.8),
-	"strike": Color(0.9, 0.9, 1.0), "heal": Color(0.45, 1.0, 0.5), "buff": Color(1.0, 0.75, 0.4)}
 var sheet: Texture2D
 var _sheet_bare: Texture2D      # тот же герой без оружия — во время добычи в руке только инструмент
 var _last_pos := Vector2.ZERO
@@ -130,6 +126,7 @@ func swing(dir: Vector2,phase:=0) -> void:
 	if pending_stop>0.0:contact_reached.emit()
 	pending_stop=0.0
 	hitstop_t=0.0
+	act={}
 	combat_gait=moving or (phase>1 and combat_gait and guard_time>0)
 	swing_phase=phase
 	finish_move=-1
@@ -152,6 +149,7 @@ func finish_swing(kind:String,code:String)->float:
 
 
 func impact_delay()->float:
+	if not act.is_empty():return maxf(0.0,float(act.contact)-(swing_len-swing_t))
 	if sheet!=null and sheet.has_meta("kin"):
 		return maxf(0.0,float(Kin.CONTACT.get(style,0.0))-(swing_len-swing_t))
 	var contact:float={"slash":0.108,"stab":0.062,"chop":0.16}.get(style,0.0)
@@ -199,6 +197,9 @@ func _advance_swing(delta:float):
 
 
 func dash() -> void:
+	if not act.is_empty():                # рывок обрывает движение умения
+		act = {}
+		swing_t = 0.0
 	dash_t = 0.24
 
 
@@ -221,10 +222,24 @@ func skill(id: String, dir: Vector2) -> void:
 	var sk: Dictionary = Rules.SKILLS[id]
 	if sk.kind == "buff":
 		auras[str(sk.buff)] = float(sk.dur)
-	if sk.kind in ["strike", "bolt", "multi"]:
+		shaded = id == "vanish" if sk.buff == "stoneskin" else shaded
+	if sheet != null and sheet.has_meta("kin"):
+		swing(dir)
+		act = SkillLook.plan(id, style, _swing_row, dir)
+		swing_len = act.len
+		swing_t = swing_len
+		guard_time = swing_len + 0.16
+	elif sk.kind in ["strike", "bolt", "multi"]:
 		swing(dir)
 	elif sk.kind in ["heal", "buff"]:
 		use()
+
+
+## Силуэты на пути переноса: видно, откуда и куда герой рванул.
+func ghosts(from: Vector2, to: Vector2, tint: Color) -> void:
+	var col := _frame_col()
+	for i in 6:
+		trail.append([from.lerp(to, i / 6.0), col, _swing_row, swing_dir.x < 0, 0.14 + i * 0.04, sheet, NativePose.cell_size(sheet), tint])
 
 
 func _best() -> Dictionary:
@@ -281,7 +296,7 @@ func _process(delta: float) -> void:
 	skill_t = maxf(0.0, skill_t - delta)
 	for id in auras.keys():
 		auras[id] -= delta
-		if auras[id] <= 0.0 or (id == "dirty_trick" and swing_t > 0.0 and auras[id] < 5.7):
+		if auras[id] <= 0.0 or (id == "dirty_trick" and swing_t > 0.0 and act.is_empty() and auras[id] < 5.7):
 			auras.erase(id)
 	if not is_me:
 		position = position.lerp(target, minf(1.0, delta * 12.0))
@@ -315,6 +330,7 @@ func _frame_col() -> int:
 		return WorkAnim.frame(self)
 	if swing_t > 0.0:
 		if sheet!=null and sheet.has_meta("kin"):
+			if not act.is_empty():return SkillLook.column(act,1.0-swing_t/swing_len)
 			return Kin.column(style,swing_phase,finish_move,1.0-swing_t/swing_len)
 		if finish_move>=0:return 0
 		var progress := 1.0 - swing_t / swing_len
@@ -422,7 +438,7 @@ func _draw() -> void:
 		draw_set_transform(gp, 0, Vector2(-1 if (g[2] == 2 and g[3]) else 1, 1))
 		var C:int=g[6]
 		draw_texture_rect_region(g[5], NativePose.body_rect(C), Rect2(g[1] * C, g[2] * C, C, C),
-			Color(0.6, 0.8, 1.0, g[4] * 1.6))
+			Color(g[7] if g.size() > 7 else Color(0.6, 0.8, 1.0), g[4] * 1.6))
 		draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
 	var dir := _dir_index()
 	var look := move_dir
@@ -438,6 +454,10 @@ func _draw() -> void:
 			guard_row=ViewDirection.row(facing,guard_row)
 			look=facing
 			dir=guard_row
+		if swing_t > 0.0 and act.get("turn", false):
+			var side := SkillLook.side(act, 1.0 - swing_t / swing_len)
+			dir = side[0]
+			look = Vector2(-1 if side[1] else 1, 0)
 	elif work_kind != "":                   # добыча и ремесло — всегда боком, лицом к источнику
 		look = Vector2(work_side, 0.0)
 		dir = 2
@@ -465,7 +485,10 @@ func _draw() -> void:
 	var kin=body.get_meta("kin") if body.has_meta("kin") and not arc else null
 	var stride=sheet.get_meta("attack_stride") if combat_step and sheet.has_meta("attack_stride") else null
 	var slot:=_combat_col(col) if combat_step else col
+	self_modulate.a = 0.5 if shaded and auras.has("stoneskin") else 1.0
+	SkillAura.draw(self, false)
 	if kin:
+		kin.shift = SkillLook.shift(act, 1.0 - swing_t / swing_len) if swing_t > 0.0 and not act.is_empty() else Vector2.ZERO
 		kin.shadow(self,body,_support_col() if combat_step else col,dir,flip)
 		if combat_step and moving:kin.stride(self,col if swing_t>0.0 else _support_col(),dir,flip,_support_col(),_view_row,move_dir.x<0)
 		else:kin.draw(self,col,dir,flip)
@@ -477,7 +500,7 @@ func _draw() -> void:
 	if arc:
 		if not arc_back:_draw_arc_swing()
 	elif swing_t > 0.0:
-		if not NativePose.has_sweep(sheet, style, _swing_row) and not (kin and style in ["slash","stab"]):
+		if not NativePose.has_sweep(sheet, style, _swing_row) and not (kin and (style in ["slash","stab"] or not act.is_empty())):
 			_draw_swing_fx()
 	elif work_kind != "":
 		WorkAnim.draw(self)
@@ -488,64 +511,9 @@ func _draw() -> void:
 	_draw_skill_fx()
 
 
-## Умения: вспышка в момент применения и ауры усилений, пока они действуют.
+## Усиления видны, пока действуют. Вспышки и волны умений рисует skill_fx.gd.
 func _draw_skill_fx() -> void:
-	for id in auras:
-		var c: Color = SKILL_COLORS.get(id, Color.WHITE)
-		var pulse := 0.5 + 0.5 * sin(t * 6.0)
-		match id:
-			"stoneskin":                               # каменные пластины вокруг
-				for i in 6:
-					var a := t * 0.8 + i * TAU / 6.0
-					draw_rect(Rect2(Vector2(cos(a) * 12.0 - 1.5, sin(a) * 5.0 - 12.0 - 1.5), Vector2(3, 3)), Color(c, 0.85))
-			"warcry", "pounce":                # огненная / тёмная / золотая аура у ног
-				draw_set_transform(Vector2(0, -1), 0, Vector2(1, 0.4))
-				draw_arc(Vector2.ZERO, 11.0 + pulse * 2.0, 0, TAU, 20, Color(c, 0.55), 1.5)
-				draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
-				for i in 4:
-					var a := i * TAU / 4.0 + t
-					draw_rect(Rect2(Vector2(cos(a) * 8.0, -fmod(t * 20.0 + i * 7.0, 28.0)), Vector2(1, 2)), Color(c, 0.8))
-			"barrier":                                 # голубой купол
-				draw_arc(Vector2(0, -14), 15.0 + pulse, PI, TAU, 18, Color(c, 0.6), 1.5)
-				draw_set_transform(Vector2(0, -1), 0, Vector2(1, 0.4))
-				draw_arc(Vector2.ZERO, 15.0, 0, TAU, 20, Color(c, 0.45), 1.0)
-				draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
-			"divine":                                  # золотое сияние
-				draw_circle(Vector2(0, -14), 14.0 + pulse * 2.0, Color(c, 0.22))
-				draw_arc(Vector2(0, -14), 14.0 + pulse * 2.0, 0, TAU, 20, Color(c, 0.8), 1.0)
-			"dirty_trick":                             # зелёный блеск на клинке
-				draw_circle(Vector2(8, -16), 1.5 + pulse, Color(c, 0.8))
-	if skill_t <= 0.0 or not Rules.SKILLS.has(skill_id):
-		return
-	var sk: Dictionary = Rules.SKILLS[skill_id]
-	var c: Color = SKILL_COLORS.get(skill_id, SKILL_COLORS.get(str(sk.kind), Color.WHITE))
-	var k := 1.0 - skill_t / 0.5
-	if str(sk.kind) in ["strike", "heal", "buff", "blink"]:
-		return                                          # эти умения рисует skill_fx.gd спрайтами
-	match str(sk.kind):
-		"strike":
-			if float(sk.off) <= 0.0:                    # вокруг себя: вихрь, волна, веер
-				draw_set_transform(Vector2(0, -8), 0, Vector2(1, 0.55))
-				draw_arc(Vector2.ZERO, 10.0 + k * float(sk.r) * 0.8, t * 9.0, t * 9.0 + TAU * 0.8, 28, Color(c, 1.0 - k), 2.5)
-				draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
-			else:                                       # удар в точку впереди: ударная волна
-				draw_set_transform(skill_dir * float(sk.off), 0, Vector2(1, 0.45))
-				draw_arc(Vector2.ZERO, 6.0 + k * float(sk.r), 0, TAU, 24, Color(c, 1.0 - k), 2.5)
-				draw_arc(Vector2.ZERO, k * float(sk.r) * 0.6, 0, TAU, 18, Color(1, 1, 1, (1.0 - k) * 0.7), 1.0)
-				draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
-		"heal":
-			for i in 8:
-				var x := -10.0 + i * 3.0
-				var y := -6.0 - k * 30.0 - (i % 3) * 5.0
-				draw_rect(Rect2(x, y, 1, 3), Color(c, 1.0 - k))
-				draw_rect(Rect2(x - 1, y + 1, 3, 1), Color(c, 1.0 - k))
-		"buff":
-			for r in 3:
-				draw_arc(Vector2(0, -20), 8.0 + (k + r * 0.3) * 40.0, 0, TAU, 24, Color(c, maxf(0.0, 0.8 - k - r * 0.2)), 1.5)
-		"blink":
-			draw_circle(Vector2(0, -12), 6.0 + k * 14.0, Color(c, (1.0 - k) * 0.5))
-		_:
-			draw_circle(skill_dir * 8.0 + Vector2(0, -12), 2.0 + k * 6.0, Color(c, (1.0 - k) * 0.7))
+	SkillAura.draw(self, true)
 
 
 func _draw_overlay() -> void:

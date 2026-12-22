@@ -35,7 +35,7 @@ var _words: Array = []           # подписи рисуются послед�
 
 func _ready() -> void:
 	if not big:
-		custom_minimum_size = Vector2(132, 90)
+		custom_minimum_size = Vector2(108, 74)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE if big else Control.MOUSE_FILTER_STOP
 	_frame = Kit.box("panel", 0)
 

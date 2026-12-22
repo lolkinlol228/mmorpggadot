@@ -3,6 +3,7 @@ extends Node2D
 ## обрываются в точке попадания через finish(); урон считает хост в момент касания.
 
 const BOTTLE := preload("res://assets/custom/actors/arsonist_bottle.png")
+const P := preload("res://scripts/pixel_paint.gd")
 const SPEED := 520.0
 const LOOKS := {   # цвет ядра, цвет следа, толщина
 	"arrow": [Color(0.95, 0.9, 0.75), Color(0.75, 0.6, 0.4, 0.5), 1.0],
@@ -20,6 +21,8 @@ var launch_offset:=Vector2.ZERO
 var from := Vector2.ZERO
 var to := Vector2.ZERO
 var kind := "arcane"
+var look := ""           # вид снаряда умения: ice, lightning, knife, snare, power
+var big := false
 var boom := 0.0          # радиус вспышки в конце (огненный шар)
 var t := 0.0
 var speed := SPEED
@@ -56,7 +59,7 @@ func _process(delta: float) -> void:
 	if t >= dur and not landed and game and game.client_combat:
 		landed = true
 		game.client_combat.skill_fx.game = game
-		game.client_combat.skill_fx.impact("fire" if kind == "fire_bottle" else kind, to, boom)       # взрыв / столп света / искры
+		game.client_combat.skill_fx.impact("fire" if kind == "fire_bottle" else (look if look != "" else kind), to, boom)       # взрыв / столп света / искры
 	queue_redraw()
 
 
@@ -84,11 +87,64 @@ func _draw() -> void:
 				draw_line(head-axis*3+fin,head,Color("ebe7c8"),1)
 				draw_line(shaft+fin,shaft+axis*3,Color("98bc83"),1)
 			return
+		var form := look if look != "" else kind
+		if form in ["arrow", "fire", "holy", "arcane", "ice", "lightning", "knife", "snare", "power"]:
+			_fly(form, head, (to - from - launch_offset).normalized(), minf(1.0, t / 0.06))
+			return
 		draw_line(tail, head, lk[1], lk[2] + 1.0)
-		if kind == "arrow":
-			draw_line(head - (head-tail).normalized() * minf(6.0,head.distance_to(tail)), head, lk[0], 1.0)
-		else:
-			draw_circle(head, lk[2], lk[0])
-	else:
-		var fade := 1.0 - (t - dur) / 0.25
-		draw_circle(to + lift, (lk[2] + 2.0) * (1.0 + (1.0 - fade) * 2.0), Color(lk[1], lk[1].a * fade))
+		draw_circle(head, lk[2], lk[0])
+
+
+## Снаряды героев пиксельные: ядро, хвост и свой силуэт. open - хвост вырастает после выстрела.
+func _fly(form: String, head: Vector2, way: Vector2, open: float) -> void:
+	var s := way.orthogonal()
+	match form:
+		"arrow", "power", "snare":
+			var long := 13.0 * open
+			if form == "power":
+				var m := P.ramp("wind")
+				P.poly(self, PackedVector2Array([head - way * 34.0 * open, head - way * 4.0 + s * 4.0, head + way * 3.0, head - way * 4.0 - s * 4.0]), m[2])
+				P.poly(self, PackedVector2Array([head - way * 26.0 * open, head - way * 4.0 + s * 2.0, head + way * 3.0, head - way * 4.0 - s * 2.0]), m[0])
+			else:
+				P.line(self, head - way * 26.0 * open, head - way * long, Color(1, 1, 1, 0.35))
+			P.line(self, head - way * long, head, Color("b48050"))
+			for k in [-1.0, 1.0]:
+				P.line(self, head - way * long + s * k * 2.0, head - way * (long - 3.0), Color("7ab86a"))
+			P.poly(self, PackedVector2Array([head + way * 3.0, head - way * 2.0 + s * 2.5, head - way * 2.0 - s * 2.5]), Color("eef2f4"))
+			if form == "snare":
+				var m := P.ramp("steel")
+				for k in [-1.0, 1.0]:
+					P.line(self, head - way * 2.0, head + s * k * 6.0 - way * 1.0, m[2], 2.0)
+					P.line(self, head + s * k * 6.0, head + s * k * 4.0 + way * 4.0, m[1], 2.0)
+		"knife":
+			var turn := Vector2.from_angle(t * 26.0)
+			P.line(self, head - way * 16.0 * open, head, Color(1, 1, 1, 0.3))
+			P.line(self, head - turn * 5.0, head - turn, Color("8a5c3c"), 2.0)
+			P.line(self, head, head + turn * 6.0, Color("e6eef2"), 2.0)
+		"ice":
+			var m := P.ramp("ice")
+			for i in 5:
+				P.px(self, head.x - way.x * (14 + i * 6) * open + s.x * sin(i * 2.0 + t * 20.0) * 4.0, head.y - way.y * (14 + i * 6) * open + s.y * sin(i * 2.0 + t * 20.0) * 4.0, m[i % 3], 2, 2)
+			P.crystal(self, head - way * 13.0, way, 18.0, 4.0, m)
+		"lightning":
+			var m := P.ramp("ice")
+			var at := head
+			for i in 5:
+				var to_ := head - way * (i + 1) * 7.0 * open + s * (sin(t * 70.0 + i * 2.4) * 5.0)
+				P.line(self, at, to_, m[2], 3.0)
+				P.line(self, at, to_, m[0])
+				at = to_
+			P.disc(self, head, 3.0, m[0])
+		_:
+			var m := P.ramp(form)
+			var r := (7.0 if big else 4.5) if form == "fire" else 3.0
+			for i in range(6, 0, -1):
+				var q := head - way * i * r * 0.85 * open + s * sin(t * 34.0 + i * 1.3) * r * 0.3
+				P.disc(self, q, r * (1.05 - i * 0.14), m[3 if i > 4 else 2])
+				if i < 4:
+					P.disc(self, q, r * (0.75 - i * 0.14), m[1])
+			P.disc(self, head, r, m[1])
+			P.disc(self, head + way, r * 0.55, m[0])
+			if form == "holy":
+				P.line(self, head - s * (r + 3.0), head + s * (r + 3.0), m[1])
+				P.line(self, head - way * 3.0, head + way * (r + 4.0), m[0])

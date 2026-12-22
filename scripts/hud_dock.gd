@@ -1,5 +1,5 @@
 extends Control
-## Нижняя панель: портрет с уровнем, здоровье, ресурс класса, силы, опыт, умения, зелье, рывок и парирование.
+## Нижняя панель, низкая и без тяжёлой рамы, чтобы не закрывать бой: портрет с уровнем, здоровье, ресурс класса, силы, опыт, умения, зелье, рывок и парирование.
 
 const Kit := preload("res://scripts/ui_kit.gd")
 const Icons := preload("res://scripts/ui_icons.gd")
@@ -7,10 +7,11 @@ const ItemSlot := preload("res://scripts/item_slot.gd")
 const CharBaker := preload("res://scripts/char_baker.gd")
 const NativePose := preload("res://scripts/native_pose.gd")
 const SkillBar := preload("res://scripts/skill_bar.gd")
-const W := 292.0
-const H := 66.0
-const LEFT := 54.0                   # где кончается портрет и начинаются полоски
-const INNER := 228.0
+const W := 246.0
+const H := 53.0
+const LEFT := 44.0                   # где кончается портрет и начинаются полоски
+const INNER := 200.0
+const ROW := 26.0                    # верх ряда ячеек
 
 var game
 var ui
@@ -35,17 +36,18 @@ func build() -> void:
 	offset_right = W * 0.5
 	offset_top = -H - 1.0
 	offset_bottom = -1.0
-	var back := Kit.plate("panel")
+	var back := Kit.plate("chat")
 	back.mouse_filter = Control.MOUSE_FILTER_STOP
-	back.position = Vector2(40, 0)
-	back.size = Vector2(W - 40, H)
+	back.position = Vector2(20, 0)
+	back.size = Vector2(W - 20, H)
+	back.self_modulate.a = 0.8
 	add_child(back)
 	_portrait()
-	_bar("hp", "Здоровье", Vector2i(0, 9), Color("#cf4247"), Rect2(LEFT, 8, INNER, 12))
+	_bar("hp", "Здоровье", Vector2i(0, 9), Color("#cf4247"), Rect2(LEFT, 3, INNER, 11))
 	var third := (INNER - 4.0) / 3.0
-	_bar("res", "", Vector2i(11, 3), Color.WHITE, Rect2(LEFT, 21, third, 11))
-	_bar("stam", "Силы", Vector2i(2, 8), Color("#b9973a"), Rect2(LEFT + third + 2, 21, third, 11))
-	_bar("xp", "Опыт", Vector2i(0, 21), Color("#8570c4"), Rect2(LEFT + (third + 2) * 2, 21, third, 11))
+	_bar("res", "", Vector2i(11, 3), Color.WHITE, Rect2(LEFT, 15, third, 10))
+	_bar("stam", "Силы", Vector2i(2, 8), Color("#b9973a"), Rect2(LEFT + third + 2, 15, third, 10))
+	_bar("xp", "Опыт", Vector2i(0, 21), Color("#8570c4"), Rect2(LEFT + (third + 2) * 2, 15, third, 10))
 	shield = ColorRect.new()
 	shield.color = Color.SKY_BLUE
 	shield.position = Vector2(2, 2)
@@ -59,20 +61,20 @@ func build() -> void:
 	skills.game = game
 	add_child(skills)
 	skills.build()
-	skills.position = Vector2(LEFT, 34)
+	skills.position = Vector2(LEFT, ROW)
 	potion = ItemSlot.new()
-	potion.position = Vector2(LEFT + INNER - 86, 34)
+	potion.position = Vector2(LEFT + INNER - 84, ROW)
 	potion.clicked.connect(drink)
 	add_child(potion)
 	_cap(potion, "Q")
-	acts.dash = _act("dash", "Пробел", LEFT + INNER - 58, func(): game.dash())
-	acts.parry = _act("parry", "F", LEFT + INNER - 28, func(): game.parry())
+	acts.dash = _act("dash", "Пробел", LEFT + INNER - 55, func(): game.dash())
+	acts.parry = _act("parry", "F", LEFT + INNER - 26, func(): game.parry())
 
 
 func _portrait() -> void:
 	identity = Button.new()
-	identity.position = Vector2(0, 8)
-	identity.size = Vector2(50, 50)
+	identity.position = Vector2(0, 3)
+	identity.size = Vector2(42, 42)
 	identity.focus_mode = Control.FOCUS_NONE
 	for state in ["normal", "hover", "pressed"]:
 		var sb := StyleBoxFlat.new()
@@ -87,7 +89,7 @@ func _portrait() -> void:
 	face_tex.region = NativePose.portrait_region(face_tex.atlas)
 	var face := TextureRect.new()
 	face.texture = face_tex
-	face.position = Vector2(6, 6)
+	face.position = Vector2(2, 2)
 	face.size = Vector2(38, 38)
 	face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	face.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -96,8 +98,8 @@ func _portrait() -> void:
 	rim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	identity.add_child(rim)
 	var badge := Kit.plate("title")
-	badge.position = Vector2(5, 38)
-	badge.size = Vector2(40, 17)
+	badge.position = Vector2(3, 34)
+	badge.size = Vector2(36, 15)
 	identity.add_child(badge)
 	level = Kit.label("1", 9, Color.WHITE)
 	var row := HBoxContainer.new()
@@ -148,7 +150,7 @@ static func _cap(slot: Control, text: String) -> void:
 
 func _act(id: String, key: String, x: float, cb: Callable) -> Dictionary:
 	var s = ItemSlot.new()
-	s.position = Vector2(x, 34)
+	s.position = Vector2(x, ROW)
 	s.clicked.connect(cb)
 	add_child(s)
 	var pic := Icons.picture(Kit.glyph(id), 16)

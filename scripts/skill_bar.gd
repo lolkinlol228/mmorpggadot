@@ -5,6 +5,8 @@ extends HBoxContainer
 
 const Kit := preload("res://scripts/ui_kit.gd")
 const ItemSlot := preload("res://scripts/item_slot.gd")
+const SkillIcons := preload("res://scripts/skill_icons.gd")
+const POP := 0.35            # вспышка, когда умение снова готово
 
 var game
 var ids: Array = []
@@ -60,14 +62,14 @@ func _rebuild(me: Dictionary) -> void:
 		var s = ItemSlot.new()
 		s.custom_minimum_size = Vector2(26, 26)
 		s.clicked.connect(func(): game.use_skill(id))
-		var ic := Kit.icon(Rules.SKILLS[id].icon, 22)
+		var ic := preload("res://scripts/ui_icons.gd").picture(SkillIcons.of(id), SkillIcons.SIZE)
 		ic.position = Vector2(2, 2)
 		ic.size = Vector2(22, 22)
 		s.add_child(ic)
 		var shade := ColorRect.new()
 		shade.color = Color(0, 0, 0, 0.62)
-		shade.position = Vector2(3, 3)
-		shade.size = Vector2(20, 0)
+		shade.position = Vector2(2, 2)
+		shade.size = Vector2(22, 0)
 		shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		s.add_child(shade)
 		var timer := Kit.label("", 18, Color.WHITE)       # крупная цифра перезарядки по центру ячейки
@@ -83,8 +85,14 @@ func _rebuild(me: Dictionary) -> void:
 		var k := Kit.key(Rules.SKILL_KEYS[i] if i < Rules.SKILL_KEYS.size() else "5")
 		k.position = Vector2(-1, -2)
 		s.add_child(k)
+		var rim := Control.new()
+		rim.size = Vector2(26, 26)
+		rim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		rim.draw.connect(_rim.bind(id))
+		s.add_child(rim)
 		add_child(s)
-		slots[id] = {"slot": s, "shade": shade, "timer": timer, "lock": lock, "icon": ic, "cost": Rules.skill_cost(me, id)}
+		slots[id] = {"slot": s, "shade": shade, "timer": timer, "lock": lock, "icon": ic, "cost": Rules.skill_cost(me, id),
+			"rim": rim, "pop": 0.0, "press": 0.0, "wait": false}
 
 
 func _tip(id: String, me: Dictionary) -> String:
@@ -129,16 +137,43 @@ func has_buff(id: String) -> bool:
 
 
 func start_cd(id: String) -> void:
+	if slots.has(id):
+		slots[id].press = 0.12
 	cd_until[id] = Time.get_ticks_msec() + int(float(cd_total.get(id, 1.0)) * 1000.0)
 
 
-func _process(_delta: float) -> void:
+## Рамка поверх значка: вспышка готовности и убывающая полоска, пока действует усиление.
+func _rim(id: String) -> void:
+	if not slots.has(id):
+		return
+	var s: Dictionary = slots[id]
+	var c: Control = s.rim
+	if s.pop > 0.0:
+		var k: float = 1.0 - s.pop / POP
+		c.draw_rect(Rect2(2, 2, 22, 22), Color(1, 1, 0.85, 0.7 * (1.0 - k)))
+		var grow := roundf(k * 4.0)
+		c.draw_rect(Rect2(1.5 - grow, 1.5 - grow, 23 + grow * 2, 23 + grow * 2), Color(1, 0.9, 0.5, 1.0 - k), false, 1.0)
+	var sk: Dictionary = Rules.SKILLS[id]
+	if sk.kind == "buff" and has_buff(str(sk.buff)) and cd_left(id) > 0.0:
+		var left := clampf((int(buff_until[str(sk.buff)]) - Time.get_ticks_msec()) / 1000.0 / float(sk.dur), 0.0, 1.0)
+		c.draw_rect(Rect2(1.5, 1.5, 23, 23), Color(1, 0.85, 0.4), false, 1.0)
+		c.draw_rect(Rect2(2, 22, roundf(22 * left), 2), Color(1, 0.85, 0.4))
+
+
+func _process(delta: float) -> void:
 	for id in slots:
 		var left := cd_left(id)
 		var total: float = maxf(0.1, float(cd_total.get(id, 1.0)))
 		var s: Dictionary = slots[id]
-		s.shade.size.y = 20.0 * clampf(left / total, 0.0, 1.0)
+		s.shade.size.y = 22.0 * clampf(left / total, 0.0, 1.0)
 		s.timer.text = ("%d" % ceili(left)) if left > 0.0 and not s.lock.visible else ""
+		if s.wait and left <= 0.0:
+			s.pop = POP
+		s.wait = left > 0.0
+		s.pop = maxf(0.0, s.pop - delta)
+		s.press = maxf(0.0, s.press - delta)
+		s.icon.position.y = 3 if s.press > 0.0 else 2
+		s.rim.queue_redraw()
 		var buff := str(Rules.SKILLS[id].get("buff", id))
 		if s.lock.visible:
 			s.icon.modulate = Color(0.45, 0.45, 0.5)

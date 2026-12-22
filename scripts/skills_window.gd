@@ -2,6 +2,7 @@ extends Node
 ## Четыре варианта одной клавиши. Выбор подтверждает хост через c_self.
 const Kit := preload("res://scripts/ui_kit.gd")
 const Icons := preload("res://scripts/ui_icons.gd")
+const SkillIcons := preload("res://scripts/skill_icons.gd")
 const Book := preload("res://scripts/skill_book.gd")
 
 var game
@@ -101,7 +102,8 @@ func refresh(me: Dictionary) -> void:
 		var b := tabs[i]
 		var open: bool = level >= Rules.SKILL_LEVELS[i]
 		var chosen: Dictionary = Rules.SKILLS[Rules.class_skills(me)[i]]
-		b.icon = Items.icon_at(chosen.icon)
+		b.icon = SkillIcons.of(Rules.class_skills(me)[i])
+		b.add_theme_constant_override("icon_max_width", SkillIcons.SIZE)
 		b.text = "%d  %s" % [i + 1, chosen.name if open else "с %d уровня" % Rules.SKILL_LEVELS[i]]
 		b.tooltip_text = "Клавиша %d: %s" % [i + 1, chosen.name]
 		b.disabled = i == slot
@@ -193,7 +195,7 @@ func _option(me: Dictionary, id: String, active: bool) -> void:
 	card.add_child(stack)
 	var line := HBoxContainer.new()
 	stack.add_child(line)
-	line.add_child(Kit.icon(sk.icon, 18))
+	line.add_child(Icons.picture(SkillIcons.of(id), SkillIcons.SIZE))
 	var name_label := Kit.label(sk.name, 12, Kit.GOLD if active else Color.WHITE)
 	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	line.add_child(name_label)
@@ -249,8 +251,8 @@ func _forms(me: Dictionary, id: String, rank: int) -> HBoxContainer:
 	for form in Rules.SkillForms.OPTIONS[Rules.SKILLS[id].kind]:
 		var info: Dictionary = Rules.SkillForms.INFO[form]
 		var on: bool = Rules.skill_form(me, id) == form
-		var button := Icons.button(Items.icon_at(info.icon), info.label, info.text + ("\nОткроется на ранге %d." % Rules.SkillForms.RANK if locked else ("\nВыбрано." if on else "\nНажми, чтобы выбрать.")),
-			_form.bind(id, form), not locked, 12)
+		var button := Icons.button(SkillIcons.of(form), info.label, info.text + ("\nОткроется на ранге %d." % Rules.SkillForms.RANK if locked else ("\nВыбрано." if on else "\nНажми, чтобы выбрать.")),
+			_form.bind(id, form), not locked, SkillIcons.SIZE)
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		if on:
 			button.disabled = true

@@ -15,6 +15,7 @@ var back: Texture2D
 var legs: Texture2D
 var upper: Texture2D
 var grips := {}
+var shift := Vector2.ZERO        # прыжок и выпад умения: фигура сдвигается, тень остаётся
 var lower := 7                   # на сколько голова ниже, чем у прежних героев: по ней ставится имя
 
 
@@ -52,14 +53,14 @@ func draw(view: Node2D, col: int, row: int, flip: bool, step := -1, travel := 0,
 	var rect := Pose.body_rect(CELL)
 	var pose := Rect2(col * CELL, row * CELL, CELL, CELL)
 	var side := Vector2(-1 if flip else 1, 1)
-	view.draw_set_transform(Vector2.ZERO, 0, side)
+	view.draw_set_transform(shift, 0, side)
 	view.draw_texture_rect_region(back, rect, pose)
 	if step < 0:
 		view.draw_texture_rect_region(legs, rect, pose)
 	else:
-		view.draw_set_transform(Vector2.ZERO, 0, Vector2(-1 if travel == 2 and left else 1, 1))
+		view.draw_set_transform(shift, 0, Vector2(-1 if travel == 2 and left else 1, 1))
 		view.draw_texture_rect_region(legs, rect, Rect2(step * CELL, travel * CELL, CELL, CELL))
-		view.draw_set_transform(Vector2.ZERO, 0, side)
+		view.draw_set_transform(shift, 0, side)
 	view.draw_texture_rect_region(upper, rect, pose)
 
 

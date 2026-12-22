@@ -42,13 +42,9 @@ func c_skill_fx(pid: int, id: String, dir: Vector2, form := "") -> void:
 		if form == "wave":                           # второй удар или волна: dir — точка на земле
 			skill_fx.wave(id, dir, pid == game.my_id)
 			return
+		v.skill(id, dir.normalized() if dir.length() > 0.01 else Vector2.RIGHT)
 		skill_fx.skill(v, id, dir, form)                    # dir — вектор прицела от хоста
-		dir = dir.normalized() if dir.length() > 0.01 else Vector2.RIGHT
-		v.skill(id, dir)
 		Sfx.play_at({"heal": "shimmer", "buff": "bell", "blink": "swing", "bolt": "swing", "multi": "swing"}.get(str(Rules.SKILLS[id].kind), "swing"), v.position, game.my_pos)
-		var sk: Dictionary = Rules.SKILLS[id]
-		if sk.kind == "strike" and float(sk.mult) >= 2.0 and not sk.has("ground"):   # пыль от тяжёлого удара
-			game.fx.dust(v.position + dir * float(sk.off), 12)
 
 
 func c_res(value: int, max_value: int) -> void:

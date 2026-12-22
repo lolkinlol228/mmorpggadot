@@ -1,12 +1,17 @@
 extends Node
+## В бою кнопки окон и цель бледнеют сами: они не нужны, а поле должно быть видно.
 ## Панель, за которой оказался герой, враг, опасная зона или добыча, становится полупрозрачной.
 
 const FollowCamera := preload("res://scripts/follow_camera.gd")
 const GHOST := 0.22
+const CALM := 0.4                    # бледность в бою
 const SIZE := Vector2(30, 44)        # место, которое занимает фигура на экране
 
 var game
 var panels: Array = []
+var calm: Array = []                 # что бледнеет, пока рядом дерутся
+var fight := false
+var mouse := Vector2.ZERO
 var wait := 0.0
 var hidden := {}
 
@@ -19,7 +24,13 @@ func _process(delta: float) -> void:
 		wait = 0.1
 		_check()
 	for p: Control in panels:
-		p.modulate.a = move_toward(p.modulate.a, GHOST if hidden.get(p, false) else 1.0, delta * 5.0)
+		p.modulate.a = move_toward(p.modulate.a, _aim(p), delta * 5.0)
+
+
+func _aim(p: Control) -> float:
+	if hidden.get(p, false):
+		return GHOST
+	return CALM if fight and p in calm and not p.get_global_rect().has_point(mouse) else 1.0
 
 
 func _check() -> void:
@@ -28,7 +39,8 @@ func _check() -> void:
 	for at in _important():
 		var p: Vector2 = to_screen * Vector2(at)
 		boxes.append(Rect2(p - Vector2(SIZE.x * 0.5, SIZE.y - 6.0), SIZE))
-	var mouse: Vector2 = game.get_viewport().get_mouse_position()
+	fight = not FollowCamera.fighters(game, game.my_pos).is_empty()
+	mouse = game.get_viewport().get_mouse_position()
 	for p: Control in panels:
 		var r := p.get_global_rect()
 		if p == game.ui.hud.chat and not p.panel.visible:

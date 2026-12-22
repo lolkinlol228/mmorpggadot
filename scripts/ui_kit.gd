@@ -18,8 +18,8 @@ const MARGINS := {
 const TILED := ["panel", "small", "paper", "button", "button_hover", "button_pressed", "button_off", "main", "main_hover", "tab", "tab_on"]   # волокна повторяются, а не тянутся
 const GLYPHS := ["bag", "hero", "skills", "book", "map", "trade", "chat", "menu", "dash", "parry", "acts"]
 ## Место большого окна с вкладками: над нижней панелью, чтобы здоровье и умения были видны.
-const PAGE := Rect2(50, 24, 540, 264)
-const LEFT := Rect2(8, 24, 380, 264)     # окно рядом с узкой сумкой: лавка, хранилище, обмен
+const PAGE := Rect2(50, 24, 540, 276)
+const LEFT := Rect2(8, 24, 380, 276)     # окно рядом с узкой сумкой: лавка, хранилище, обмен
 
 static var _cache := {}
 

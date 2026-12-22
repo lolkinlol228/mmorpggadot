@@ -51,6 +51,7 @@ func build(root: Control) -> void:
 
 
 func close() -> void:
+	shop.ask = []
 	panel.hide()
 
 
@@ -60,6 +61,7 @@ func show_page(at_workshop: bool) -> void:
 		close()
 		return
 	workshop = at_workshop
+	shop.ask = []
 	game.ui.shop.close_all()
 	game.ui.pages.clear()
 	head.visible = workshop
@@ -97,7 +99,7 @@ func refresh() -> void:
 		for id in Rules.SKILLS:
 			if id not in Rules.class_of(p).skills:
 				var active := " ✓" if p.get("cross_skill", "") == id else ""
-				add_action("Вспомнить: " + str(Rules.SKILLS[id].name) + active, "cross", id, true, Items.icon_at(Rules.SKILLS[id].icon))
+				add_action("Вспомнить: " + str(Rules.SKILLS[id].name) + active, "cross", id, true, preload("res://scripts/skill_icons.gd").of(id))
 
 
 ## Мастерская Горна: вкладки и карточки рецептов (workshop_page.gd).

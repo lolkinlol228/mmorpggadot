@@ -66,6 +66,7 @@ func build() -> void:
 	_build_banner()
 	_build_death()
 	fade.game = game
+	fade.calm = [menu_box, quest_box]
 	add_child(fade)
 
 
@@ -82,9 +83,9 @@ func _build_minimap() -> void:
 	var box := VBoxContainer.new()
 	box.anchor_left = 1.0
 	box.anchor_right = 1.0
-	box.offset_left = -138
-	box.offset_right = -6
-	box.offset_top = 6
+	box.offset_left = -112
+	box.offset_right = -4
+	box.offset_top = 4
 	fade.panels.append(box)
 	box.add_theme_constant_override("separation", 0)
 	add_child(box)
@@ -167,7 +168,7 @@ func _build_chat() -> void:
 	line.anchor_top = 1.0
 	line.anchor_bottom = 1.0
 	line.offset_left = 4
-	line.offset_right = 126
+	line.offset_right = 54
 	line.offset_top = -20
 	line.offset_bottom = -4
 	line.pressed.connect(func(): chat.toggle())
@@ -178,7 +179,7 @@ func _build_chat() -> void:
 	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	line.add_child(h)
 	h.add_child(Kit.key("Enter"))
-	h.add_child(Kit.label("написать друзьям", 9, Kit.DIM))
+	h.add_child(Kit.label("Чат", 9, Kit.DIM))
 	fade.panels.append(line)
 	side.append_array([chat, line])
 
@@ -186,13 +187,13 @@ func _build_chat() -> void:
 ## Кнопки окон: свой значок, подпись и клавиша.
 func _build_menu_buttons() -> void:
 	menu_box = GridContainer.new()
-	menu_box.columns = 4
-	menu_box.add_theme_constant_override("h_separation", 2)
+	menu_box.columns = 8
+	menu_box.add_theme_constant_override("h_separation", 1)
 	menu_box.add_theme_constant_override("v_separation", 2)
 	menu_box.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	menu_box.offset_left = -142
+	menu_box.offset_left = -195
 	menu_box.offset_right = -4
-	menu_box.offset_top = -64
+	menu_box.offset_top = -33
 	menu_box.offset_bottom = -4
 	add_child(menu_box)
 	fade.panels.append(menu_box)
@@ -210,7 +211,7 @@ func _build_menu_buttons() -> void:
 
 func _menu_button(row: Array) -> Button:
 	var b := Kit.card(Button.new())
-	b.custom_minimum_size = Vector2(33, 29)
+	b.custom_minimum_size = Vector2(23, 29)
 	b.focus_mode = Control.FOCUS_NONE
 	b.tooltip_text = "%s [%s]\n%s" % [row[1], row[2], row[3]]
 	b.mouse_entered.connect(func(): Sfx.play("hover"))
@@ -218,16 +219,16 @@ func _menu_button(row: Array) -> Button:
 		Sfx.play("click")
 		row[4].call())
 	var pic := Icons.picture(Kit.glyph(row[0]), 16)
-	pic.position = Vector2(12, 3)
+	pic.position = Vector2(4, 3)
 	pic.size = Vector2(16, 16)
 	b.add_child(pic)
 	var name := Kit.label(row[1], 9, Kit.TEXT)
 	name.position = Vector2(-4, 18)
-	name.size = Vector2(41, 10)
+	name.size = Vector2(31, 10)
 	name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	b.add_child(name)
 	var k := Kit.key(row[2])
-	k.position = Vector2(1, 1)
+	k.position = Vector2(-1, -5)
 	b.add_child(k)
 	return b
 
@@ -241,8 +242,8 @@ func _build_purse() -> void:
 	purse.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	purse.offset_left = -4
 	purse.offset_right = -4
-	purse.offset_top = -67
-	purse.offset_bottom = -67
+	purse.offset_top = -41
+	purse.offset_bottom = -41
 	purse.tooltip_text = "Кошелёк\n20 медных — серебряная монета, 10 серебряных — золотая, 10 золотых — платиновая."
 	add_child(purse)
 	fade.panels.append(purse)

@@ -14,7 +14,6 @@ const HELP := {"Создать": "Создать\nМатериалы спишу�
 	"В пыль": "В пыль удачи\nОдна находка исчезнет, появится одна порция пыли.",
 	"Пробудить": "Пробудить\nПечать Северина исчезнет, реликвия станет сильнее на 10% и получит новую силу.",
 	"Обменять": "Обменять\nПыль удачи превратится в эту находку.",
-	"Из лучшего": "Из лучшего материала\nВещь выйдет выше уровнем.",
 	"Разобрать": "Разобрать\nВещь исчезнет навсегда, материалы уйдут в мешок.",
 	"Самоцвет": "Вставить самоцвет\n+5% урона оружия, не меньше +1. Вставить можно один раз.",
 	"Вковать": "Вковать\nНовое свойство заменит прежнюю ковку этого оружия.",
@@ -44,6 +43,8 @@ const RED := Color(1.0, 0.5, 0.45)
 
 var owner          # adventure_panel.gd: game, rows
 var tab := "gear"
+var asked_at := 0
+var ask := []        # [вещь, материал]: ждём «да», прежде чем потратить ценное
 var smith := preload("res://scripts/smith_page.gd").new()
 
 
@@ -74,13 +75,14 @@ func _tabs() -> void:
 
 func _open(t: String) -> void:
 	tab = t
+	ask = []
 	owner.scroll.scroll_vertical = 0
 	owner.refresh()
 
 
 # ---------- карточка ----------
 
-## pairs: [[имя, иконка (Texture2D|null), есть, нужно]]; buttons: [[надпись, операция, аргумент, можно]];
+## pairs: [[имя, иконка (Texture2D|null), есть, нужно]]; buttons: [[надпись, операция, аргумент, можно, подсказка?]]; операция бывает и готовым Callable;
 ## facts: [[пояснение, иконка, число]]. Подробности sub — во всплывающей подсказке карточки.
 func card(icon: Texture2D, title: String, sub: String, pairs: Array, buttons: Array, title_color: Color = Kit.TEXT, facts: Array = [], made := {}) -> void:
 	var box := PanelContainer.new()
@@ -115,8 +117,9 @@ func card(icon: Texture2D, title: String, sub: String, pairs: Array, buttons: Ar
 		v.add_child(flow)
 	for b in buttons:
 		var known: bool = Icons.ACTION.has(b[0])
-		var btn := Icons.button(Items.icon_at(Icons.ACTION[b[0]]) if known else null, b[0], HELP.get(b[0], "") if b[3] else b[0] + "\nСейчас недоступно: проверь материалы на карточке.",
-			func(): owner.game.adventure(b[1], b[2]), b[3], 16)
+		var help: String = b[4] if b.size() > 4 else HELP.get(b[0], "")
+		var btn := Icons.button(Items.icon_at(Icons.ACTION[b[0]]) if known else null, b[0], help if b[3] else b[0] + "\nСейчас недоступно: проверь материалы на карточке.",
+			b[1] if b[1] is Callable else func(): owner.game.adventure(b[1], b[2]), b[3], 16)
 		btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		if b[3] and b == buttons[0] and b[0] not in ["Разобрать", "В пыль"]:      # необратимое не выделяем
 			Kit.primary(btn)
@@ -173,11 +176,12 @@ func _gear(p: Dictionary, supplies: bool) -> void:
 			continue
 		var r: Array = Professions.RECIPES[base]
 		var need := int(r[2])
-		var buttons: Array = [["Создать", "make", base, int(stock.get(r[1], 0)) >= need]]
+		var luck := "" if Gifts.has_flag(p, "no_fail") else "\nПримерно одна попытка из десяти срывается, и материал пропадает."
+		var buttons: Array = [["Создать", "make", base, int(stock.get(r[1], 0)) >= need, HELP["Создать"] + luck]]
 		var pairs: Array = [mat(p, str(r[1]), need)]
 		var level := Professions.craft_level(p, base, str(r[1]))
 		var facts: Array = [["Уровень готовой вещи: зависит от материала и мастерства", Items.icon_at(Vector2i(5, 0)), "Уровень %d" % level]] if is_gear else []
-		if FINE.has(r[1]):                               # из лучшего материала — выше уровень и редкость
+		if is_gear and FINE.has(r[1]):                   # из лучшего материала — выше уровень и редкость
 			var top: String = FINE[r[1]]
 			var rich := "rich_" + str(r[1]) if r[1] != "ingot" else "rich_ore"
 			var best := top if int(stock.get(top, 0)) >= need else rich
@@ -185,14 +189,36 @@ func _gear(p: Dictionary, supplies: bool) -> void:
 			if int(stock.get(top,0)) < need and middle != "" and int(stock.get(middle,0)) >= need:
 				best = middle
 			if int(stock.get(best, 0)) >= need:
-				buttons.append(["Из лучшего", "make", base + ":fine", true])
+				var high := Professions.craft_level(p, base, best)
+				var spend := "%s ×%d" % [Professions.NAMES[best], need]
 				pairs.append(mat(p, best, need))
-				if is_gear:
-					facts.append(["Из лучшего материала: уровень выше и редкость не ниже необычной", Items.icon_at(Vector2i(5, 0)), "Из лучшего %d" % Professions.craft_level(p, base, best)])
+				facts.append(["Если нажать «Сделать лучше»: уровень выше и редкость не ниже необычной", Items.icon_at(Icons.UP), "Лучше: уровень %d" % high])
+				if ask == [base, best]:
+					facts = [["Ценный материал спишется вместо обычного." + luck, Items.icon_at(Icons.UP), "Потратить %s? Выйдет уровень %d%s" % [spend, high, "" if luck == "" else ", но 1 из 10 срывается"]]]
+					pairs = [mat(p, best, need)]
+					buttons = [["Да, сделать", _spend.bind(base), "", true, "Да, сделать\nСпишется %s, вещь появится в сумке.%s" % [spend, luck]],
+						["Нет", _ask.bind([]), "", true, "Нет\nНичего не потратится."]]
+				else:
+					buttons.append(["Сделать лучше", _ask.bind([base, best]), "", true,
+						"Сделать лучше\nТа же вещь, но из ценного материала.\nЗачем: уровень %d вместо %d, и вещь будет не ниже «Необычной».\nСпишется: %s, у тебя %d.%s\nСначала спросим подтверждение." % [high, level, spend, int(stock.get(best, 0)), luck]])
 		var made := sample(base)
 		if is_gear:
 			Items.apply_level(made, level)
 		card(icon_of(base), str(b.name), "", pairs, buttons, Kit.TEXT, facts, made)
+
+
+## Вопрос прямо на карточке: какую вещь и из чего. Пустой — вопроса нет.
+func _ask(what: Array) -> void:
+	ask = what
+	asked_at = Time.get_ticks_msec()
+	owner.refresh()
+
+
+func _spend(base: String) -> void:
+	if Time.get_ticks_msec() - asked_at < 300:       # двойной щелчок по «Сделать лучше» — не согласие
+		return
+	owner.game.adventure("make", base + ":fine")
+	_ask([])
 
 
 func _smelt(p: Dictionary) -> void:
