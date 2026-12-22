@@ -36,6 +36,9 @@ const SPRITES := {
 	"firefly": {"tex": preload("res://assets/custom/actors/firefly.png"), "w": 28, "h": 26, "frames": 8, "fps": 10.0},
 	"boss_pike": {"tex": preload("res://assets/custom/actors/boss_pike.png"), "w": 112, "h": 64, "frames": 8, "fps": 10.0},
 	"boss_mushroom": {"tex": preload("res://assets/custom/actors/boss_mushroom.png"), "w": 96, "h": 96, "frames": 8, "fps": 10.0},
+	"scorpion": {"tex": preload("res://assets/custom/actors/scorpion.png"), "w": 60, "h": 44, "frames": 8, "fps": 9.0},
+	"glass_double": {"tex": preload("res://assets/custom/actors/glass_double.png"), "w": 48, "h": 48, "frames": 8, "fps": 9.0},
+	"boss_mirror": {"tex": preload("res://assets/custom/actors/boss_mirror.png"), "w": 96, "h": 96, "frames": 8, "fps": 9.0},
 	"shield_bandit": {"tex": preload("res://assets/custom/actors/shield_bandit.png"), "w": 48, "h": 48, "frames": 8, "fps": 9.0},
 	"bow_bandit": {"tex": preload("res://assets/custom/actors/bow_bandit.png"), "w": 48, "h": 48, "frames": 8, "fps": 9.0},
 	"boss_ataman": {"tex": preload("res://assets/custom/actors/boss_ataman.png"), "w": 96, "h": 84, "frames": 8, "fps": 9.0},
@@ -51,8 +54,8 @@ const MINE_KINDS := ["shell", "ringer", "warden"]
 # у этих зверей в листе 3 ряда (tools/art/enemy_poses.py): 0 — ходьба, 1 — замах ×2 и удар ×2, 2 — урон, падение, лежит
 const POSED := ["slime", "wolf", "boar", "bear", "spider", "wasp", "bat", "undead"]
 const DEATH_TIME := 1.4          # падение, полежать, раствориться
-const FACES_LEFT := ["shield_bandit", "bow_bandit", "boss_ataman", "leech", "bogman", "boss_bog_mother", "wolf", "shell", "ringer", "warden", "undead", "boar", "spider", "wasp", "bear", "looter", "ember_dog", "arsonist", "crab", "water_snake", "mushroomer", "firefly", "boss_pike", "boss_mushroom"]
-const SETTLE := {"leech": 3, "bogman": 4, "boss_bog_mother": 8}            # широкие туши лежат на своей тени, а не над ней
+const FACES_LEFT := ["scorpion", "glass_double", "boss_mirror", "shield_bandit", "bow_bandit", "boss_ataman", "leech", "bogman", "boss_bog_mother", "wolf", "shell", "ringer", "warden", "undead", "boar", "spider", "wasp", "bear", "looter", "ember_dog", "arsonist", "crab", "water_snake", "mushroomer", "firefly", "boss_pike", "boss_mushroom"]
+const SETTLE := {"scorpion": 4, "leech": 3, "bogman": 4, "boss_bog_mother": 8}            # широкие туши лежат на своей тени, а не над ней
 const FLYERS := ["wasp", "bat", "firefly"]                                  # парят над землёй: тень меньше, спрайт покачивается   # в листах эти враги смотрят влево
 var phase_elapsed := 0.0
 var phase := "":
@@ -171,9 +174,12 @@ func release_shot(dir:Vector2)->Vector2:
 
 func setup(k: String, pos: Vector2, h: int, mh: int, archetype:="warrior") -> void:
 	role=archetype
+	mirrored = archetype == "image"
+	if mirrored:                                            # отражение Зеркального: всё его, кроме тени
+		k = "boss_mirror"
 	kind = k
 	data = Items.ENEMIES[k]
-	sheet_rows = Sheet.rows_of(SPRITES.get(k, SPRITES.slime).tex, int(SPRITES.get(k, SPRITES.slime).h)) if k in ["looter", "shield_bandit", "bow_bandit", "boss_ataman", "leech", "bogman", "boss_bog_mother", "ember_dog", "arsonist", "crab", "water_snake", "mushroomer", "firefly", "boss_pike", "boss_mushroom"] else 0
+	sheet_rows = Sheet.rows_of(SPRITES.get(k, SPRITES.slime).tex, int(SPRITES.get(k, SPRITES.slime).h)) if k in ["looter", "scorpion", "glass_double", "boss_mirror", "shield_bandit", "bow_bandit", "boss_ataman", "leech", "bogman", "boss_bog_mother", "ember_dog", "arsonist", "crab", "water_snake", "mushroomer", "firefly", "boss_pike", "boss_mushroom"] else 0
 	if Sheet.known(sheet_rows):
 		art_sheet = preload("res://assets/custom/actors/pike_fry.png") if role == "fry" else (preload("res://assets/custom/actors/leech_egg.png") if role == "egg" else SPRITES[k].tex)
 	else:
@@ -185,6 +191,10 @@ func setup(k: String, pos: Vector2, h: int, mh: int, archetype:="warrior") -> vo
 	max_hp = mh
 
 
+var mirrored := false
+var last_source := Rect2()   # что нарисовано сейчас: отражения в стекле берут отсюда
+var last_dest := Rect2()
+var last_flip := false
 var viewer:Node2D
 var title:Label
 var plate_y:=0.0
@@ -338,7 +348,8 @@ func _draw() -> void:
 	var foot := 12.0 if kind in preload("res://scripts/boss_kinds.gd").FULL else 6.0
 	draw_set_transform(Vector2(0, foot), 0, Vector2(1, 0.35))
 	var lift:=Patterns.lift(1.0-windup_t/windup_dur) if warning_mode=="burst" and windup_t>0 else 0.0
-	draw_circle(Vector2.ZERO, w * (0.25 if kind in FLYERS or kind == "arsonist" else 0.42)-lift*0.15, Color(0, 0, 0, 0.3-lift*0.005))
+	if not mirrored:
+		draw_circle(Vector2.ZERO, w * (0.25 if kind in FLYERS or kind == "arsonist" else 0.42)-lift*0.15, Color(0, 0, 0, 0.3-lift*0.005))
 	draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
 	if kind == "boss_pike" and windup_t > 0.0:
 		if cast_row == 6 and windup_t < 0.32:
@@ -383,12 +394,19 @@ func _draw() -> void:
 	if kind in MINE_KINDS and hit_t <= 0.0 and phase == "open":
 		tint = Color(0.6, 1.0, 0.9)          # окно уязвимости после замаха
 	var right := heading.x > 0.0 if kind in MINE_KINDS else face > 0.0   # щит панцирника смотрит туда же, куда его броня
-	var big := 1.35 if elite and kind != "arsonist" else (0.7 if mini else 1.0)                         # вожак крупнее остальных
+	var big := 1.35 if elite and kind != "arsonist" else (0.7 if mini and not mirrored else 1.0)                         # вожак крупнее остальных
 	draw_set_transform(Vector2(0, foot) * (1.0 - big * squash.y) + off.round(), 0, Vector2((-big if (kind in FACES_LEFT and right) else big) * squash.x, big * squash.y))
 	if dying:
 		tint = Color(tint, clampf((DEATH_TIME - death_t) / 0.5, 0.0, 1.0))      # растворяется в конце
 	var dest := Rect2(-w / 2.0, foot - h + (int(SETTLE.get(kind, 0)) if Sheet.known(sheet_rows) else 3), w, h)
 	var source := Rect2(frame * w, row * h, w, h)
+	last_source = source
+	last_dest = dest
+	last_flip = kind in FACES_LEFT and right
+	if kind == "boss_mirror" and not mirrored and not dying:          # по этой тени отличают настоящего
+		draw_set_transform_matrix(Transform2D(Vector2(-1 if last_flip else 1, 0), Vector2(-0.8, 0.2), Vector2(0, foot - 3)))
+		draw_texture_rect_region(art_sheet, Rect2(dest.position - Vector2(0, foot - 3), dest.size), source, Color(0.05, 0.07, 0.12, 0.42))
+		draw_set_transform(Vector2(0, foot) * (1.0 - big * squash.y) + off.round(), 0, Vector2((-big if last_flip else big) * squash.x, big * squash.y))
 	if kind == "arsonist" and ((row == 2 and frame in [4, 5]) or (row == 3 and frame == 4)):
 		var trail := frame if row == 2 else 6
 		draw_texture_rect_region(SCORCHED, dest, Rect2(trail * w, 0, w, h), Color(1, 1, 1, 0.8))
@@ -450,6 +468,8 @@ func _draw_overlay() -> void:
 		var angle := heading.angle()
 		var half:=acos(MineArc.ARMOR_DOT)
 		Danger.ticks(overlay, Vector2.ZERO, data.radius+4, Color.LIGHT_STEEL_BLUE, angle-half, half*2.0)
+	if kind == "boss_mirror":
+		return                                          # здоровье настоящего видно только в полосе наверху
 	if hp < max_hp or kind in preload("res://scripts/boss_kinds.gd").FULL:
 		var s: Dictionary = SPRITES.get(kind, SPRITES.slime)
 		var bw: float = s.w * 0.9

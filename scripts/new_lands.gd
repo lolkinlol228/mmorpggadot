@@ -36,7 +36,7 @@ const LABELS := [["hills", "Старая мельница", 470, 130], ["hills",
 	["deepwood", "Чёрная лощина", 850, 1060], ["peaks", "Седые пики", 400, 90], ["orchard", "Сгоревший сад", 320, 425]]
 const BODY := {"house": Rect2(-36, -36, 72, 36), "haybale": Rect2(-9, -5, 18, 5), "fence_long": Rect2(-19, -4, 38, 4), "cart": Rect2(-18, -8, 36, 8), "scarecrow": Rect2(-3, -3, 6, 3),
 	"sacks": Rect2(-9, -5, 18, 5), "pillar": Rect2(-7, -5, 14, 5), "pillar_broken": Rect2(-7, -5, 14, 5), "signpost": Rect2(-3, -3, 6, 3), "tower": Rect2(-10, -12, 20, 12),
-	"campfire0": Rect2(-7, -6, 14, 6), "crate": Rect2(-6, -6, 12, 6), "barrel": Rect2(-6, -6, 12, 6), "bush": Rect2(-8, -5, 16, 5), "bush_berry": Rect2(-8, -5, 16, 5), "rock": Rect2(-9, -5, 18, 5)}
+	"campfire0": Rect2(-7, -6, 14, 6), "crate": Rect2(-6, -6, 12, 6), "barrel": Rect2(-6, -6, 12, 6), "bush": Rect2(-8, -5, 16, 5), "bush_berry": Rect2(-8, -5, 16, 5), "rock": Rect2(-9, -5, 18, 5), "glass_spikes": Rect2(-14, -7, 28, 7)}
 const FOREST_GATE := [Vector2(1870, 1590), Vector2(1876, 1850), Vector2(1872, 2240)]   # тропа от нового входа к лесной дороге
 
 
@@ -66,7 +66,7 @@ static func place(data: Dictionary, kind: String, at: Vector2) -> void:
 	if BODY.has(kind):
 		var b: Rect2 = BODY[kind]
 		data.rects.append([at.x + b.position.x, at.y + b.position.y, b.size.x, b.size.y])
-	elif kind.begins_with("pine") or kind in ["oak", "deadtree"]:
+	elif kind.begins_with("pine") or kind in ["oak", "deadtree", "saxaul"]:
 		data.circles.append([at.x, at.y - 3, 5 if "burnt" in kind else 7])
 
 

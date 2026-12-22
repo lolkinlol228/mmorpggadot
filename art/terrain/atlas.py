@@ -16,6 +16,7 @@ HOME = {k: v["in"] for k, v in ATLAS["parts"].items()}
 NEW = [k for k, v in ATLAS["parts"].items() if "old" not in v]
 BAND = 76          # полоса у общей границы, где земли перемешаны
 SEAMS_WIDE = 5300
+SEAMS_TALL = 5100
 SKIP = 42          # у края старых земель нарисовано затемнение: его обходим
 
 
@@ -135,6 +136,8 @@ def synth(rid, spec):
     img *= 0.91 + noise(rng, h, w, 190)[..., None] * 0.18
     far = ((np.arange(w)[None, :] + (noise(rng, h, w, 80) - 0.5) * 320) / 460).clip(0, 1)[..., None]      # оттенок набирается постепенно
     img *= 1 + (np.array(spec["tint"], np.float32) - 1) * (1.0 if spec.get("alone") else far)      # alone: рядом нет старой земли, оттенок сразу весь
+    if spec.get("sand"):                                        # пустыня: травы нет вовсе, рисует её sand.py
+        img = np.broadcast_to(hx("ba955d"), img.shape) * (0.95 + noise(rng, h, w, 60)[..., None] * 0.1)
     if spec.get("snow"):
         top = tiled(load("highlands")[0:170, 40:860], 170, w)
         img[:170] = np.where((np.mgrid[0:170, 0:w][0] + (noise(rng, 170, w, 20) - 0.5) * 60 < 140)[..., None], top, img[:170])
@@ -162,7 +165,7 @@ def bridges(img, rows, rng):
             img[e:e + 3, x:x + bw] = [66, 48, 36]
 
 
-ROAD = {"meadow": 17, "forest": 16, "highlands": 24, "burnt": 17, "lake": 15, "grove": 13, "swamp": 14, "tract": 20, "cross": 20}
+ROAD = {"meadow": 17, "forest": 16, "highlands": 24, "burnt": 17, "lake": 15, "grove": 13, "swamp": 14, "tract": 20, "cross": 20, "sands": 16}
 
 
 def hx(s):
@@ -253,12 +256,12 @@ def bare(rid, img):
     return out
 
 
-def joined(specs):
+def joined(specs, only=()):
     """Локации целиком, края частей перемешаны: id -> картинка."""
     W, H = ATLAS["size"]
     canvas = np.zeros((H, W, 3), np.uint8)
     owner = np.full((H, W), -1, np.int8)
-    ids = list(RECTS)
+    ids = [k for k in RECTS if not only or HOME[k] in only]        # чужие земли на швы этой не влияют
     for i, rid in enumerate(ids):
         x, y, w, h = RECTS[rid]
         if rid in NEW:
@@ -268,10 +271,10 @@ def joined(specs):
         canvas[y:y + h, x:x + w] = img[:h, :w]
         owner[y:y + h, x:x + w] = i
     rng = np.random.default_rng(404)
-    was = SEAMS_WIDE                                             # ширина мира, при которой сшивали старые земли: стыки остаются теми же
-    wx = ((noise(rng, H, was, 58) - 0.5) * 96 + (noise(rng, H, was, 13) - 0.5) * 30).astype(np.int32)
-    wy = ((noise(rng, H, was, 58) - 0.5) * 96 + (noise(rng, H, was, 13) - 0.5) * 30).astype(np.int32)
-    wx, wy = (np.pad(v, ((0, 0), (0, max(0, W - was)))) for v in (wx, wy))
+    was, tall = SEAMS_WIDE, SEAMS_TALL                                             # ширина мира, при которой сшивали старые земли: стыки остаются теми же
+    wx = ((noise(rng, tall, was, 58) - 0.5) * 96 + (noise(rng, tall, was, 13) - 0.5) * 30).astype(np.int32)
+    wy = ((noise(rng, tall, was, 58) - 0.5) * 96 + (noise(rng, tall, was, 13) - 0.5) * 30).astype(np.int32)
+    wx, wy = (np.pad(v, ((0, max(0, H - tall)), (0, max(0, W - was)))) for v in (wx, wy))
     sides = {rid: shared(rid) for rid in ids}
     out = {}
     for i, rid in enumerate(ids):
@@ -310,7 +313,7 @@ def joined(specs):
         img[near] = col
         out[rid] = img
     whole = {}
-    for home in dict.fromkeys(HOME.values()):
+    for home in dict.fromkeys(HOME[k] for k in ids):
         parts = [k for k in ids if HOME[k] == home]
         x0, y0 = min(RECTS[k][0] for k in parts), min(RECTS[k][1] for k in parts)
         x1, y1 = max(RECTS[k][0] + RECTS[k][2] for k in parts), max(RECTS[k][1] + RECTS[k][3] for k in parts)

@@ -36,6 +36,7 @@ var woods = preload("res://scripts/woods_view.gd").new()         # брёвна,
 var bog = preload("res://scripts/bog_view.gd").new()             # огоньки, сундуки, гать и еда Гнилых топей
 var cross = preload("res://scripts/cross_view.gd").new()         # стаканы, знаки и круг Перекрёстка
 var road = preload("res://scripts/tract_view.gd").new()          # кусты, обоз и улики Западного тракта
+var sands = preload("res://scripts/sands_view.gd").new()         # жар, отражения и стена Стеклянных песков
 var names := {}                      # Круг: marks (знак на столбе), years (год знака), step, cracked
 ## Знаки литейщиков 5×5: молот, наковальня, колокол, ключ, звезда, колесо.
 const MARK_SIGNS := [
@@ -65,6 +66,8 @@ func _ready() -> void:
 	add_child(road)
 	cross.game = game
 	add_child(cross)
+	sands.game = game
+	add_child(sands)
 	for at in R.COCOONS:
 		var s := Sprite2D.new()
 		s.texture = COCOON
@@ -112,11 +115,11 @@ func fire_left(key: String) -> float:
 
 
 func label(s: Dictionary) -> String:
-	return cross.label(str(s.id), bog.label(woods.label(peaks.label(s), s), s))
+	return sands.label(str(s.id), cross.label(str(s.id), bog.label(woods.label(peaks.label(s), s), s)))
 
 
 func spot_visible(s: Dictionary) -> bool:
-	if not woods.spot_visible(str(s.id)) or not bog.spot_visible(str(s.id)) or not road.spot_visible(str(s.id)) or not cross.spot_visible(str(s.id)):
+	if not woods.spot_visible(str(s.id)) or not bog.spot_visible(str(s.id)) or not road.spot_visible(str(s.id)) or not cross.spot_visible(str(s.id)) or not sands.spot_visible(str(s.id)):
 		return false
 	if str(s.id).begins_with("riddle:pillar"):
 		return not names.get("cracked", false)

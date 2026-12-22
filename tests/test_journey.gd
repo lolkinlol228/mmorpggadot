@@ -64,7 +64,7 @@ func _run() -> void:
 		var dest: String = world.region_at(e.to)
 		check(dest != "" and dest != e.region and not world.blocked(e.to, 6.0), "Выход %s ведёт в свободную точку" % e.id)
 		check(world.exit_at(e.to).is_empty(), "После перехода %s герой не стоит в выходе" % e.id)
-	check(locked == 3, "Три закрытых пути от Перекрёстка к будущим локациям")
+	check(locked == 2, "Два закрытых пути от Перекрёстка к будущим локациям")
 	for id in world.regions:
 		for other in world.regions:
 			if id < other:

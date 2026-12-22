@@ -17,7 +17,7 @@ OUT = Path(__file__).resolve().parents[2] / "assets/custom/kin"
 OUTFITS = ("base", "jerkin", "armor", "robe")
 LOOKS = json.loads((OUT.parent / "char_v2/char.json").read_text(encoding="utf-8"))["races"]   # что выбирают в меню
 LOCKS = ("straight", "long", "tail", "braid", "bob")
-HATS = ("helm", "hood", "dawn_crown")
+HATS = ("helm", "hood", "dawn_crown", "mirror_visor")
 
 
 def lay(paint, both=False, archer=False):

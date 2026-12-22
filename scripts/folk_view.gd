@@ -11,6 +11,7 @@ static var data := {}
 var folk := ""
 var pname := ""
 var role := ""
+var shadow := true                # отражение из стекла тени не отбрасывает
 var flip := false                 # смотрит влево
 var sheet: Texture2D
 var label: Label
@@ -64,8 +65,9 @@ func _draw() -> void:
 	var side := -1.0 if flip else 1.0
 	var rect := Pose.body_rect(CELL)
 	# длинная тень вправо, как у домов и героев
-	draw_set_transform_matrix(Transform2D(Vector2(side, 0), Vector2(-0.85, 0.22), Vector2(0, -1)))
-	draw_texture_rect_region(sheet, rect, Rect2(0, 0, CELL, CELL), Color(0.05, 0.08, 0.1, 0.36))
+	if shadow:
+		draw_set_transform_matrix(Transform2D(Vector2(side, 0), Vector2(-0.85, 0.22), Vector2(0, -1)))
+		draw_texture_rect_region(sheet, rect, Rect2(0, 0, CELL, CELL), Color(0.05, 0.08, 0.1, 0.36))
 	draw_set_transform(Vector2.ZERO, 0, Vector2(side, 1))
 	draw_texture_rect_region(sheet, rect, Rect2(frame * CELL, 0, CELL, CELL))
 	draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)

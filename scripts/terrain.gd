@@ -12,10 +12,10 @@ const WALL := 1
 const RAMP := 2
 const WATER := 3
 const STAY := ["house", "forge", "tavern", "ruin_a", "ruin_b", "ruin_c", "ruin_forge", "well", "wall_h", "wall_v", "photo_frame", "board", "chest"]
-const GROWS := ["pine", "pine_big", "pine_small", "pine_burnt", "pine_burnt2", "oak", "bush", "bush_berry", "log", "stump", "mushrooms", "ash_pile", "ash_hot", "deadtree", "rock"]
+const GROWS := ["pine", "pine_big", "pine_small", "pine_burnt", "pine_burnt2", "oak", "bush", "bush_berry", "log", "stump", "mushrooms", "ash_pile", "ash_hot", "deadtree", "rock", "saxaul", "glass_spikes"]
 
 const CUTS := "res://assets/custom/world/cuts.json"     # просеки: art/terrain/cuts.gd нашёл, где деревья заперли проход
-const SOFT := ["pine", "pine_big", "pine_small", "pine_burnt", "pine_burnt2", "bush", "bush_berry", "log", "stump", "rock"]
+const SOFT := ["pine", "pine_big", "pine_small", "pine_burnt", "pine_burnt2", "bush", "bush_berry", "log", "stump", "rock", "saxaul", "glass_spikes"]
 
 static var bare := false         # только для cuts.gd: мир совсем без деревьев
 static var dead := {}            # куда прыгать нельзя: карман между скалой и водой

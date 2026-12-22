@@ -8,7 +8,7 @@ const Shape := preload("res://scripts/zone_shape.gd")
 const Sites := preload("res://scripts/adventure_sites.gd")
 const Leaders := preload("res://scripts/leader_moves.gd")
 const Burnt := preload("res://scripts/burnt_moves.gd")
-const AREAS := [Burnt, preload("res://scripts/grove_moves.gd"), preload("res://scripts/bog_moves.gd"), preload("res://scripts/tract_moves.gd"), preload("res://scripts/lake_moves.gd")]   # атаки локаций: MOVES, can, build, finish, died, tick
+const AREAS := [Burnt, preload("res://scripts/grove_moves.gd"), preload("res://scripts/bog_moves.gd"), preload("res://scripts/tract_moves.gd"), preload("res://scripts/sands_moves.gd"), preload("res://scripts/lake_moves.gd")]   # атаки локаций: MOVES, can, build, finish, died, tick
 const BOSSES := preload("res://scripts/boss_kinds.gd").STAGED   # бьют чаще и связками
 # hp — доля здоровья, ниже которой атака открывается; range — расстояние до цели; cast, rec, cd — секунды; pose — сколько враг стоит, если зоны падают уже без него; mult — доля урона вида
 const MOVES := {
@@ -410,7 +410,7 @@ func guard(e: Dictionary, from: Vector2) -> float:
 # ---------- малыши, призывы, вторая жизнь ----------
 
 func spawn_mini(kind: String, at: Vector2, from: Dictionary, role := "warrior", target := -1) -> Dictionary:
-	var eid: int = host.host_enemies.spawn_at(kind, at, maxi(1, int(from.get("level", 1)) - 1), role, true)
+	var eid: int = host.host_enemies.spawn_at(kind, at, maxi(1, int(from.get("level", 1)) - int(role != "image")), role, true)   # отражение не выдаёт себя уровнем
 	var e: Dictionary = host.enemies[eid]
 	e.home = from.get("home", at)
 	e.roam = float(from.get("roam", 150.0))
@@ -422,6 +422,8 @@ func spawn_mini(kind: String, at: Vector2, from: Dictionary, role := "warrior", 
 
 func died(e: Dictionary) -> void:
 	drop_zones(e.id)
+	if e.get("role", "") == "image":
+		preload("res://scripts/sands_moves.gd").burst(self, e)
 	if e.get("mini", false):
 		return
 	for a in AREAS:

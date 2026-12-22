@@ -40,6 +40,7 @@ func _ready() -> void:
 	preload("res://scripts/swamp.gd").install(data)
 	preload("res://scripts/tract.gd").install(data)
 	preload("res://scripts/crossroads.gd").install(data)
+	preload("res://scripts/sands.gd").install(data)
 	size = Vector2(data.size[0], data.size[1])
 	preload("res://scripts/secrets.gd").install(data)
 	preload("res://scripts/riddles.gd").install(data)

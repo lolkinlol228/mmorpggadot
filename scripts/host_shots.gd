@@ -80,6 +80,8 @@ func _hit_enemy(s: Dictionary) -> bool:
 		var e: Dictionary = host.enemies.get(eid, {})
 		if e.is_empty() or s.hit.has(eid) or e.pos.distance_to(s.pos) > float(Items.ENEMIES[e.kind].radius) + 4.0:
 			continue
+		if preload("res://scripts/sands_moves.gd").mirrored(host, s, e):
+			return true
 		var p: Dictionary = host.players[pid]
 		# Серия следует за реальными попаданиями. Пробой и взрыв засчитываются один раз.
 		var code := ""

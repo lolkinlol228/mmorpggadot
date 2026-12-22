@@ -8,9 +8,10 @@ const CELL := 64
 const BASE := 42
 const RACES := ["human", "elf", "dwarf", "orc", "undead", "felin", "goblin"]
 const BOWS := ["bow", "moon_bow"]
-const ARTS := {"body": ["armor", "jerkin", "robe"], "feet": ["boots"], "head": ["helm", "hood", "dawn_crown"], "offhand": ["shield"],
+const ARTS := {"body": ["armor", "jerkin", "robe"], "feet": ["boots"], "head": ["helm", "hood", "dawn_crown", "mirror_visor"], "offhand": ["shield"],
 	"weapon": ["sword", "abyss_blade", "acid_blade", "axe", "dagger", "shadow_fang", "hammer", "bell_hammer", "mountain_hammer",
 		"wand", "dawn_scepter", "staff", "soul_lantern", "bow", "moon_bow"]}
+const CLOSED := ["helm", "mirror_visor"]     # под глухим шлемом волос не видно
 const SLOTS := ["", "body", "feet", "head", "weapon", "offhand"]
 const Old := preload("res://scripts/native_human_baker.gd")
 const TINTED := ["steel", "iron"]
@@ -59,15 +60,15 @@ static func stacks(equip: Dictionary, look: Dictionary) -> Array:
 	var arms := "arms-%s-%s%s" % [body, look.sex, bow]
 	var weapon: String = "weapon-" + art.weapon if art.weapon != "" else ""
 	var shield := "shield" if art.offhand != "" else ""
-	var locks: String = "locks-" + look.hair if art.head != "helm" else ""
-	var open: bool = look.race != "felin" or not art.head in ["helm", "hood"]      # кошачьи уши прячутся под капюшоном
+	var locks: String = "locks-" + look.hair if not art.head in CLOSED else ""
+	var open: bool = look.race != "felin" or not art.head in CLOSED + ["hood"]      # кошачьи уши прячутся под капюшоном
 	var ears: String = "ears-" + look.sex if look.race in ["elf", "orc", "felin", "goblin"] and open else ""
 	var tail := "tail" if look.race == "felin" else ""
 	return [
 		[[weapon, true], [shield, true], [locks, true], [tail, true], [arms, true], ["fists" + bow, true]],
 		[["legs-" + look.sex, false], ["boots" if art.feet != "" else "", false]],
 		[["torso-%s-%s" % [body, look.sex], false], ["head", false], ["marks-" + look.marks, false], ["eyes-" + look.sex, false],
-			["scarf", false], ["beard-" + look.beard, false], ["hair-" + look.hair if not art.head in ["helm", "hood"] else "", false],
+			["scarf", false], ["beard-" + look.beard, false], ["hair-" + look.hair if not art.head in CLOSED + ["hood"] else "", false],
 			["hat-" + art.head if art.head != "" else "", false], [ears, false], [tail, false], [locks, false], [arms, false], [shield, false], [weapon, false],
 			["fists" + bow, false]]]
 

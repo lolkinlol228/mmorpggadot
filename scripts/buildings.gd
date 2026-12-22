@@ -10,7 +10,7 @@ const NEW := [["watermill", Vector2(4168, 3420), [Rect2(-34, -20, 68, 20), Rect2
 	["ruin_tower", Vector2(4345, 4540), [Rect2(-21, -20, 42, 20)]]]
 # кадров, кадров в секунду, где в кадре середина стены
 const MOVING := {"windmill": [12, 7.0, 52], "watermill": [8, 7.0, 45]}
-const CHIMNEY := {"watermill": Vector2(-10, -100), "house_b": Vector2(15, -82), "house_c": Vector2(-17, -114), "inn": Vector2(-47, -117), "exchange": Vector2(33, -118)}   # верх трубы от места дома
+const CHIMNEY := {"watermill": Vector2(-10, -100), "house_b": Vector2(15, -82), "house_c": Vector2(-17, -114), "inn": Vector2(-47, -117), "exchange": Vector2(33, -118), "glassworks": Vector2(-44, -96)}   # верх трубы от места дома
 
 var _wheels := []
 var _clock := 0.0

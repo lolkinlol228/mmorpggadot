@@ -88,6 +88,8 @@ static func touch(host, pid: int, id: String) -> String:
 			w.howl = t
 			host._all("c_world_pulse", [p.pos, 40.0, Color(0.7, 0.8, 1.0)])
 			return "Ты завыл в ответ. Теперь стой тихо и не поднимай оружие."
+		"sands":
+			return "Стекло помнит камень, а земля нет. Встань на его место и не шевелись."
 		"swamp":
 			if w.has("leeches"):
 				return "Пиявки ещё живы: отбейся от них у камня."

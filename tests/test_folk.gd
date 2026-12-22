@@ -26,11 +26,12 @@ func run() -> void:
 		if e.get_script() == Folk:
 			shown[e.folk] = e
 	var zones: Dictionary = root.get_node("World").zones
-	check(shown.size() == zones.npcs.size() + 4 and shown.has("luka") and shown.size() == Folk.data.size(), "Не все жители на месте: %d" % shown.size())
+	check(shown.size() == zones.npcs.size() + 5 and shown.has("luka") and shown.size() == Folk.data.size(), "Не все жители на месте: %d" % shown.size())
 	var talks: Array = zones.interact.filter(func(s): return s.kind in ["talk", "shop"])
 	talks.append_array(load("res://scripts/bog.gd").spots().filter(func(s): return s.id in ["riddle:luka", "riddle:lukahome"]))   # Лука живёт в топях
 	talks.append_array(load("res://scripts/caravan.gd").spots().filter(func(s): return s.id.begins_with("riddle:suspect")))   # трое у западных ворот
 	talks.append_array(load("res://scripts/crossroads.gd").spots() + zones.interact.filter(func(s): return s.kind == "bank"))   # Перекрёсток
+	talks.append_array(load("res://scripts/sands.gd").spots())
 	for id in shown:
 		var v = shown[id]
 		var img: Image = v.sheet.get_image()

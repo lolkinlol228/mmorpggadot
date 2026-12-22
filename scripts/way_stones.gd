@@ -14,6 +14,7 @@ const STONES := {
 	"highlands": {"name": "Северный перевал", "short": "Перевал", "lv": 8, "levels": "ур. 8–13", "pos": Vector2(4350, 520), "region": "highlands", "how": "Донеси огонь от костра у входа на перевал, не получив ни одной раны"},
 	"grove": {"name": "Шепчущая роща", "short": "Роща", "lv": 6, "levels": "ур. 6–8", "pos": preload("res://scripts/whisper_grove.gd").STONE, "region": "grove", "how": "Ночью пройди от холмов к камню по трём поющим грибам"},
 	"lake": {"name": "Тихое озеро", "short": "Озеро", "lv": 5, "levels": "ур. 5–7", "pos": Vector2(4145, 3550), "region": "lake", "how": "Закинь удочку в омут у камня: со дна поднимется камень с тем же знаком"},
+	"sands": {"name": "Стеклянные пески", "short": "Пески", "lv": 17, "levels": "ур. 17–20 · босс", "pos": preload("res://scripts/sands.gd").STONE, "region": "sands", "how": "Камень виден только в стекле. Встань там, где он должен стоять"},
 	"cross": {"name": "Перекрёсток", "short": "Перекрёсток", "lv": 17, "levels": "город", "pos": preload("res://scripts/crossroads.gd").STONE, "region": "cross", "how": "Дойди до Перекрёстка"},
 	"tract": {"name": "Западный тракт", "short": "Тракт", "lv": 15, "levels": "ур. 15–17 · босс", "pos": preload("res://scripts/tract.gd").STONE, "region": "tract", "how": "Доведи до камня обоз от заставы, не потеряв груз"},
 	"swamp": {"name": "Гнилые топи", "short": "Топи", "lv": 14, "levels": "ур. 14–16 · босс", "pos": preload("res://scripts/swamp.gd").STONE, "region": "swamp", "how": "Соскреби мох у камня и отбейся от пиявок"},

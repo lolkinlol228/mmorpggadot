@@ -421,6 +421,7 @@ func use(id: String, dir: Vector2) -> void:
 	# В момент повышения ранга и сила, и время восстановления относятся к новому рангу.
 	p.cds[id] = now_ms() + int(Rules.skill_cooldown(p, id, host.gifts.mod(pid, "cd")) * 1000.0)
 	host.events.rift.blow(pid, "skill", id)
+	p.last_skill = id                                           # Зеркальный возвращает последнее умение
 	perform(pid, id, dir.normalized() if dir.length() > 0.01 else Vector2.RIGHT, false, dir)
 
 

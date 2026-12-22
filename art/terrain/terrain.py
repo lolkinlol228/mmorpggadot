@@ -18,6 +18,7 @@ import atlas
 import bog
 import finish
 import layouts
+import sand
 import stairs
 
 WORLD = ROOT / "assets" / "custom" / "world"
@@ -449,6 +450,14 @@ def render(rid, img, water, protect, solid):
     spec = layouts.LANDS.get(rid, {})
     if "mires" in spec:
         result = bog.paint(result, spec, finish.whole(water), protect)
+    if "sheets" in spec:                                         # песок и сплавленное стекло
+        yard = np.zeros_like(solid)
+        for e in finish.PLAZAS.get(rid, []):
+            yard |= finish.ellipse(yard.shape, e, 4)
+        yard &= ~solid
+        result, sheet = sand.paint(result, spec, protect | yard, solid)
+        Image.fromarray((sheet * 255).astype(np.uint8)).save(WORLD / (rid + "_glass.png"), optimize=True)
+        result[yard] = (result[yard] * np.array([1.30, 1.10, 0.84])).clip(0, 255).astype(np.uint8)
     if "gild" in spec:                                           # выгоревшая степь: золотится только трава
         c = result.astype(np.float32)
         grass = ((c[..., 1] - np.maximum(c[..., 0] * 0.94, c[..., 2] * 1.12)) / 10).clip(0, 1)[..., None] * ~finish.whole(water)[..., None]
@@ -468,7 +477,7 @@ if __name__ == "__main__":
     only = sys.argv[1:]
     path = WORLD / "terrain.json"
     data = json.loads(path.read_text()) if only and path.exists() else {}
-    ground = atlas.joined(layouts.PARTS)
+    ground = atlas.joined(layouts.PARTS, only)
     with ProcessPoolExecutor(4) as pool:
         made = list(pool.map(make, [(rid, img) for rid, img in ground.items() if not only or rid in only]))
         for rid, spec, *_ in made:

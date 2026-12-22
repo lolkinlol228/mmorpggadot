@@ -149,6 +149,9 @@ static func hurt(host, pid: int, eid: int, dealt: int, now: int) -> void:
 			for id in near(host, p.pos, 80.0):
 				slow(host.enemies[id], 2.0, now)
 				host.gifts.deal(pid, id, maxi(1, roundi(Rules.damage(p) * 0.8)))
+	var visor := worn(p, "mirror_visor")
+	if not visor.is_empty() and not foe.is_empty() and ready(p, "_mirror_at", now, 8000):
+		_reflect(host, pid, eid, dealt, visor, now)
 	var amulet := worn(p, "hive_amulet")
 	if amulet.is_empty() or now < int(p.get("_hive_at", 0)):
 		return
@@ -164,6 +167,22 @@ static func hurt(host, pid: int, eid: int, dealt: int, now: int) -> void:
 		host.gifts.deal(pid, id, maxi(1, roundi(Rules.damage(p) * 0.4)))
 	if amulet.get("awake", false):
 		host.skills._heal(pid, maxi(1, floori(p.max_hp * 0.02 * targets.size())))
+
+
+## Забрало возвращает рану тому, кто ударил. Сила ответа ограничена, чтобы удар босса не убивал его самого.
+static func _reflect(host, pid: int, eid: int, dealt: int, visor: Dictionary, now: int) -> void:
+	var p: Dictionary = host.players[pid]
+	host.skills._heal(pid, maxi(1, dealt / 2))
+	host._all("c_world_pulse", [p.pos, 36.0, Items.BASES.mirror_visor.glow])
+	var back := mini(dealt, roundi(Rules.damage(p) * 1.5))
+	var hits := [eid]
+	if visor.get("awake", false):
+		hits += near(host, host.enemies[eid].pos, 90.0).filter(func(id): return id != eid).slice(0, 2)
+	for id in hits:
+		if host.enemies.has(id):
+			Awake.practice(host, pid, visor, host.enemies[id], now)
+			host._all("c_shot", [p.pos, host.enemies[id].pos, "arrow", 0.0])
+			host.gifts.deal(pid, id, maxi(1, back if id == eid else roundi(back * 0.6)))
 
 
 static func parry(host, pid: int, now: int) -> void:

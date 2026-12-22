@@ -4,6 +4,7 @@ const Gifts := preload("res://scripts/gifts.gd")
 const Awake := preload("res://scripts/relic_awake.gd")
 const Worn := preload("res://scripts/relic_worn.gd")
 const TEXT := {
+	"mirror_visor": "Удар по тебе отражается: половина раны затягивается,\nа враг получает её целиком. Раз в 8 с.",
 	"ataman_cloak": "Рывок рядом с врагом поднимает дым: враги в радиусе 60\nвязнут на 1 с, а 3 с ты бьёшь на 20% сильнее. Раз в 8 с.",
 	"bog_boots": "Вода, чаща и трясина не вяжут. После рывка 2 с\nбежишь на 20% быстрее. Раз в 6 с.",
 	"acid_blade": "Умение по отравленной цели переносит яд\nна ближайшего врага в радиусе 70.",

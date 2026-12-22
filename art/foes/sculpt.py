@@ -43,6 +43,15 @@ class Body:
         tip = np.array([[math.cos(t), math.sin(t), 0], [-math.sin(t), math.cos(t), 0], [0, 0, 1]])
         self.parts.append(("b", np.array(c, float), np.array(half, float), mat, k, tip @ turn))
 
+    def shard(self, a, b, wide, mat, k=0.3, fat=0.6, at=0.35, roll=20.0):
+        """Гранёный осколок от a до b: четыре плоских бока, шире всего на доле at, острый с обоих концов."""
+        a, b = np.array(a, float), np.array(b, float)
+        ax = (b - a) / max(np.linalg.norm(b - a), 1e-6)
+        s = np.cross(ax, [0.31, 0.12, 0.94])
+        s /= max(np.linalg.norm(s), 1e-6)
+        t, r = np.cross(ax, s), math.radians(roll)
+        self.parts.append(("s", a, b, mat, k, (ax, s * math.cos(r) + t * math.sin(r), t * math.cos(r) - s * math.sin(r), wide, wide * fat, at)))
+
     def carve(self, c, r, mat, turn=0.0):
         self.cuts.append(("e", np.array(c, float), np.array(r, float), mat, 0, math.radians(turn)))
 
@@ -59,6 +68,13 @@ class Body:
         if kind == "b":
             q = np.abs((p - a) @ e.T) - b + 0.6
             return np.linalg.norm(np.maximum(q, 0), axis=-1) + np.minimum(q.max(-1), 0) - 0.6
+        if kind == "s":
+            ax, s, u, w1, w2, f = e
+            q, long = p - a, np.linalg.norm(b - a)
+            t = (q @ ax) / long
+            room = np.where(t < f, t / f, (1 - t) / (1 - f))
+            slope = min(f, 1 - f) * long
+            return (np.abs(q @ s) / w1 + np.abs(q @ u) / w2 - room) / math.sqrt(1 / w1 ** 2 + 1 / w2 ** 2 + 1 / slope ** 2)
         ab = b - a
         t = np.clip(((p - a) @ ab) / max(ab @ ab, 1e-6), 0, 1)
         return np.linalg.norm(p - a - t[..., None] * ab, axis=-1) - (e[0] + (e[1] - e[0]) * t)

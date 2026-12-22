@@ -427,6 +427,21 @@ def hat(p, row, kind):
         else:
             d.part("moss", ("p", [(x - 6, y), (x - 9, y - 6), (x - 7, y - 11), (x - 2, y - 15), (x + 4, y - 13), (x + 7, y - 9), (x + 3, y - 9), (x + 1, y - 6), (x + 2, y)]))
             d.dots("trim", 1, *[(i, y - 9) for i in range(x + 3, x + 7)])
+    elif kind == "mirror_visor":                                       # глухой шлем, вместо лица пластина зеркала в золотой раме
+        d.part("steel", ("p", [(x - 7, y - 7), (x - 7, y - 11), (x - 4, y - 14), (x + 3, y - 14), (x + 6, y - 11), (x + 6, y - 7)]))
+        if row == DOWN:
+            d.part("gold", ("p", [(x - 7, y - 9), (x - 1, y - 11), (x, y - 11), (x + 6, y - 9), (x + 6, y - 4), (x + 1, y), (x - 2, y), (x - 7, y - 4)]))
+            d.part("ghost", ("p", [(x - 5, y - 8), (x - 1, y - 9), (x, y - 9), (x + 4, y - 8), (x + 4, y - 5), (x, y - 2), (x - 1, y - 2), (x - 5, y - 5)]), line=False, tone=1)
+            d.dots("white", 0, (x - 4, y - 6), (x - 3, y - 7), (x - 2, y - 8), (x - 3, y - 6), (x - 2, y - 7))
+            d.dots("ghost", 2, (x + 3, y - 5), (x + 2, y - 4), (x + 1, y - 3), (x + 3, y - 6))
+        elif row == UP:
+            d.part("steel", ("p", [(x - 7, y - 8), (x + 6, y - 8), (x + 5, y - 2), (x - 6, y - 2)]))
+            d.part("gold", ("r", [x - 7, y - 8, x + 6, y - 8]), line=False, tone=1)
+        else:
+            d.part("steel", ("p", [(x - 7, y - 8), (x, y - 8), (x, y - 3), (x - 2, y - 2), (x - 6, y - 3)]))
+            d.part("gold", ("p", [(x + 1, y - 10), (x + 7, y - 10), (x + 8, y - 6), (x + 5, y - 1), (x + 1, y - 2)]))
+            d.part("ghost", ("p", [(x + 3, y - 8), (x + 6, y - 8), (x + 6, y - 5), (x + 4, y - 3), (x + 3, y - 3)]), line=False, tone=1)
+            d.dots("white", 0, (x + 5, y - 7), (x + 4, y - 6))
     elif kind == "dawn_crown":
         d.part("gold", ("p", [(x - 7, y - 10), (x - 7, y - 15), (x - 4, y - 13), (x - 1, y - 17), (x + 3, y - 13), (x + 6, y - 15), (x + 6, y - 10)]))
         d.dots("fire", 0, (x - 1, y - 12), (x, y - 12), (x - 1, y - 11))
