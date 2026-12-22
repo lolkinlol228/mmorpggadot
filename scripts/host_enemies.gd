@@ -53,7 +53,7 @@ func camps_tick(delta: float) -> void:
 	var camps: Array = World.zones.get("camps", [])
 	for i in camps.size():
 		var c: Dictionary = camps[i]
-		var full: float = 180.0 if c.kind in ["boss_pike", "boss_mushroom"] else CAMP_RESPAWN * (4.0 if c.leader != "" and int(c.n) == 1 else 1.0)
+		var full: float = 180.0 if c.kind in ["boss_pike", "boss_mushroom", "boss_bog_mother"] else CAMP_RESPAWN * (4.0 if c.leader != "" and int(c.n) == 1 else 1.0)
 		if _camp_alive(i) >= int(c.n):
 			camp_wait[i] = full
 			continue
@@ -105,7 +105,7 @@ func spawn_at(kind: String, pos: Vector2, level := 0, role := "warrior", mini :=
 	host.enemies[eid] = {"id": eid, "kind": kind, "pos": pos, "hp": k.hp, "max_hp": k.hp, "cd": 0.0,
 		"wander": Vector2.ZERO, "wander_t": 0.0, "home": pos, "fly": k.get("fly", false)}
 	var e: Dictionary = host.enemies[eid]
-	if kind=="undead" or role == "fry":e.role=role
+	if kind=="undead" or role in ["fry", "egg"]:e.role=role
 	if k.has("leash"):e.leash=k.leash
 	host.combat.setup(e, level)                                    # уровень и здоровье по уровню
 	if mini:                                                       # малыш, призванный или поднятый: слабее и без добычи

@@ -233,6 +233,21 @@ def lina(pen=None, bob=0, shut=False):
     return k
 
 
+# ---------- Лука: дозорный с островка, худой, в промокшем плаще, опирается на жердь
+def luka(sway=0, bob=0, shut=False, look=0):
+    k = Doll("felin", DOWN, main=(-10, 5), off=(7, 6), bob=bob, gaze=look, shut=shut)
+    k.legs().torso("jerkin")
+    d = k.new()                                                        # плащ города, выцветший и рваный
+    d.part("moss", ("p", [(k.x - 6, k.y + 1), (k.x + 5, k.y + 1), (k.x + 6, 41), (k.x + 3, 39), (k.x + 1, 42), (k.x - 2, 39), (k.x - 4, 42), (k.x - 7, 40)]), dark=2)
+    d.dots("gold", 1, (k.x - 1, k.y + 3), (k.x, k.y + 3))
+    k.put(d).head("", "stubble").put(hero.ears(k.p, DOWN, "m"))
+    h = k.hand(True)
+    d = Layer()                                                        # жердь, на верхушке тряпка-метка
+    d.part("wood", ("l", [(h[0], 5), (h[0], 45)], 2))
+    d.part("cloth", ("p", [(h[0] - 1, 7), (h[0] - 6, 8 + (sway in (2, 3))), (h[0] - 1, 12)]))
+    return k.arm(False, "jerkin").fist(False).arm(True, "jerkin").put(d).fist(True)
+
+
 # ---------- Старый Ив: протирает кружку
 def iv(rub=None, bob=0, show=0, shut=False):
     main = (-4, 7) if rub is None else [(-1, 6), (1, 4), (3, 6), (1, 7)][rub]
@@ -316,6 +331,7 @@ FOLK = {
     "guard2": (lambda **k: guard(1, **k), "human", "mid", "black", "grey",
                STAND + [(140, dict(lift=1)), (160, dict(lift=2)), (90, {}), (500, {})] + STAND * 2 + BLINK + STAND + [(1000, dict(look=-1))]),
     "guardess": (guardess, "felin", "light", "blond", "amber", sway(16) + BLINK + sway(8) + [(700, dict(turn=1)), (140, dict(turn=1, lift=1)), (100, dict(turn=1))] + sway(8)),
+    "luka": (luka, "felin", "mid", "black", "amber", sway(8) + BLINK + STAND + [(800, dict(look=-1)), (200, {}), (800, dict(look=1))] + sway(8)),
     "lina": (lina, "human", "light", "blond", "blue", STAND + PEN * 3 + [(300, dict(pen=0))] + PEN * 2 + [(900, {}), (120, dict(shut=True)), (700, {})]),
     "iv": (iv, "human", "light", "white", "blue", STAND + RUB * 3 + [(800, dict(show=1)), (120, dict(show=1, shut=True)), (400, dict(show=1))] + RUB * 2 + BLINK),
     "fisher": (fisher, "orc", "olive", "black", "amber",

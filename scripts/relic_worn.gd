@@ -46,6 +46,9 @@ static func dash(host, pid: int, from: Vector2, now: int) -> void:
 	var charm := worn(p, "backwater_charm")
 	if not charm.is_empty() and now >= int(p.get("_backwater_at", 0)):
 		_backwater(host, pid, from, now, charm)
+	var boots := worn(p, "bog_boots")
+	if not boots.is_empty() and ready(p, "_boots_at", now, 6000):
+		_boots(host, pid, from, now, boots)
 	var cloak := worn(p, "weaver_cloak")
 	if cloak.is_empty() or not ready(p, "_web_at", now, 4000):
 		return
@@ -57,6 +60,15 @@ static func dash(host, pid: int, from: Vector2, now: int) -> void:
 		host.get_tree().create_timer(0.5 * (i + 1)).timeout.connect(func():
 			if is_instance_valid(host) and host.players.has(pid):
 				web(host, pid, from, cloak, caught))
+
+
+static func _boots(host, pid: int, origin: Vector2, now: int, boots: Dictionary) -> void:
+	for other in (host.skills._allies_near(origin, 100.0) if boots.get("awake", false) else [pid]):
+		host.gifts.buff(host.players[other], "speed", 0.2, 2.0)
+	for id in near(host, origin, 120.0):
+		if Awake.strong(host.enemies[id]):
+			Awake.practice(host, pid, boots, host.enemies[id], now)
+			break
 
 
 static func _backwater(host, pid: int, origin: Vector2, now: int, charm: Dictionary) -> void:

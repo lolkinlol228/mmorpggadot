@@ -154,6 +154,9 @@ func portal(pid: int, id: String) -> void:
 			if int(p.level) < e.min_level:
 				host._to(pid, "c_announce", ["Проход откроется на %d уровне." % e.min_level, Color.GOLD])
 				return
+			if not preload("res://scripts/swamp.gd").allowed(p, e):
+				host._to(pid, "c_announce", [e.why, Color.GOLD])
+				return
 			host.professions.stop_work(pid)
 			host.talents.travel(pid, e.to)
 			journey(pid, "enter_" + World.region_at(e.to))

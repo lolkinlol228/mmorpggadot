@@ -244,7 +244,7 @@ func _draw_exits(id: String) -> void:
 		if e.region != id:
 			continue
 		var d: Vector2 = {"top": Vector2.UP, "bottom": Vector2.DOWN, "left": Vector2.LEFT}.get(e.side, Vector2.RIGHT)
-		var color := Color(0.6, 0.6, 0.6) if e.locked else GOLD
+		var color := Color(0.6, 0.6, 0.6) if e.locked or not preload("res://scripts/swamp.gd").allowed(game.me, e) else GOLD
 		var p: Vector2 = e.rect.get_center()
 		var at := _to_map(p).clamp(dst.position + Vector2(5, 5), dst.end - Vector2(5, 5))
 		if src.has_point(p):

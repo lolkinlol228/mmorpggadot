@@ -5,6 +5,7 @@ extends Node2D
 
 const Sites := preload("res://scripts/adventure_sites.gd")
 const Lake := preload("res://scripts/quiet_lake.gd")
+const Swamp := preload("res://scripts/swamp.gd")
 const Journey := preload("res://scripts/journey.gd")
 const GatherTools := preload("res://scripts/gather_tools.gd")
 const NODE_NAMES := {"vein_iron": "Железная жила", "vein_coal": "Угольная жила", "vein_rich": "Глубокая жила",
@@ -21,6 +22,7 @@ var spots: Array = []
 var focused := -1
 var prompt: Label
 var t := 0.0
+var gates: Array = []        # [выход, подпись]: пока путь закрыт для героя, подпись серая
 var _portal_at := 0          # не чаще раза в 1,5 с — после прибытия герой стоит у края
 var _fade: ColorRect
 
@@ -45,6 +47,8 @@ func _ready() -> void:
 		var inward: float = {"left": 90.0, "right": -90.0}.get(e.side, 0.0)   # у боковых краёв подпись не уезжает за экран
 		l.position = _exit_mark(e) + Vector2(-100 + inward, -34)
 		add_child(l)
+		if e.need != "":
+			gates.append([e, l])
 	var layer := CanvasLayer.new()
 	layer.layer = 90
 	add_child(layer)
@@ -82,6 +86,8 @@ func spot(i: int) -> Dictionary:
 
 func _process(delta: float) -> void:
 	t += delta
+	for g in gates:
+		g[1].modulate = Color.WHITE if Swamp.allowed(game.me, g[0]) else Color(0.62, 0.62, 0.68)
 	var gate: Dictionary = World.exit_at(game.my_pos)        # дошёл до края по дороге — переход
 	if not gate.is_empty() and Time.get_ticks_msec() >= _portal_at and int(game.me.get("hp", 0)) > 0:
 		_portal_at = Time.get_ticks_msec() + 1500
@@ -142,7 +148,7 @@ func _draw() -> void:
 	var gate := Rect2(Sites.MINE_GATE - Vector2(22, 26), Vector2(44, 34))   # tools/art/mine.py: затоплен | открыт
 	draw_texture_rect_region(MINE_GATE, gate, Rect2(44 if World.mine_open else 0, 0, 44, 34))
 	for e in World.exits:                                      # выход: светлая полоса и бегущие стрелки
-		if e.locked:
+		if e.locked or not Swamp.allowed(game.me, e):
 			continue
 		var m := _exit_mark(e)
 		var dir: Vector2 = {"top": Vector2.UP, "bottom": Vector2.DOWN, "left": Vector2.LEFT}.get(e.side, Vector2.RIGHT)

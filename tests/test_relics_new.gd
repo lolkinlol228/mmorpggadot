@@ -91,7 +91,7 @@ func _run() -> void:
 		for part in Relics.RELICS[key].items:
 			used[part] = true
 		check(ResourceLoader.exists("res://assets/custom/redesign/items/%s.png" % key) and ResourceLoader.exists("res://assets/custom/redesign/items/recipe_%s.png" % key), key + " рисунок")
-	check(Relics.RELICS.size() == 14, "четырнадцать")
+	check(Relics.RELICS.size() == 15, "пятнадцать")
 	for kind in Finds.OF:
 		check(used.has(Finds.OF[kind]) or Finds.OF[kind] == Awake.SEAL or Finds.wearable(Finds.OF[kind]), "находке нужно дело: " + Finds.OF[kind])
 	var texts := {}
@@ -100,7 +100,7 @@ func _run() -> void:
 		texts[t] = true
 
 	# ковка каждой и честный размер
-	for key in ["tusk_axe", "silent_dagger", "weaver_cloak", "hive_amulet", "winter_plate", "deep_shield", "backwater_charm"]:
+	for key in ["tusk_axe", "silent_dagger", "weaver_cloak", "hive_amulet", "winter_plate", "deep_shield", "backwater_charm", "bog_boots"]:
 		p.recipes = [key]
 		p.inv = []
 		p.materials = Relics.RELICS[key].mats.duplicate()

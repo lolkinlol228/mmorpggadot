@@ -68,7 +68,7 @@ func places() -> void:
 	for at in R.COCOONS + [R.HOLLOW + Vector2(0, 18), R.WEB + Vector2(0, 16)]:
 		check(world.region_at(at) == "forest" and not world.blocked(at + Vector2(0, 10), 6.0), "место загадки в лесу и не занято: " + str(at))
 	var spots: Array = load("res://scripts/terrain_view.gd").spots()
-	check(spots.filter(func(s): return s.action == "riddle").size() == 60, "все места загадок и надпись Северина можно потрогать")
+	check(spots.filter(func(s): return s.action == "riddle").size() == 80, "все места загадок и надпись Северина можно потрогать")
 	var M = load("res://scripts/mine_riddles.gd")
 	for at in M.LEVERS + M.BELLS + [M.CASH]:
 		check(world.region_at(at) == "mine" and not world.blocked(at + Vector2(0, 12), 6.0), "к рычагу, колокольчику и кассе можно подойти: " + str(at))

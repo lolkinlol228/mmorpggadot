@@ -142,7 +142,7 @@ func sanitize_char(d) -> Dictionary:
 	var mp = d.get("maps", [])                                    # прочитанные карты местности
 	if mp is Array:
 		for r in mp:
-			if str(r) in ["meadow", "forest", "cave", "arena", "highlands", "mine", "burnt"] and str(r) not in out.maps:
+			if str(r) in ["meadow", "swamp", "forest", "cave", "arena", "highlands", "mine", "burnt"] and str(r) not in out.maps:
 				out.maps.append(str(r))
 	out.quarter = preload("res://scripts/burnt_host.gd").sanitize(d.get("quarter"))   # загадка Сгоревшего квартала
 	var ex = d.get("explored", {})                                # туман войны (клиент): регион -> base64

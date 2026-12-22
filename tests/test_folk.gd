@@ -26,7 +26,9 @@ func run() -> void:
 		if e.get_script() == Folk:
 			shown[e.folk] = e
 	var zones: Dictionary = root.get_node("World").zones
-	check(shown.size() == zones.npcs.size() and shown.size() == Folk.data.size(), "Не все жители на месте: %d" % shown.size())
+	check(shown.size() == zones.npcs.size() + 1 and shown.has("luka") and shown.size() == Folk.data.size(), "Не все жители на месте: %d" % shown.size())
+	var talks: Array = zones.interact.filter(func(s): return s.kind in ["talk", "shop"])
+	talks.append_array(load("res://scripts/bog.gd").spots().filter(func(s): return s.id in ["riddle:luka", "riddle:lukahome"]))   # Лука живёт в топях
 	for id in shown:
 		var v = shown[id]
 		var img: Image = v.sheet.get_image()
@@ -41,8 +43,8 @@ func run() -> void:
 			check(box.end.y >= 45 and box.end.y <= 49, "Не стоит на земле: %s %d" % [id, f])
 			check(box.position.x > 0 and box.end.x < 64 and box.position.y > 0, "Обрезан: %s %d" % [id, f])
 		var close := false
-		for spot in zones.interact:
-			close = close or spot.kind in ["talk", "shop"] and Vector2(spot.x, spot.y).distance_to(v.position) < 45.0
+		for spot in talks:
+			close = close or Vector2(spot.x, spot.y).distance_to(v.position) < 45.0
 		check(close, "Не с кем говорить рядом: " + id)
 		# занятие идёт по кругу и не застревает
 		var seen := {}

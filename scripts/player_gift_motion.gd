@@ -40,4 +40,6 @@ static func terrain(p: Dictionary, pos: Vector2, chilled: bool) -> float:
 		speed *= 0.65
 	if sites.forest(pos) and not Gifts.has_flag(p, "no_terrain_slow"):
 		speed *= 0.85
+	if not Gifts.has_flag(p, "no_terrain_slow") and preload("res://scripts/swamp.gd").mud(pos) == 1:
+		speed *= preload("res://scripts/swamp.gd").MIRE_SLOW
 	return speed

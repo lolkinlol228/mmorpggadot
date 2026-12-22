@@ -18,7 +18,7 @@ WATER = [hx(c) for c in ("5f8b81", "457883", "37677c", "2d5770", "274b64", "2341
 DEPTH = (0, 5, 14, 30, 56, 96)                                                         # глубина каждого тона
 DEPTH_STEP = 2            # единиц маски на пиксель глубины: их читает shaders/water.gdshader
 BANKS = {"sand": ("6b634a", "86795a", "978a68"), "mud": ("403d32", "524a3b", "5f5544"), "cold": ("505a5c", "656e70", "798181")}   # мокрый, основа, свет
-STYLE = {"forest": "mud", "grove": "mud", "highlands": "cold"}
+STYLE = {"forest": "mud", "grove": "mud", "swamp": "mud", "highlands": "cold"}
 STONE = [hx(c) for c in ("57524f", "645f5b", "6f6963", "7c756d")]      # шов, тень, камень, свет: тёплый, швы неглубокие
 # площади [cx, cy, rx, ry] и поля [x, y, w, h], нарисованные на старой земле
 PLAZAS = {"arena": [(400, 330, 229, 201)], "burnt": [(1001, 371, 158, 136)], "meadow": [(1330, 251, 103, 88)]}
@@ -328,7 +328,7 @@ def finish(rid, img, water, protect, solid=None):
     if water.any():
         depth = nd.distance_transform_edt(water)
         bank(out, water, free & ~plaza, rng, BANKS[style])
-        sea(out, water, depth, rng, style == "cold", {"grove": 0.78, "forest": 0.88, "highlands": 0.92}.get(rid, 1.0))
+        sea(out, water, depth, rng, style == "cold", {"grove": 0.78, "swamp": 0.56, "forest": 0.88, "highlands": 0.92}.get(rid, 1.0))
     if solid.any():
         shade(out, solid, ~solid & ~water)
     hard = protect & ~plaza

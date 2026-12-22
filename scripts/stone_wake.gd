@@ -14,6 +14,7 @@ const HOWL := 12000                       # мс тишины после отв�
 const WOLF_CALM := 180000                 # мс: стая не отвечает тому, кто недавно убил волка
 const ECHO := 6000                        # мс неподвижности после удара в пещере
 const SHARE := 200.0                      # кто стоит так близко к камню, будит его вместе
+const LEECHES := 3                       # столько пиявок спит под мхом у камня топей
 const XP := 10.0                          # в «врагах», как открытие нового места
 const NEVER := -(1 << 40)
 
@@ -87,6 +88,17 @@ static func touch(host, pid: int, id: String) -> String:
 			w.howl = t
 			host._all("c_world_pulse", [p.pos, 40.0, Color(0.7, 0.8, 1.0)])
 			return "Ты завыл в ответ. Теперь стой тихо и не поднимай оружие."
+		"swamp":
+			if w.has("leeches"):
+				return "Пиявки ещё живы: отбейся от них у камня."
+			w.leeches = []
+			for k in LEECHES:
+				var at: Vector2 = host.Sites.open_point(host.get_node("/root/World"), Stones.STONES.swamp.pos + Vector2.from_angle(TAU * k / LEECHES + 0.5) * 62.0)
+				var eid: int = host.host_enemies.spawn_at("leech", at, maxi(13, int(p.level)), "warrior", true)
+				host.combat.provoked(host.enemies[eid], pid)
+				w.leeches.append(eid)
+			host._all("c_world_pulse", [Stones.STONES.swamp.pos, 40.0, Color(0.7, 0.3, 0.35)])
+			return "Под мхом спали пиявки! Отбейся от них, и камень проснётся."
 		"cave":
 			return "Ударь рядом с камнем один раз и замри, пока не стихнет эхо."
 	return str(Stones.STONES[id].how) + "."
@@ -98,13 +110,15 @@ static func tick(host) -> void:
 		var p: Dictionary = host.players[pid]
 		var w: Dictionary = p.get("wake", {})
 		if int(p.hp) <= 0:
-			for key in ["ember", "howl", "echo"]:
+			for key in ["ember", "howl", "echo", "leeches"]:
 				w.erase(key)
 			continue
 		if w.has("ember"):
 			_ember(host, pid, p, w, t)
 		if w.has("howl"):
 			_howl(host, pid, p, w, t)
+		if w.has("leeches"):
+			_leeches(host, pid, p, w)
 		_echo(host, pid, p, w, t)
 
 
@@ -118,6 +132,15 @@ static func _ember(host, pid: int, p: Dictionary, w: Dictionary, t: int) -> void
 		w.erase("ember")
 		host._all("c_world_pulse", [stone, 40.0, Color(1.0, 0.6, 0.25)])
 		wake(host, pid, "highlands")
+
+
+static func _leeches(host, pid: int, p: Dictionary, w: Dictionary) -> void:
+	if p.pos.distance_to(Stones.STONES.swamp.pos) > SHARE * 1.5:
+		w.erase("leeches")
+		host._to(pid, "c_announce", ["Ты ушёл, и мох снова закрыл камень.", Color.ORANGE])
+	elif not w.leeches.any(func(eid): return host.enemies.has(eid)):
+		w.erase("leeches")
+		wake(host, pid, "swamp")
 
 
 static func _howl(host, pid: int, p: Dictionary, w: Dictionary, t: int) -> void:

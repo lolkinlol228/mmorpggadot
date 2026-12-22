@@ -11,7 +11,7 @@ const NAMES := {"ore": "Железная руда", "coal": "Уголь", "ingot
 	"rich_ore": "Серебряная руда", "oak": "Дубовая древесина", "rich_wood": "Сосновая древесина", "rich_cloth": "Тонкий шёлк", "rich_hide": "Крепкая шкура",
 	"moon_trout": "Лунная форель", "rich_fish": "Крупная рыба", "rich_herb": "Редкие травы", "gem": "Самоцвет", "ancient_wood": "Древняя древесина",
 	"moon_silk": "Лунный шёлк", "prime_hide": "Отборная шкура", "star_iron": "Звёздное железо",
-	"cobalt_ore":"Кобальтовая руда", "ironwood":"Железная древесина", "frostleaf":"Морозник", "moonflower":"Луноцвет", "thick_hide":"Толстая медвежья шкура"}
+	"cobalt_ore":"Кобальтовая руда", "ironwood":"Железная древесина", "frostleaf":"Морозник", "moonflower":"Луноцвет", "bog_iron": "Болотное железо", "thick_hide":"Толстая медвежья шкура"}
 const RECIPES := {
 	"keeper_soup": ["cook", "moon_trout", 1],
 	"frost_potion":["cook","frostleaf",3], "moon_potion":["cook","moonflower",3],
@@ -24,7 +24,8 @@ const RECIPES := {
 }
 # Картограф Лина (у колодца в городе) рисует карты местности на заказ: монеты + материалы для пергамента и красок.
 const CARTOGRAPHER := Vector2(1050, 1084)
-const MAP_ORDERS := {"mine": {"coins":90,"mats":{"rich_cloth":1,"coal":2}},
+const MAP_ORDERS := {"swamp": {"coins": 140, "mats": {"rich_cloth": 2, "herb": 2}},
+	"mine": {"coins":90,"mats":{"rich_cloth":1,"coal":2}},
 	"highlands": {"coins":90,"mats":{"rich_cloth":1,"coal":2}},
 	"meadow": {"coins": 15, "mats": {"cloth": 1}}, "burnt": {"coins": 25, "mats": {"cloth": 1, "coal": 1}}, "forest": {"coins": 45, "mats": {"cloth": 2, "hide": 1}},
 	"cave": {"coins": 90, "mats": {"rich_cloth": 1, "herb": 2}}, "arena": {"coins": 90, "mats": {"rich_cloth": 1, "coal": 2}}}

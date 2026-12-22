@@ -125,8 +125,10 @@ func hit_enemy(pid: int, eid: int, mult: float, crit_bonus: float, opts: Diction
 		crit = true
 		cmult += float(p.get("gift_buff_power", {}).get("dirty_trick", 1.0))
 		p.buffs.erase("dirty_trick")
+	var luck: Array = host.land.riddles.bog.strike(pid, p, e, crit)       # в топях удача наоборот
+	crit = luck[0]
 	var gift_mult: float = gifts.attack_factor(pid, eid, skill, ctx)
-	var dmg := Rules.base_damage(p) * mult * gift_mult * randf_range(0.85, 1.15) * (cmult if crit else 1.0)
+	var dmg := Rules.base_damage(p) * mult * gift_mult * randf_range(0.85, 1.15) * (cmult if crit else 1.0) * float(luck[1])
 	var sunder: Array = e.get("sunder", [0.0, 0])
 	if now_ms() < int(sunder[1]):
 		dmg *= 1.0 + float(sunder[0])
@@ -143,6 +145,8 @@ func hit_enemy(pid: int, eid: int, mult: float, crit_bonus: float, opts: Diction
 		dmg *= maxf(float(p.get("gift_riposte", Rules.PARRY.riposte)), 2.0 if forge == "riposte" else 0.0)
 		p.erase("gift_riposte")
 		p.riposte_until = 0
+	if luck[2]:                                           # Матка пьёт удачу героя: этот удар её вылечил
+		return
 	if e.kind not in preload("res://scripts/boss_kinds.gd").FULL and opts.has("execute") and float(e.hp) < float(e.max_hp) * float(opts.execute):
 		dmg *= 2.0
 	if e.kind not in preload("res://scripts/boss_kinds.gd").FULL and not e.get("elite", false) and Gifts.has_flag(p, "execute15") and gifts.ratio(e) < 0.15:

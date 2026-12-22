@@ -14,7 +14,7 @@ const FIRST := 240.0                 # секунд до первого собы
 const GAP := [420.0, 660.0]
 const XP := {"caravan": 12, "hunt": 9, "trader": 0, "fog": 12, "packs": 9, "gold": 5, "star": 10, "pier": 15, "fire": 13, "rift": 18}        # награда в «врагах» уровня места
 const COINS := {"caravan": 16, "hunt": 10, "trader": 0, "fog": 12, "packs": 10, "gold": 14, "star": 9, "pier": 14, "fire": 14, "rift": 16}     # медяков за уровень места
-const FIELDS := ["meadow", "forest", "highlands", "burnt", "grove", "lake"]
+const FIELDS := ["meadow", "forest", "highlands", "burnt", "grove", "lake", "swamp"]
 const NAMES := {"caravan": "Караван", "hunt": "Охота по следам", "fog": "Чужаки в тумане", "packs": "Спор вожаков", "trader": "Бродячий торговец", "gold": "Золотой слизень", "star": "Падающая звезда", "pier": "Набег на Пристань", "fire": "Пожар", "rift": "Разлом"}
 const GOLD_TIME := 55.0
 const GOLD_SPEED := 108.0            # шагом почти не догнать, бегом можно
@@ -175,7 +175,7 @@ func level_of(region: String) -> int:
 func _kinds(region: String) -> Array:
 	var out := []
 	for c in World.zones.get("camps", []):
-		if World.region_at(Vector2(c.x, c.y)) == region and c.kind not in out and c.kind not in ["undead", "arsonist", "boss_pike", "boss_mushroom"]:
+		if World.region_at(Vector2(c.x, c.y)) == region and c.kind not in out and c.kind not in ["undead", "arsonist", "boss_pike", "boss_mushroom", "boss_bog_mother"]:
 			out.append(str(c.kind))
 	return out if not out.is_empty() else ["slime"]
 

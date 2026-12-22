@@ -44,6 +44,7 @@ static func install(data: Dictionary) -> void:
 	preload("res://scripts/mine_riddles.gd").install(data)
 	preload("res://scripts/peaks.gd").install(data)
 	preload("res://scripts/woods.gd").install(data)
+	preload("res://scripts/bog.gd").install(data)
 	data.props.append({"k": "board", "x": BOARD.x, "y": BOARD.y})
 	data.rects.append([BOARD.x - 10, BOARD.y - 5, 20, 5])
 	data.props.append({"k": "rock", "x": WORDS.x, "y": WORDS.y})
@@ -68,6 +69,7 @@ static func spots() -> Array:
 	out.append_array(preload("res://scripts/mine_riddles.gd").spots())
 	out.append_array(preload("res://scripts/peaks.gd").spots())
 	out.append_array(preload("res://scripts/woods.gd").spots())
+	out.append_array(preload("res://scripts/bog.gd").spots())
 	return out
 
 

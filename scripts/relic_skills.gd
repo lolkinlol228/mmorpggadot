@@ -4,6 +4,7 @@ const Gifts := preload("res://scripts/gifts.gd")
 const Awake := preload("res://scripts/relic_awake.gd")
 const Worn := preload("res://scripts/relic_worn.gd")
 const TEXT := {
+	"bog_boots": "Вода, чаща и трясина не вяжут. После рывка 2 с\nбежишь на 20% быстрее. Раз в 6 с.",
 	"acid_blade": "Умение по отравленной цели переносит яд\nна ближайшего врага в радиусе 70.",
 	"moon_bow": "Умение по замедленной цели даёт рикошет раз в секунду.\nБлижайший враг в радиусе 80 получает 35% урона.",
 	"mountain_hammer": "Умение по замедленной цели оглушает её на 0,6 с.\nКроме элиты и боссов.",

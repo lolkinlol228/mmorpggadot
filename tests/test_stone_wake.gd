@@ -290,7 +290,7 @@ func window(game) -> void:
 	sorted.sort()
 	check(levels == sorted, "камни идут по нарастанию уровня врагов")
 	check(buttons.all(func(b): return "ур." in b.text or "город" in b.text), "у каждого камня уровни")
-	var pin: TextureButton = game.burnt_view.stone_list.find_children("*", "TextureButton", true, false)[buttons.size() - 1]
+	var pin: TextureButton = game.burnt_view.stone_list.find_children("*", "TextureButton", true, false)[buttons.find_custom(func(b): return "Затопленная шахта" in b.text)]
 	pin.pressed.emit()
 	var first: Button = game.burnt_view.stone_list.find_children("*", "Button", true, false)[0]
 	check("Затопленная шахта" in first.text and Settings.data.pins == ["mine"], "закреплённый камень встаёт первым")

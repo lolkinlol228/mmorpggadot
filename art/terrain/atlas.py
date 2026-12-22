@@ -15,6 +15,7 @@ RECTS = {k: v["rect"] for k, v in ATLAS["parts"].items()}
 HOME = {k: v["in"] for k, v in ATLAS["parts"].items()}
 NEW = [k for k, v in ATLAS["parts"].items() if "old" not in v]
 BAND = 76          # полоса у общей границы, где земли перемешаны
+SEAMS_WIDE = 5300
 SKIP = 42          # у края старых земель нарисовано затемнение: его обходим
 
 
@@ -161,7 +162,7 @@ def bridges(img, rows, rng):
             img[e:e + 3, x:x + bw] = [66, 48, 36]
 
 
-ROAD = {"meadow": 17, "forest": 16, "highlands": 24, "burnt": 17, "lake": 15, "grove": 13}
+ROAD = {"meadow": 17, "forest": 16, "highlands": 24, "burnt": 17, "lake": 15, "grove": 13, "swamp": 14}
 
 
 def hx(s):
@@ -267,8 +268,10 @@ def joined(specs):
         canvas[y:y + h, x:x + w] = img[:h, :w]
         owner[y:y + h, x:x + w] = i
     rng = np.random.default_rng(404)
-    wx = ((noise(rng, H, W, 58) - 0.5) * 96 + (noise(rng, H, W, 13) - 0.5) * 30).astype(np.int32)
-    wy = ((noise(rng, H, W, 58) - 0.5) * 96 + (noise(rng, H, W, 13) - 0.5) * 30).astype(np.int32)
+    was = SEAMS_WIDE                                             # ширина мира, при которой сшивали старые земли: стыки остаются теми же
+    wx = ((noise(rng, H, was, 58) - 0.5) * 96 + (noise(rng, H, was, 13) - 0.5) * 30).astype(np.int32)
+    wy = ((noise(rng, H, was, 58) - 0.5) * 96 + (noise(rng, H, was, 13) - 0.5) * 30).astype(np.int32)
+    wx, wy = (np.pad(v, ((0, 0), (0, max(0, W - was)))) for v in (wx, wy))
     sides = {rid: shared(rid) for rid in ids}
     out = {}
     for i, rid in enumerate(ids):

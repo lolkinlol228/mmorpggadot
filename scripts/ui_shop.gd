@@ -356,7 +356,7 @@ func _refresh_board() -> void:
 		notes.add_child(_note(b, mini(int(prog.get(b.id, 0)), int(b.need))))
 
 
-const TROPHY := {"slime": "slime_gel", "wolf": "wolf_fang", "golem": "golem_shard", "boar": "hide", "spider": "rich_cloth", "bear": "thick_hide",
+const TROPHY := {"leech": "blood_pearl", "bogman": "bog_iron", "boss_bog_mother": "crooked_shard", "slime": "slime_gel", "wolf": "wolf_fang", "golem": "golem_shard", "boar": "hide", "spider": "rich_cloth", "bear": "thick_hide",
 	"bat": "echo_dust", "undead": "echo_dust", "looter": "recipe_scrap", "ember_dog": "coal", "warden": "bell_tongue"}
 
 

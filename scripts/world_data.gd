@@ -37,12 +37,14 @@ func _ready() -> void:
 	preload("res://scripts/atlas.gd").install(data)
 	preload("res://scripts/quiet_lake.gd").install(data)
 	preload("res://scripts/whisper_grove.gd").install(data)
+	preload("res://scripts/swamp.gd").install(data)
 	size = Vector2(data.size[0], data.size[1])
 	preload("res://scripts/secrets.gd").install(data)
 	preload("res://scripts/riddles.gd").install(data)
 	preload("res://scripts/terrain.gd").install(data)
 	preload("res://scripts/quiet_lake.gd").clear(data)
 	preload("res://scripts/whisper_grove.gd").clear(data)
+	preload("res://scripts/swamp.gd").clear(data)
 	preload("res://scripts/buildings.gd").install(data)
 	preload("res://scripts/town_plan.gd").install(data)
 	zones = data.zones
@@ -56,7 +58,8 @@ func _ready() -> void:
 	for e in zones.get("exits", []):
 		var locked: bool = e.get("locked", false)        # путь к будущей локации: завал и табличка
 		exits.append({"id": e.id, "region": e.region, "rect": Rect2(e.rect[0], e.rect[1], e.rect[2], e.rect[3]),
-			"to": Vector2.ZERO if locked else Vector2(e.to[0], e.to[1]), "label": e.label, "side": e.side, "min_level": int(e.get("min_level", 1)), "locked": locked})
+			"to": Vector2.ZERO if locked else Vector2(e.to[0], e.to[1]), "label": e.label, "side": e.side, "min_level": int(e.get("min_level", 1)), "locked": locked,
+			"need": str(e.get("need", "")), "why": str(e.get("why", ""))})   # need — что герой должен был сделать, why — что ему сказать
 	var flax := 0
 	veins.clear()
 	for n in zones.get("nodes", []):

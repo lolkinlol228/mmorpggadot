@@ -15,6 +15,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).parent))
 import atlas
+import bog
 import finish
 import layouts
 import stairs
@@ -383,6 +384,9 @@ class Land:
         fresh = self.water.copy()
         fresh[:, :self.spec.get("old_width", self.w)] = False
         out["water"] = self.runs(self.cells(fresh, 0.5))
+        if "mires" in self.spec:                                 # трясина: вязко; топь: тонут (scripts/swamp.gd)
+            mud = bog.mask(self.spec, finish.whole(self.water), self.solid | self.ramps | self.paved | self.pebbles)
+            out["mire"], out["deep"] = self.runs(self.cells(mud > 0, 0.5)), self.runs(self.cells(mud == 2, 0.5))
         return out
 
 
@@ -443,6 +447,8 @@ def pier_posts(img, water, bridges):
 def render(rid, img, water, protect, solid):
     result = finish.finish(rid, img, water, protect, solid)
     spec = layouts.LANDS.get(rid, {})
+    if "mires" in spec:
+        result = bog.paint(result, spec, finish.whole(water), protect)
     if spec.get("pier_posts"):
         pier_posts(result, water, spec["bridges"])
     return result
