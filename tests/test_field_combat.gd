@@ -18,6 +18,27 @@ func _all(event,args):
 func _initialize():
 	call_deferred("run")
 
+# Прицел: бег по прямой и по кругу упреждается, разворот и рывок сбивают старый прогноз.
+func aiming(combat):
+	var p={"pos":Vector2.ZERO}
+	var step:=func(to:Vector2):
+		p.pos=to
+		p._vt=combat.now()-100
+		combat.velocity(p)
+	step.call(Vector2.ZERO)
+	for i in 12:step.call(p.pos+Vector2(12,0))
+	assert(combat.predict(p,0.5).distance_to(p.pos+Vector2(65,0))<6)
+	var steady:Vector2=p._vel
+	step.call(p.pos+Vector2(40,0))
+	assert(p._vel==steady,"рывок не считается бегом")
+	for i in 3:step.call(p.pos-Vector2(12,0))
+	assert(combat.predict(p,0.5).x<p.pos.x-40,"разворот замечен")
+	for i in 12:step.call(p.pos)
+	assert(combat.predict(p,0.5).distance_to(p.pos)<2,"стоит — бьют в него")
+	for i in 30:step.call(Vector2.from_angle(i*0.24)*50)
+	assert(combat.predict(p,0.9).distance_to(Vector2.from_angle(29*0.24+2.26)*50)<9,"круг упреждается по кругу")
+	assert(combat.predict(p,0.9).length()<72,"а не по прямой")
+
 func run():
 	var combat=load("res://scripts/enemy_combat.gd").new()
 	combat.host=self
@@ -114,6 +135,7 @@ func run():
 	limit=12
 	assert(combat.hop_target({"pos":Vector2.ZERO},stats,Vector2(60,0))==Vector2(12,0))
 	assert(combat.landing({"pos":Vector2.ZERO,"kind":"wolf"},items.ENEMIES.wolf,Vector2(130,0))==Vector2(12,0))
+	aiming(combat)
 	var view=load("res://scripts/enemy_view.gd").new()
 	view.setup("wolf",Vector2.ZERO,100,100)
 	root.add_child(view)

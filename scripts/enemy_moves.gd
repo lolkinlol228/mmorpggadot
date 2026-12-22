@@ -436,6 +436,7 @@ func died(e: Dictionary) -> void:
 # ---------- зоны ----------
 
 func update() -> void:
+	host.combat.track()
 	var t := now()
 	for id in zones.keys():
 		if not zones.has(id):

@@ -31,7 +31,10 @@ const LUNGE := {"wolf":72.0}
 const Patterns=preload("res://scripts/field_patterns.gd")
 const Sites=preload("res://scripts/adventure_sites.gd")
 const HIT_RADIUS := 30.0            # насколько близко к зверю после выпада надо быть, чтобы получить удар
-const LEAD := 1.0                  # насколько зверь упреждает бег героя (1 — идеально)
+const LEAD_MAX := 110.0            # дальше этого бег героя не упреждают: по прямой убежать можно
+const SAMPLE_MS := 90              # как часто замеряется бег
+const RUN_MAX := 330.0             # быстрее — это рывок или перенос, а не бег
+const TURN_MAX := 9.0              # рад/с: резче — это разворот, а не круг
 const AGGRO_MAX := 180.0            # дальше этого обычный зверь героя не замечает
 const FLEE := ["wolf", "boar", "spider"]   # уходят при малом здоровье, потом возвращаются
 const PACK_RADIUS := 200.0
@@ -313,13 +316,14 @@ func tick(eid: int, pid: int, stats: Dictionary, delta: float, distance: float, 
 	if distance<=threshold and e.cd<=0.0:
 		var dur := float(Crypt.WINDUP.get(e.get("role",""),WINDUP.get(e.kind,0.4))) * (0.8 if e.get("elite", false) else 1.0)
 		var ranged:=mode=="projectile"
-		var aim:Vector2=predict(p,dur) if mode in ["charge","melee"] else p.pos
+		var fly:float=distance/host.shots.ENEMY_SPEED if ranged and host.get("shots") else 0.0   # сгусток ещё летит
+		var aim:Vector2=predict(p,dur+fly)
 		if aim.is_equal_approx(e.pos) and mode!="web":aim=e.pos+Vector2.RIGHT
 		e.windup={"at":now()+int(dur*1000.0),"point":aim,"ranged":ranged,"mode":mode}
 		if mode=="burst":
 			e.windup.origin=e.pos
 			e.windup.duration=int(dur*1000.0)
-			aim=hop_target(e,stats,p.pos)
+			aim=hop_target(e,stats,aim)
 			e.windup.point=aim
 		var mark := aim
 		if mode=="melee":
@@ -332,21 +336,50 @@ func tick(eid: int, pid: int, stats: Dictionary, delta: float, distance: float, 
 	return false
 
 
+## Замер бега каждого героя: каждый кадр, а не только на замахе (зовёт enemy_moves.update).
+func track() -> void:
+	for p in host.players.values():
+		if p.has("pos"):
+			velocity(p)
+
+
 ## Скорость героя по его последним позициям (работает и для хоста, и для гостей).
+## Рывок и перенос — не бег: такой замер пропускаем, иначе рывок обманывал бы врагов сам собой.
 func velocity(p: Dictionary) -> Vector2:
 	var t := now()
 	var dt := t - int(p.get("_vt", 0))
-	if dt >= 60:
+	if dt >= SAMPLE_MS:
+		var was: Vector2 = p.get("_vel", Vector2.ZERO)
 		var v: Vector2 = (p.pos - Vector2(p.get("_vp", p.pos))) / (dt / 1000.0)
-		p._vel = Vector2(p.get("_vel", Vector2.ZERO)).lerp(v.limit_length(400.0), 0.6)
+		if v.length() <= RUN_MAX:
+			var turn := 0.0
+			var raw: Vector2 = p.get("_vraw", Vector2.ZERO)       # поворот — между соседними замерами, а не от сглаженного
+			if raw.length() > 30.0 and v.length() > 30.0:
+				turn = raw.angle_to(v) / (dt / 1000.0)
+			p._vraw = v
+			if absf(turn) > TURN_MAX:                         # развернулся: прежний круг больше не считается
+				turn = 0.0
+				p._turn = 0.0
+				was = v
+			p._turn = lerpf(float(p.get("_turn", 0.0)), turn, 0.5)
+			p._vel = was.lerp(v, 0.6)
 		p._vp = p.pos
 		p._vt = t
 	return p.get("_vel", Vector2.ZERO)
 
 
-## Упреждение: где герой будет через замах, если продолжит бежать так же.
+## Упреждение: где герой будет через замах, если продолжит бежать так же — прямо или по кругу.
+## Сменил направление после начала замаха — удар уйдёт мимо.
 func predict(p: Dictionary, dur: float) -> Vector2:
-	return p.pos + (velocity(p) * (dur + 0.1) * LEAD).limit_length(110.0)
+	var v := velocity(p)
+	var turn := float(p.get("_turn", 0.0))
+	var t := dur + 0.04
+	var go := v * t
+	if absf(turn) > 0.3:
+		v = v.rotated(turn * 0.11)                            # сглаженный замер отстаёт от круга
+		var a := turn * t
+		go = (v * sin(a) + v.rotated(PI / 2.0) * (1.0 - cos(a))) / turn
+	return p.pos + go.limit_length(LEAD_MAX)
 
 
 ## Волки заходят с боков: точка цели сдвинута вбок в зависимости от номера волка.

@@ -212,7 +212,7 @@ func brain(e: Dictionary, target: int, stats: Dictionary, delta: float, now: int
 			host._step(e, dir * speed * delta * (-1 if dist < 65 else 1), stats)
 		if dist < 125 and e.cd <= 0:
 			e.cd = stats.cooldown
-			host.shots.enemy_shot(e.id, e.pos, player.pos, int(stats.dmg))
+			host.shots.enemy_shot(e.id, e.pos, host.combat.predict(player, dist / host.shots.ENEMY_SPEED), int(stats.dmg))
 	elif dist > stats.radius + 16:
 		if e.kind == "warden":
 			host.host_enemies.throw_rock(e, player.pos, now)
