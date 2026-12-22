@@ -12,7 +12,8 @@ const ACTION := {"house": "home", "frame": "frame", "stone": "travel", "well": "
 # загадки, тайны и озеро различаются началом имени точки
 const POINT := {"dig": "dig", "stash": "dig", "boat": "boat", "mirror": "hand", "light": "enter", "chest": "chest", "cocoon": "hand", "hollow": "look", "brazier": "fire", "post": "chest", "pipe": "bell",
 	"listen": "look", "pillar": "hand", "lever": "hand", "cash": "chest", "bell": "bell", "crow": "hand", "note": "look", "hatch": "enter", "tower": "look", "severin": "look",
-	"peaks": "look", "cairn": "hand", "weight": "hand", "basket": "chest", "niche": "dig"}
+	"peaks": "look", "cairn": "hand", "weight": "hand", "basket": "chest", "niche": "dig",
+	"woods": "look", "log": "hand", "wedge": "hand", "crate": "chest", "honey": "hand", "stump": "hand", "den": "look", "lamp": "fire"}
 
 
 static func icon(s: Dictionary) -> String:
@@ -26,6 +27,8 @@ static func icon(s: Dictionary) -> String:
 
 ## Табличка острым хвостиком в точку tip; near — под мышью или рядом с героем.
 static func draw(ci: CanvasItem, s: Dictionary, tip: Vector2, near: bool) -> void:
+	if str(s.get("id", "")).begins_with("riddle:log"):       # у брёвен вместо таблички стрелка (woods_view.gd)
+		return
 	var at := (tip - Vector2(SIZE.x / 2.0, SIZE.y)).round()
 	var cell := Vector2(ORDER.find(icon(s)) * SIZE.x, SIZE.y if near else 0.0)
 	ci.draw_texture_rect_region(SHEET, Rect2(at, SIZE), Rect2(cell, SIZE))

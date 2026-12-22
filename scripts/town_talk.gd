@@ -16,6 +16,7 @@ static func lines(spot: Dictionary, p: Dictionary) -> Array:
 		return ["%s? Имя знакомое, но соседями мы не были. Спроси других." % master]
 	var after: bool = p.get("mine_open", false)
 	var letter: bool = q.get("cellar", false)
+	var woodsman: bool = "secret:woodsman" in p.get("firsts", [])
 	var journal: bool = "secret:journal" in p.get("firsts", [])
 	match who:
 		"Горн, кузнец":
@@ -33,6 +34,7 @@ static func lines(spot: Dictionary, p: Dictionary) -> Array:
 			return ["Восточные ворота — в Волчий лес (ур. 5–8). Сначала окрепни на лугах или в Сгоревшем квартале.",
 				"За мостом — лагерь Пристань. Там рынок, костёр и " + ("вход в шахту: вода ушла!" if after else "вход в затопленную шахту.")]
 		"Лина":
+			var woods: Array = ["В Дальнем бору рубила лес артель Егора, да вся разом и пропала. У перекрёстка осталась их доска."] if level >= 7 and not woodsman else []
 			var peaks: Array = ["На Седых пиках, к востоку от перевала, был пост литейщиков. Журнал разобрали и спрятали. Начни с доски у развилки."] if level >= 8 and not journal else []
 			var farm: Array = [] if "secret:farm" in p.get("firsts", []) else ["На старой ферме в лугах пугала держат верёвками засов погреба. Каждое должно смотреть на то, чего боится."]
 			if level == 2 and not farm.is_empty():
@@ -40,8 +42,10 @@ static func lines(spot: Dictionary, p: Dictionary) -> Array:
 			if letter:
 				return ["Говорят, ты нашёл погреб и письмо. Мы все думали, что там ничего не уцелело."]
 			if level >= 3:
-				return ["Я выросла в Сгоревшем квартале. Там у каждой двери был свой знак, чтобы и дети не путали дома.", "Путевые камни спят, пока никто не помнит имён на них."] + farm + peaks
+				return ["Я выросла в Сгоревшем квартале. Там у каждой двери был свой знак, чтобы и дети не путали дома.", "Путевые камни спят, пока никто не помнит имён на них."] + farm + woods + peaks
 		"Старый Ив":
+			if woodsman and not journal and not after:
+				return ["Закопал, говоришь? Умный мужик этот Егор. Я бы тоже закопал... да рука не поднялась. Ты этого не слышал.", "Яма пустая? Значит, осколки кто-то собирает. Не к добру это."]
 			if journal and not after:
 				return ["Где ты нашёл этот журнал?.. «Совсем мальчишка»... Нет, ничего. Дым глаза ест.", "Тот звонарь не знал, что делает. Если он ещё жив, он помнит каждый удар."]
 			if after:

@@ -32,6 +32,7 @@ var glow_bad := [false, false, false, false]
 var over := Node2D.new()             # знаки на трубах и столбах рисуются поверх самих труб и столбов
 var mine = preload("res://scripts/mine_riddles_view.gd").new()   # желоба, рычаги и колокольчики шахты
 var peaks = preload("res://scripts/peaks_view.gd").new()         # туры, подъёмник и карниз Седых пиков
+var woods = preload("res://scripts/woods_view.gd").new()         # брёвна, медведь и светлячок Дальнего бора
 var names := {}                      # Круг: marks (знак на столбе), years (год знака), step, cracked
 ## Знаки литейщиков 5×5: молот, наковальня, колокол, ключ, звезда, колесо.
 const MARK_SIGNS := [
@@ -53,6 +54,8 @@ func _ready() -> void:
 	add_child(mine)
 	peaks.game = game
 	add_child(peaks)
+	woods.game = game
+	add_child(woods)
 	for at in R.COCOONS:
 		var s := Sprite2D.new()
 		s.texture = COCOON
@@ -100,10 +103,12 @@ func fire_left(key: String) -> float:
 
 
 func label(s: Dictionary) -> String:
-	return peaks.label(s)
+	return woods.label(peaks.label(s), s)
 
 
 func spot_visible(s: Dictionary) -> bool:
+	if not woods.spot_visible(str(s.id)):
+		return false
 	if str(s.id).begins_with("riddle:pillar"):
 		return not names.get("cracked", false)
 	if str(s.id).begins_with("riddle:brazier"):

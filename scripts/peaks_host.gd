@@ -1,13 +1,7 @@
-extends RefCounted
+extends "res://scripts/riddle_base.gd"
 ## Хост: туры проводника, подъёмник и тихий склон Седых пиков, листы журнала литейщиков.
 
 const P := preload("res://scripts/peaks.gd")
-const Progress := preload("res://scripts/progress.gd")
-const Story := preload("res://scripts/story.gd")
-const GOLD := Color(1, 0.85, 0.4)
-const REACH := 60.0
-const SHARE := 220.0                 # кто рядом, тот тоже получает свою долю
-const OPEN := 90000                  # мс: столько ждёт последний тур и корзина, потом всё сначала
 const WAKE := 380.0                  # отсюда звери слышат, как рассыпался тур
 const CRACK_GAP := 900               # мс: один шум — одна трещина
 const MEND := 10000                  # мс тишины — и трещина смерзается
@@ -20,7 +14,6 @@ const DROP_R := 15.0
 const DROP_HURT := 0.07
 const SLIDE_HURT := 0.25
 
-var host
 var step := 0                        # сколько туров уже тронули верно (общее для всех)
 var cairns_until := 0
 var on := [false, false, false, false]   # какие камни лежат на площадке
@@ -35,14 +28,6 @@ var dig := {}                        # pid -> сколько мс уже отк�
 var warned := {}
 var last := 0
 var shown := {}                      # pid -> какой отрезок раскопок герой уже видит
-
-
-func world_seed() -> int:
-	return int(host.burnt.plan().seed)
-
-
-func tell(pid: int, text: String, color := Color.WHEAT) -> void:
-	host._to(pid, "c_announce", [text, color])
 
 
 func state() -> Dictionary:
@@ -282,35 +267,9 @@ func _slide(here: Array, t: int) -> void:
 
 # ---------- награды ----------
 
-## Награда один раз каждому, кто рядом с местом. Кто уже получал, слышит об этом, только если открывал сам.
-func _share(pid: int, at: Vector2, key: String, title: String, coins: int, mats: Dictionary, text: String) -> void:
-	for other in host.players:
-		var p: Dictionary = host.players[other]
-		if p.pos.distance_to(at) > SHARE or int(p.hp) <= 0:
-			continue
-		if not Progress.first(host, other, key, title, roundi(Rules.typical_xp(int(p.level)) * 8.0)):
-			if other == pid:
-				tell(pid, "Здесь пусто: свою долю ты уже забрал.")
-			continue
-		_give(other, p, coins, mats)
-		tell(other, text, GOLD)
-		_page(other, p)
-	host._all("c_world_pulse", [at, 40.0, GOLD])
-
-
 ## Листы читаются по порядку, какую бы загадку герой ни решил первой.
 func _page(pid: int, p: Dictionary) -> void:
 	var n: int = P.pages(p.firsts)
 	Story.show(host, pid, "story:page%d" % n)
-	if n == P.PAGES.size() and Progress.first(host, pid, "secret:journal", "Журнал литейщиков", roundi(Rules.typical_xp(int(p.level)) * 12.0)):
-		_give(pid, p, 120, {"gem": 1})
-		var gear: Dictionary = Items.apply_level(Items.roll_drop(false, {"rare_find": 2.0}, 1, str(p.cls)), int(p.level))
-		host.rewards.reserve(gear, p.pos + Vector2(0, 16), pid, 120, false)
-		tell(pid, "Журнал собран! Между листами самоцвет, рядом лежит вещь дозорного. Покажи журнал Старому Иву.", GOLD)
-
-
-func _give(pid: int, p: Dictionary, coins: int, mats: Dictionary) -> void:
-	p.coins += coins
-	for m in mats:
-		p.materials[m] = mini(999, int(p.materials.get(m, 0)) + int(mats[m]))
-	host._send_self(pid)
+	if n == P.PAGES.size():
+		_finish(pid, p, "secret:journal", "Журнал литейщиков", "Журнал собран! Между листами самоцвет, рядом лежит вещь дозорного. Покажи журнал Старому Иву.")
