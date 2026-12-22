@@ -48,6 +48,7 @@ const MINE_KINDS := ["shell", "ringer", "warden"]
 const POSED := ["slime", "wolf", "boar", "bear", "spider", "wasp", "bat", "undead"]
 const DEATH_TIME := 1.4          # падение, полежать, раствориться
 const FACES_LEFT := ["leech", "bogman", "boss_bog_mother", "wolf", "shell", "ringer", "warden", "undead", "boar", "spider", "wasp", "bear", "looter", "ember_dog", "arsonist", "crab", "water_snake", "mushroomer", "firefly", "boss_pike", "boss_mushroom"]
+const SETTLE := {"leech": 3, "bogman": 4, "boss_bog_mother": 8}            # широкие туши лежат на своей тени, а не над ней
 const FLYERS := ["wasp", "bat", "firefly"]                                  # парят над землёй: тень меньше, спрайт покачивается   # в листах эти враги смотрят влево
 var phase_elapsed := 0.0
 var phase := "":
@@ -388,7 +389,7 @@ func _draw() -> void:
 	draw_set_transform(Vector2(0, foot) * (1.0 - big * squash.y) + off.round(), 0, Vector2((-big if (kind in FACES_LEFT and right) else big) * squash.x, big * squash.y))
 	if dying:
 		tint = Color(tint, clampf((DEATH_TIME - death_t) / 0.5, 0.0, 1.0))      # растворяется в конце
-	var dest := Rect2(-w / 2.0, foot - h + (0 if Sheet.known(sheet_rows) else 3), w, h)
+	var dest := Rect2(-w / 2.0, foot - h + (int(SETTLE.get(kind, 0)) if Sheet.known(sheet_rows) else 3), w, h)
 	var source := Rect2(frame * w, row * h, w, h)
 	if kind == "arsonist" and ((row == 2 and frame in [4, 5]) or (row == 3 and frame == 4)):
 		var trail := frame if row == 2 else 6

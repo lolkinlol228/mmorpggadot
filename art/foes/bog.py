@@ -1,247 +1,201 @@
-"""Жители Гнилых топей: пиявка, её яйцо, болотник и Болотная Матка. Свет, контур и палитра общие (kit.py), все смотрят влево.
+"""Пиявка, её яйцо и болотник: лепка одним телом (sculpt.py), смотрят влево. Матка - в toad.py.
 
     python art/foes/bog.py      # пишет листы в assets/custom/actors
 """
 import math
 from pathlib import Path
 
-from kit import ATTACK, BLACK, FALL, GLOW, IDLE, NEW, P, R, WALK, WHITE, feet, mix, px, ramp, sheet
+import numpy as np
+
+from kit import NEW, px, sheet
+from sculpt import Body, hexes, noise
 
 OUT = Path(__file__).resolve().parents[2] / "assets/custom/actors"
-R.update({k: ramp(v, 190) for k, v in {
-    "leech": "c8586a 8a2f48 5c2038 2a1220", "leechlow": "e09a84 b4685c 7c4244 3a1c28", "gum": "f0a0a0 c86070 8c3a50 3a1424",
-    "silt": "8c7a56 63553e 443a30 221d1c", "silt2": "6c5e46 4c4234 352d28 1e1a1a", "twig": "a88a62 74593e 4e3a2e 261c1a", "weed": "a8c060 6f8f3e 48642e 22301c",
-    "toad": "94a860 667c42 465a34 1f2a1e", "toad2": "7a8e50 54693a 3a4c2e 1c261c", "pink": "f4b8a8 d0847c 9c585c 4a2832", "egg": "e8f4c8 b4cc90 7c9a68 34462e"}.items()})
-DARKEYE, YOLK = (30, 34, 26), (74, 60, 58)
+MATS = {
+    "leech": hexes("d46a74 9c3a50 6c2440 461a34 2c1428 170c18"),
+    "belly": hexes("eab094 c07c6c 8c5056 5e3444 3a2032 1a0e1a"),
+    "gum": hexes("f4b0a4 d87a7c a84c5c 74304a 481e36 1f0f1e"),
+    "hole": hexes("4a1830 3a1228 2c0e20 200a18 160812 100610"),
+    "egg": hexes("eef0ac c2cf78 8fa657 638048 41593f 1a2723"),
+    "silt": hexes("a08c5e 76663f 564a34 3e362c 2a2526 171518"),
+    "wet": hexes("7c7048 5a5038 42392d 302a26 211e20 131214"),
+    "weed": hexes("a8bc58 7a9642 52723a 3a5636 263e30 121d1a"),
+    "wood": hexes("b49a72 86694a 624a38 46342c 2e2324 171216")}
+INK, WHITE, GOLD, EMBER = (18, 16, 22), (250, 240, 220), (255, 214, 110), (226, 112, 40)
+
+
+def pen(d, b):
+    def put(c, *pts, need=None):
+        for x, y in pts:
+            x, y = px(x), px(y)
+            if 0 <= x < b.w and 0 <= y < b.h and (need is None or b.names[y, x] in need):
+                d.a[y, x] = (*c, 255)
+    return put
 
 
 # ---------- пиявка, 38 на 26
 def leech(d, p):
     k, row = p["fall"], p["row"]
-    G = 23
-    swell = (p["coil"] if row == 2 else 0) - (0.6 * p["hit"] if row == 2 else 0)
-    n = 7
-    reach = p["hit"] * (4 if row == 0 else 2) - p["coil"] * 3
-    seg = []
-    for i in range(n):                                                 # i = 0 хвост, последняя - голова
-        u = i / (n - 1)
-        x = 34 - u * 23 - reach * u + p["hurt"] * 2
-        r = 1.3 + math.sin(min(1, u * 1.1) * math.pi * 0.6) * 4.7
-        hump = 0
-        if p["walk"] is not None:                                      # идёт гусеницей: горб бежит вперёд
-            hump = max(0, math.sin((p["walk"] - u * 0.8) * math.tau)) * 4
-            x += math.cos((p["walk"] - u * 0.8) * math.tau) * 1.3
-        rear = u ** 2 * (5 + 4 * p["coil"] * (row != 2) - 3 * p["hit"] * (row == 0)) * (1 - k)
-        r += swell * (3.2 - abs(u - 0.45) * 3) + (0.4 if p["breath"] and 1 < i < 5 else 0)
-        r *= 1 - 0.35 * k
-        seg.append((x, G - r - hump - rear, r))
-    d.part("leech", *[("e", [x - r - 0.6, y - r, x + r + 0.6, y + r]) for x, y, r in seg],
-           *[("l", [(a[0], a[1]), (b[0], b[1])], max(2, int(min(a[2], b[2]) * 1.7))) for a, b in zip(seg, seg[1:])], lit=1, dark=3)
-    for j, (x, y, r) in enumerate(seg):
-        d.dots("leechlow", *[(x + v, y + r - 1) for v in range(-int(r * 0.7), int(r * 0.7) + 1)], tone=1, over=True)
-        if 0 < j < n - 1:                                              # складки кожи, а не панцирь: коротко и только сверху
-            d.dots("leech", *[(x - r * 0.5 + abs(v) * 0.35, y - 1 + v) for v in range(-int(r * 0.7), int(r * 0.5))], tone=2, over=True)
-        if r > 3.4:                                                    # мокрый блеск
-            d.dots(WHITE, (x - 1, y - r + 2), over=True)
-            d.dots("gum", (x, y - r + 2), (x + 1, y - r + 2), tone=0, over=True)
-    x, y, r = seg[-1]
-    wide = 1 if p["hit"] > 0.4 or p["coil"] > 0.5 else 0
-    if k < 0.9:                                                        # круглый рот с кольцом зубов
-        d.part("gum", ("e", [x - r - 2, y - 3 - wide, x - r + 4, y + 3 + wide]), lit=1, dark=1)
-        d.part("gum", ("e", [x - r - 1, y - 1.6 - wide, x - r + 2, y + 1.6 + wide]), line=False, tone=2)
-        d.dots((40, 12, 24), *[(x - r + dx, y + dy) for dx in (0, 1) for dy in range(-1 - wide, 2 + wide)])
-        d.dots(WHITE, (x - r - 1, y - 1 - wide), (x - r + 2, y - 1 - wide), (x - r - 1, y + 1 + wide), (x - r + 2, y + 1 + wide))
-    if not p["blink"] and k < 0.6:
-        d.dots(BLACK, (x + 1, y - r + 2), (x + 3, y - r + 3))
-        d.dots(GLOW, (x, y - r + 2), (x + 2, y - r + 3))
-    if swell > 0.5:                                                    # налилась кровью: светлые растяжки
-        for x, y, r in seg[1:5]:
-            d.dots("gum", (x, y - r + 2), (x + 1, y - r + 3), (x + 1, y - r + 4), tone=0)
+    b = Body(38, 26, 24, 19, yaw=24, pitch=16)
+    b.base = 2.5
+    swell = (p["coil"] - 0.5 * p["hit"]) if row == 2 else 0.0
+    rear = 1 + p["coil"] * 0.5 * (row != 2) - p["hit"] * 0.7 - k * 1.1
+    reach = p["hit"] * (2.0 if row == 0 else 1) - p["coil"] * 2.5
+    b.shift = 2.5 * p["hurt"]
+    b.squash = 1 - 0.35 * k
+    pts, rs = [], []
+    for n in range(9):
+        u = n / 8                                                     # 0 хвост, 1 рот
+        wave = 0 if p["walk"] is None else math.sin((p["walk"] - u * 0.9) * math.tau)
+        y = 3.2 + max(0, u - 0.55) * 17 * max(0, rear) + max(0, wave) * 2.6 * math.sin(u * math.pi)
+        x = 15 - u * 27 - reach * u + (max(0, u - 0.7) * 6 * max(0, rear))
+        z = math.sin(u * 5.2) * 3 * (1 - u * 0.5) + (wave * 0.6)
+        r = 1.0 + 4.0 * math.sin(min(1, u * 1.15 + 0.06) * math.pi * 0.62) + swell * 2.6 * math.sin(u * math.pi)
+        pts.append((x, max(r * 0.8, y), z))
+        rs.append(r)
+    b.limb(pts, rs, "leech", 1.4)
+    hx, hy, hz = pts[-1]
+    open_ = 1 + 0.35 * (p["coil"] + p["hit"]) * (row != 2)
+    b.ell((hx - 2.6, hy + 0.2, hz + 0.6), (2.6, 4.0 * open_, 4.2 * open_), "gum", 1.2)
+    b.carve((hx - 5.6, hy, hz + 1.0), (3.6, 2.5 * open_, 2.7 * open_), "hole")
+
+    def tint(name, q, n, w):
+        name = name.copy()
+        name[(name == "leech") & (n[:, 1] < -0.12)] = "belly"
+        return name
+
+    d.a[:] = b.shade(MATS, tint)
+    put = pen(d, b)
+    for n in range(1, 8):                                             # кольца тела
+        x, y, _ = b.spot((pts[n][0], pts[n][1], pts[n][2]))
+        r = rs[n]
+        for v in np.arange(-r + 1, r - 0.5, 1.0):
+            sx, sy = px(x + 0.8 * math.cos(v / r * 1.4)), px(y + v)
+            if 0 <= sx < 38 and 0 <= sy < 26 and b.names[sy, sx] == "leech":
+                c = d.a[sy, sx, :3].tolist()
+                i = next((m for m in range(5) if list(MATS["leech"][m]) == c), 3)
+                put(MATS["leech"][min(4, i + 1)], (sx, sy))
+        if n % 2 and k < 0.7:                                          # мокрый блеск
+            put(WHITE, (x - 1, y - r * 0.6), need=("leech",))
+    x, y, _ = b.spot((hx - 4.6, hy, hz + 1))
+    if k < 0.7:                                                       # зубы кольцом
+        for u, v in ((-1, -2), (1, -2), (-2, 0), (2, 0), (-1, 2), (1, 2)):
+            put(WHITE, (x + u * (1 if abs(u) > 1 else open_), y + v * open_ * 0.9), need=("hole", "gum"))
 
 
-# ---------- яйцо пиявки, 38 на 26: внутри шевелится тень
+# ---------- яйцо
 def egg(d, p):
     k = p["fall"]
-    beat = 1 if p["i"] % 2 else 0
-    x, h = 19 + (p["i"] % 3 - 1) * (1 if p["walk"] is not None or p["coil"] else 0), 16 - k * 9 + beat * (k == 0)
-    d.part("weed", ("e", [x - 11, 19, x + 11, 25]), dark=1)
-    d.part("egg", ("e", [x - 7 - k * 3, 23 - h, x + 7 + k * 3, 23]), lit=2, dark=2)
-    if k < 0.5:
-        d.part("leech", ("l", [(x - 2, 17 - beat), (x + 2, 14), (x + 2, 11 + beat), (x - 1, 11)], 3), line=False, tone=1)
-        d.dots(BLACK, (x - 2, 11))
-        d.dots(WHITE, (x - 4, 11), (x - 4, 12), (x - 3, 10))
-    else:
-        d.dots("leech", (x - 4, 21), (x, 20), (x + 3, 22), (x + 5, 21), tone=1)
+    b = Body(38, 26, 24, 19, yaw=0, pitch=18)
+    b.base = 3
+    beat = 0.5 if p["i"] % 2 else 0.0
+    lean = (p["i"] % 3 - 1) * (0.8 if p["walk"] is not None or p["coil"] else 0)
+    tall = 1 - 0.65 * k
+    b.ell((0, 0.6, 0), (11, 2.2, 6), "weed", 1)
+    for a in range(5):
+        x = -9 + a * 4.4
+        b.limb([(x, 0, 3), (x - 1 + lean * 0.4, 4.5 + a % 2 * 2, 4)], [1.4, 0.7], "weed", 1.5)
+    b.ell((lean, 1 + 8 * tall, 0), (7 + k * 2, (8.4 + beat) * tall, 7), "egg", 2)
+    if k > 0.4:
+        b.carve((lean, 6, 1), (5, 5, 5), "gum")
+    d.a[:] = b.shade(MATS, None, {"egg": 0.08})
+    put = pen(d, b)
+    if k < 0.4:
+        x, y, _ = b.spot((lean, 8, 0))
+        curl = [(-2, 3), (-1, 4), (0, 4), (1, 3), (2, 2), (2, 1), (2, 0), (1, -1), (0, -2), (-1, -2)]
+        put(MATS["leech"][2], *[(x + u, y + v - beat) for u, v in curl], need=("egg",))
+        put(MATS["leech"][1], *[(x + u + 1, y + v - beat) for u, v in curl[1:7]], need=("egg",))
+        put(INK, (x - 1, y - 2 - beat))
+        put(WHITE, (x - 4, y - 3), (x - 4, y - 2), (x - 3, y - 4))
 
 
-# ---------- болотник, 44 на 48
+# ---------- болотник, 44 на 48: оплывший холм ила, руки до земли, лицо в глубине под ряской
 def bogman(d, p):
     k, row = p["fall"], p["row"]
-    G = 45
-    sink = (p["coil"] * 15 if row == 2 else 0) + k * 24
+    b = Body(44, 48, 45, 24, yaw=48, pitch=14)
+    b.base, b.scale = 3, 0.84
+    sink = p["coil"] if row == 2 else 0.0
     if row == 2 and p["hit"]:
-        sink = 12 * (1 - p["hit"])
-    f = feet(p, 4, 3)
-    lean = -p["hit"] * 4 + p["coil"] * 2 + p["hurt"] * 2
-    y = round(sink + p["coil"] * (row != 2) * 1 - p["breath"])
-    cx = 24 + lean
-    q = lambda pts: [(a + lean, min(G, b + y)) for a, b in pts]
-    arm = p["coil"] * 13 - p["hit"] * 5 if row != 2 else p["hit"] * 6
-    # дальняя рука
-    d.part("silt2", ("l", q([(17, 21), (12, 29), (10, 36 - arm * (row == 1) * 0.9)]), 5))
-    # ноги-кочки
-    if sink < 12:
-        for i, (x0, name) in enumerate(((19, "silt2"), (28, "silt"))):
-            dx, dy = f[1 - i]
-            d.part(name, ("p", [(x0 - 3 + lean * 0.4, 35 + y), (x0 + 4 + lean * 0.4, 35 + y), (x0 + 4 + dx, G + dy), (x0 - 5 + dx, G + dy)]), dark=2)
-    # туловище горбом
-    d.part("silt", ("p", q([(16, 40), (12, 30), (13, 20), (19, 12), (27, 9), (34, 14), (37, 24), (35, 34), (32, 41)])), lit=2, dark=3)
-    for x, yy in ((30, 18), (33, 26), (27, 30), (31, 34), (22, 35)):   # комья и ряска на спине
-        if yy + y < G - 2:
-            d.dots("silt", (x + lean, yy + y), (x + 1 + lean, yy + y), tone=2, over=True)
-    for x, yy, w in ((25, 9, 5), (31, 12, 4), (34, 20, 2)):
-        d.part("weed", ("e", [x - w + lean, yy - 2 + y, x + w + lean, yy + 2 + y]), dark=1)
-    # ветки вместо рогов
-    if k < 0.75:
-        for a, b, c in (((22, 12), (22, 5), (26, 1)), ((22, 6), (19, 3), (18, 0)), ((29, 11), (32, 5), (31, 1)), ((32, 6), (36, 3), (38, 3))):
-            d.part("twig", ("l", q([a, b, c]), 1), tone=0)
-        d.dots("weed", *q([(26, 1), (18, 1), (38, 3), (37, 2)]), tone=0)
-    # голова впереди и ниже плеч
-    hx_, hy = 15 + lean, 20 + y
-    if hy < G - 3:
-        d.part("silt", ("e", [hx_ - 6, hy - 6, hx_ + 6, min(G, hy + 5)]), lit=2, dark=1)
-        d.part("silt2", ("p", [(hx_ - 7, hy - 3), (hx_ + 3, hy - 5), (hx_ + 3, hy - 3), (hx_ - 6, hy - 1)]), line=False, tone=2)
-        beard = min(12, G - hy - 2)
-        if beard > 3:
-            open_ = 2 if p["hit"] > 0.4 or p["coil"] > 0.6 else 0
-            d.part("weed", ("p", [(hx_ - 6, hy + 2 + open_), (hx_ + 5, hy + 2 + open_), (hx_ + 4, hy + beard * 0.6), (hx_ + 1, hy + beard * 0.7), (hx_ - 1, hy + beard), (hx_ - 3, hy + beard * 0.7), (hx_ - 5, hy + beard * 0.8)]), dark=1)
-            if open_:
-                d.dots((26, 20, 20), *[(hx_ + v, hy + 2 + w) for v in range(-4, 3) for w in (0, 1)])
-        if not p["blink"] and k < 0.7:
-            for e in (-4, 0):
-                d.dots(GLOW, (hx_ + e, hy - 1), (hx_ + e + 1, hy - 1))
-                d.dots((244, 150, 62), (hx_ + e, hy), (hx_ + e + 1, hy))
-    # ближняя рука с кулаком-кочкой
-    if k < 0.75:
-        sh = (31 + lean, 22 + y)
-        if row == 0 and p["hit"] > 0.3:
-            fist = (9 + lean, 34 + y * 0.4)
-            elbow = (22 + lean, 30 + y)
-        elif row == 1 and p["hit"] > 0.3:
-            fist = (11 + lean, 22 + y)
-            elbow = (22 + lean, 24 + y)
-        else:
-            fist = (30 + lean - arm * 0.3 + (f[0][0] if p["walk"] is not None else 0), 38 + y - arm * 2)
-            elbow = (35 + lean, 31 + y - arm * 1.2)
-        fy = min(G - 3, fist[1])
-        d.part("silt", ("l", [sh, elbow, (fist[0], fy)], 5), dark=2)
-        d.part("silt", ("e", [fist[0] - 5, fy - 4, fist[0] + 5, min(G, fy + 5)]), lit=2, dark=2)
-        d.dots("weed", (fist[0] - 2, fy - 3), (fist[0] - 1, fy - 3), (fist[0] + 2, fy - 2), tone=0)
-        if row == 1 and p["coil"] > 0.6:                               # ком трясины над головой
-            d.part("weed", ("e", [fist[0] - 6, fy - 12, fist[0] + 6, fy - 3]), lit=2, dark=2)
-    if sink > 3 and k == 0:                                             # уходит в ил
-        d.part("silt2", ("e", [cx - 15, G - 5, cx + 15, G + 1]), dark=1)
-        d.dots("weed", (cx - 9, G - 3), (cx + 2, G - 2), (cx + 9, G - 3), tone=0)
-    elif k > 0.6:
-        d.part("weed", ("e", [cx - 16, G - 5, cx + 14, G]), dark=1)
-        d.part("twig", ("l", [(cx - 6, G - 5), (cx - 2, G - 11), (cx + 3, G - 13)], 1), tone=0)
+        sink = 0.75 * (1 - p["hit"])
+    b.squash = 1 - 0.55 * k - 0.05 * p["hurt"] + 0.015 * p["breath"]
+    down = sink * 24
+    lean = p["hit"] * 5 * (row != 2) - p["coil"] * 3 * (row != 2) - p["hurt"] * 3
+    walk = p["walk"]
+    leg = [0.0] * 2 if walk is None else [walk * math.tau, (walk + 0.5) * math.tau]
+    dx = [0.0 if walk is None else -math.cos(a) * 4 for a in leg]
+    dy = [0.0 if walk is None else max(0.0, math.sin(a)) * 3.5 for a in leg]
+    roll = 0 if walk is None else math.sin(walk * math.tau) * 1.2
+    at = lambda x, y, z: (x - lean * y / 30, y - down, z + roll * y / 30)
 
+    b.ell(at(3, 19, 0), (8, 9.5, 8.5), "silt")
+    b.ell(at(4, 30, 0), (10.5, 8, 14), "silt", 5)                    # горб
+    b.ell(at(-8, 28, 0), (7, 6.5, 6.5), "silt", 3)                       # голова растёт прямо из горба
+    b.ell(at(-12.5, 31.5, 0), (3.6, 2.0, 6.8), "silt", 1.6)              # тяжёлое надбровье
+    for n, z in ((0, 1), (1, -1)):
+        foot = (0 + dx[n], 2 + dy[n] - down, z * 8.5)
+        b.limb([at(3, 13, z * 6), foot], [5.2, 4.6], "wet", 2.5)
+        b.ell((foot[0] - 2.5, foot[1], foot[2]), (5, 2.6, 4.5), "wet", 2.5)
+    b.carve(at(-16, 28, 0), (4.4, 2.8, 5.2), "wet")
+    # руки: правая ближняя бьёт и бросает
+    for z in (1, -1):
+        near = z == 1
+        swing = -dx[0] * 0.8 if near else -dx[1] * 0.8
+        hand = [-5 + swing, 7, z * 20.0]
+        elbow = [4 + swing * 0.4, 18, z * 21.0]
+        if row == 0 and near or row == 1:
+            c, h = p["coil"], p["hit"]
+            top = (2, 43, 15 * z) if row == 0 else (0, 42, 9 * z)
+            end = (-18, 7, 9 * z) if row == 0 else (-19, 22, 9 * z)
+            hand = [a + (t - a) * c for a, t in zip(hand, top)] if c else [a + (t - a) * h for a, t in zip(hand, end)]
+            elbow = [a + (t - a) * max(c, h * 0.7) for a, t in zip(elbow, (5, 33, 17 * z) if c else (-6, 18, 15 * z))]
+        if row == 2 and p["hit"]:
+            hand = [-12, 20 + 10 * p["hit"], z * 12.0]
+            elbow = [-1, 22, z * 17.0]
+        hand, elbow = at(*hand), at(*elbow)
+        b.limb([at(4, 31, z * 13), elbow], [6.4, 3.8], "silt", 3)
+        b.limb([elbow, hand], [3.8, 4.6], "silt", 2)
+        b.ell(hand, (5.4, 5.2, 5.4), "wet", 2)
+        for a in (-1, 0, 1):
+            b.limb([hand, (hand[0] - 4.5, hand[1] - 3.2, hand[2] + a * 3.2)], [1.7, 1.0], "wood", 1.6)      # пальцы-корни
+    if row == 1 and p["coil"] > 0.6:
+        b.ell(at(-1, 45, 0), (8, 5, 8), "weed", 2)
+    # борода из ряски плетями
+    puff = 1 if p["hit"] > 0.4 or p["coil"] > 0.6 else 0
+    for n, (z, ln) in enumerate(((-5, 8), (-2.5, 12), (0, 15), (2.5, 12), (5, 8))):
+        sway = math.sin((p["i"] + n) * 1.3) * 0.7
+        b.limb([at(-13, 25 - puff, z), at(-14 + sway, 24.5 - ln * 0.6 - puff, z), at(-13 + sway, 24.5 - ln - puff, z)], [2.0, 1.7, 0.7], "weed", 1.6)
+    # коряги из горба
+    if k < 0.8:
+        for pts in ([(3, 35, 5), (3, 42, 9), (1, 49, 9)], [(3, 42, 9), (3, 45, 15)], [(3, 35, -6), (3, 42, -10), (1, 48, -9)], [(3, 42, -10), (3, 44, -16)]):
+            b.limb([at(*v) for v in pts], [1.5, 1.1, 0.7][:len(pts)], "wood", 1.5)
 
-# ---------- Болотная Матка, 112 на 80
-EGGS = ((57, 17, 9), (75, 15, 10), (91, 23, 9), (67, 9, 7), (84, 11, 7), (101, 34, 7))
+    def tint(name, q, n, w):
+        name = name.copy()
+        mud = name == "silt"
+        name[mud & (noise(w + np.array([lean, down, 0]), 3.0) < -0.42)] = "wet"
+        name[mud & (n[:, 1] > 0.5) & (w[:, 1] + down > 24) & (noise(w + np.array([lean, down, 0]), 8.0) > -0.25)] = "weed"
+        return name
 
-
-def mother(d, p):
-    k, row, i = p["fall"], p["row"], p["i"]
-    G = 76
-    roar = p["special"]
-    puff = p["coil"] * 6 - p["hit"] * 3 if row == 3 else (3 if roar else 0)
-    jump = -p["hit"] * 9 if row == 1 and p["back"] == 0 else 0
-    crouch = p["coil"] * (5 if row == 1 else 2)
-    y = round(crouch + jump - p["breath"] + k * 14 + p["hurt"] * 2)
-    x = round(-p["hit"] * 4 * (row != 3) + p["coil"] * 2 + p["hurt"] * 3)
-    f = feet(p, 5, 4)
-    step = [px(v[1]) for v in f]
-    mouth = {0: 0.4 * p["coil"] + p["hit"], 1: 0.3 * p["hit"], 2: 0.6 * p["coil"] + p["hit"], 3: 0.5 * p["hit"]}[row]
-    mouth = 1 if roar else min(1, mouth)
-    # хвост пиявки
-    d.part("toad2", ("p", [(92 + x, 48 + y), (103 + x, 44 + y), (110, 54 + y * 0.6), (109, 64 + y * 0.4), (100 + x, 68 + y * 0.4), (88 + x, 66 + y * 0.5)]), dark=2)
-    for v in (98, 103):
-        d.dots("toad2", *[(v + x, 51 + y * 0.8 + w) for w in range(12)], tone=2, over=True)
-    # дальняя передняя лапа
-    d.part("toad2", ("p", [(30 + x, 56 + y), (40 + x, 56 + y), (36 + f[2][0], G - 2 + step[2]), (18 + f[2][0], G - 2 + step[2]), (22 + f[2][0], G - 6 + step[2])]), dark=2)
-    # яйца за спиной, потом спина, потом передние яйца
-    for a, (ex, ey, er) in enumerate(EGGS):
-        if k > 0.55:
-            continue
-        wob = 1 if (i + a) % 3 == 0 else 0
-        cx_, cy_, er = ex + x * 0.8, ey + y + 6 - puff * 0.6 - wob * 0.6, er + wob * 0.5
-        d.part("egg", ("e", [cx_ - er, cy_ - er, cx_ + er, cy_ + er]), lit=2, dark=2)
-        d.part("leech", ("l", [(cx_ - er * 0.35, cy_ + 2), (cx_ + er * 0.2, cy_ - 1), (cx_ - er * 0.1, cy_ - er * 0.4)], 2), line=False, tone=2)
-        d.dots(WHITE, (cx_ - er * 0.5, cy_ - er * 0.5), (cx_ - er * 0.5 + 1, cy_ - er * 0.5), (cx_ - er * 0.5, cy_ - er * 0.5 + 1))
-    # тело
-    top = 26 + y - puff
-    body = [(44 + x, 34 + y), (54 + x, top + 2), (70 + x, top - 2), (88 + x, top + 3), (101 + x + puff * 0.4, 42 + y), (103 + x + puff * 0.4, 58 + y * 0.6), (94 + x, 70 + y * 0.3), (66 + x, 73), (38 + x, 70), (30 + x, 56 + y)]
-    d.part("toad", ("p", body), lit=3, dark=4)
-    for bx, by, br in ((62, 38, 3), (74, 34, 2), (84, 42, 3), (92, 52, 2), (70, 48, 2), (80, 56, 3), (95, 42, 2)):
-        d.part("toad", ("e", [bx - br + x, by - br * 0.8 + y * 0.8, bx + br + x, by + br * 0.8 + y * 0.8]), line=False, lit=1, dark=1)
-        d.dots("toad", *[(bx + v + x, by + br * 0.8 + 1 + y * 0.8) for v in range(-1, br)], tone=2, over=True)
-    # розовое брюхо складками
-    belly = [(34 + x, 52 + y), (50 + x, 54 + y), (62 + x + puff, 60 + y * 0.6), (66 + x + puff, 70), (40 + x, 71), (30 + x, 62 + y * 0.5)]
-    d.part("pink", ("p", belly), lit=2, dark=2, line=False)
-    for v in range(3):
-        yy = 58 + v * 4 + y * 0.5
-        d.dots("pink", *[(a + x, yy + (a - 36) * 0.06) for a in range(37 + v, 56 + v * 3)], tone=2, over=True)
-    # голова: широкая пасть и глаза навыкате
-    hy = y - (4 if roar else 0) + (2 if p["blink"] else 0) * 0
-    head = [(8 + x, 44 + hy), (12 + x, 36 + hy), (24 + x, 30 + hy), (42 + x, 29 + hy), (54 + x, 36 + hy), (56 + x, 48 + hy), (46 + x, 54 + hy), (14 + x, 52 + hy)]
-    gape = px(mouth * 11)
-    d.part("pink", ("p", [(12 + x, 47 + hy + gape * 0.5), (52 + x, 47 + hy), (52 + x, 54 + hy + gape * 0.7), (38 + x, 59 + hy + gape), (16 + x, 57 + hy + gape)]), lit=1, dark=2)
-    if gape > 2:
-        d.part("gum", ("p", [(12 + x, 45 + hy), (50 + x, 46 + hy), (46 + x, 52 + hy + gape * 0.6), (17 + x, 53 + hy + gape * 0.8)]), tone=2)
-        d.part("gum", ("p", [(18 + x, 50 + hy + gape * 0.3), (42 + x, 50 + hy + gape * 0.3), (38 + x, 52 + hy + gape * 0.6), (20 + x, 53 + hy + gape * 0.7)]), line=False, tone=0)
-    d.part("toad", ("p", head), lit=2, dark=2)
-    d.dots(BLACK, *[(a + x, 48 + hy + round(math.sin((a - 11) / 42 * math.pi) * 2) - (a > 46)) for a in range(11, 54)])
-    if gape > 2:
-        for a in range(14, 50, 5):
-            d.dots(WHITE, (a + x, 50 + hy), (a + 1 + x, 50 + hy), (a + x, 51 + hy))
-    d.dots("toad", (17 + x, 40 + hy), (18 + x, 40 + hy), (13 + x, 41 + hy), tone=2)
-    for ex, big in ((21, 6), (43, 7)):                                 # дальний и ближний глаз
-        ey = 27 + hy
-        d.part("toad", ("e", [ex - big + x, ey - big, ex + big + x, ey + big]), lit=2, dark=1)
-        if p["blink"] or k > 0.6 or p["hurt"] == 1:
-            d.dots(BLACK, *[(ex + v + x, ey) for v in range(-big + 2, big - 1)])
-        else:
-            d.part("gold", ("e", [ex - big + 2 + x, ey - big + 3, ex + big - 2 + x, ey + big - 2]), lit=1, dark=1)
-            d.dots(BLACK, *[(ex + v + x - 1, ey + w) for v in range(-2, 3) for w in (0, 1)])
-            d.dots(BLACK, *[(ex + v + x, ey - big + 2) for v in range(-big + 2, big - 1)])
-            d.dots(WHITE, (ex - 2 + x, ey - 1))
-    if row == 0 and p["hit"] > 0.6:                                    # язык
-        d.part("gum", ("l", [(16 + x, 52 + hy + gape * 0.4), (6, 55 + hy), (2, 58 + hy)], 4), lit=1)
-    if row == 2 and p["coil"] > 0.7:
-        d.part("weed", ("e", [18 + x, 47 + hy, 34 + x, 58 + hy]), lit=2)
-    # задняя и ближняя передняя лапы
-    if k < 0.9:
-        d.part("toad", ("p", [(78 + x, 52 + y * 0.8), (92 + x, 50 + y * 0.8), (98 + x, 60 + y * 0.5), (92 + f[1][0], G + step[1]), (66 + f[1][0], G + step[1]), (68 + f[1][0], G - 4 + step[1]), (80 + x * 0.5, G - 7)]), lit=2, dark=2)
-        fx = f[0][0] - (6 if row == 1 and p["hit"] else 0)
-        d.part("toad", ("p", [(46 + x, 54 + y), (58 + x, 54 + y), (56 + fx, G - 6 + step[0]), (54 + fx, G + step[0]), (30 + fx, G + step[0]), (32 + fx, G - 4 + step[0]), (44 + fx, G - 8 + step[0])]), lit=2, dark=2)
-        for base, s in ((32 + fx, step[0]), (68 + f[1][0], step[1])):
-            for v in range(3):
-                d.dots("toad", (base + 3 + v * 5, G - 1 + s), (base + 3 + v * 5, G - 2 + s), tone=3)
-                d.dots("bone", (base - 1 + v * 5, G - 1 + s), (base - 1 + v * 5, G + s), tone=0)
-    for a, b, w in ((60, 30, 7), (90, 34, 5), (48, 31, 3)):            # ряска свисает со спины
-        if k < 0.55:
-            d.part("weed", ("p", [(a - w + x, b + y), (a + w + x, b + y), (a + w - 1 + x, b + 3 + y), (a + 1 + x, b + 3 + y), (a + x, b + 7 + y), (a - 2 + x, b + 3 + y), (a - w + 1 + x, b + 3 + y)]), dark=1)
-
-
-def boss_rows():
-    hit = [dict(q) for q in ATTACK]
-    rows = [IDLE, WALK] + [[dict(q, row=r) for q in hit] for r in range(4)]
-    rows.append([P(hurt=1.0), P(hurt=0.5, i=1)] + FALL)
-    rows.append([P(special="roar" if 0 < v < 5 else None, i=v, breath=v % 2) for v in range(6)])
-    return rows
+    if sink > 0.05:                                                   # тело ниже земли не видно
+        full = b.dist
+        b.dist = lambda q, who=False: (lambda r: (np.maximum(r[0], -q[..., 1]), r[1]))(full(q, True)) if who else np.maximum(full(q), -q[..., 1])
+    a = b.shade(MATS, tint)
+    d.a[:] = a
+    put = pen(d, b)
+    if k < 0.65 and not p["blink"] and sink < 0.7:                      # огоньки в глубине глазниц
+        for z in (-2.6, 2.4):
+            x, y, _ = b.spot(at(-13.6, 28.2, z))
+            put(INK, (x - 1, y), (x + 2, y), (x, y - 1), (x + 1, y - 1))
+            put(GOLD, (x, y), (x + 1, y))
+            put(EMBER, (x, y + 1), (x + 1, y + 1))
+    if sink > 0.1:                                                    # круги ила у ног
+        for r, c in ((15, MATS["wet"][3]), (12, MATS["weed"][3])):
+            for t in range(60):
+                x, y = 23 + math.cos(t / 60 * math.tau) * r, 42 + math.sin(t / 60 * math.tau) * r * 0.24
+                if math.sin(t / 60 * math.tau) > -0.1 or d.a[min(47, px(y)), min(43, px(x)), 3] == 0:
+                    put(c, (x, y))
 
 
 if __name__ == "__main__":
-    for name, draw, w, h, rows in (("leech", leech, 38, 26, NEW), ("leech_egg", egg, 38, 26, NEW), ("bogman", bogman, 44, 48, NEW), ("boss_bog_mother", mother, 112, 80, boss_rows())):
-        sheet(draw, w, h, rows).save(OUT / (name + ".png"))
+    for name, draw, w, h in (("leech", leech, 38, 26), ("leech_egg", egg, 38, 26), ("bogman", bogman, 44, 48)):
+        sheet(draw, w, h, NEW).save(OUT / (name + ".png"))
