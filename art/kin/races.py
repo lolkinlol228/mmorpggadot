@@ -5,13 +5,13 @@ limb - толщина рук, leg - толщина ноги, gap - шире ли
 from poses import DOWN, SIDE, UP
 
 BUILDS = {
-    "human": dict(y=31, w=0, waist=6, hem=41, arm=1.0, limb=1.1, leg=4, gap=0, tilt=0, pants="dark", shirt="slate", sleeve="slate"),
-    "elf": dict(y=29, w=-1, waist=6, hem=40, arm=1.0, limb=1.0, leg=3, gap=0, tilt=0, pants="linen", shirt="moss", sleeve="moss"),
-    "dwarf": dict(y=34, w=2, waist=5, hem=42, arm=0.9, limb=1.6, leg=4, gap=1, tilt=16, pants="leather", shirt="cloth", sleeve="linen"),
-    "orc": dict(y=29, w=2, waist=7, hem=40, arm=1.1, limb=1.7, leg=5, gap=0, tilt=0, pants="leather", shirt="skin", sleeve="skin"),
-    "undead": dict(y=31, w=-1, waist=6, hem=42, arm=1.0, limb=0.9, leg=3, gap=0, tilt=0, pants="dark", shirt="violet", sleeve="dark"),
-    "felin": dict(y=31, w=0, waist=6, hem=41, arm=1.0, limb=1.1, leg=4, gap=0, tilt=0, pants="dark", shirt="leather", sleeve="skin"),
-    "goblin": dict(y=35, w=-1, waist=4, hem=42, arm=0.8, limb=1.0, leg=3, gap=0, tilt=22, pants="wood", shirt="moss", sleeve="skin"),
+    "human": dict(y=30, w=-1, waist=6, hem=39, arm=1.0, limb=1.0, leg=3, gap=0, tilt=0, pants="dark", shirt="slate", sleeve="slate", foot="leather"),
+    "elf": dict(y=28, w=-1, waist=6, hem=37, arm=1.0, limb=1.0, leg=3, gap=0, tilt=0, pants="linen", shirt="moss", sleeve="moss", foot="leather"),
+    "dwarf": dict(y=34, w=2, waist=5, hem=42, arm=0.9, limb=1.6, leg=4, gap=1, tilt=16, pants="leather", shirt="cloth", sleeve="linen", foot="wood"),
+    "orc": dict(y=29, w=2, waist=7, hem=40, arm=1.1, limb=1.7, leg=5, gap=0, tilt=0, pants="leather", shirt="skin", sleeve="skin", foot="skin"),
+    "undead": dict(y=30, w=-1, waist=6, hem=40, arm=1.0, limb=0.9, leg=3, gap=0, tilt=0, pants="dark", shirt="violet", sleeve="dark", foot="skin"),
+    "felin": dict(y=30, w=-1, waist=6, hem=39, arm=1.0, limb=1.0, leg=3, gap=0, tilt=0, pants="dark", shirt="leather", sleeve="skin", foot="skin"),
+    "goblin": dict(y=35, w=-1, waist=4, hem=42, arm=0.8, limb=1.0, leg=3, gap=0, tilt=22, pants="wood", shirt="moss", sleeve="skin", foot="skin"),
 }
 
 
@@ -20,14 +20,14 @@ def collar(d, race, row, x, y, p):
     side, lag = row == SIDE, p["lag"]
     if race == "elf":                                                  # ворот плаща с листом
         if row == DOWN:
-            d.part("moss", ("p", [(x - 6, y - 2), (x + 5, y - 2), (x + 5, y + 1), (x, y), (x - 1, y), (x - 6, y + 1)]))
-            d.dots("gold", 0, (x - 1, y), (x, y + 1))
+            d.part("moss", ("p", [(x - 6, y - 1), (x + 5, y - 1), (x + 5, y + 2), (x, y + 1), (x - 1, y + 1), (x - 6, y + 2)]))
+            d.dots("gold", 0, (x - 1, y + 1), (x, y + 2))
         elif row == UP:
-            d.part("moss", ("p", [(x - 5, y - 2), (x + 4, y - 2), (x + 5, y + 6 - lag), (x, y + 8 - lag), (x - 6, y + 6 - lag)]))
-            d.dots("moss", 2, *[(x, y + i) for i in range(0, 7)])
+            d.part("moss", ("p", [(x - 5, y - 2), (x + 4, y - 2), (x + 5, y + 11 - lag), (x - 6, y + 11 - lag)]))
+            d.dots("moss", 2, *[(x + k, y + i) for k in (-3, 0, 3) for i in range(3, 11)])
         else:
-            b = x - 6 - max(0, p["lean"])
-            d.part("moss", ("p", [(x - 3, y - 2), (x - 1, y + 1), (b + 2, y + 8 - lag), (b - 1, y + 7 - lag)]))
+            b = x - 5 - max(0, p["lean"])                              # плащ ровно падает вдоль спины
+            d.part("moss", ("p", [(x - 4, y - 1), (x - 2, y), (x - 3, y + 10 - lag), (b, y + 10 - lag)]))
             d.part("moss", ("p", [(x - 4, y - 2), (x + 4, y - 2), (x + 3, y), (x - 3, y)]))
             d.dots("gold", 0, (x + 3, y))
     elif race == "orc":                                                # шкура на плече
@@ -39,13 +39,13 @@ def collar(d, race, row, x, y, p):
             d.dots("bone", 1, *([(x - 3, y + 1), (x + 2, y + 1)] if row == DOWN else []))
     elif race == "undead":                                             # рваный ворот
         w = 5 if side else 6
-        d.part("violet", ("p", [(x - w, y - 2), (x + w - 1, y - 2), (x + w - 1, y + 2), (x + 2, y), (x, y + 3), (x - 3, y), (x - w, y + 3)]))
+        d.part("violet", ("p", [(x - w, y - 1), (x + w - 1, y - 1), (x + w - 1, y + 2), (x + 2, y + 1), (x, y + 3), (x - 3, y + 1), (x - w, y + 3)]))
     elif race == "felin":                                              # шейный платок узлом вперёд
         if row == UP:
             d.part("cloth", ("r", [x - 5, y - 2, x + 4, y - 1]))
         else:
             k = 2 if side else 0
-            d.part("cloth", ("p", [(x - 5 + k // 2, y - 2), (x + 4, y - 2), (x + 1 + k, y + 3), (x - 1 + k, y + 3)]))
+            d.part("cloth", ("p", [(x - 5 + k // 2, y - 1), (x + 4, y - 1), (x + 1 + k, y + 3), (x - 1 + k, y + 3)]))
             d.dots("gold", 1, (x + k, y))
     elif race == "goblin":                                             # очки мастера на шее
         d.part("leather", ("r", [x - 5, y - 2, x + 4, y - 1]))
@@ -71,10 +71,10 @@ def ears(d, race, row, x, y, sex):
 
     if race == "elf":
         if side:
-            d.part("skin", ("p", [(x - 1, y - 3), (x - 1, y - 6), (x - 7, y - 9), (x - 3, y - 4)]))
-            d.dots("blush", 1, (x - 2, y - 5), (x - 3, y - 6))
+            d.part("skin", ("p", [(x - 1, y - 5), (x - 1, y - 7), (x - 5, y - 10), (x - 6, y - 10), (x - 3, y - 5)]))
+            d.dots("blush", 1, (x - 2, y - 6))
         else:
-            both("skin", [(6, -6), (6, -3), (8, -5), (12, -9)], [(7, -5), (8, -6)])
+            both("skin", [(6, -7), (6, -5), (7, -5), (10, -10), (9, -10)], [(7, -6), (8, -8)])
     elif race == "goblin":
         if side:
             d.part("skin", ("p", [(x, y - 2), (x, y - 6), (x - 6, y - 9), (x - 11, y - 9), (x - 6, y - 4)]))

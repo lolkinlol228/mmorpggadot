@@ -16,7 +16,7 @@ def use(race):
 
 def anchors(p):
     x, y = C + p["lean"], B["y"] + p["bob"]
-    return x, y, x + p["head"][0] - (1 if p["lean"] > 1 else 0), y + p["head"][1]
+    return x, y, x + p["head"][0] - (1 if p["lean"] > 1 else 0), y + p["head"][1] - 1       # голова чуть выше плеч, чтобы был виден подбородок
 
 
 SHOULDER = {DOWN: ((-6, 1), (5, 1)), UP: ((5, 1), (-6, 1)), SIDE: ((-1, 1), (1, 1))}
@@ -68,8 +68,9 @@ def legs(p, row, slot, sex):
             d.part("boot", shoe)
             d.dots("trim", 1, *[(k, y - 3) for k in rim])
         else:
-            d.part(B["pants"], ("p", top))
-            d.part("skin", shoe)
+            d.part(B["pants"], ("p", top), shoe)
+            foot = ("p", [(x - a, y - 1), (x + f + 2, y - 1), (x + f + 2, y), (x - a, y)]) if row == SIDE else ("r", [x, y - 1, x + n, y])
+            d.part(B["foot"], foot, line=False)
     return d
 
 
@@ -83,11 +84,13 @@ def torso(p, row, outfit, sex):
     slim = 1 if sex == "f" else 0
     L, R = x - w, x + w - 1
 
+    cut = 1 if row != SIDE and RACE not in ("dwarf", "orc") else 0     # талия уже плеч
+
     def box(a, b):
-        return "p", [(L + slim, a), (R - slim, a), (R - slim, b), (L + slim, b)]
+        return "p", [(L + slim, a), (R - slim, a), (R - slim, a + 3), (R - slim - cut, b), (L + slim + cut, b), (L + slim, a + 3)]
 
     def hips(b, s):
-        return "p", [(L + slim, y + k), (R - slim, y + k), (R + s, b), (L - s, b)]
+        return "p", [(L + slim + cut, y + k), (R - slim - cut, y + k), (R + s - cut, b), (L - s + cut, b)]
 
     if outfit == "robe":
         d.part("violet", hips(44, 1 + slim))
@@ -96,7 +99,7 @@ def torso(p, row, outfit, sex):
             mid = x + (2 if row == SIDE else 0)
             d.part("linen", ("r", [mid - 1, y, mid, 43]), line=False)
         d.dots("trim", 1, *[(i, 44) for i in range(L - 1 - slim, R + 2 + slim)])
-        d.part("leather", ("r", [L + slim, y + k, R - slim, y + k]), line=False)
+        d.part("leather", ("r", [L + slim + cut, y + k, R - slim - cut, y + k]), line=False)
         d.dots("trim", 0, (x, y + k))
     elif outfit == "jerkin":
         d.part("linen", hips(hem, slim))
@@ -104,8 +107,8 @@ def torso(p, row, outfit, sex):
         if row == DOWN:
             d.dots("linen", 1, (x, y), (x - 1, y), (x, y + 1), (x, y + 3), (x, y + 5))
             d.dots("leather", 2, (x - 1, y + 2), (x - 1, y + 4))
-        d.part("trim", ("r", [L + slim, y + k, R - slim, y + k]), line=False, tone=1)
-        d.dots("leather", 3, *[(i, y + k + 1) for i in range(L + slim, R - slim + 1)])
+        d.part("trim", ("r", [L + slim + cut, y + k, R - slim - cut, y + k]), line=False, tone=1)
+        d.dots("leather", 3, *[(i, y + k + 1) for i in range(L + slim + cut, R - slim - cut + 1)])
     elif outfit == "armor":
         d.part("slate", hips(hem, slim))
         d.part("steel", box(y - 1, y + k - 1), ("r", [L + 1, y + k - 1, R - 1, y + k]))
@@ -114,7 +117,7 @@ def torso(p, row, outfit, sex):
             d.dots("steel", 0, (x - 3, y + 1), (x - 2, y + 1))
         if row == UP:
             d.dots("steel", 2, *[(i, y + 3) for i in range(L + 1, R)])
-        d.part("leather", ("r", [L + slim, y + k + 1, R - slim, y + k + 1]), line=False)
+        d.part("leather", ("r", [L + slim + cut, y + k + 1, R - slim - cut, y + k + 1]), line=False)
         d.dots("trim", 1, (x - 1, y + k + 1), (x, y + k + 1))
         d.dots("trim", 1, *[(i, y + k - 1) for i in range(L + 1, R)])
     else:
@@ -134,7 +137,7 @@ def torso(p, row, outfit, sex):
                 d.dots("bone", 1, *[(x + i, y + j) for j in (3, 5) for i in (-2, -1, 0, 1)])
         if RACE == "felin" and row == DOWN:
             d.dots("linen", 1, (x, y + 4), (x - 1, y + 4))
-        d.part("cloth" if RACE == "felin" else "leather", ("r", [L + slim, y + k, R - slim, y + k]), line=False, **({"tone": 2} if naked else {}))
+        d.part("cloth" if RACE == "felin" else "leather", ("r", [L + slim + cut, y + k, R - slim - cut, y + k]), line=False, **({"tone": 2} if naked else {}))
         if row != UP:
             d.dots("gold", 1, (x + (2 if row == SIDE else 0), y + k))
     return d
@@ -148,7 +151,7 @@ def scarf(p, row):
         races.collar(d, RACE, row, x, y, p)
         return d
     if row == DOWN:
-        d.part("cloth", ("p", [(x - 6, y - 2), (x + 5, y - 2), (x + 3, y + 1), (x - 3, y)]))
+        d.part("cloth", ("p", [(x - 6, y - 1), (x + 5, y - 1), (x + 3, y + 2), (x - 3, y + 1)]))
     elif row == UP:
         d.part("cloth", ("r", [x - 5, y - 2, x + 4, y - 1]))
         t = -p["lag"]
@@ -199,14 +202,23 @@ def head(p, row):
         jaw = {"orc": ("p", [(x - 3, y - 6), (x + 6, y - 6), (x + 7, y - 2), (x + 5, y), (x - 1, y)]),
                "felin": ("r", [x + 4, y - 5, x + 7, y - 2])}.get(RACE, ("r", [x + 5, y - 6, x + 6, y - 4]))
         d.part("skin", ("e", [x - 5, y - 12, x + 6, y - 1]), jaw)
-        d.dots("skin", 2, (x + 4, y - 3), (x + 5, y - 3))
+        if RACE not in ("orc", "felin", "undead", "goblin"):
+            d.dots(*(("blush", 2) if RACE == "elf" else ("skin", 3)), (x + 5, y - 3), (x + 4, y - 3))
         d.part("skin", ("r", [x - 1, y - 6, x, y - 4]), tone=2, line=False)
         d.dots("skin", 0, (x - 1, y - 6))
     else:
         jaw = [("p", [(x - 6, y - 7), (x + 5, y - 7), (x + 5, y - 2), (x + 3, y), (x - 4, y), (x - 6, y - 2)])] if RACE == "orc" else []
-        d.part("skin", ("e", [x - 6, y - 12, x + 5, y - 1]), *jaw)
+        if RACE in ("human", "elf", "undead"):                         # лицо сужается к подбородку
+            n = int(RACE == "elf")
+            d.part("skin", ("e", [x - 6 + n, y - 12, x + 5 - n, y - 3]),
+                   ("p", [(x - 6 + n, y - 7), (x + 5 - n, y - 7), (x + 4 - n, y - 3), (x + 1, y - 1), (x - 2, y - 1), (x - 5 + n, y - 3)]))
+        else:
+            d.part("skin", ("e", [x - 6, y - 12, x + 5, y - 1]), *jaw)
         if row == DOWN and RACE != "felin":
-            d.dots("skin", 2, (x, y - 3), (x - 1, y - 3))
+            if RACE != "elf":
+                d.dots("skin", 2, (x, y - 5))
+            if RACE not in ("orc", "undead", "goblin"):
+                d.dots(*(("blush", 2) if RACE == "elf" else ("skin", 3)), (x - 1, y - 3), (x, y - 3))
     races.muzzle(d, RACE, row, x, y)
     return d
 
@@ -225,27 +237,36 @@ def tail(p, row, col):
 
 
 def eyes(p, row, sex):
+    """Взгляд: бровь к переносице ниже, тяжёлое веко, зрачок к носу и белок снаружи."""
     d = Layer()
     _, _, x, y = anchors(p)
     if row == UP:
         return d
-    for ex in ((x + 3,) if row == SIDE else (x - 3, x + 2)):
-        out = 1 if row == SIDE or ex > x else -1
-        if p["shut"]:
-            d.dots("dark", 3, (ex, y - 5), (ex + out, y - 5))
-            continue
+    brow = ("skin", 3) if RACE in ("orc", "goblin") else ("hair", 2 if RACE == "felin" else 3)
+    for ex, out in (((x + 4, -1),) if row == SIDE else ((x - 3, -1), (x + 2, 1))):      # ex - край у носа
         if RACE == "undead":                                           # огонёк в провале глазницы
-            d.dots("dark", 2, (ex - 1, y - 6), (ex + 1, y - 6), (ex - 1, y - 5), (ex + 1, y - 5), (ex, y - 7), (ex, y - 4))
-            d.dots("iris", 1, (ex, y - 6), (ex, y - 5))
+            d.dots("dark", 2, (ex, y - 7), (ex + out, y - 7), (ex + out * 2, y - 6), (ex + out, y - 5), (ex, y - 5), (ex + out, y - 8))
+            d.dots("dark" if p["shut"] else "iris", 2, (ex, y - 6), (ex + out, y - 6))
             continue
-        d.dots("dark", 4, (ex, y - 6))
-        d.dots("iris", 1, (ex, y - 5))
-        if RACE in ("goblin", "felin"):                                # большие глаза
-            d.dots("iris", 1, (ex + out, y - 5), *([(ex + out, y - 6)] if RACE == "goblin" else []))
-        if RACE in ("orc", "dwarf"):
-            d.dots("hair" if RACE == "dwarf" else "skin", 2 if RACE == "dwarf" else 3, (ex - out, y - 7), (ex, y - 7), (ex + out, y - 8))
-        if sex == "f":
-            d.dots("dark", 4, (ex + out, y - 6))
+        thick = RACE in ("orc", "dwarf")
+        if RACE == "elf":                                              # большие ясные глаза, тонкая бровь дугой
+            d.dots("hair", 2, (ex, y - 9), (ex + out, y - 9))
+            d.dots("dark", 4, (ex, y - 7), (ex + out, y - 7), (ex + out * 2, y - 8 if sex == "f" else y - 7))
+            if not p["shut"]:
+                d.dots("iris", 1, (ex, y - 6), (ex, y - 5), (ex + out, y - 5))
+                d.dots("white", 0, (ex + out, y - 6))
+            continue
+        d.dots(*brow, (ex, y - 8), (ex + out, y - 8 - (not thick)), *([(ex + out * 2, y - 9)] if sex == "m" or thick else []))
+        if not thick:
+            d.dots("skin", 2, (ex + out, y - 8))
+        d.dots("dark", 4, (ex, y - 7), (ex + out, y - 7), *([(ex + out * 2, y - 7)] if sex == "f" else []))
+        if p["shut"]:
+            continue
+        big = RACE in ("goblin", "felin")
+        d.dots("iris" if big else "white", 1 if big else 0, (ex + out, y - 6))
+        d.dots("dark" if big else "iris", 4 if big else 1, (ex, y - 6))
+        if sex == "f" and big:                              # глаза крупнее
+            d.dots("iris", 1, (ex, y - 5), (ex + out, y - 5))
     return d
 
 
@@ -256,8 +277,8 @@ def marks(p, row, kind):
         return d
     side = row == SIDE
     if kind == "scar":
-        k = x + 4 if side else x + 3
-        d.dots("blush", 2, (k, y - 7), (k, y - 4), (k, y - 3))
+        k = x + 3
+        d.dots("blush", 2, (k, y - 9), (k, y - 5), (k, y - 4), (k - 1, y - 3))
     elif kind == "freckles":
         d.dots("blush", 1, *([(x + 2, y - 4), (x + 4, y - 4), (x + 3, y - 3)] if side
                              else [(x - 4, y - 4), (x - 2, y - 4), (x + 1, y - 4), (x + 3, y - 4)]))
@@ -325,8 +346,9 @@ def locks(p, row, kind):
             d.part("hair", ("p", [(x - 5, y - 10), (x - 9, y - 9), (x - 11 + s, y - 1 + t * 2), (x - 9 + s, y + 3 + t * 2), (x - 7, y - 3)]))
         if kind == "braid":
             for i in range(4):
-                bx, by = x - 8 - i // 2 + s * i // 3, y - 5 + i * 3 + t * i // 2
-                d.part("hair", ("e", [bx, by, bx + 3, by + 3]))
+                bx, by = x - 6 + s * i // 3, y - 4 + i * 3 + t * i // 2
+                d.part("hair", ("r", [bx, by, bx + 1, by + 2]))
+                d.dots("hair", 3, (bx + 1, by + 2))
     return d
 
 
@@ -338,22 +360,33 @@ def hair(p, row, kind):
     flat = kind in ("crop", "slick")
     h = 13 if flat else 14
     if row == DOWN:
-        fringe = {"slick": [(x + 4, y - 10), (x, y - 11), (x - 4, y - 10)], "crop": [(x + 4, y - 9), (x, y - 10), (x - 4, y - 9)],
-                  "straight": [(x + 4, y - 8), (x, y - 9), (x - 4, y - 8)], "bob": [(x + 4, y - 8), (x, y - 9), (x - 4, y - 8)]
-                  }.get(kind, [(x + 4, y - 10), (x, y - 11), (x - 1, y - 9), (x - 4, y - 10)])
+        fringe = {"slick": [(x + 4, y - 10), (x, y - 11), (x - 4, y - 10)], "crop": [(x + 4, y - 11), (x, y - 11), (x - 4, y - 11)],
+                  "straight": [(x + 5, y - 9), (x + 1, y - 11), (x - 1, y - 11), (x - 5, y - 9)], "bob": [(x + 5, y - 10), (x + 1, y - 10), (x - 5, y - 10)]
+                  }.get(kind, [(x + 5, y - 10), (x + 2, y - 12), (x, y - 12), (x - 2, y - 11), (x - 5, y - 11), (x - 6, y - 9)])
         low = y - 8 if flat else y - 1 if kind in LONG else y - 5
-        d.part("hair", ("p", [(x - 7, low), (x - 7, y - 11), (x - 4, y - h), (x + 2, y - h - (kind == "short")), (x + 6, y - 11), (x + 6, low), (x + 5, low)] + fringe + [(x - 6, low)]))
-        d.dots("hair", 0, (x - 3, y - 12), (x - 2, y - 12), (x - 4, y - 11), (x + 1, y - 12), (x + 2, y - 12))
+        d.part("hair", ("p", [(x - 7, low), (x - 7, y - 11), (x - 4, y - h), (x + 2, y - h), (x + 6, y - 11), (x + 6, low), (x + 5, low)] + fringe + [(x - 6, low)]))
+        d.dots("hair", 0, (x - 3, y - 12), (x - 2, y - 12), (x - 4, y - 11), (x - 5, y - 10), (x + 2, y - 12), (x + 3, y - 12), (x + 4, y - 11))
+        d.dots("hair", 2, (x, y - 13), (x, y - 12), (x - 1, y - 12))
+        if kind in ("short", "spiky", "braid", "tail", "bun"):         # вихры вместо гладкой шапки
+            d.part("hair", ("p", [(x - 6, y - 11), (x - 8, y - 13), (x - 3, y - 13)]), ("p", [(x - 1, y - 13), (x + 1, y - 15), (x + 4, y - 13)]), line=False, tone=1)
+            d.dots("hair", 3, (x - 9, y - 13), (x - 8, y - 14), (x - 7, y - 14), (x, y - 15), (x + 1, y - 16), (x + 2, y - 15))
     elif row == UP:
         low = y - 5 if kind == "crop" else y if kind in LONG else y - 2
         d.part("hair", ("e", [x - 6, y - 13, x + 5, y - 3] if kind == "crop" else [x - 7, y - 14, x + 6, y - 1]), ("r", [x - 5, y - 7, x + 4, low]))
-        d.dots("hair", 0, (x - 3, y - 12), (x - 2, y - 12), (x - 4, y - 11), (x + 1, y - 12))
-        d.dots("hair", 2, (x - 1, y - 5), (x - 1, y - 4), (x + 2, y - 6), (x - 4, y - 5))
+        d.dots("hair", 0, (x - 4, y - 11), (x - 3, y - 12), (x - 2, y - 12), (x - 5, y - 10), (x + 2, y - 11), (x + 3, y - 10))
+        d.dots("hair", 2, (x, y - 13), (x, y - 12), (x + 1, y - 11), (x + 1, y - 10), (x - 2, y - 9), (x - 2, y - 8), (x - 3, y - 7), (x - 3, y - 6),
+               (x + 3, y - 7), (x + 3, y - 6), (x + 2, y - 5), (x, y - 6), (x, y - 5), (x, y - 4))
+        if kind not in LONG and kind != "crop":                        # рваный край на шее
+            d.dots("hair", 3, *[(x + i, low) for i in (-4, -1, 2)], (x - 5, low), (x + 4, low))
     else:
         low = {"crop": y - 6, "slick": y - 5}.get(kind, y if kind in LONG else y - 4)
-        front = {"slick": y - 11, "crop": y - 10, "bob": y - 8, "straight": y - 8}.get(kind, y - 10)
-        d.part("hair", ("p", [(x - 6, low), (x - 6, y - 10), (x - 3, y - h), (x + 3, y - h), (x + 7, y - 11), (x + 7, front), (x + 3, front - 1), (x + 2, y - 9), (x + 1, y - 7), (x - 2, y - 7), (x - 2, low)]))
-        d.dots("hair", 0, (x - 3, y - 11), (x - 2, y - 12), (x - 1, y - 12), (x + 2, y - 12))
+        front = {"slick": y - 11, "crop": y - 10, "bob": y - 10, "straight": y - 10}.get(kind, y - 10)
+        d.part("hair", ("p", [(x - 6, low), (x - 6, y - 10), (x - 3, y - h), (x + 3, y - h), (x + 7, y - 11), (x + 7, front), (x + 4, front), (x + 1, y - 10), (x, y - 7), (x - 1, y - 6), (x - 2, low)]))
+        d.dots("hair", 0, (x - 3, y - 11), (x - 2, y - 12), (x - 1, y - 12), (x + 3, y - 12), (x - 4, y - 10))
+        d.dots("hair", 2, (x + 1, y - 12), (x, y - 11), (x - 1, y - 10), (x - 2, y - 9), (x - 3, y - 8), (x - 4, y - 7), (x - 4, y - 6))
+        if kind in ("short", "tail", "braid", "bun"):
+            d.dots("hair", 3, (x - 8, y - 11), (x - 8, y - 6))
+            d.dots("hair", 1, (x - 7, y - 11), (x - 7, y - 6))
     if kind == "spiky":
         for sx, sy in ((-6, -13), (-3, -16), (1, -17), (5, -15)):
             d.part("hair", ("p", [(x + sx - 1, y - 11), (x + sx - (2 if row == SIDE else 0), y + sy), (x + sx + 2, y - 11)]))
@@ -373,16 +406,16 @@ def hat(p, row, kind):
     d = Layer("head")
     _, _, x, y = anchors(p)
     if kind == "helm":
-        d.part("steel", ("p", [(x - 7, y - 7), (x - 7, y - 11), (x - 4, y - 14), (x + 3, y - 14), (x + 6, y - 11), (x + 6, y - 7)]))
+        d.part("steel", ("p", [(x - 7, y - 9), (x - 7, y - 11), (x - 4, y - 14), (x + 3, y - 14), (x + 6, y - 11), (x + 6, y - 9)]))
         if row == DOWN:
-            d.part("steel", ("r", [x - 1, y - 7, x, y - 5]), ("r", [x - 7, y - 7, x - 6, y - 3]), ("r", [x + 5, y - 7, x + 6, y - 3]))
+            d.part("steel", ("r", [x - 1, y - 9, x, y - 6]), ("r", [x - 7, y - 7, x - 6, y - 3]), ("r", [x + 5, y - 7, x + 6, y - 3]))
             d.dots("trim", 0, *[(x - 1, y - i) for i in range(10, 15)])
         elif row == UP:
             d.part("steel", ("p", [(x - 7, y - 7), (x + 6, y - 7), (x + 5, y - 2), (x - 6, y - 2)]))
             d.dots("steel", 2, *[(i, y - 4) for i in range(x - 5, x + 5)])
         else:
             d.part("steel", ("p", [(x - 7, y - 7), (x, y - 7), (x + 1, y - 3), (x - 2, y - 2), (x - 6, y - 3)]))
-        d.part("trim", ("r", [x - 7, y - 8, x + 6, y - 8]), line=False, tone=1)
+        d.part("trim", ("r", [x - 7, y - 9, x + 6, y - 9]), line=False, tone=1)
     elif kind == "hood":
         if row == DOWN:
             d.part("moss", ("p", [(x - 7, y), (x - 8, y - 9), (x - 4, y - 14), (x - 1, y - 15), (x + 3, y - 14), (x + 7, y - 9), (x + 6, y),
@@ -395,7 +428,7 @@ def hat(p, row, kind):
             d.part("moss", ("p", [(x - 6, y), (x - 9, y - 6), (x - 7, y - 11), (x - 2, y - 15), (x + 4, y - 13), (x + 7, y - 9), (x + 3, y - 9), (x + 1, y - 6), (x + 2, y)]))
             d.dots("trim", 1, *[(i, y - 9) for i in range(x + 3, x + 7)])
     elif kind == "dawn_crown":
-        d.part("gold", ("p", [(x - 7, y - 9), (x - 7, y - 14), (x - 4, y - 12), (x - 1, y - 16), (x + 3, y - 12), (x + 6, y - 14), (x + 6, y - 9)]))
-        d.dots("fire", 0, (x - 1, y - 11), (x, y - 11), (x - 1, y - 10))
-        d.dots("fire", 1, (x - 5, y - 10), (x + 4, y - 10), (x, y - 10))
+        d.part("gold", ("p", [(x - 7, y - 10), (x - 7, y - 15), (x - 4, y - 13), (x - 1, y - 17), (x + 3, y - 13), (x + 6, y - 15), (x + 6, y - 10)]))
+        d.dots("fire", 0, (x - 1, y - 12), (x, y - 12), (x - 1, y - 11))
+        d.dots("fire", 1, (x - 5, y - 11), (x + 4, y - 11), (x, y - 11))
     return d
