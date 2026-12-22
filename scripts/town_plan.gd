@@ -17,6 +17,7 @@ const LANE := [[Vector2(874, 420), Vector2(874, 820)], [Vector2(490, 636), Vecto
 
 static func install(data: Dictionary) -> void:
 	preload("res://scripts/atlas.gd").drop(data, func(p): return _in_way(p))
+	preload("res://scripts/town_walls.gd").install(data)
 	for m in MOVE:
 		_shift(data, m[0], HOME + m[1], HOME + m[2])
 	for a in ADD:

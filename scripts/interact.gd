@@ -14,7 +14,7 @@ const MINE_GATE := preload("res://assets/custom/world/mine_gate.png")
 const EnemyView := preload("res://scripts/enemy_view.gd")
 const SKIN_RANGE := 60.0                                 # host_professions.field разделывает в 64 px
 const RANGE := 40.0
-const ICONS := {"market": Vector2i(13, 12),"bank": "coin", "shop": Vector2i(0, 10), "board": "!", "talk": Vector2i(1, 4)}
+const Signs := preload("res://scripts/signs.gd")
 
 var game
 var spots: Array = []
@@ -114,7 +114,7 @@ func _process(delta: float) -> void:
 			var tool: String = GatherTools.FOR_KIND.get(s.res, "pick")
 			if GatherTools.tier(game.me, tool) < int(s.tier):
 				prompt.text += " · нужен " + str(GatherTools.TOOLS[tool].craft)
-		prompt.position = Vector2(s.x - 70, s.y - float(s.h) - 26)
+		prompt.position = Vector2(s.x - 70, s.y - float(s.h) - 38)
 		if Vector2(s.x, s.y).distance_to(game.my_pos) < 40.0:
 			prompt.position = game.my_pos + Vector2(-70, 8)          # стоишь у самой точки — подсказка под ногами, не на имени
 		var me = game.player_views.get(game.my_id)
@@ -178,7 +178,7 @@ func _draw() -> void:
 		var base := Vector2(s.x, s.y)
 		if base.distance_to(game.my_pos) < 24.0:
 			continue                                              # стоишь на точке — значок не закрывает героя
-		var top := base - Vector2(0, float(s.h) + 8 + sin(t * 3.0 + i) * 2.0)
+		var top := base - Vector2(0, float(s.h) + 3 + sin(t * 3.0 + i) * 2.0)
 		var on := i == focused
 		if on:                                                    # кольцо на земле под целью
 			draw_set_transform(base + Vector2(0, 1), 0, Vector2(1, 0.4))
@@ -186,19 +186,9 @@ func _draw() -> void:
 			draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
 		if s.kind == "node":
 			continue                                              # точки добычи видно по спрайту, значок над ними не нужен
-		var a := 1.0 if on else 0.8
 		if (s.get("action", "") == "ore" or s.get("res", "") == "ore") and Rules.Gifts.has_flag(game.me, "see_ore"):
 			draw_circle(base, 16.0, Color(0.38, 0.78, 1.0, 0.30))
-		draw_circle(top, 6.5, Color(0.08, 0.07, 0.11, 0.75 * a))
-		draw_arc(top, 6.5, 0, TAU, 16, Color(1, 0.85, 0.45, a), 1.0)
-		var ic = game.burnt_view.ICONS[s.action] if s.kind == "burnt" else ICONS.get(s.kind, "!")
-		if ic is Vector2i:
-			draw_texture_rect(Items.icon_at(ic), Rect2(top - Vector2(5, 5), Vector2(10, 10)), false, Color(1, 1, 1, a))
-		elif ic == "coin":
-			draw_texture_rect(Items.coin_icon(1), Rect2(top - Vector2(5, 5), Vector2(10, 10)), false, Color(1, 1, 1, a))
-		else:
-			draw_rect(Rect2(top + Vector2(-1, -4), Vector2(2, 5)), Color(1, 0.85, 0.3, a))
-			draw_rect(Rect2(top + Vector2(-1, 2), Vector2(2, 2)), Color(1, 0.85, 0.3, a))
+		Signs.draw(self, s, top, on)
 
 
 ## Золотая стрелка у героя — в сторону текущей цели или выхода, ведущего к ней.

@@ -9,6 +9,7 @@ from scipy import ndimage as nd
 from scipy.spatial import cKDTree
 
 import farm
+import paint
 import town_plan
 from forms import finish_forms
 from atlas import hx, noise
@@ -303,6 +304,17 @@ def finish(rid, img, water, protect, solid=None):
         ground &= ~soil
     if soil.any():
         trails(out, ground, soil, rng)
+    street = np.zeros_like(water)
+    if rid == "burnt":                                            # остатки мостовой на улицах квартала
+        near = nd.distance_transform_edt(nd.distance_transform_edt(~soil) < 26) > 26     # пробелы между кусками одной улицы
+        pale = nd.gaussian_filter(img.mean(-1).astype(np.float32), 2) > 64
+        street = nd.gaussian_filter(nd.binary_opening(near & ~soil & pale, iterations=4).astype(np.float32), 2.5) > 0.42
+        street &= ground | soil
+    paint.ground(out, rid, lawn & ~soil, soil, ash & ~soil, snow & ~soil, np.random.default_rng(sum(map(ord, rid)) * 17))
+    if street.any():
+        stone = cobbles(*street.shape, rng, (13, 9))[0] * 0.80
+        out[street] = stone[street]
+        out[street & ~np.roll(street, 1, 0)] *= 0.70
     for i, box in enumerate(FIELDS.get(rid, [])):
         farm.field(out, (rid, i), box, rng, melt, lay)
     if rid == "town":

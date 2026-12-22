@@ -39,6 +39,10 @@ func start() -> void:
 	var buildings = preload("res://scripts/buildings.gd").new()
 	game.add_child(buildings)
 	buildings.populate(game.entities, shadows, pl)
+	var walls = preload("res://scripts/town_walls.gd").new()
+	walls.game = game
+	game.add_child(walls)
+	walls.populate(game.entities, shadows)
 	preload("res://scripts/wheat.gd").populate(game.entities)
 	game.nodes_layer = preload("res://scripts/nodes_layer.gd").new()
 	game.nodes_layer.game = game

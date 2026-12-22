@@ -53,7 +53,7 @@ static func install(data: Dictionary) -> void:
 	z.camps.append({"kind": "arsonist", "x": YARD.x, "y": YARD.y, "r": 40, "n": 1, "level": 3, "leader": "Поджигатель"})
 	for i in HOUSES.size():
 		_prop(data, ART[i], HOUSES[i], Rect2(-36, -38, 72, 36))
-		_spot(z, "house", str(i), "Обыскать дом", HOUSES[i] + Vector2(-6, 10), 40)
+		_spot(z, "house", str(i), "Обыскать дом", HOUSES[i] + Vector2(-6, 10), 54)
 	_prop(data, "photo_frame", FRAME, Rect2(-9, -5, 18, 5))
 	_spot(z, "frame", "", "Портрет", FRAME + Vector2(0, 8), 40)
 	_prop(data, "well", WELL, Rect2(-14, -12, 28, 12))
