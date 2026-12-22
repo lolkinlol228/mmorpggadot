@@ -177,7 +177,7 @@ func _over() -> void:
 		var v = game.enemy_views.get(id)
 		if v != null:                                        # кольцо вокруг Матки: сейчас она пьёт удачу
 			var k: float = clampf(drink[id] / 6.0, 0.0, 1.0)
-			over.draw_arc(v.position + Vector2(0, -18), 58.0, -PI / 2.0, -PI / 2.0 + TAU * k, 40, Color(0.55, 0.95, 0.4, 0.8), 2.0)
+			preload("res://scripts/danger.gd").ticks(over, v.position + Vector2(0, -18), 58.0, Color(0.55, 0.95, 0.4, 0.85), -PI / 2.0, TAU * k)
 
 
 ## Огонёк над водой. Под верным видно его же отражение, под ложными вода чёрная.

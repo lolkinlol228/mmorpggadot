@@ -37,67 +37,10 @@ static func hits(id:String,origin:Vector2,aim:Vector2,pos:Vector2)->bool:
 	if id in HALF and not v.is_zero_approx():return dir.dot(v.normalized())>=cos(HALF[id])
 	return true
 
-static var band:=PackedVector2Array()
-static var indices:=PackedInt32Array()
-
-static func paint(canvas:Node2D,id:String,aim:Vector2,k:float,impact:bool):
-	var r:float=REACH[id]
-	var ink:=Color(TINT[id])
-	var center:=aim if id in ["web","burst"] else Vector2.ZERO
-	var angle:=aim.angle()
-	var half:float=HALF.get(id,PI)
-	var shade:=Color(ink,0.12+0.09*k)
-	var hot:=Color(ink,1.0-k if impact else 0.88)
-	var red:=Color(0.95,0.31,0.17,0.86)
-	if id=="sting":
-		var dir:=aim.normalized()
-		var side:=dir.orthogonal()*WIDTH
-		if impact:
-			canvas.draw_line(Vector2.ZERO,dir*r,hot,2)
-		else:
-			canvas.draw_colored_polygon(PackedVector2Array([-side,side,dir*r+side,dir*r-side]),shade)
-			for offset in [side,-side]:
-				canvas.draw_line(offset,dir*r+offset,red,1)
-				canvas.draw_line(offset,dir*r*k+offset,hot,2)
-		return
-	if impact:
-		if id in ["cut","claw"]:
-			for i in (3 if id=="claw" else 1):
-				var end:=angle-half+2*half*minf(1,k*2.3)
-				var slash:=PackedVector2Array()
-				var begin:=maxf(angle-half,end-1.45)
-				for j in 17:
-					var t:=j/16.0
-					var distance:=lerpf(16.0,r-4-i*6,sin(t*PI*0.5))
-					slash.append(Vector2.from_angle(lerpf(begin,end,t))*distance)
-				canvas.draw_polyline(slash,hot,2)
-		else:
-			var start:=INSET if id=="quake" else 2.0
-			canvas.draw_arc(center,lerpf(start,r,sqrt(k)),angle-half,angle+half,40,hot,2)
-		return
-	if id=="quake":
-		if band.is_empty():
-			for i in 64:
-				var a:=Vector2.from_angle(i*TAU/64.0)
-				band.append(a*INSET)
-				band.append(a*r)
-				var j:=i*2
-				var n:=(j+2)%128
-				indices.append_array(PackedInt32Array([j,j+1,n,n,j+1,n+1]))
-		RenderingServer.canvas_item_add_triangle_array(canvas.get_canvas_item(),indices,band,PackedColorArray([shade]))
-		canvas.draw_arc(center,INSET,0,TAU,48,red,1)
-	elif id in HALF:
-		var points:=PackedVector2Array([center])
-		for i in 25:points.append(Vector2.from_angle(angle+half*(i/12.0-1.0))*r)
-		canvas.draw_colored_polygon(points,shade)
-		canvas.draw_line(center,points[1],red,1)
-		canvas.draw_line(center,points[-1],red,1)
-	else:
-		canvas.draw_circle(center,r,shade)
-	if id=="web":
-		for i in 8:canvas.draw_line(center,center+Vector2.from_angle(i*PI/4)*r,Color(ink,0.52),1)
-		for ring in [0.33,0.65]:canvas.draw_arc(center,r*ring,0,TAU,9,hot,1)
-	if id=="echo":
-		for wave in [0.33,0.66]:canvas.draw_arc(center,r*wave,angle-half,angle+half,12,hot,1)
-	canvas.draw_arc(center,r,angle-half,angle+half,48,red,1)
-	canvas.draw_arc(center,r,angle-half,angle-half+2*half*maxf(0.001,k),48,hot,2)
+## Место удара для метки на земле: at - сдвиг от врага, остальное как у зон (zone_shape.gd).
+static func area(id:String,aim:Vector2)->Dictionary:
+	var out:={"shape":"circle","r":REACH[id],"dir":aim,"at":aim if id in ["web","burst"] else Vector2.ZERO}
+	if id=="sting":out.merge({"shape":"line","width":WIDTH},true)
+	elif id=="quake":out.merge({"shape":"ring","inner":INSET},true)
+	elif id in HALF:out.merge({"shape":"cone","half":HALF[id]},true)
+	return out

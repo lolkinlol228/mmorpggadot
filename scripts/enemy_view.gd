@@ -4,6 +4,7 @@ extends Node2D
 const Crypt=preload("res://scripts/crypt_roles.gd")
 const Patterns=preload("res://scripts/field_patterns.gd")
 const MineArc := preload("res://scripts/mine_arc.gd")
+const Danger := preload("res://scripts/danger.gd")
 const SCORCHED := preload("res://assets/custom/actors/boss_arsonist_embers.png")
 const Sheet := preload("res://scripts/sheet_pose.gd")   # листы в раскладке книги врагов
 var sheet_rows := 0           # 6 или 8 — новая раскладка, иначе старые 3 ряда
@@ -83,6 +84,7 @@ var windup_t := 0.0           # замах: сколько осталось и �
 var windup_dur := 0.4
 var hop_start:=Vector2.ZERO
 var warning_mode := "melee"
+var ground_mark: Node2D                                # метка удара на земле (danger.gd)
 var windup_point := Vector2.ZERO
 var lunge_t := 0.0            # выпад после замаха
 var lunge_dir := Vector2.ZERO
@@ -292,6 +294,7 @@ func _process(delta: float) -> void:
 		gait_clock+=position.distance_to(previous)/maxf(1.0,float(data.get("speed",1)))
 		idle_clock=0.0
 	else:idle_clock+=delta
+	_mark_ground()
 	queue_redraw()
 	overlay.queue_redraw()
 
@@ -329,13 +332,6 @@ func _draw() -> void:
 		elif hit_t > 0.0 or evade_t > 0.0:
 			row = 2
 			frame = 0
-	if not dying and phase=="windup" and kind in ["shell","warden"]:
-		_draw_mine_warning(heading.angle())
-	if not dying and warning_mode in Patterns.REACH:
-		if windup_t>0:
-			Patterns.paint(self,warning_mode,windup_point-position,1.0-windup_t/windup_dur,false)
-		elif lunge_t>0:
-			Patterns.paint(self,warning_mode,windup_point-position,1.0-lunge_t/0.16,true)
 	var foot := 12.0 if kind in preload("res://scripts/boss_kinds.gd").FULL else 6.0
 	draw_set_transform(Vector2(0, foot), 0, Vector2(1, 0.35))
 	var lift:=Patterns.lift(1.0-windup_t/windup_dur) if warning_mode=="burst" and windup_t>0 else 0.0
@@ -345,7 +341,7 @@ func _draw() -> void:
 		if cast_row == 6 and windup_t < 0.32:
 			foot -= roundf(sin(PI * windup_t / 0.32) * 26.0)
 		elif cast_row == 5 and windup_t < 0.65:
-			draw_arc(Vector2.ZERO, 19.0, 0, TAU, 24, Color.SKY_BLUE)
+			Danger.ticks(self, Vector2.ZERO, 19.0, Color.SKY_BLUE)
 			return
 	if kind in FLYERS and not dying:
 		foot -= 12.0 + sin(t * 6.0) * 2.0                       # в воздухе над своей тенью
@@ -367,7 +363,6 @@ func _draw() -> void:
 				squash = Vector2(1.0+0.12*k,1.0-0.12*k)
 				off = Vector2(sin(t*60.0)*k*1.2,0)-lunge_dir*3.0*k
 		tint = tint.lerp(Color(1.0, 0.5, 0.3), 0.6 * k)
-		if kind not in ["warden","shell"] and warning_mode != "cast" and warning_mode not in Patterns.REACH:_draw_warning(k)
 	if lunge_t > 0.0 and warning_mode not in Patterns.REACH and kind!="undead" and not Sheet.known(sheet_rows):
 		# Host already moves the enemy. Keep heavy contact poses planted.
 		var reach:=1.0 if kind in Motion.WEIGHTY else (3.0 if kind in Motion.QUICK else 2.0)
@@ -400,31 +395,46 @@ func _draw() -> void:
 	draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
 
 
-## Красная метка там, куда придёт удар: дуга заполняется к концу замаха.
-func _draw_warning(k: float) -> void:
-	var at := windup_point - position
-	var fill:=Color(0.96,0.24,0.12,0.10+0.12*k)
-	var rim:=Color("eb6744")
-	var edge:=Color("ffca79")
-	if warning_mode=="melee":
-		var radius:=float(data.radius)+preload("res://scripts/enemy_combat.gd").HIT_RADIUS
-		draw_circle(at,radius,fill)
-		draw_arc(at,radius,0,TAU,48,rim,1.0)
-		draw_arc(at,radius,-PI/2,-PI/2+TAU*maxf(k,0.001),48,edge,2.0)
+## Метка на земле там, куда придёт удар: жар доходит до края к концу замаха.
+func _mark_ground() -> void:
+	var area := {}
+	var at := position
+	var ink := Color("ff9060")
+	var look := "hit"
+	var k := 1.0 - windup_t / windup_dur
+	var hit := false
+	if dying:
+		pass
+	elif kind in ["shell", "warden"]:
+		if phase == "windup":
+			area = {"shape": "cone", "r": data.radius + MineArc.REACH, "half": acos(MineArc.STRIKE_DOT), "dir": heading}
+			k = phase_elapsed / 0.8
+	elif warning_mode in Patterns.REACH:
+		if windup_t > 0.0 or lunge_t > 0.0:
+			hit = windup_t <= 0.0
+			area = Patterns.area(warning_mode, windup_point - position)
+			at += area.at
+			ink = Color(Patterns.TINT[warning_mode])
+			look = warning_mode
+			if hit:
+				k = 1.0 - lunge_t / 0.16
+	elif windup_t > 0.0 and warning_mode != "cast":
+		if warning_mode == "melee":
+			at = windup_point
+			area = {"shape": "circle", "r": float(data.radius) + preload("res://scripts/enemy_combat.gd").HIT_RADIUS}
+		else:
+			var shot := warning_mode == "projectile"
+			var way := windup_point - position + (lunge_dir * 60.0 if shot else Vector2.ZERO)
+			if not way.is_zero_approx():
+				area = {"shape": "line", "r": way.length(), "dir": way, "width": preload("res://scripts/host_shots.gd").PLAYER_R if shot else float(data.radius) + 10.0}
+	if area.is_empty():
+		if ground_mark:
+			ground_mark.visible = false
 		return
-	var shot:=warning_mode=="projectile"
-	var width:=preload("res://scripts/host_shots.gd").PLAYER_R if shot else float(data.radius)+10.0
-	if shot:at+=lunge_dir*60.0
-	var side:=at.normalized().orthogonal()*width
-	if side.is_zero_approx():return
-	draw_colored_polygon(PackedVector2Array([-side,side,at+side,at-side]),fill)
-	for offset in [side,-side]:
-		draw_line(offset,at+offset,rim,1)
-		draw_line(offset,at*k+offset,edge,2)
-	for t in [0.5,0.75,1.0]:
-		var tip:Vector2=at*t
-		for sign_x in [-1,1]:
-			draw_line(tip-lunge_dir*4+side.normalized()*sign_x*3,tip,edge if k>=t else rim,1)
+	if ground_mark == null:
+		ground_mark = Danger.under(self)
+	ground_mark.position = at
+	ground_mark.lay(area, ink, look, Danger.HIT if hit else Danger.SWING, k, t)
 
 
 func _draw_overlay() -> void:
@@ -436,7 +446,7 @@ func _draw_overlay() -> void:
 	if kind in ["shell", "warden"] and phase not in ["open","windup"]:
 		var angle := heading.angle()
 		var half:=acos(MineArc.ARMOR_DOT)
-		overlay.draw_arc(Vector2.ZERO, data.radius+4, angle-half, angle+half, 16, Color.LIGHT_STEEL_BLUE, 2)
+		Danger.ticks(overlay, Vector2.ZERO, data.radius+4, Color.LIGHT_STEEL_BLUE, angle-half, half*2.0)
 	if hp < max_hp or kind in preload("res://scripts/boss_kinds.gd").FULL:
 		var s: Dictionary = SPRITES.get(kind, SPRITES.slime)
 		var bw: float = s.w * 0.9
@@ -476,12 +486,3 @@ func _draw_bell(at:Vector2):
 			overlay.draw_rect(Rect2(at+Vector2(side*gap,-3),Vector2(1,4)),Color("ffdf98"))
 			for y in [-4,1]:
 				overlay.draw_rect(Rect2(at+Vector2(side*(gap-1),y),Vector2.ONE),Color("ffdf98"))
-
-
-func _draw_mine_warning(angle:float):
-	var area:=MineArc.sector(angle,data.radius)
-	var progress:=clampf(phase_elapsed/0.8,0.0,1.0)
-	draw_colored_polygon(area,Color(1.0,0.24,0.12,0.09+0.13*progress))
-	area.append(Vector2.ZERO)
-	draw_polyline(area,Color(1.0,0.37,0.19,0.86),1.0)
-	draw_arc(Vector2.ZERO,data.radius+MineArc.REACH,angle-acos(MineArc.STRIKE_DOT),angle+acos(MineArc.STRIKE_DOT)*(2.0*progress-1.0),24,Color("ffb65e"),2.0)

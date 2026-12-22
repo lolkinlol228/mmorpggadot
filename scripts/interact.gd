@@ -176,7 +176,7 @@ func _draw() -> void:
 	if Rules.Gifts.has_flag(game.me, "see_traps"):
 		for hazard in Sites.HAZARDS:
 			if hazard[0] == "trap":
-				draw_arc(hazard[1], 38.0, 0.0, TAU, 32, Color.TOMATO, 2.0)
+				preload("res://scripts/danger.gd").ticks(self, hazard[1], 38.0, Color.TOMATO)
 	for i in spots.size():
 		var s: Dictionary = spots[i]
 		if not spot_visible(s):

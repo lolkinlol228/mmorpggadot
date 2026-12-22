@@ -3,6 +3,7 @@ extends Node2D
 ## Состояние присылает хост (boss_fights.gd), здесь только вид.
 
 const EnemyView := preload("res://scripts/enemy_view.gd")
+const Danger := preload("res://scripts/danger.gd")
 const DARK := 0.93
 const SIGHT := [0.0, 104.0, 84.0]        # радиус света героя по ступеням боя
 
@@ -11,10 +12,14 @@ var fights := {}                         # id врага -> состояние
 var dark: ColorRect
 var bells: Array = []
 var t := 0.0
-var cracks: Array = []
+var sparks: Array = []
+var blaze: Node2D                        # горящая земля вокруг Голема (danger.gd)
 
 
 func _ready() -> void:
+	blaze = Danger.new()
+	blaze.show_behind_parent = true
+	add_child(blaze)
 	var layer := CanvasLayer.new()
 	layer.layer = 1
 	add_child(layer)
@@ -28,8 +33,8 @@ func _ready() -> void:
 	layer.add_child(dark)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
-	for i in 110:                                              # трещины: [угол, место в полосе, длина, наклон, фаза]
-		cracks.append([i * TAU / 110.0 + rng.randf() * 0.04, rng.randf_range(0.04, 0.96), rng.randf_range(7.0, 20.0), rng.randf_range(-0.9, 0.9), rng.randf() * TAU])
+	for i in 60:                                               # искры: [угол, место в полосе, фаза]
+		sparks.append([i * TAU / 60.0 + rng.randf() * 0.08, rng.randf_range(0.04, 0.96), rng.randf()])
 
 
 func apply(state: Dictionary) -> void:
@@ -135,6 +140,7 @@ func _place_bells() -> void:
 
 func _draw() -> void:
 	var s := fight_of("golem")
+	blaze.visible = not s.is_empty()
 	if s.is_empty():
 		return
 	var c: Vector2 = s.center
@@ -143,21 +149,12 @@ func _draw() -> void:
 	var wait := left(s, float(s.wait))
 	var hot := wait <= 0.0
 	var ground: Rect2 = World.region_rect(c).grow(-4.0)
-	var pulse := 0.5 + 0.5 * sin(t * (4.0 if hot else 14.0))
-	draw_arc(c, r + w * 0.5, 0, TAU, 96, Color(0.13, 0.05, 0.04, 0.62 if hot else 0.3), w)
-	if hot:
-		draw_arc(c, r + w * 0.5, 0, TAU, 96, Color(0.85, 0.25, 0.06, 0.13 + 0.06 * pulse), w)
-	for k in cracks:
+	blaze.position = c
+	blaze.lay({"shape": "ring", "r": r + w, "inner": r}, Color("ff8a3c"), "ember", Danger.LIE if hot else Danger.SWING, 0.0 if hot else clampf(1.0 - wait / 1.2, 0.0, 1.0), t, 1.0)
+	if not hot:
+		return
+	for k in sparks:                                             # искры поднимаются из щелей
 		var at: Vector2 = c + Vector2.from_angle(k[0]) * (r + w * float(k[1]))
-		if not ground.has_point(at):
-			continue
-		var glow := (0.5 + 0.5 * sin(t * 2.2 + float(k[4]))) if hot else 0.15
-		var d := Vector2.from_angle(float(k[0]) + float(k[3]) + PI * 0.5) * float(k[2]) * 0.5
-		var mid := (at + d.orthogonal() * 0.35).round()
-		var ink := Color("7a2413").lerp(Color("ffb545"), glow)
-		draw_polyline(PackedVector2Array([(at - d).round(), mid, (at + d).round()]), ink, 2.0)
-		if hot and fmod(t * 0.7 + float(k[4]), 1.0) < 0.6:           # искры поднимаются
-			var up := fmod(t * 0.7 + float(k[4]), 1.0)
-			draw_rect(Rect2((at + Vector2(sin(up * 9.0) * 2.0, -up * 30.0)).round(), Vector2(1, 2)), Color(1.0, 0.75, 0.3, 1.0 - up * 1.5))
-	var edge := Color(1.0, 0.45, 0.16, 0.95) if hot else Color(0.95, 0.31, 0.17, 0.4 + 0.6 * pulse)
-	draw_arc(c, r, 0, TAU, 96, edge, 2.0)
+		var up := fmod(t * 0.45 + float(k[2]), 1.0)
+		if up < 0.6 and ground.has_point(at):
+			draw_rect(Rect2((at + Vector2(sin(up * 9.0 + float(k[2])) * 3.0, -up * 34.0)).round(), Vector2.ONE), Color(1.0, 0.72, 0.3, 1.0 - up * 1.5))

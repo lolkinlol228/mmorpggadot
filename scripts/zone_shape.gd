@@ -19,23 +19,3 @@ static func hits(z: Dictionary, point: Vector2) -> bool:
 	if z.shape == "cone":
 		return v.is_zero_approx() or Vector2(z.dir).dot(v.normalized()) >= cos(float(z.half))
 	return true
-
-
-## Контур фигуры относительно её точки. Кольцо отдаёт два круга подряд.
-static func outline(z: Dictionary) -> PackedVector2Array:
-	var out := PackedVector2Array()
-	var r := float(z.r)
-	match str(z.shape):
-		"line":
-			var dir: Vector2 = z.dir
-			var side := dir.orthogonal() * float(z.width)
-			return PackedVector2Array([-side, side, dir * r + side, dir * r - side])
-		"cone":
-			var at := Vector2(z.dir).angle()
-			out.append(Vector2.ZERO)
-			for i in 25:
-				out.append(Vector2.from_angle(at + float(z.half) * (i / 12.0 - 1.0)) * r)
-		_:
-			for i in 40:
-				out.append(Vector2.from_angle(i * TAU / 40.0) * r)
-	return out
