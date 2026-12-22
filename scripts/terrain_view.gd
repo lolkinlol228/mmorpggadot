@@ -121,6 +121,8 @@ func spot_visible(s: Dictionary) -> bool:
 
 
 func label(s: Dictionary) -> String:
+	if s.action == "riddle":
+		return riddles.label(s)
 	return lake.label(s) if s.action == "lake" else str(s.label)
 
 

@@ -31,6 +31,7 @@ var glow := [0.0, 0.0, 0.0, 0.0]     # как ярко горит знак тр�
 var glow_bad := [false, false, false, false]
 var over := Node2D.new()             # знаки на трубах и столбах рисуются поверх самих труб и столбов
 var mine = preload("res://scripts/mine_riddles_view.gd").new()   # желоба, рычаги и колокольчики шахты
+var peaks = preload("res://scripts/peaks_view.gd").new()         # туры, подъёмник и карниз Седых пиков
 var names := {}                      # Круг: marks (знак на столбе), years (год знака), step, cracked
 ## Знаки литейщиков 5×5: молот, наковальня, колокол, ключ, звезда, колесо.
 const MARK_SIGNS := [
@@ -50,6 +51,8 @@ func _ready() -> void:
 	add_child(over)
 	mine.game = game
 	add_child(mine)
+	peaks.game = game
+	add_child(peaks)
 	for at in R.COCOONS:
 		var s := Sprite2D.new()
 		s.texture = COCOON
@@ -94,6 +97,10 @@ func c_fire(data: Dictionary) -> void:
 ## Сколько секунд ещё осталось: огню или открытому посту.
 func fire_left(key: String) -> float:
 	return maxf(0.0, float(fire.get(key, 0.0)) - (t - fire_got))
+
+
+func label(s: Dictionary) -> String:
+	return peaks.label(s)
 
 
 func spot_visible(s: Dictionary) -> bool:

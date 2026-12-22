@@ -13,7 +13,9 @@ var host:
 	set(v):
 		host = v
 		mine.host = v
+		peaks.host = v
 var mine = preload("res://scripts/mine_riddles.gd").new()   # заслонки и немой колокольчик
+var peaks = preload("res://scripts/peaks_host.gd").new()    # туры, подъёмник и тихий склон Седых пиков
 var wolf_at := -WOLF_AGAIN           # когда белый волк выходил в последний раз
 var lit := [false, false, false]     # жаровни перевала: общие для всех
 var fire_from := 0                   # мс: когда зажгли первую из горящих
@@ -48,6 +50,7 @@ func welcome(pid: int) -> void:
 	host._to(pid, "c_secret", ["braziers", fire()])
 	host._to(pid, "c_secret", ["names", names()])
 	mine.welcome(pid)
+	peaks.welcome(pid)
 
 
 func names() -> Dictionary:
@@ -66,6 +69,7 @@ func fire() -> Dictionary:
 
 
 func tick(t: int) -> void:
+	peaks.tick(t)
 	if cracked:
 		for e in host.enemies.values():
 			if e.kind == "golem" and not e.has("cracked"):
@@ -117,7 +121,8 @@ func handle(pid: int, what: String, i: int) -> void:
 			if i >= 0 and i < R.PILLARS.size() and p.pos.distance_to(R.PILLARS[i]) <= REACH:
 				_pillar(pid, i)
 		_:
-			mine.handle(pid, what, i)
+			if not mine.handle(pid, what, i):
+				peaks.handle(pid, what, i)
 
 
 ## Столб Круга. Верный по году — загорается; все шесть — броня Голема трескается. Ошибка гасит все.

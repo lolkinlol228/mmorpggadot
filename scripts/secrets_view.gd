@@ -60,6 +60,10 @@ func c_secret(what: String, data) -> void:
 		"echo": game.land_view.riddles.c_echo(data)
 		"names": game.land_view.riddles.names = data
 		"mine_riddles": game.land_view.riddles.mine.water = data
+		"peaks": game.land_view.riddles.peaks.c_state(data)
+		"peaks_drop": game.land_view.riddles.peaks.drop(data)
+		"peaks_slide": game.land_view.riddles.peaks.slide()
+		"peaks_dig": game.land_view.riddles.peaks.dig = float(data)
 		"mine_bell": game.land_view.riddles.mine.ring(data)
 		"grove_note": Sfx.tone(float(data.pitch))
 		"lake": game.land_view.lake.c_state(data)

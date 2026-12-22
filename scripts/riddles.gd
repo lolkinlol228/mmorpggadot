@@ -42,6 +42,7 @@ static func install(data: Dictionary) -> void:
 		data.props.append({"k": "echo_pipe", "x": at.x, "y": at.y})
 		data.rects.append([at.x - 5, at.y - 4, 10, 4])
 	preload("res://scripts/mine_riddles.gd").install(data)
+	preload("res://scripts/peaks.gd").install(data)
 	data.props.append({"k": "board", "x": BOARD.x, "y": BOARD.y})
 	data.rects.append([BOARD.x - 10, BOARD.y - 5, 20, 5])
 	data.props.append({"k": "rock", "x": WORDS.x, "y": WORDS.y})
@@ -64,6 +65,7 @@ static func spots() -> Array:
 	for i in PILLARS.size():
 		out.append(_spot("pillar:%d" % i, "Коснуться знака", PILLARS[i] + Vector2(0, 12), 40))
 	out.append_array(preload("res://scripts/mine_riddles.gd").spots())
+	out.append_array(preload("res://scripts/peaks.gd").spots())
 	return out
 
 
