@@ -83,7 +83,7 @@ static func craft(host, pid: int, key: String) -> String:
 	elif relics.count(p.inv, DUST) < PRICE:
 		return "Нужно пыли удачи: %d." % PRICE
 	var made: Dictionary = Items.make(DUST if to_dust else base, 0, p.name, false)
-	if p.inv.size() >= Items.bag_capacity(p) and stack_of(p, made.base).is_empty():
+	if not Items.has_room(p, made) and stack_of(p, made.base).is_empty():
 		return "Освободи место в сумке: ничего не потрачено."
 	relics._take(p.inv, base if to_dust else DUST, 1 if to_dust else PRICE)
 	if not host.eco.add_item(p, made):

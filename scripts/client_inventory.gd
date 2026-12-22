@@ -60,7 +60,7 @@ func _auto_pickup() -> void:
 			continue
 		if game.loot_views[lid].position.distance_to(game.my_pos) > game.PICKUP_RADIUS * Rules.Gifts.factor(game.me, "pickup"):
 			continue
-		if game.me.inv.size() >= Items.bag_capacity(game.me) and not Items.is_stack(game.loot_views[lid].item) and game.loot_views[lid].item.base != "coins":
+		if game.loot_views[lid].item.base != "coins" and not Items.is_stack(game.loot_views[lid].item) and not Items.has_room(game.me, game.loot_views[lid].item):
 			if now - full_hint_at > 4000:
 				full_hint_at = now
 				game.ui.add_feed("Сумка полна, находка лежит на земле. Выбросить лишнее — наведи на вещь в сумке и нажми Q.", game.GREY)

@@ -112,8 +112,7 @@ func _execute_trade(tid: int) -> void:
 	if give_a.size() != t.offer[t.a].size() or give_b.size() != t.offer[t.b].size():
 		close_trade(tid, "Обмен не удался: предметы изменились.")
 		return
-	if a.inv.size() - give_a.size() + give_b.size() > Items.bag_capacity(a) \
-			or b.inv.size() - give_b.size() + give_a.size() > Items.bag_capacity(b):
+	if _overfull(a, give_a, give_b) or _overfull(b, give_b, give_a):
 		close_trade(tid, "Обмен не удался: у кого-то не хватает места в сумке.")
 		return
 	for it in give_a:
@@ -125,6 +124,10 @@ func _execute_trade(tid: int) -> void:
 	Guard.fit_all(a)
 	Guard.fit_all(b)
 	close_trade(tid, "Обмен завершён!")
+
+
+func _overfull(p: Dictionary, gives: Array, takes: Array) -> bool:
+	return Items.bag_used(p.inv.filter(func(it): return it not in gives) + takes) > Items.bag_capacity(p)
 
 
 func close_trade(tid: int, msg: String) -> void:

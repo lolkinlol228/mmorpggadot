@@ -7,6 +7,7 @@ const Affixes := preload("res://scripts/gear_affixes.gd")
 const DrawnIcons := preload("res://scripts/drawn_icons.gd")
 
 const MAX_INV := 24
+const POUCH := 40                # стопок в мешке трофеев; лишние занимают место в сумке
 const MAX_BANK := 48
 # Доска заказов: убей N врагов вида kind — получи награду (в медяках). Можно брать снова.
 const BOUNTIES := [
@@ -561,7 +562,8 @@ func tooltip(it: Dictionary) -> String:
 		lines.append("Цена у торговки: %s" % format_coins(value(it)))
 		return "\n".join(lines)
 	if b.slot == "trophy":
-		lines.append(("Суперредкая находка" if b.get("find", false) else ("Компонент реликвии" if b.get("component", false) else "Трофей")) + " · мастерская Горна")
+		lines.append(("Суперредкая находка" if b.get("find", false) else ("Часть реликвии" if b.get("component", false) else "Трофей")) + " · мастерская Горна")
+		lines.append("Хранится в мешке трофеев, места в сумке не занимает")
 		lines.append("Где взять: " + load("res://scripts/item_guide.gd").source(it.base))
 		lines.append("Нужно для: " + load("res://scripts/item_guide.gd").find_use(it.base))
 		lines.append("Цена у торговки: %s" % format_coins(value(it)))
@@ -660,6 +662,25 @@ func total_armor(equip: Dictionary) -> int:
 ## Вместимость сумки и хранилища с учётом даров.
 func bag_capacity(p: Dictionary) -> int:
 	return MAX_INV + int(Gifts.mod(p, "bag"))
+
+
+func is_trophy(it: Dictionary) -> bool:
+	return BASES[it.base].slot == "trophy"
+
+
+func trophies(inv: Array) -> int:
+	return inv.reduce(func(n, it): return n + int(is_trophy(it)), 0)
+
+
+## Сколько ячеек сумки занято. Части и трофеи лежат в своём мешке и сюда не входят.
+func bag_used(inv: Array) -> int:
+	var own := trophies(inv)
+	return inv.size() - own + maxi(0, own - POUCH)
+
+
+## Есть ли куда положить вещь новой стопкой.
+func has_room(p: Dictionary, it: Dictionary) -> bool:
+	return bag_used(p.inv) < bag_capacity(p) or (is_trophy(it) and trophies(p.inv) < POUCH)
 
 
 func bank_capacity(p: Dictionary) -> int:

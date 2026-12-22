@@ -395,7 +395,7 @@ func pickup(lid: int) -> void:
 		return
 	var item: Dictionary = l.item
 	# полная сумка: вещь лежит на земле, пока герой сам не освободит место
-	var full: bool = item.base != "coins" and p.inv.size() >= Items.bag_capacity(p) and not Items.is_stack(item)
+	var full: bool = item.base != "coins" and not Items.has_room(p, item) and not Items.is_stack(item)
 	var guard := preload("res://scripts/item_guard.gd")
 	if full:
 		_to(id, "c_announce", ["Сумка полна: %s осталось лежать." % Items.display_name(item), Color.ORANGE])
@@ -453,7 +453,7 @@ func equip(uid: String) -> void:
 func unequip(slot: String) -> void:
 	var id := _sender()
 	var p = players.get(id)
-	if p == null or int(p.trade) != 0 or not p.equip.has(slot) or p.inv.size() >= Items.bag_capacity(p):
+	if p == null or int(p.trade) != 0 or not p.equip.has(slot) or not Items.has_room(p, p.equip[slot]):
 		return
 	p.inv.append(p.equip[slot])
 	p.equip.erase(slot)

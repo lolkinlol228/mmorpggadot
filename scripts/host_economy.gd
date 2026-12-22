@@ -38,7 +38,7 @@ func add_item(p: Dictionary, it: Dictionary) -> bool:
 				it.count = int(it.count) - move
 				if int(it.count) <= 0:
 					return true
-	if p.inv.size() >= Items.bag_capacity(p):
+	if not Items.has_room(p, it):
 		return false
 	p.inv.append(it)
 	return true
@@ -46,7 +46,7 @@ func add_item(p: Dictionary, it: Dictionary) -> bool:
 
 ## Положить предмет именно в сумку (минуя мешок ресурсов).
 func _to_bag(p: Dictionary, it: Dictionary) -> bool:
-	if p.inv.size() >= Items.bag_capacity(p):
+	if not Items.has_room(p, it):
 		return false
 	p.inv.append(it)
 	return true
@@ -148,7 +148,7 @@ func _bank(p: Dictionary, op: String, uid: String) -> String:
 		"deposit_all":
 			var moved := 0
 			for it in p.inv.duplicate():
-				if it.base == "potion" or p.bank.size() >= Items.bank_capacity(p):
+				if it.base == "potion" or Items.is_trophy(it) or Guard.locked(it) or p.bank.size() >= Items.bank_capacity(p):
 					continue
 				p.bank.append(it)
 				p.inv.erase(it)

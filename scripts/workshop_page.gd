@@ -24,6 +24,7 @@ const Awake := preload("res://scripts/relic_awake.gd")
 const Finds := preload("res://scripts/finds.gd")
 const Guide := preload("res://scripts/item_guide.gd")
 const GearWork := preload("res://scripts/gear_work.gd")
+const Path := preload("res://scripts/relic_path.gd")
 
 const TABS := [["gear", "Снаряжение"], ["smith", "Улучшение"], ["supplies", "Расходники"], ["smelt", "Плавильня"], ["tools", "Инструменты"],
 	["relics", "Реликвии"], ["misc", "Перековка, разбор"]]
@@ -35,7 +36,7 @@ const HINTS := {
 	"supplies": "Еда, свитки и книги. Карты местности рисует картограф Лина у колодца.",
 	"smelt": "Руда и уголь превращаются в слитки — из них куются оружие и инструменты.",
 	"tools": "Простой → железный → серебряный → кобальтовый. Чем лучше инструмент, тем ценнее добыча.",
-	"relics": "Трофеи с врагов → компонент → реликвия. Для реликвии нужен изученный рецепт.",
+	"relics": "Трофеи с врагов → часть → реликвия. «Путь» покажет, что собрать и где это взять.",
 	"misc": "Разобрать ненужные вещи на материалы, вставить самоцвет, перековать оружие.",
 }
 const FINE := {"ingot": "star_iron", "wood": "ancient_wood", "cloth": "moon_silk", "hide": "prime_hide"}
@@ -43,6 +44,7 @@ const RED := Color(1.0, 0.5, 0.45)
 
 var owner          # adventure_panel.gd: game, rows
 var tab := "gear"
+var path := ""       # реликвия, чей путь открыт; пусто — общий список
 var asked_at := 0
 var ask := []        # [вещь, материал]: ждём «да», прежде чем потратить ценное
 var smith := preload("res://scripts/smith_page.gd").new()
@@ -75,6 +77,7 @@ func _tabs() -> void:
 
 func _open(t: String) -> void:
 	tab = t
+	path = ""
 	ask = []
 	owner.scroll.scroll_vertical = 0
 	owner.refresh()
@@ -256,9 +259,23 @@ func _tools(p: Dictionary) -> void:
 
 
 func _relics(p: Dictionary) -> void:
+	if Relics.RELICS.has(path):
+		Path.build(self, p, path)
+		return
 	var known: Array = p.get("recipes", [])
 	_awakening(p)
-	owner.rows.add_child(Kit.label("Компоненты", 9, Kit.GOLD))
+	var mine: Array = Relics.RELICS.keys().filter(func(k): return Rules.fits(p, {"base": k}))
+	var other: Array = Relics.RELICS.keys().filter(func(k): return k not in mine)
+	for list in [mine, other]:                             # ближе к цели — выше
+		list.sort_custom(func(a, b): return Path.progress(p, a) > Path.progress(p, b))
+	owner.rows.add_child(Kit.label("Реликвии · изучено рецептов: %d из %d" % [known.size(), Relics.RELICS.size()], 9, Kit.GOLD))
+	for key in mine:
+		_relic_card(p, key)
+	if not other.is_empty():
+		owner.rows.add_child(Kit.label("Реликвии других классов", 9, Kit.GOLD))
+	for key in other:
+		_relic_card(p, key)
+	owner.rows.add_child(Kit.label("Части реликвий", 9, Kit.GOLD))
 	for key in Relics.COMPONENTS:
 		if not key.begins_with("recipe_"):
 			_relic_card(p, key)
@@ -266,12 +283,15 @@ func _relics(p: Dictionary) -> void:
 	for key in Relics.COMPONENTS:
 		if key.begins_with("recipe_"):
 			_relic_card(p, key)
-	owner.rows.add_child(Kit.label("Реликвии · изучено рецептов: %d из %d" % [known.size(), Relics.RELICS.size()], 9, Kit.GOLD))
-	for key in Relics.RELICS:
-		_relic_card(p, key)
 	_finds(p)
 	owner.rows.add_child(Kit.label("Рецепт из обрывков", 9, Kit.GOLD))
 	_relic_card(p, "scrap")
+
+
+func open_path(key: String) -> void:
+	path = key
+	owner.scroll.scroll_vertical = 0
+	owner.refresh()
 
 
 ## Свои реликвии: сколько осталось до пробуждения и что оно даст.
@@ -324,9 +344,12 @@ func _relic_card(p: Dictionary, key: String) -> void:
 	var sub := ""
 	if b.get("relic", false):
 		sub = "рецепт изучен" if known else "нет рецепта: с голема, элиты или из обрывков"
+	var buttons: Array = [["Создать", "relic", key, Relics.can_make(p, key)]]
+	if b.get("relic", false):
+		buttons.append(["Путь", open_path.bind(key), "", true, "Путь к реликвии\nЧто собрать, где взять и какой шаг следующий."])
 	card(icon_of(key), ("★ " if b.get("relic", false) else "") + str(b.name), sub, pairs,
-		[["Создать", "relic", key, Relics.can_make(p, key)]], Items.color({"base": key, "rarity": 4, "shiny": false}) if b.get("relic", false) else Kit.TEXT,
-		[[sub, Items.icon_at(Vector2i(11, 13)), "рецепт изучен" if known else "нет рецепта"]] if sub != "" else [], sample(key))
+		buttons, Items.color({"base": key, "rarity": 4, "shiny": false}) if b.get("relic", false) else Kit.TEXT,
+		[[sub, Items.icon_at(Vector2i(11, 13)), "Рецепт изучен" if known else "Нет рецепта"], ["Собрано от всего пути", Items.icon_at(Icons.UP), "Собрано %d%%" % Path.percent(p, key)]] if sub != "" else [], sample(key))
 
 
 func _misc(p: Dictionary) -> void:

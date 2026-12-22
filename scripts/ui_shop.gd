@@ -178,7 +178,7 @@ func _build_bank() -> void:
 	bank_space = Kit.label("", 9, Kit.DIM)
 	bank_space.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(bank_space)
-	row.add_child(Kit.primary(Icons.button(Items.icon_at(Icons.CHEST), "Сложить всё из сумки", "Сложить всё из сумки\nВещи под замком останутся у тебя.", func(): game.eco("deposit_all"), true, 16)))
+	row.add_child(Kit.primary(Icons.button(Items.icon_at(Icons.CHEST), "Сложить всё из сумки", "Сложить всё из сумки\nВещи под замком, зелья и мешок трофеев останутся у тебя.", func(): game.eco("deposit_all"), true, 16)))
 
 
 ## Добавляет ячейки хранилища для увеличенной вместимости.

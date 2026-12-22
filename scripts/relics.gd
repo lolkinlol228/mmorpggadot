@@ -145,7 +145,7 @@ static func craft(host, pid: int, key: String) -> String:
 		return "Сначала изучите рецепт: %s." % Items.BASES[key].name
 	if not can_make(p, key):
 		return "Не хватает: " + need_text(p, key, host.professions.NAMES)
-	if p.inv.size() >= Items.bag_capacity(p):                  # редкую вещь нельзя бросать на землю
+	if not Items.has_room(p, {"base": "recipe_acid_blade" if key == "scrap" else key}):                  # редкую вещь нельзя бросать на землю
 		return "Освободи место в сумке: ничего не потрачено."
 	for base in r.items:
 		_take(p.inv, base, int(r.items[base]))

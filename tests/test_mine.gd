@@ -300,6 +300,8 @@ func rewards() -> bool:
 	var helper: Dictionary = host.players[3]
 	for i in items.bag_capacity(helper):
 		helper.inv.append(items.make("sword", 0, "", false))
+	for i in items.POUCH:                                # мешок трофеев тоже полон
+		helper.inv.append(items.make("wolf_fang", 0, "", false))
 	reward.distribute(e, party)
 	for pid in [1, 2]:
 		check(host.players[pid].inv.map(func(it): return it.base) == ["bell_tongue", "recipe_scrap"], "Два личных предмета")

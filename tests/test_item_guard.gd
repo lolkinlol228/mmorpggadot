@@ -122,7 +122,7 @@ func _run() -> void:
 	p.level = 14
 	p.inv = [items.make("acid_essence", 0, "", false)]
 	p.inv[0].count = 2
-	while p.inv.size() < items.bag_capacity(p):
+	while items.bag_used(p.inv) < items.bag_capacity(p):
 		p.inv.append(items.make("boots", 0, "", false))
 	p.materials = {"star_iron": 5}
 	p.recipes = ["acid_blade"]
@@ -140,7 +140,7 @@ func _run() -> void:
 	check(p.inv.any(func(it): return it.base == "dawn_crown") and h.loots.size() == 1, "на свободное место находка поднимается")
 	h.eco.handle("toss", p.inv[-1].uid)
 	check(h.loots.size() == 1, "запертое не выбрасывается")
-	p.inv.remove_at(0)
+	p.inv.remove_at(1)                                   # в начале лежит эссенция: она в мешке и места не занимает
 	h.pickup(h.loots.keys()[0])
 	check(junk in p.inv and not junk.has("tossed") and h.loots.is_empty(), "выброшенное можно поднять снова")
 	# Предел уровня

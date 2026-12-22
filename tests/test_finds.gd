@@ -97,6 +97,8 @@ func run() -> void:
 	var dust: Dictionary = items.make(F.DUST, 0, "", false)
 	dust.count = 9
 	full[0] = dust
+	for i in items.POUCH:                                # мешок трофеев тоже полон
+		full.append(items.make("wolf_fang", 0, "", false))
 	p.inv = full
 	F.craft(h, 1, "find:core_spark")
 	check(int(dust.count) == 9, "полная сумка: пыль цела")

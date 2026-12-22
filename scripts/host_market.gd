@@ -261,7 +261,7 @@ func buy(pid: int, id: String) -> Dictionary:
 		return result(false, "Срок лота истёк.")
 	if int(p.coins) < int(lot.price):
 		return result(false, "Не хватает монет.")
-	if p.inv.size() >= Items.bag_capacity(p):
+	if not Items.has_room(p, lot.item):
 		return result(false, "Сумка полна.")
 	var fee := commission(int(lot.price), float(lot.seller_factor), host.gifts.factor(pid, "buy_price"))
 	var net := int(lot.price) - fee
@@ -286,7 +286,7 @@ func cancel(pid: int, id: String) -> Dictionary:
 	var lot: Dictionary = lots.get(id, {})
 	if lot.is_empty() or lot.get("hid", "") != p.hid:
 		return result(false, "Лот не найден.")
-	if p.inv.size() >= Items.bag_capacity(p):
+	if not Items.has_room(p, lot.item):
 		return result(false, "Освободите место в сумке.")
 	p.inv.append(lot.item.duplicate(true))
 	lots.erase(id)
@@ -301,7 +301,7 @@ func collect(pid: int) -> Dictionary:
 	payouts[p.hid] = int(payouts.get(p.hid, 0)) - money
 	var queue: Array = returns.get_or_add(p.hid, [])
 	var received := 0
-	while not queue.is_empty() and p.inv.size() < Items.bag_capacity(p):
+	while not queue.is_empty() and Items.has_room(p, queue[0]):
 		p.inv.append(queue.pop_front())
 		received += 1
 	return result(true, "Получено: %s и %d вещей. Остальное хранится у доски." % [Items.format_coins(money), received])

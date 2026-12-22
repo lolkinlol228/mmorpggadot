@@ -15,7 +15,7 @@ const SIGNATURE := {"weapon": Vector2i(0, 3), "head": Vector2i(5, 3), "body": Ve
 ## Надписи кнопок действий → значок.
 const ACTION := {"Создать": Vector2i(4, 10), "Собрать": Vector2i(4, 10), "Выковать": Vector2i(4, 4), "Вковать": Vector2i(4, 4),
 	"Сделать лучше": Vector2i(0, 2), "Да, сделать": Vector2i(4, 10), "Починить": Vector2i(4, 4), "Разобрать": Vector2i(6, 2), "Преобразовать": Vector2i(6, 2),
-	"Самоцвет": Vector2i(15, 12), "В пыль": Vector2i(6, 2), "Пробудить": Vector2i(5, 8), "Обменять": Vector2i(13, 12)}
+	"Самоцвет": Vector2i(15, 12), "В пыль": Vector2i(6, 2), "Пробудить": Vector2i(5, 8), "Обменять": Vector2i(13, 12), "Путь": Vector2i(8, 10)}
 const UP := Vector2i(0, 2)
 const SWAP := Vector2i(6, 2)
 const ANVIL := Vector2i(4, 4)

@@ -1,5 +1,5 @@
 extends Node
-## Снаряжение (I): кукла и числа героя, сумка с фильтром, мешок ресурсов и карточка вещи.
+## Снаряжение (I): кукла и числа героя, сумка с фильтром, мешки ресурсов и трофеев, карточка вещи.
 ## Рядом с лавкой, хранилищем и обменом остаётся только сумка: щелчок по вещи сразу продаёт, кладёт или предлагает её.
 
 const Kit := preload("res://scripts/ui_kit.gd")
@@ -23,7 +23,12 @@ var equip_slots := {}
 var inv_slots: Array = []
 var inv_grid: GridContainer
 var res_grid: GridContainer
-var res_label: Label
+var pouch_grid: GridContainer    # мешок трофеев: части реликвий и находки
+var pouch_slots: Array = []
+var cells := []                   # ячейка сумки → место вещи в общем списке
+var pouch_cells := []             # то же для мешка трофеев
+var low := "res"                 # какой мешок открыт внизу
+var low_buttons := {}
 var res_slots: Array = []
 var res_keys: Array = []
 var numbers := {}
@@ -127,19 +132,36 @@ func _build_bag(body: Control) -> void:
 	space.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	tools.add_child(space)
 	mid.add_child(Kit.divider())
-	var head := Icons.chip(Items.icon_at(Vector2i(6, 12)), "", "Мешок ресурсов\nСобирай у источников [E]. Для ремесла ресурсы берутся прямо отсюда.\nВзять стопку в сумку нужно только для обмена, рынка или продажи.", Kit.GOLD, 14)
-	res_label = Kit.label("", 9, Kit.GOLD)
-	head.add_child(res_label)
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", 2)
 	mid.add_child(head)
+	for d in [["res", Items.icon_at(Vector2i(6, 12)), "Мешок ресурсов\nСобирай у источников [E]. Для ремесла ресурсы берутся прямо отсюда.\nВзять стопку в сумку нужно только для обмена, рынка или продажи."],
+			["pouch", Items.icon({"base": "wolf_fang", "rarity": 0}), "Мешок трофеев\nЧасти реликвий и редкие находки. Места в сумке не занимают.\nГорн берёт их прямо отсюда."]]:
+		var b := Icons.button(d[1], " ", d[2], _open_low.bind(d[0]), true, 14)
+		b.toggle_mode = true
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		head.add_child(b)
+		low_buttons[d[0]] = b
 	res_grid = _grid()
-	var low := _scrolled(res_grid, 52)
-	low.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	mid.add_child(low)
+	pouch_grid = _grid()
+	for g in [res_grid, pouch_grid]:
+		var s := _scrolled(g, 52)
+		s.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		mid.add_child(s)
 	wallet = HBoxContainer.new()
 	wallet.alignment = BoxContainer.ALIGNMENT_END
 	mid.add_child(wallet)
-	_fill_slots(Items.MAX_INV)
+	_fill_slots(inv_slots, inv_grid, cells, Items.MAX_INV)
 	_filter("all")
+	_open_low(low)
+
+
+func _open_low(id: String) -> void:
+	low = id
+	for k in low_buttons:
+		low_buttons[k].set_pressed_no_signal(k == id)
+	res_grid.get_parent().visible = id == "res"
+	pouch_grid.get_parent().visible = id == "pouch"
 
 
 func _grid() -> GridContainer:
@@ -159,17 +181,18 @@ func _scrolled(grid: Control, height: float) -> ScrollContainer:
 
 
 ## Ячеек больше у героев с увеличенной сумкой.
-func _fill_slots(capacity: int) -> void:
-	while inv_slots.size() < capacity:
-		var i := inv_slots.size()
+func _fill_slots(slots: Array, grid: Control, places: Array, capacity: int) -> void:
+	while slots.size() < capacity:
+		var n := slots.size()
+		var at := func() -> int: return places[n] if n < places.size() else game.me.inv.size()
 		var s = ItemSlot.new()
-		s.clicked.connect(_on_item.bind(i))
-		s.activated.connect(_use.bind(i))
-		s.alt_clicked.connect(func(): _send("lock", i))
-		s.tossed.connect(func(): _send("toss", i))
-		s.pointed.connect(func(on): _point(on, ["inv", _uid(i)]))
-		inv_grid.add_child(s)
-		inv_slots.append(s)
+		s.clicked.connect(func(): _on_item(at.call()))
+		s.activated.connect(func(): _use(at.call()))
+		s.alt_clicked.connect(func(): _send("lock", at.call()))
+		s.tossed.connect(func(): _send("toss", at.call()))
+		s.pointed.connect(func(on): _point(on, ["inv", _uid(at.call())]))
+		grid.add_child(s)
+		slots.append(s)
 
 
 func _uid(i: int) -> String:
@@ -242,16 +265,27 @@ func refresh(me: Dictionary) -> void:
 
 
 func _show_items(me: Dictionary) -> void:
-	var capacity := maxi(me.inv.size(), Items.bag_capacity(me))
-	_fill_slots(capacity)
-	for i in inv_slots.size():
-		var it = me.inv[i] if i < me.inv.size() else null
-		inv_slots[i].visible = i < capacity and (filter == "all" or (it != null and _fits(it)))
-		inv_slots[i].quiet = not side
-		inv_slots[i].picked = not side and it != null and picked == ["inv", it.uid]
-		inv_slots[i].set_item(it, it is Dictionary and ui.my_offer.has(it.uid))
-	space.text = "Занято %d из %d" % [me.inv.size(), capacity]
-	space.add_theme_color_override("font_color", Kit.RED if me.inv.size() >= capacity else Kit.DIM)
+	cells.clear()
+	pouch_cells.clear()
+	for i in me.inv.size():
+		(pouch_cells if Items.is_trophy(me.inv[i]) else cells).append(i)
+	var capacity := Items.bag_capacity(me)
+	var used := Items.bag_used(me.inv)
+	_show_slots(me, inv_slots, inv_grid, cells, maxi(cells.size(), capacity), filter)
+	_show_slots(me, pouch_slots, pouch_grid, pouch_cells, maxi(16, pouch_cells.size()), "all")
+	space.text = "Занято %d из %d" % [used, capacity]
+	space.add_theme_color_override("font_color", Kit.RED if used >= capacity else Kit.DIM)
+	low_buttons.pouch.text = "Трофеи %d / %d" % [pouch_cells.size(), Items.POUCH]
+
+
+func _show_slots(me: Dictionary, slots: Array, grid: Control, places: Array, capacity: int, only: String) -> void:
+	_fill_slots(slots, grid, places, capacity)
+	for i in slots.size():
+		var it = me.inv[places[i]] if i < places.size() else null
+		slots[i].visible = i < capacity and (only == "all" or (it != null and _fits(it)))
+		slots[i].quiet = not side
+		slots[i].picked = not side and it != null and picked == ["inv", it.uid]
+		slots[i].set_item(it, it is Dictionary and ui.my_offer.has(it.uid))
 
 
 ## Мешок ресурсов: каждый материал — ячейка со значком и числом.
@@ -281,7 +315,7 @@ func _show_resources(me: Dictionary) -> void:
 			res_slots[i].quiet = not side
 			res_slots[i].picked = not side and picked == ["res", res_keys[i]]
 			res_slots[i].set_item(_resource(res_keys[i], int(stock[res_keys[i]])))
-	res_label.text = "Ресурсы %d / %d" % [total, floori(150 * Rules.Gifts.factor(me, "carry"))]
+	low_buttons.res.text = "Ресурсы %d / %d" % [total, floori(150 * Rules.Gifts.factor(me, "carry"))]
 
 
 func _resource(key: String, count: int) -> Dictionary:
