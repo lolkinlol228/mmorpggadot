@@ -1,32 +1,86 @@
-"""Листы врагов: python art/foes/bake.py [кто]. Стойка старых врагов лежит рядом в <кто>_rest.png."""
+"""Листы врагов: python art/foes/bake.py [кто]. Берёт позы из art/foes/base, красит их и добавляет глаза, ядро, колокола и стойку.
+Стойка (4 кадра) и раскрытый Страж лежат рядом в <кто>_rest.png. Пёс и краб рисованы сразу начисто и сюда не входят."""
 import sys
 from pathlib import Path
 
-import beasts
-import walkers
-import kit
+import numpy as np
+from PIL import Image
 
-OUT = Path(__file__).resolve().parents[2] / "assets/custom/actors"
-FOES = {"slime": (beasts.slime, 30, 26), "wolf": (beasts.wolf, 40, 26), "boar": (beasts.boar, 42, 28), "bear": (beasts.bear, 52, 40), "spider": (beasts.spider, 40, 28),
-        "wasp": (beasts.wasp, 28, 26), "bat": (beasts.bat, 36, 26), "ember_dog": (beasts.ember_dog, 40, 26), "crab": (beasts.crab, 36, 26)}
-FOES.update({"undead": (walkers.warrior, 32, 38), "undead_archer": (walkers.archer, 32, 38), "undead_necromancer": (walkers.necromancer, 32, 38), "ringer": (walkers.ringer, 34, 38),
-             "shell": (walkers.shell, 42, 32), "golem": (walkers.golem, 58, 58), "warden": (walkers.warden, 62, 64)})
-SIX = ("ember_dog", "crab")
-RING = [kit.P(special="ring", i=i) for i in range(8)]                  # звон, у Панцирника открытая спина
-OPEN = [kit.P(special="open", i=i) for i in range(8)]                  # раскрытый Страж
-LAYOUT = {k: kit.OLD + [RING] for k in ("ringer", "shell", "warden")}
-REST = {"warden": [OPEN, kit.IDLE]}                                    # строки, которые дописываются под основной лист
+import marks
+import paint
+import skeletons
+
+HERE = Path(__file__).resolve().parent
+OUT = HERE.parents[1] / "assets/custom/actors"
 
 
-def build(name, out=OUT):
-    draw, w, h = FOES[name]
-    if name in SIX:
-        kit.sheet(draw, w, h, kit.NEW).save(out / f"{name}.png", optimize=True)
-        return
-    kit.sheet(draw, w, h, LAYOUT.get(name, kit.OLD)).save(out / f"{name}.png", optimize=True)
-    kit.sheet(draw, w, h, REST.get(name, [kit.IDLE])).save(out / f"{name}_rest.png", optimize=True)
+def load(name):
+    return np.array(Image.open(HERE / "base" / f"{name}.png").convert("RGBA"))
+
+
+def save(a, path):
+    Image.fromarray(a).save(path, optimize=True)
+
+
+def breathe(cell, down):
+    """Грудь и голова опускаются на точку: одна строка середины уходит."""
+    if not down:
+        return cell
+    ys = np.where(cell[..., 3].any(1))[0]
+    mid = int(ys[0] + (ys[-1] - ys[0]) * 0.55)
+    out = cell.copy()
+    out[1:mid + 1] = cell[:mid]
+    out[0] = 0
+    return out
+
+
+def build(kind, out=OUT):
+    w, h = paint.SIZE[kind]
+    base = load(kind)
+    rows = base.shape[0] // h
+    cut = lambda r, f: base[r * h:(r + 1) * h, f * w:(f + 1) * w]
+    first = paint.tones(kind, cut(0, 0))
+
+    def frame(r, f, blink=False, breach=None):
+        t = paint.tones(kind, cut(r, f))
+        q = t.copy()
+        if kind == "slime":                                            # глаза основы заменены своими
+            inner = np.zeros_like(t, bool)
+            ys = np.where((t >= 0).any(1))[0]
+            inner[ys[0] + 3:ys[-1] - 1, 3:-3] = True
+            inner &= np.roll(t, 2, 1) >= 0
+            inner &= np.roll(t, -2, 1) >= 0
+            q[(t == 0) & inner] = 2
+        elif kind == "shell" and r != 3:
+            q[(t == 4) | (t == 6)] = 0
+        a = paint.coat(kind, q)
+        marks.draw(kind, a, t, first, r, f, blink)
+        if breach is not None:
+            marks.breach(a, breach, f)
+        return a
+
+    main = np.zeros((rows * h, w * 8, 4), np.uint8)
+    for r in range(rows):
+        for f in range(8):
+            jump = marks.jump(w, h, f) if kind == "slime" and r == 1 else None
+            src = (0, 0) if kind == "slime" and r == 1 and f in (6, 7) else (r, [0, 3, 2, 3, 3, 0, 0, 0][f] if kind == "slime" and r == 1 else f)
+            main[r * h:(r + 1) * h, f * w:(f + 1) * w] = frame(*src) if jump is None else jump
+    save(main, out / f"{kind}.png")
+    rest = np.zeros((h * (2 if kind == "warden" else 1), w * 8, 4), np.uint8)
+    if kind == "warden":
+        for f in range(8):
+            rest[:h, f * w:(f + 1) * w] = frame(1, 6 if f in (0, 7) else 5, breach=(0, 1, 2, 3, 2, 2, 1, 0)[f])
+    for f in range(4):
+        rest[-h:, f * w:(f + 1) * w] = breathe(frame(0, 0, blink=f == 3), f in (1, 2))
+    save(rest, out / f"{kind}_rest.png")
 
 
 if __name__ == "__main__":
-    for foe in sys.argv[1:] or FOES:
-        build(foe)
+    for foe in sys.argv[1:] or [*paint.SIZE, *skeletons.ROLES]:
+        if foe in skeletons.ROLES:
+            sheet = skeletons.paint(foe, load(f"undead_{foe}"))
+            name = "undead" if foe == "warrior" else f"undead_{foe}"
+            save(sheet[:114], OUT / f"{name}.png")
+            save(sheet[114:], OUT / f"{name}_rest.png")
+        else:
+            build(foe)
