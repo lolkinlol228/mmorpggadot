@@ -6,7 +6,7 @@ const OF := {"slime": "slime_tear", "wasp": "wasp_amber", "boar": "split_tusk", 
 	"bear": "bear_claw", "bat": "mute_throat", "undead": "name_plate", "shell": "bell_bronze", "ringer": "cracked_bell",
 	"golem": "core_spark", "warden": "severin_seal",
 	"looter": "family_locket", "crab": "lake_pincer", "water_snake": "reed_scale", "ember_dog": "live_ember",
-	"arsonist": "scorched_key", "mushroomer": "violet_spore", "firefly": "amber_light", "boss_pike": "pike_hook", "boss_mushroom": "mother_pearl", "leech": "blood_pearl", "bogman": "bog_lantern", "boss_bog_mother": "crooked_shard",
+	"arsonist": "scorched_key", "mushroomer": "violet_spore", "firefly": "amber_light", "boss_pike": "pike_hook", "boss_mushroom": "mother_pearl", "shield_bandit": "caravan_seal", "bow_bandit": "red_fletching", "boss_ataman": "ataman_coin", "leech": "blood_pearl", "bogman": "bog_lantern", "boss_bog_mother": "crooked_shard",
 	"shade": "spare_minute"}
 const SURE := 600                # на этом счёте находка выпадает точно
 const ODDS := 300.0              # обычный враг: 1 к 300

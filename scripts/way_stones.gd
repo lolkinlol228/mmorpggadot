@@ -14,6 +14,7 @@ const STONES := {
 	"highlands": {"name": "Северный перевал", "short": "Перевал", "lv": 8, "levels": "ур. 8–13", "pos": Vector2(4350, 520), "region": "highlands", "how": "Донеси огонь от костра у входа на перевал, не получив ни одной раны"},
 	"grove": {"name": "Шепчущая роща", "short": "Роща", "lv": 6, "levels": "ур. 6–8", "pos": preload("res://scripts/whisper_grove.gd").STONE, "region": "grove", "how": "Ночью пройди от холмов к камню по трём поющим грибам"},
 	"lake": {"name": "Тихое озеро", "short": "Озеро", "lv": 5, "levels": "ур. 5–7", "pos": Vector2(4145, 3550), "region": "lake", "how": "Закинь удочку в омут у камня: со дна поднимется камень с тем же знаком"},
+	"tract": {"name": "Западный тракт", "short": "Тракт", "lv": 15, "levels": "ур. 15–17 · босс", "pos": preload("res://scripts/tract.gd").STONE, "region": "tract", "how": "Доведи до камня обоз от заставы, не потеряв груз"},
 	"swamp": {"name": "Гнилые топи", "short": "Топи", "lv": 14, "levels": "ур. 14–16 · босс", "pos": preload("res://scripts/swamp.gd").STONE, "region": "swamp", "how": "Соскреби мох у камня и отбейся от пиявок"},
 	"mine": {"name": "Затопленная шахта", "short": "Шахта", "lv": 13, "levels": "ур. 13 · босс", "pos": Vector2(2740, 780), "region": "mine", "how": "Очисти шахту от панцирников, тогда вода уйдёт и от камня"}}
 const CAST := 3000

@@ -15,7 +15,7 @@ TUFT = [["..l....", ".ll..l.", ".ml.ll.", "..mlml.", "dmmmmd.", ".ddddd."], [".l
 STONE = [[".hh.", "hssk", "sskk", ".oo."], [".h.", "hsk", ".oo"], [".hhh..", "hsssk.", "ssskkk", ".ooooo"], ["hs", "oo"]]
 PIT = [["dd.", ".dd"], ["d..", ".dd", "...d"], ["dddd", ".ll."], ["..dd", "dd.."], ["d.", "dd", ".l"]]
 FLOWER = [["pq", "qp", ".g"], [".p.", "pyq", ".q.", "g.."], ["p.", "q.", "g."], [".p", "pq", "g."]]
-PETALS = {"meadow": ("f0e6c8", "e8c04c", "c8d6f0"), "town": ("f0e6c8", "e8c04c"), "lake": ("c8d6f0", "f0e6c8"), "forest": ("b9a6d8",), "grove": ("b48ad8", "7fd0c8"), "swamp": ("c9c08a",), "highlands": ("c8d6f0",)}
+PETALS = {"meadow": ("f0e6c8", "e8c04c", "c8d6f0"), "town": ("f0e6c8", "e8c04c"), "lake": ("c8d6f0", "f0e6c8"), "forest": ("b9a6d8",), "grove": ("b48ad8", "7fd0c8"), "swamp": ("c9c08a",), "tract": ("f0d27a", "e6a05a", "f0e6c8"), "highlands": ("c8d6f0",)}
 SHARE = {"l": (1.24, 1.20, 1.08), "m": (1.09, 1.08, 1.02), "d": (0.80, 0.83, 0.90)}
 GREY = {"h": (1.38, 1.38, 1.40), "s": (1.14, 1.15, 1.18), "k": (0.86, 0.87, 0.92), "o": (0.66, 0.66, 0.70)}
 

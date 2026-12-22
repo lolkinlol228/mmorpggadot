@@ -16,10 +16,12 @@ var host:
 		peaks.host = v
 		woods.host = v
 		bog.host = v
+		road.host = v
 var mine = preload("res://scripts/mine_riddles.gd").new()   # заслонки и немой колокольчик
 var peaks = preload("res://scripts/peaks_host.gd").new()    # туры, подъёмник и тихий склон Седых пиков
 var woods = preload("res://scripts/woods_host.gd").new()    # брёвна, медведь и светлячок Дальнего бора
 var bog = preload("res://scripts/bog_host.gd").new()        # огоньки, сундуки и гать Гнилых топей, кормёжка Матки
+var road = preload("res://scripts/tract_host.gd").new()     # засады, обоз и пропавшая повозка Западного тракта
 var wolf_at := -WOLF_AGAIN           # когда белый волк выходил в последний раз
 var lit := [false, false, false]     # жаровни перевала: общие для всех
 var fire_from := 0                   # мс: когда зажгли первую из горящих
@@ -57,6 +59,7 @@ func welcome(pid: int) -> void:
 	peaks.welcome(pid)
 	woods.welcome(pid)
 	bog.welcome(pid)
+	road.welcome(pid)
 
 
 func names() -> Dictionary:
@@ -78,6 +81,7 @@ func tick(t: int) -> void:
 	peaks.tick(t)
 	woods.tick(t)
 	bog.tick(t)
+	road.tick(t)
 	if cracked:
 		for e in host.enemies.values():
 			if e.kind == "golem" and not e.has("cracked"):
@@ -133,6 +137,7 @@ func handle(pid: int, what: String, i: int) -> void:
 				peaks.handle(pid, what, i)
 				woods.handle(pid, what, i)
 				bog.handle(pid, what, i)
+				road.handle(pid, what, i)
 
 
 ## Столб Круга. Верный по году — загорается; все шесть — броня Голема трескается. Ошибка гасит все.

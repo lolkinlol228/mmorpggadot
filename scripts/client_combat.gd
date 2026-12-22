@@ -273,6 +273,9 @@ func c_hero_effect(kind: String, seconds: float, shove: Vector2) -> void:
 		"silence":
 			input.silence_until = until
 			word = "Немота"
+		"disarm":
+			input.disarm_until = until
+			word = "Оружие выбито"
 		"blind":
 			game.burnt_view.blind(seconds)
 			word = "Пепел в глазах"

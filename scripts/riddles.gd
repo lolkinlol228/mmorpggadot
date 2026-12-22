@@ -70,6 +70,7 @@ static func spots() -> Array:
 	out.append_array(preload("res://scripts/peaks.gd").spots())
 	out.append_array(preload("res://scripts/woods.gd").spots())
 	out.append_array(preload("res://scripts/bog.gd").spots())
+	out.append_array(preload("res://scripts/caravan.gd").spots())
 	return out
 
 

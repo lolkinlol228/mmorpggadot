@@ -8,7 +8,7 @@ const Shape := preload("res://scripts/zone_shape.gd")
 const Sites := preload("res://scripts/adventure_sites.gd")
 const Leaders := preload("res://scripts/leader_moves.gd")
 const Burnt := preload("res://scripts/burnt_moves.gd")
-const AREAS := [Burnt, preload("res://scripts/grove_moves.gd"), preload("res://scripts/bog_moves.gd"), preload("res://scripts/lake_moves.gd")]   # атаки локаций: MOVES, can, build, finish, died, tick
+const AREAS := [Burnt, preload("res://scripts/grove_moves.gd"), preload("res://scripts/bog_moves.gd"), preload("res://scripts/tract_moves.gd"), preload("res://scripts/lake_moves.gd")]   # атаки локаций: MOVES, can, build, finish, died, tick
 const BOSSES := preload("res://scripts/boss_kinds.gd").STAGED   # бьют чаще и связками
 # hp — доля здоровья, ниже которой атака открывается; range — расстояние до цели; cast, rec, cd — секунды; pose — сколько враг стоит, если зоны падают уже без него; mult — доля урона вида
 const MOVES := {
@@ -507,6 +507,8 @@ func _effects(pid: int, p: Dictionary, z: Dictionary, fx: Dictionary, eid: int) 
 				if length > 1.0:
 					host._to(pid, "c_hero_effect", ["shove", 0.2, away * (length if key == "push" else -length)])
 			_:
+				if key == "disarm":
+					p.disarmed_until = now() + int(value * resist * 1000.0)
 				if key == "silence":
 					p.silenced_until = now() + int(value * resist * 1000.0)
 				if value * resist > 0.05:

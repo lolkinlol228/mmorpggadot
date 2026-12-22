@@ -36,6 +36,9 @@ const SPRITES := {
 	"firefly": {"tex": preload("res://assets/custom/actors/firefly.png"), "w": 28, "h": 26, "frames": 8, "fps": 10.0},
 	"boss_pike": {"tex": preload("res://assets/custom/actors/boss_pike.png"), "w": 112, "h": 64, "frames": 8, "fps": 10.0},
 	"boss_mushroom": {"tex": preload("res://assets/custom/actors/boss_mushroom.png"), "w": 96, "h": 96, "frames": 8, "fps": 10.0},
+	"shield_bandit": {"tex": preload("res://assets/custom/actors/shield_bandit.png"), "w": 48, "h": 48, "frames": 8, "fps": 9.0},
+	"bow_bandit": {"tex": preload("res://assets/custom/actors/bow_bandit.png"), "w": 48, "h": 48, "frames": 8, "fps": 9.0},
+	"boss_ataman": {"tex": preload("res://assets/custom/actors/boss_ataman.png"), "w": 96, "h": 84, "frames": 8, "fps": 9.0},
 	"leech": {"tex": preload("res://assets/custom/actors/leech.png"), "w": 38, "h": 26, "frames": 8, "fps": 10.0},
 	"bogman": {"tex": preload("res://assets/custom/actors/bogman.png"), "w": 44, "h": 48, "frames": 8, "fps": 9.0},
 	"boss_bog_mother": {"tex": preload("res://assets/custom/actors/boss_bog_mother.png"), "w": 112, "h": 80, "frames": 8, "fps": 9.0},
@@ -48,7 +51,7 @@ const MINE_KINDS := ["shell", "ringer", "warden"]
 # у этих зверей в листе 3 ряда (tools/art/enemy_poses.py): 0 — ходьба, 1 — замах ×2 и удар ×2, 2 — урон, падение, лежит
 const POSED := ["slime", "wolf", "boar", "bear", "spider", "wasp", "bat", "undead"]
 const DEATH_TIME := 1.4          # падение, полежать, раствориться
-const FACES_LEFT := ["leech", "bogman", "boss_bog_mother", "wolf", "shell", "ringer", "warden", "undead", "boar", "spider", "wasp", "bear", "looter", "ember_dog", "arsonist", "crab", "water_snake", "mushroomer", "firefly", "boss_pike", "boss_mushroom"]
+const FACES_LEFT := ["shield_bandit", "bow_bandit", "boss_ataman", "leech", "bogman", "boss_bog_mother", "wolf", "shell", "ringer", "warden", "undead", "boar", "spider", "wasp", "bear", "looter", "ember_dog", "arsonist", "crab", "water_snake", "mushroomer", "firefly", "boss_pike", "boss_mushroom"]
 const SETTLE := {"leech": 3, "bogman": 4, "boss_bog_mother": 8}            # широкие туши лежат на своей тени, а не над ней
 const FLYERS := ["wasp", "bat", "firefly"]                                  # парят над землёй: тень меньше, спрайт покачивается   # в листах эти враги смотрят влево
 var phase_elapsed := 0.0
@@ -170,7 +173,7 @@ func setup(k: String, pos: Vector2, h: int, mh: int, archetype:="warrior") -> vo
 	role=archetype
 	kind = k
 	data = Items.ENEMIES[k]
-	sheet_rows = Sheet.rows_of(SPRITES.get(k, SPRITES.slime).tex, int(SPRITES.get(k, SPRITES.slime).h)) if k in ["looter", "leech", "bogman", "boss_bog_mother", "ember_dog", "arsonist", "crab", "water_snake", "mushroomer", "firefly", "boss_pike", "boss_mushroom"] else 0
+	sheet_rows = Sheet.rows_of(SPRITES.get(k, SPRITES.slime).tex, int(SPRITES.get(k, SPRITES.slime).h)) if k in ["looter", "shield_bandit", "bow_bandit", "boss_ataman", "leech", "bogman", "boss_bog_mother", "ember_dog", "arsonist", "crab", "water_snake", "mushroomer", "firefly", "boss_pike", "boss_mushroom"] else 0
 	if Sheet.known(sheet_rows):
 		art_sheet = preload("res://assets/custom/actors/pike_fry.png") if role == "fry" else (preload("res://assets/custom/actors/leech_egg.png") if role == "egg" else SPRITES[k].tex)
 	else:

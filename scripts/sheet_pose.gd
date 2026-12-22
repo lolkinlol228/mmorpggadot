@@ -7,7 +7,7 @@ extends RefCounted
 const NORMAL := 6
 const BOSS := 8
 const AFTER := 0.42              # секунд на удар и возврат
-const STRIDE_FPS := {"leech": 14.0, "bogman": 12.0, "boss_bog_mother": 10.0, "looter": 24.0, "arsonist": 17.0, "ember_dog": 20.0, "crab": 24.0, "water_snake": 16.0}
+const STRIDE_FPS := {"shield_bandit": 14.0, "bow_bandit": 16.0, "boss_ataman": 11.0, "leech": 14.0, "bogman": 12.0, "boss_bog_mother": 10.0, "looter": 24.0, "arsonist": 17.0, "ember_dog": 20.0, "crab": 24.0, "water_snake": 16.0}
 const ROAR := 0.9                # смена этапа
 
 

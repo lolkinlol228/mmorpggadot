@@ -249,6 +249,34 @@ def luka(sway=0, bob=0, shut=False, look=0):
 
 
 # ---------- Старый Ив: протирает кружку
+# ---------- трое у западных ворот: возчик с кнутом, меняла со счётами, сапожник с сапогом
+def suspect(kind, sway=0, bob=0, shut=False, look=0):
+    race = ("human", "dwarf", "human")[kind]
+    k = Doll(race, DOWN, main=(-9, 6), off=(7, 6), bob=bob, gaze=look, shut=shut)
+    k.legs().torso(("jerkin", "", "")[kind])
+    d = k.new()
+    if kind == 0:                                                      # широкий кушак
+        d.part("cloth", ("p", [(k.x - 6, k.y + 8), (k.x + 6, k.y + 8), (k.x + 6, k.y + 10), (k.x - 6, k.y + 10)]))
+    elif kind == 1:                                                    # жилет менялы и цепочка
+        d.part("moss", ("p", [(k.x - 6, k.y + 1), (k.x - 2, k.y + 1), (k.x - 3, k.y + 10), (k.x - 6, k.y + 10)]), ("p", [(k.x + 2, k.y + 1), (k.x + 6, k.y + 1), (k.x + 6, k.y + 10), (k.x + 3, k.y + 10)]))
+        d.dots("gold", 1, *[(k.x - 2 + v, k.y + 6 + (v in (1, 2))) for v in range(4)])
+    else:                                                              # кожаный фартук
+        d.part("wood", ("p", [(k.x - 4, k.y + 3), (k.x + 4, k.y + 3), (k.x + 5, k.y + 14), (k.x - 5, k.y + 14)]), dark=2)
+    k.put(d).head(("short", "short", "short")[kind], ("full", "full", "stubble")[kind], scarf=False)
+    h = k.hand(True)
+    d = Layer()
+    if kind == 0:
+        d.part("wood", ("l", [(h[0], h[1] + 2), (h[0] - 2, h[1] - 12)], 1))
+        d.part("moss", ("l", [(h[0] - 2, h[1] - 12), (h[0] - 6, h[1] - 9 + (sway in (2, 3))), (h[0] - 6, h[1] - 2)], 1))
+    elif kind == 1:
+        d.part("gold", ("l", [(h[0] - 5, h[1] - 3), (h[0] + 4, h[1] - 3)], 1), ("l", [(h[0], h[1] - 7), (h[0], h[1] + 1)], 1))
+        d.part("gold", ("e", [h[0] - 7, h[1] + 1 + (sway in (2, 3)), h[0] - 3, h[1] + 3 + (sway in (2, 3))]), ("e", [h[0] + 2, h[1] + 2 - (sway in (2, 3)), h[0] + 6, h[1] + 4 - (sway in (2, 3))]))
+    else:
+        d.part("wood", ("p", [(h[0] - 4, h[1] - 7), (h[0], h[1] - 7), (h[0], h[1] - 1), (h[0] + 3, h[1]), (h[0] + 3, h[1] + 2), (h[0] - 4, h[1] + 2)]))
+    outfit = "jerkin" if kind == 0 else ""
+    return k.arm(False, outfit).fist(False).arm(True, outfit).put(d).fist(True)
+
+
 def iv(rub=None, bob=0, show=0, shut=False):
     main = (-4, 7) if rub is None else [(-1, 6), (1, 4), (3, 6), (1, 7)][rub]
     k = Doll("human", DOWN, main=main, off=(8, 1) if show == 1 else (5, 6), bob=bob, shut=shut)
@@ -332,6 +360,9 @@ FOLK = {
                STAND + [(140, dict(lift=1)), (160, dict(lift=2)), (90, {}), (500, {})] + STAND * 2 + BLINK + STAND + [(1000, dict(look=-1))]),
     "guardess": (guardess, "felin", "light", "blond", "amber", sway(16) + BLINK + sway(8) + [(700, dict(turn=1)), (140, dict(turn=1, lift=1)), (100, dict(turn=1))] + sway(8)),
     "luka": (luka, "felin", "mid", "black", "amber", sway(8) + BLINK + STAND + [(800, dict(look=-1)), (200, {}), (800, dict(look=1))] + sway(8)),
+    "prokhor": (lambda **k: suspect(0, **k), "human", "mid", "brown", "brown", sway(8) + BLINK + STAND + [(700, dict(look=1)), (200, {})] + sway(8)),
+    "frol": (lambda **k: suspect(1, **k), "dwarf", "light", "black", "grey", sway(8) + STAND + BLINK + [(900, dict(look=-1)), (200, {})] + sway(8)),
+    "erema": (lambda **k: suspect(2, **k), "human", "light", "blond", "blue", STAND + sway(8) + BLINK + [(500, dict(look=-1)), (300, {}), (500, dict(look=1))]),
     "lina": (lina, "human", "light", "blond", "blue", STAND + PEN * 3 + [(300, dict(pen=0))] + PEN * 2 + [(900, {}), (120, dict(shut=True)), (700, {})]),
     "iv": (iv, "human", "light", "white", "blue", STAND + RUB * 3 + [(800, dict(show=1)), (120, dict(show=1, shut=True)), (400, dict(show=1))] + RUB * 2 + BLINK),
     "fisher": (fisher, "orc", "olive", "black", "amber",

@@ -9,6 +9,7 @@ const SPRINT := 1.55
 var slow_local_until := 0
 var stun_local_until := 0
 var root_until := 0              # схвачен: бежать нельзя, рывок вырывает
+var disarm_until := 0            # кнут выбил оружие: бить нечем
 var silence_until := 0           # немота: умения молчат
 var shove := Vector2.ZERO        # толчок или рывок цепью, пикселей в секунду
 var shove_left := 0.0
@@ -232,6 +233,8 @@ func attack() -> void:
 	if game.me.is_empty() or int(game.me.hp) <= 0:
 		return
 	var now := Time.get_ticks_msec()
+	if now < disarm_until:
+		return
 	var style: String = "stab" if not game.me.equip.has("weapon") and Rules.Gifts.has_flag(game.me, "fists") else Items.style_of(game.me.equip.get("weapon"))
 	if now - last_attack < 15 + int(float(Items.attack_profile(style, game.me.equip.get("weapon"))[0]) / GiftMotion.attack_speed(game.me, game.ui.hud)):
 		return

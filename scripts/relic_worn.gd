@@ -49,6 +49,9 @@ static func dash(host, pid: int, from: Vector2, now: int) -> void:
 	var boots := worn(p, "bog_boots")
 	if not boots.is_empty() and ready(p, "_boots_at", now, 6000):
 		_boots(host, pid, from, now, boots)
+	var coat := worn(p, "ataman_cloak")
+	if not coat.is_empty() and now >= int(p.get("_smoke_at", 0)):
+		_smoke(host, pid, from, now, coat)
 	var cloak := worn(p, "weaver_cloak")
 	if cloak.is_empty() or not ready(p, "_web_at", now, 4000):
 		return
@@ -68,6 +71,24 @@ static func _boots(host, pid: int, origin: Vector2, now: int, boots: Dictionary)
 	for id in near(host, origin, 120.0):
 		if Awake.strong(host.enemies[id]):
 			Awake.practice(host, pid, boots, host.enemies[id], now)
+			break
+
+
+## Дым Атамана: поднимается только рядом с врагом, иначе откат не тратится.
+static func _smoke(host, pid: int, origin: Vector2, now: int, coat: Dictionary) -> void:
+	var foes := near(host, origin, 60.0)
+	if foes.is_empty():
+		return
+	host.players[pid]._smoke_at = now + 8000
+	host.moves._next += 1
+	host._all("c_zone", [{"id": host.moves._next, "eid": -1, "shape": "circle", "pos": origin, "warn": 0.0, "r": 60.0, "dir": Vector2.RIGHT, "stay": 1.0, "look": "ash"}])
+	for id in foes:
+		slow(host.enemies[id], 1.0, now)
+	for other in (host.skills._allies_near(origin, 80.0) if coat.get("awake", false) else [pid]):
+		host.gifts.buff(host.players[other], "dmg", 0.2, 3.0)
+	for id in foes:
+		if Awake.strong(host.enemies[id]):
+			Awake.practice(host, pid, coat, host.enemies[id], now)
 			break
 
 

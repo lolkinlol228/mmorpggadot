@@ -36,6 +36,13 @@ class Body:
         for i in range(len(pts) - 1):
             self.parts.append(("c", np.array(pts[i], float), np.array(pts[i + 1], float), mat, k, (rs[i], rs[i + 1])))
 
+    def slab(self, c, half, mat, k=1.0, yaw=0.0, lean=0.0):
+        """Доска или ящик: half - половины сторон, yaw - поворот вокруг оси вверх, lean - наклон вперёд."""
+        a, t = math.radians(yaw), math.radians(lean)
+        turn = np.array([[math.cos(a), 0, math.sin(a)], [0, 1, 0], [-math.sin(a), 0, math.cos(a)]])
+        tip = np.array([[math.cos(t), math.sin(t), 0], [-math.sin(t), math.cos(t), 0], [0, 0, 1]])
+        self.parts.append(("b", np.array(c, float), np.array(half, float), mat, k, tip @ turn))
+
     def carve(self, c, r, mat, turn=0.0):
         self.cuts.append(("e", np.array(c, float), np.array(r, float), mat, 0, math.radians(turn)))
 
@@ -49,6 +56,9 @@ class Body:
             k0 = np.linalg.norm(q / b, axis=-1)
             k1 = np.linalg.norm(q / (b * b), axis=-1)
             return np.where(k1 > 1e-6, k0 * (k0 - 1) / np.maximum(k1, 1e-6), -b.min())
+        if kind == "b":
+            q = np.abs((p - a) @ e.T) - b + 0.6
+            return np.linalg.norm(np.maximum(q, 0), axis=-1) + np.minimum(q.max(-1), 0) - 0.6
         ab = b - a
         t = np.clip(((p - a) @ ab) / max(ab @ ab, 1e-6), 0, 1)
         return np.linalg.norm(p - a - t[..., None] * ab, axis=-1) - (e[0] + (e[1] - e[0]) * t)

@@ -5,7 +5,7 @@ const Land := preload("res://scripts/terrain.gd")
 const GRASS := preload("res://assets/custom/props/tall_grass.png")      # 4 кадра 16×24
 const BOULDER := preload("res://assets/custom/props/boulder.png")
 const CACHE := preload("res://assets/custom/props/chest.png")
-const SHADE := {"meadow": Color(1, 1, 1), "forest": Color(0.62, 0.78, 0.74), "highlands": Color(0.74, 0.86, 0.94), "grove": Color(0.46, 0.60, 0.56), "swamp": Color(0.62, 0.64, 0.46)}
+const SHADE := {"meadow": Color(1, 1, 1), "forest": Color(0.62, 0.78, 0.74), "highlands": Color(0.74, 0.86, 0.94), "grove": Color(0.46, 0.60, 0.56), "swamp": Color(0.62, 0.64, 0.46), "tract": Color(1.0, 0.86, 0.5)}
 const HOP := 0.26
 const LIFT := 15.0
 

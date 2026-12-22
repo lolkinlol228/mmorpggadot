@@ -449,6 +449,10 @@ def render(rid, img, water, protect, solid):
     spec = layouts.LANDS.get(rid, {})
     if "mires" in spec:
         result = bog.paint(result, spec, finish.whole(water), protect)
+    if "gild" in spec:                                           # выгоревшая степь: золотится только трава
+        c = result.astype(np.float32)
+        grass = ((c[..., 1] - np.maximum(c[..., 0] * 0.94, c[..., 2] * 1.12)) / 10).clip(0, 1)[..., None] * ~finish.whole(water)[..., None]
+        result = (c * (1 + (np.array(spec["gild"], np.float32) - 1) * grass)).clip(0, 255).astype(np.uint8)
     if spec.get("pier_posts"):
         pier_posts(result, water, spec["bridges"])
     return result

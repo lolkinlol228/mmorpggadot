@@ -134,7 +134,7 @@ def synth(rid, spec):
     img = quilt(load(src)[y0:y1, x0:x1], h, w, rng)
     img *= 0.91 + noise(rng, h, w, 190)[..., None] * 0.18
     far = ((np.arange(w)[None, :] + (noise(rng, h, w, 80) - 0.5) * 320) / 460).clip(0, 1)[..., None]      # оттенок набирается постепенно
-    img *= 1 + (np.array(spec["tint"], np.float32) - 1) * far
+    img *= 1 + (np.array(spec["tint"], np.float32) - 1) * (1.0 if spec.get("alone") else far)      # alone: рядом нет старой земли, оттенок сразу весь
     if spec.get("snow"):
         top = tiled(load("highlands")[0:170, 40:860], 170, w)
         img[:170] = np.where((np.mgrid[0:170, 0:w][0] + (noise(rng, 170, w, 20) - 0.5) * 60 < 140)[..., None], top, img[:170])
@@ -162,7 +162,7 @@ def bridges(img, rows, rng):
             img[e:e + 3, x:x + bw] = [66, 48, 36]
 
 
-ROAD = {"meadow": 17, "forest": 16, "highlands": 24, "burnt": 17, "lake": 15, "grove": 13, "swamp": 14}
+ROAD = {"meadow": 17, "forest": 16, "highlands": 24, "burnt": 17, "lake": 15, "grove": 13, "swamp": 14, "tract": 20}
 
 
 def hx(s):

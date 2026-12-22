@@ -128,7 +128,7 @@ func hit_enemy(pid: int, eid: int, mult: float, crit_bonus: float, opts: Diction
 	var luck: Array = host.land.riddles.bog.strike(pid, p, e, crit)       # в топях удача наоборот
 	crit = luck[0]
 	var gift_mult: float = gifts.attack_factor(pid, eid, skill, ctx)
-	var dmg := Rules.base_damage(p) * mult * gift_mult * randf_range(0.85, 1.15) * (cmult if crit else 1.0) * float(luck[1])
+	var dmg := Rules.base_damage(p) * mult * gift_mult * randf_range(0.85, 1.15) * (cmult if crit else 1.0) * float(luck[1]) * preload("res://scripts/tract_moves.gd").alien(e, pid)
 	var sunder: Array = e.get("sunder", [0.0, 0])
 	if now_ms() < int(sunder[1]):
 		dmg *= 1.0 + float(sunder[0])
@@ -515,6 +515,8 @@ func basic_attack(pid: int, dir: Vector2, key := "") -> void:
 	var remaining := int(p.get("atk_at", 0)) + int(float(st[0]) / speed) - now
 	if remaining > 0:
 		if not Combo.buffer(p,key,dir,now,remaining) and key!="":host._to(pid,"c_combo_early")
+		return
+	if now < int(p.get("disarmed_until", 0)):             # кнут Атамана выбил оружие
 		return
 	p.erase("_sword_next")
 	p.atk_at = now
