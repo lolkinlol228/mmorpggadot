@@ -305,6 +305,7 @@ func _master(pid: int) -> void:
 	for other in host.players:
 		if MASTER in host.players[other].get("firsts", []):
 			Story.show(host, other, "story:second_master")
+			Story.show(host, other, "story:vera")
 
 
 func _fekla(p: Dictionary) -> String:

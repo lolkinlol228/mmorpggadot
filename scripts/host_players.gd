@@ -118,6 +118,7 @@ func _players_tick(delta: float) -> void:
 				p.pos = host.game.SPAWN
 				host._to(pid, "c_teleport", [host.game.SPAWN, false])
 				host._all("c_hp", [pid, p.hp, p.max_hp, 0])
+				preload("res://scripts/story.gd").show(host, pid, "story:reborn")
 		elif regen and p.hp < p.max_hp and Time.get_ticks_msec() - int(p.get("hurt_at", 0)) > 4000:
 			p.gift_regen = float(p.get("gift_regen", 0.0)) + 4 * float(Rules.race_of(p).get("regen_mult", 1.0)) * host.gifts.factor(pid, "hp_regen") * (2.0 - host.gifts.ratio(p) if host.gifts.has(p, "hydra") else 1.0)
 			var amount := int(p.gift_regen)

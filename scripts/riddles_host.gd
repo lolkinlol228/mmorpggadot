@@ -131,6 +131,8 @@ func _near(text: String, color := Color.WHEAT) -> void:
 func handle(pid: int, what: String, i: int) -> void:
 	var p: Dictionary = host.players[pid]
 	match what:
+		"ask":
+			preload("res://scripts/town_questions.gd").ask(host, pid, i)
 		"cocoon":
 			if i >= 0 and i < R.COCOONS.size() and p.pos.distance_to(R.COCOONS[i]) <= REACH:
 				_cocoon(pid, p, i)

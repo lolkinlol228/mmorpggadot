@@ -342,7 +342,7 @@ func handle(pid: int, what: String, i: int) -> void:
 				_pick(pid, i)
 		"ivbell":
 			if SEVERIN in firsts and World.bell == "" and near.call(F.IV, 1.3):
-				tell(pid, "Старый Ив: «Я и был тем звонарём. Мальчишка с верёвкой в руках. Вот мой осколок, он последний. А решать не мне: я своё уже отзвонил»")
+				tell(pid, "Старый Ив: «Я и был тем звонарём. Мне двадцать шесть, остальные годы взял третий удар. Этот осколок держал тебя всё время. Решай, куда его»")
 
 
 func _til(firsts: Array) -> String:

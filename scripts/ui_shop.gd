@@ -9,8 +9,11 @@ const ItemSlot := preload("res://scripts/item_slot.gd")
 
 var game
 var ui
+var talk_stamp := ""
+var maps_open := false          # у Лины открыт список карт вместо вопросов
 var talk_extra: VBoxContainer     # заказы у картографа
 var mode := ""                 # "", "bank", "shop", "board", "talk"
+const Questions := preload("res://scripts/town_questions.gd")
 var bank_win: PanelContainer
 var bank_grid: GridContainer
 var buy_prices := {}
@@ -83,17 +86,59 @@ func open(kind: String, spot: Dictionary) -> void:
 		"talk":
 			talk_title.text = spot.label
 			talk_text.text = "«%s»" % (spot.lines as Array).pick_random()
-			_fill_cartographer(str(spot.label) == "Лина")
+			maps_open = false
+			talk_stamp = ""
+			_fill_talk(str(spot.label))
 			talk_win.show()
 			_fit_talk.call_deferred()
 	Sfx.play("open")
 	ui.refresh()
 
 
+## Под словами жителя — о чём его можно спросить; у картографа ещё и заказы карт.
+func _fill_talk(who: String) -> void:
+	var stamp := str([who, Questions.of(who, game.me.get("firsts", [])), game.me.get("coins", 0), game.me.get("materials", {}), game.me.get("maps", [])] if who == "Лина" else [who, Questions.of(who, game.me.get("firsts", []))])
+	if stamp == talk_stamp and talk_win.visible:      # строить заново на каждое обновление нельзя: щелчок не дойдёт до кнопки
+		return
+	talk_stamp = stamp
+	if maps_open:
+		_fill_cartographer(true)
+		return
+	for ch in talk_extra.get_children():
+		talk_extra.remove_child(ch)
+		ch.queue_free()
+	var firsts: Array = game.me.get("firsts", [])
+	for i in Questions.of(who, firsts):
+		var row: Dictionary = Questions.LIST[i]
+		var old: bool = Questions.asked(row, firsts)
+		var b := Kit.button("— " + str(row.q), _ask.bind(i))
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.tooltip_text = "Ты уже спрашивал\nОтвет записан в книге [B], журнал истории." if old else "Спросить\nОтвет останется в журнале истории."
+		b.add_theme_color_override("font_color", Kit.DIM if old else Kit.GOLD)
+		talk_extra.add_child(b)
+	_fill_cartographer(false)
+	if who == "Лина":
+		talk_extra.add_child(Kit.primary(Icons.button(Items.icon({"base": "map_meadow", "rarity": 0}), "Карты местности", "Карты местности
+Лина нарисует карту за монеты и материалы. На ней видны пути и лагеря зверей.", _show_maps.bind(true), true, 16)))
+
+
+func _show_maps(on: bool) -> void:
+	maps_open = on
+	talk_stamp = ""
+	Sfx.play("click")
+	_fill_talk(talk_title.text)
+	_fit_talk.call_deferred()
+
+
+func _ask(i: int) -> void:
+	Sfx.play("click")
+	talk_text.text = "«%s»" % str(Questions.LIST[i].a)
+	_fit_talk.call_deferred()
+	game.adventure("land", "riddle:ask:%d" % i)
+
+
 ## Картограф: заказ карт местности. Цена — монеты и материалы для пергамента и красок.
 func _fill_cartographer(on: bool) -> void:
-	for ch in talk_extra.get_children():
-		ch.queue_free()
 	talk_win.offset_left = -270 if on else -180
 	talk_win.offset_right = -talk_win.offset_left
 	if not on:
@@ -120,6 +165,7 @@ func _fill_cartographer(on: bool) -> void:
 		b.custom_minimum_size.x = 256
 		b.clip_text = true
 		grid.add_child(b)
+	talk_extra.add_child(Kit.button("Назад к разговору", _show_maps.bind(false)))
 
 
 func close_all() -> void:
@@ -141,8 +187,8 @@ func refresh() -> void:
 		_refresh_board()
 	elif mode == "shop":
 		_refresh_prices()
-	elif mode == "talk" and talk_title.text == "Лина":
-		_fill_cartographer(true)                          # после заказа — обновить «есть/нужно»
+	elif mode == "talk":
+		_fill_talk(talk_title.text)                          # после заказа — обновить «есть/нужно»
 
 
 ## Клик по вещи в сумке, пока открыто хранилище/лавка. true — клик обработан здесь.
@@ -375,6 +421,9 @@ func _note(b: Dictionary, n: int) -> Control:
 	var title := Kit.ink(b.title, 11)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(title)
+	var why := Kit.ink(preload("res://scripts/lore.gd").why(str(b.kind)), 9)           # зачем это нужно, а не только сколько
+	why.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(why)
 	var text := Kit.ink(b.text, 9, Kit.INK_DIM)
 	text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	text.size_flags_vertical = Control.SIZE_EXPAND_FILL

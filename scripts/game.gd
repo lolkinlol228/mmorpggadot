@@ -329,6 +329,10 @@ func c_announce(text: String, color: Color) -> void:
 	client_session.c_announce(text, color)
 
 @rpc("authority", "call_remote", "reliable")
+func c_story(title: String, text: String) -> void:
+	ui.story.push(title, text)
+
+@rpc("authority", "call_remote", "reliable")
 func c_trade_invite(from: int, from_name: String) -> void:
 	client_inventory.c_trade_invite(from, from_name)
 

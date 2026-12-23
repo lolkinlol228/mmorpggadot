@@ -267,7 +267,7 @@ func death(pid: int) -> void:
 	var lost_xp := mini(int(p.get("xp", 0)), roundi(Rules.xp_to_next(int(p.get("level", 1))) * 0.05))
 	p.coins -= lost_coins
 	p.xp = int(p.get("xp", 0)) - lost_xp
-	p.death_note = "Потеряно: %s и %d опыта" % [Items.format_coins(lost_coins), lost_xp]
+	p.death_note = "Звон забрал память: %d опыта. Выпало: %s" % [lost_xp, Items.format_coins(lost_coins)]
 	host._to(pid, "c_announce", ["Ты пал. " + p.death_note + ".", Color(1.0, 0.45, 0.4)])
 	host._send_self(pid)
 	for other in host.players:

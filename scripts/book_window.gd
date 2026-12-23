@@ -52,6 +52,7 @@ const TIPS := {
 	"warden": "Спереди броня. В темноте замани его удар в колокол."}
 
 const SIDE := 214.0
+const Questions := preload("res://scripts/town_questions.gd")
 
 var game
 var panel: PanelContainer
@@ -141,6 +142,9 @@ func refresh(me: Dictionary) -> void:
 		for key in me.get("firsts", []):
 			if scenes.has(key):
 				_note(scenes[key][0], scenes[key][1])
+		for row in Questions.LIST:
+			if Questions.asked(row, me.get("firsts", [])):
+				_note("%s: %s" % [row.who, row.q], "«%s»" % row.a)
 		if notes.get_child_count() == 3:
 			_note("Записи", "Здесь останутся услышанные в пути истории.")
 		return
@@ -247,6 +251,11 @@ func _page(me: Dictionary) -> void:
 	facts.add_child(Icons.chip(Items.icon_at(Vector2i(7, 10)), where(chosen), "Где искать", Kit.TEXT, 14, 9))
 	facts.add_child(Icons.chip(Items.icon_at(Vector2i(0, 0)), "Побеждено %d" % int(row.kills), "Сколько таких врагов пало рядом с тобой", Kit.TEXT, 14, 9))
 	detail.add_child(facts)
+	if known:                                          # почему он нападает
+		var why := Kit.label(preload("res://scripts/lore.gd").why(chosen), 9, Kit.TEXT)
+		why.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		why.custom_minimum_size.x = SIDE
+		detail.add_child(why)
 	var tip := Icons.hint(TIPS[chosen] if known else "Победи его хотя бы раз, и здесь появится совет.")
 	var words: Label = tip.get_child(1)
 	words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

@@ -68,6 +68,7 @@ static func tired(host, pid: int, camp: int) -> float:
 ## Вход в мир: кто не играл почти сутки, получает двойной опыт на полчаса.
 static func arrive(host, pid: int) -> void:
 	var p: Dictionary = host.players[pid]
+	preload("res://scripts/story.gd").arrive(host, pid)
 	var away := Time.get_unix_time_from_system() - float(p.get("seen", 0.0))
 	if float(p.get("seen", 0.0)) > 0.0 and away >= REST_AFTER:
 		p.rest = REST_TIME

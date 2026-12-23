@@ -15,6 +15,7 @@ const MINE_GATE := preload("res://assets/custom/world/mine_gate.png")
 const EnemyView := preload("res://scripts/enemy_view.gd")
 const SKIN_RANGE := 60.0                                 # host_professions.field разделывает в 64 px
 const RANGE := 40.0
+const Questions := preload("res://scripts/town_questions.gd")
 const Signs := preload("res://scripts/signs.gd")
 
 var game
@@ -116,6 +117,8 @@ func _process(delta: float) -> void:
 	elif focused >= 0:
 		var s: Dictionary = spots[focused]
 		prompt.text = "[E] " + (game.burnt_view.label(s) if s.kind == "burnt" else (game.land_view.label(s) if s.kind == "land" else s.label))
+		if s.kind == "talk" and Questions.fresh(str(s.label), game.me.get("firsts", [])):
+			prompt.text += " · есть о чём спросить"
 		if s.kind == "node":                                      # редкое без выкованного инструмента — сразу видно, что нужно
 			var tool: String = GatherTools.FOR_KIND.get(s.res, "pick")
 			if GatherTools.tier(game.me, tool) < int(s.tier):

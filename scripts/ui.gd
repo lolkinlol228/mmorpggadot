@@ -33,6 +33,7 @@ var charwin                      # окно героя (C)
 var admin                        # админка (F1, только хост)
 var skillwin                     # окно «Умения» (K)
 var bookwin                      # книга врагов (B)
+var story                        # листок со сценой сюжета
 var my_offer: Array = []
 
 
@@ -92,6 +93,14 @@ func _ready() -> void:
 	adventure_panel.game = game
 	add_child(adventure_panel)
 	adventure_panel.build(root)
+	story = preload("res://scripts/story_card.gd").new()
+	story.ui = self
+	root.add_child(story)
+	story.build()
+	var voice := preload("res://scripts/boss_voice.gd").new()
+	voice.game = game
+	root.add_child(voice)
+	voice.build()
 
 
 # ---------- для game.gd ----------
