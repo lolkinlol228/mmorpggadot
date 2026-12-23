@@ -2,6 +2,10 @@ extends RefCounted
 ## Что говорят жители Брода. Речь меняется от уровня героя и того, что он сделал, поэтому город не стоит на месте.
 
 const Quarter := preload("res://scripts/burnt_quarter.gd")
+## Что говорят в мире, где герои позвонили сами.
+const RUNG := {"Старый Ив": "Язык висит, а бить не во что. Я всё равно прихожу по утрам. Привычка.", "Горн, кузнец": "Подмёл песок у звонницы, вышел целый мешок. Пробовал лить, не держит форму.",
+	"Стражник": "Удачи нет, зато в карауле никто не спит. Раньше всё надеялись, что пронесёт.", "Стражница": "Лука приезжал посмотреть на пустую звонницу. Постоял, сказал, что так ему спокойнее.",
+	"Лина": "Дети говорят, если приложить твою ладонь к стеклу, оно гудит. Приложишь? Они не отстанут."}
 
 
 ## Слова жителя для этого героя; пустой список — говорит обычное.
@@ -11,6 +15,7 @@ static func lines(spot: Dictionary, p: Dictionary) -> Array:
 	if "kill:boss_severin" in p.get("firsts", []) and not bell.is_empty():
 		return bell
 	var own: Array = _story(spot, p)
+	own += preload("res://scripts/deeds.gd").says(str(spot.label), p.get("firsts", []))
 	return own if own.is_empty() else own + bell
 
 
@@ -18,6 +23,10 @@ static func lines(spot: Dictionary, p: Dictionary) -> Array:
 static func keeper(who: String, firsts: Array) -> String:
 	if who == "Зарина":
 		return "Склад Миры закрыли? Значит, осколков на площади станет меньше. Мне от этого только легче" if "story:store" in firsts else "Подходи! Вещи честные, цены почти"
+	if "deed:mira:trial" in firsts:
+		return "Для тебя цена такая. Можешь и об этом суду рассказать"
+	if "deed:mira:vouch" in firsts:
+		return "Тебе дешевле. Только не спорь, а то мне неловко"
 	if "secret:bell_fate" in firsts:
 		return "Я купила Тилю тёплую куртку. По полной цене, представляешь?"
 	if "ask:mira_til" in firsts:
@@ -114,6 +123,8 @@ static func _bell(who: String, p: Dictionary) -> Array:
 			return ["Северина больше нет, а колокол ждёт. Я буду у него, в яме. Решайте вместе."]
 		return []
 	var whole: bool = World.bell == "recast"
+	if World.bell == "ring" and RUNG.has(who):
+		return [RUNG[who]]
 	match who:
 		"Старый Ив":
 			return ["Слышал? Один удар, утром. Теперь звоню я, и никто мне не велит, сколько."] if whole else ["Двенадцать лет мне снился этот звон. Сегодня я проспал до полудня."]

@@ -94,9 +94,9 @@ func _bushes(t: int) -> void:
 
 func _spring(pid: int, i: int, caught: bool, t: int) -> void:
 	hide[i] = t + HIDE
-	for k in 2:
-		var at: Vector2 = host.Sites.open_point(World, C.BUSHES[i] + Vector2(-20 + 40 * k, 12))
-		var eid: int = host.host_enemies.spawn_at(["shield_bandit", "bow_bandit"][k], at, maxi(Tract.MIN_LEVEL, int(host.players[pid].level)), "warrior", true)
+	for k in roundi(2 * preload("res://scripts/deeds.gd").factor(host.players[pid], "ambush")):        # выдал Атамана — ждут втроём
+		var at: Vector2 = host.Sites.open_point(World, C.BUSHES[i] + Vector2(-20 + 40 * (k % 2), 12 + 22 * (k / 2)))
+		var eid: int = host.host_enemies.spawn_at(["shield_bandit", "bow_bandit"][k % 2], at, maxi(Tract.MIN_LEVEL, int(host.players[pid].level)), "warrior", true)
 		var e: Dictionary = host.enemies[eid]
 		host.combat.provoked(e, pid)
 		if caught:

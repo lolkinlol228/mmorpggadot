@@ -411,9 +411,9 @@ func dodge_bonus(p: Dictionary) -> float:
 	return extra(p, "spd") * STAT_PER.spd_dodge
 
 
-## Сдвиг к редким находкам от Удачи (складывается с дарами, потолок Gifts.CAPS.rare_find).
+## Сдвиг к редким находкам от Удачи и у звонарей (складывается с дарами, потолок Gifts.CAPS.rare_find).
 func luck_find(p: Dictionary) -> float:
-	return extra(p, "luk") * STAT_PER.luk_find
+	return extra(p, "luk") * STAT_PER.luk_find + load("res://scripts/deeds.gd").find(p)
 
 
 func stamina_regen(p: Dictionary) -> float:

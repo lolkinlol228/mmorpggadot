@@ -1,10 +1,12 @@
 extends CenterContainer
-## Окно голосования: две судьбы колокола рядом, у каждой рисунок, последствия и голоса. Выбор нужно подтвердить.
+## Окно голосования: судьбы колокола рядом, у каждой рисунок, выгода, цена и голоса. Третья видна, только если кто-то нашёл язык колокола. Выбор нужно подтвердить.
 
 const Kit := preload("res://scripts/ui_kit.gd")
+const Card := preload("res://scripts/choice_card.gd")
 const CARDS := [
-	["Перелить", "town_belfry", "Осколки снова станут колоколом. Он встанет на площади Брода и будет звонить для всех.", "Редкие вещи попадаются\nчаще всем в этом мире"],
-	["Разбить", "town_shards", "Удача разлетится по земле и станет ничьей. Осколки останутся на площади, чтобы помнили.", "Вожаки крепче на четверть,\nно добыча с них лучше"]]
+	["Перелить", "town_belfry", "Осколки снова станут колоколом. Он встанет на площади Брода и будет звонить для всех.", "Редкие вещи попадаются чаще всем в этом мире.", "Город собирает деньги на звон: за вещи в лавках дают на 10% меньше."],
+	["Разбить", "town_shards", "Удача разлетится по земле и станет ничьей. Осколки останутся на площади, чтобы помнили.", "С вожаков падает добыча лучше.", "Вожаки крепче на четверть: им тоже везёт."],
+	["Позвонить", "town_tongue", "Повесить язык и ударить, каждый по разу. Колокол не выдержит, а звон останется в вас.", "Тем, кто звонил, редкие вещи попадаются ещё чаще.", "Смерть отнимает у них вдвое больше опыта. Лавки дороже на 10% для всех."]]
 
 var game
 var cards: Array = []
@@ -26,31 +28,10 @@ func _ready() -> void:
 	row.add_theme_constant_override("separation", 6)
 	w[1].add_child(row)
 	for i in CARDS.size():
-		var b := Kit.card(Kit.button("", _choose.bind(i)))
-		b.custom_minimum_size = Vector2(176, 172)
-		b.tooltip_text = "Выбрать. Голос уйдёт только после подтверждения."
+		var made: Array = Card.make(CARDS[i][0], CARDS[i][1], CARDS[i][2], CARDS[i][3], CARDS[i][4], _choose.bind(i))
+		var b: Button = made[0]
+		var v: VBoxContainer = made[1]
 		row.add_child(b)
-		var v := VBoxContainer.new()
-		v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 7)
-		v.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		b.add_child(v)
-		var title := Kit.label(CARDS[i][0], 18, Kit.GOLD)
-		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		v.add_child(title)
-		var pic := TextureRect.new()
-		pic.texture = load("res://assets/custom/props/%s.png" % CARDS[i][1])
-		pic.custom_minimum_size = Vector2(0, 74)
-		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		pic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		v.add_child(pic)
-		for t in [[CARDS[i][2], Kit.TEXT], [CARDS[i][3], Color("#9fdc8c")]]:
-			var l := Kit.label(t[0], 9, t[1])
-			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			l.custom_minimum_size.x = 158
-			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			v.add_child(l)
 		var n := Kit.label("", 9, Kit.DIM)
 		n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		v.add_child(n)
@@ -72,6 +53,7 @@ func show_vote(now: Dictionary) -> void:
 	if not visible and not now.picked.has(int(game.my_id)):
 		pick = -1
 	left = float(now.left)
+	cards[2].visible = now.get("ring", false)
 	show()
 	_refresh()
 

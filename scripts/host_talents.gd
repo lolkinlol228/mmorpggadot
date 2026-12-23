@@ -263,8 +263,9 @@ func death(pid: int) -> void:
 		return
 	# штраф смерти: часть монет и опыта текущего уровня (уровень не теряется), об этом сразу говорится
 	var penalty := 0.15 if host.gifts.has(p, "death_penalty3") else 0.10
-	var lost_coins := mini(floori(p.coins * penalty), 40 * int(p.get("level", 1)))   # не больше 2 серебряных за уровень
-	var lost_xp := mini(int(p.get("xp", 0)), roundi(Rules.xp_to_next(int(p.get("level", 1))) * 0.05))
+	var Deeds := preload("res://scripts/deeds.gd")                    # решения героя меняют цену смерти
+	var lost_coins := mini(int(p.coins), roundi(mini(floori(p.coins * penalty), 40 * int(p.get("level", 1))) * Deeds.factor(p, "purse")))   # не больше 2 серебряных за уровень
+	var lost_xp := mini(int(p.get("xp", 0)), roundi(Rules.xp_to_next(int(p.get("level", 1))) * 0.05 * Deeds.factor(p, "memory")))
 	p.coins -= lost_coins
 	p.xp = int(p.get("xp", 0)) - lost_xp
 	p.death_note = "Звон забрал память: %d опыта. Выпало: %s" % [lost_xp, Items.format_coins(lost_coins)]

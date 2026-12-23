@@ -284,7 +284,7 @@ func refresh(me: Dictionary) -> void:
 	var r: Dictionary = Rules.race_of(me)
 	var c: Dictionary = Rules.class_of(me)
 	var lvl := int(me.get("level", 1))
-	head.text = "%s · %s\nуровень %d" % [c.name, r.name, lvl]
+	head.text = "%s · %s\nуровень %d%s" % [c.name, r.name, lvl, " · Звонарь" if "title:ringer" in me.get("firsts", []) else ""]
 	var wn := PackedStringArray()
 	for b in c.weapons:
 		wn.append(Items.BASES[b].name.to_lower())

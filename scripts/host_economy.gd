@@ -252,8 +252,9 @@ func _claim(p: Dictionary, bid: String) -> String:
 	for b in Items.BOUNTIES:
 		if b.id == bid and int(p.bounties.get(bid, 0)) >= int(b.need):
 			p.bounties[bid] = 0
-			p.coins += int(b.reward)
+			var pay: int = preload("res://scripts/deeds.gd").bounty(p, b)
+			p.coins += pay
 			var xp: int = preload("res://scripts/progress.gd").bounty_xp(b, int(p.level))
 			host.skills.give_xp(host._sender(), xp)
-			return "Заказ «%s» выполнен: +%s, +%d опыта" % [b.title, Items.format_coins(int(b.reward)), xp]
+			return "Заказ «%s» выполнен: +%s, +%d опыта" % [b.title, Items.format_coins(pay), xp]
 	return ""

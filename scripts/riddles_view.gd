@@ -40,6 +40,7 @@ var sands = preload("res://scripts/sands_view.gd").new()         # жар, от�
 var sunken = preload("res://scripts/sunken_view.gd").new()       # вода, воздух и пузыри Утонувшего города
 var sky = preload("res://scripts/sky_view.gd").new()             # ветер, полёты и пустота Парящих скал
 var foundry = preload("res://scripts/foundry_view.gd").new()     # струя, заслонки, прессы и голосование Литейной
+var ringer = preload("res://scripts/ringer_view.gd").new()       # семь колокольчиков гильдии и колодец
 var names := {}                      # Круг: marks (знак на столбе), years (год знака), step, cracked
 ## Знаки литейщиков 5×5: молот, наковальня, колокол, ключ, звезда, колесо.
 const MARK_SIGNS := [
@@ -77,6 +78,8 @@ func _ready() -> void:
 	add_child(sky)
 	foundry.game = game
 	add_child(foundry)
+	ringer.game = game
+	add_child(ringer)
 	for at in R.COCOONS:
 		var s := Sprite2D.new()
 		s.texture = COCOON
@@ -124,7 +127,7 @@ func fire_left(key: String) -> float:
 
 
 func label(s: Dictionary) -> String:
-	return foundry.label(str(s.id), sky.label(str(s.id), sands.label(str(s.id), cross.label(str(s.id), bog.label(woods.label(peaks.label(s), s), s)))))
+	return ringer.label(str(s.id), foundry.label(str(s.id), sky.label(str(s.id), sands.label(str(s.id), cross.label(str(s.id), bog.label(woods.label(peaks.label(s), s), s))))))
 
 
 func spot_visible(s: Dictionary) -> bool:

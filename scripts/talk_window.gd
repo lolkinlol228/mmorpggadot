@@ -5,6 +5,7 @@ extends RefCounted
 const Kit := preload("res://scripts/ui_kit.gd")
 const Icons := preload("res://scripts/ui_icons.gd")
 const Questions := preload("res://scripts/town_questions.gd")
+const Deeds := preload("res://scripts/deeds.gd")
 const TownTalk := preload("res://scripts/town_talk.gd")
 
 var shop                         # ui_shop.gd
@@ -71,6 +72,9 @@ func fill() -> void:
 		b.add_theme_color_override("font_color", Kit.DIM if old else Kit.GOLD)
 		extra.add_child(b)
 	_fill_cartographer(false)
+	var deed := Deeds.due(who, firsts)
+	if deed >= 0:
+		extra.add_child(Kit.primary(Icons.button(Items.icon_at(Vector2i(12, 13)), "Решить: %s" % Deeds.LIST[deed].title, "Решить\nУ каждого пути есть выгода и цена. Выбор делают один раз.", func(): shop.deed.open(deed), true, 14)))
 	if who in Questions.SHOPS.values():
 		extra.add_child(Kit.primary(Icons.button(Items.icon_at(Icons.GIVE), "К товарам", "К товарам\nВернуться в лавку.", _to_shop, true, 14)))
 	if who == "Лина":

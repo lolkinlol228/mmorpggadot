@@ -109,7 +109,7 @@ static func of(who: String, firsts: Array) -> Array:
 
 
 static func fresh(who: String, firsts: Array) -> bool:
-	return LIST.any(func(row): return row.who == who and open(row, firsts) and not asked(row, firsts))
+	return preload("res://scripts/deeds.gd").due(who, firsts) >= 0 or LIST.any(func(row): return row.who == who and open(row, firsts) and not asked(row, firsts))
 
 
 ## Хост: герой спросил. Ответ попадёт в журнал, только если житель рядом и повод есть.

@@ -94,7 +94,7 @@ func c_state(now: Dictionary) -> void:
 		_dress(gates[i], "gutter_r" if int(now.turned[i]) == int(F.SIDE[i] == "l") else "gutter_l", 10)
 	_dress(lattice, "pit_gate_open" if now.open else "pit_gate", 12)
 	if World.bell != "":
-		_dress(town, "town_belfry" if World.bell == "recast" else "town_shards", 10)
+		_dress(town, {"recast": "town_belfry", "ring": "town_tongue"}.get(World.bell, "town_shards"), 10)
 
 
 func c_flow(now: Array) -> void:

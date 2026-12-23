@@ -768,5 +768,5 @@ func bank_capacity(p: Dictionary) -> int:
 
 ## Цена сделки для героя. Лавка продаёт по тройной базовой цене.
 func shop_price(p: Dictionary, it: Dictionary, buying: bool) -> int:
-	var adjusted := value(it) * (3.0 if buying else 1.0) * Gifts.factor(p, "buy_price" if buying else "sell_price")
+	var adjusted: float = value(it) * (3.0 if buying else 1.0) * Gifts.factor(p, "buy_price" if buying else "sell_price") * load("res://scripts/deeds.gd").factor(p, "buy" if buying else "sell")
 	return maxi(1, roundi(adjusted))

@@ -359,6 +359,8 @@ func _draw_legend(known: bool) -> void:
 		draw_string(font, Vector2(x + 13, y), row[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Kit.TEXT)
 		y += 14.0
 	y += 8.0
+	if known and game.land_view.riddles.ringer.back(self, region(), Vector2(x, y - 6.0), LEGEND - 14.0):      # оборот карты
+		y += 26.0
 	var notes := ["N — вид карты в углу", "Можно идти, не закрывая карту"]
 	if not known:
 		notes.push_front("Лагеря зверей покажет карта местности. Её рисует Лина в городе.")

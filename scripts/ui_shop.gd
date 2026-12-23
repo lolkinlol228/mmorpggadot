@@ -10,6 +10,7 @@ const ItemSlot := preload("res://scripts/item_slot.gd")
 var game
 var ui
 var talk := preload("res://scripts/talk_window.gd").new()   # разговор с жителем
+var deed := preload("res://scripts/deed_window.gd").new()   # решение с выгодой и ценой
 var chat_btn: Button             # из лавки — к разговору с торговкой
 var mode := ""                 # "", "bank", "shop", "board", "talk"
 const Questions := preload("res://scripts/town_questions.gd")
@@ -39,6 +40,7 @@ func build() -> void:
 	_build_shop()
 	_build_board()
 	talk.build(self)
+	deed.build(self)
 
 
 func _place_left(p: PanelContainer) -> void:
@@ -96,7 +98,7 @@ func close_all() -> void:
 	mode = ""
 	if ui.market:
 		ui.market.close()
-	for w in [bank_win, shop_win, board_win, talk.win]:
+	for w in [bank_win, shop_win, board_win, talk.win, deed]:
 		w.hide()
 
 
@@ -364,7 +366,7 @@ func _note(b: Dictionary, n: int) -> Control:
 	var sums := VBoxContainer.new()
 	sums.add_theme_constant_override("separation", 0)
 	prize.add_child(sums)
-	var reward := Icons.money(int(b.reward))
+	var reward := Icons.money(preload("res://scripts/deeds.gd").bounty(game.me, b))
 	reward.add_child(Kit.label("Награда", 9, Kit.DIM))
 	reward.move_child(reward.get_child(-1), 0)
 	sums.add_child(reward)

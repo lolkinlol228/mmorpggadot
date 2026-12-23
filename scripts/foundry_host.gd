@@ -18,7 +18,8 @@ const SLAM := 4600                         # мс между ударами пр
 const SLAM_WARN := 1.3
 const BUILD := 26000                       # мс между машинами
 const VOTE := 30000
-const CHOICES := ["recast", "smash"]
+const CHOICES := ["recast", "smash", "ring"]
+const TONGUE := "secret:tongue"                 # без языка колокола третьего пути нет
 
 var last := 0
 var turned := [0, 0, 0, 0, 0]
@@ -266,11 +267,16 @@ func _fate(pid: int, p: Dictionary) -> void:
 
 
 func _show_vote() -> void:
-	host._all("c_secret", ["fd_vote", {} if vote.is_empty() else {"left": maxf(0.0, (int(vote.until) - last) / 1000.0), "who": vote.who.duplicate(), "picked": vote.picked.duplicate()}])
+	host._all("c_secret", ["fd_vote", {} if vote.is_empty() else {"left": maxf(0.0, (int(vote.until) - last) / 1000.0), "who": vote.who.duplicate(), "picked": vote.picked.duplicate(), "ring": _can_ring()}])
+
+
+## Хватит одного, кто нашёл язык: позвонить смогут все, кто здесь.
+func _can_ring() -> bool:
+	return vote.get("who", []).any(func(o): return host.players.has(o) and TONGUE in host.players[o].get("firsts", []))
 
 
 func _pick(pid: int, i: int) -> void:
-	if vote.is_empty() or pid not in vote.who or i < 0 or i >= CHOICES.size() or vote.picked.has(pid):
+	if vote.is_empty() or pid not in vote.who or i < 0 or i >= CHOICES.size() or vote.picked.has(pid) or CHOICES[i] == "ring" and not _can_ring():
 		return
 	vote.picked[pid] = i
 	_show_vote()
@@ -298,7 +304,8 @@ func _count(t: int) -> void:
 
 func _settle(what: String, tie: bool) -> void:
 	World.bell = what
-	Save.store_world({"bell": what})
+	Save.store_world({"bell": what, "bell_at": Time.get_unix_time_from_system()})
+	host.land.riddles.deeds.bell_at = Time.get_unix_time_from_system()
 	_share_state()
 	if tie:
 		_news("Голоса поделились поровну. Старый Ив бросил монету.")
@@ -309,6 +316,11 @@ func _settle(what: String, tie: bool) -> void:
 		if Progress.first(host, pid, FATE, "Судьба колокола", roundi(Rules.typical_xp(int(p.level)) * 12.0)):
 			_give(pid, p, 400, {"gem": 3, "star_iron": 4})
 		Story.show(host, pid, "story:" + what)
+		if what == "ring":
+			p.firsts.append("title:ringer")
+			tell(pid, "Теперь тебя зовут Звонарём. На поясе у тебя маленький колокольчик.", GOLD)
+			host._send_self(pid)
+	host.land.riddles.ringer.welcome(0)
 	host._all("c_world_pulse", [F.BELL, 220.0, GOLD])
 
 

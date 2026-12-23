@@ -7,7 +7,7 @@ const CELL := 48.0
 const SIGHT := 150.0
 const ENEMY_SIGHT := 170.0      # враги на мини-карте — только в этом радиусе
 
-const TOWNS := ["town", "cross"]                                      # города известны сразу, тумана нет
+const TOWNS := ["town", "cross", "ringer"]                                      # города известны сразу, тумана нет
 const WAS_COLS := {"meadow": 34, "forest": 38, "highlands": 19, "burnt": 25}   # ширина локаций до расширения вправо
 
 var seen := {}                  # регион -> PackedByteArray (1 — видел)
