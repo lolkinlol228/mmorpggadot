@@ -163,7 +163,7 @@ func deeds() -> void:
 		W.handle(1, "deed", i * 10 + 1)
 		W.handle(1, "deed", i * 10)
 		check(D.chosen(i, p.firsts) == "deed:%s:%s" % [d.id, d.ways[1][0]] and D.due(d.who, p.firsts) == -1, "решение одно: " + d.id)
-		check(not D.says(d.who, p.firsts).is_empty() or d.who == "Савва", "о нём говорят: " + d.id)
+		check(not D.says(d.who, p.firsts).is_empty() or d.who in ["Савва", "Вера"], "о нём говорят: " + d.id)
 	var items: Node = root.get_node("Items")
 	var it: Dictionary = items.shop_item("sword", 5)
 	p.firsts = []

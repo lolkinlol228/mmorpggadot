@@ -23,6 +23,8 @@ func handle(pid: int, what: String, i: int) -> void:
 		return
 	Story.show(host, pid, "deed:%s:%s" % [row.id, row.ways[i % 10][0]])
 	host._send_self(pid)
+	if row.id == "eve":
+		host.land.riddles.eve.decided(pid, "deed:eve:" + str(row.ways[i % 10][0]))
 
 
 func tick(t: int) -> void:

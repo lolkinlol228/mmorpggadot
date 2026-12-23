@@ -168,7 +168,7 @@ func flow(game) -> void:
 	for person in Q.POINTS.values() + Q.SHOPS.values():
 		var rows: Array = Q.LIST.filter(func(r): return r.who == person)
 		check(rows.size() >= 2, "есть о чём спросить: " + person)
-		check(rows.any(func(r): return r.need.is_empty()) or person in ["Лука", "Тим", "Третий мастер"], "вопрос при первой встрече: " + person)
+		check(rows.any(func(r): return r.need.is_empty()) or person in ["Лука", "Тим", "Третий мастер", "Вера"], "вопрос при первой встрече: " + person)
 		var row: Dictionary = rows[0]
 		p.firsts = row.need.duplicate()
 		if person == "Третий мастер":
@@ -185,6 +185,7 @@ func flow(game) -> void:
 			check(game.ui.shop.chat_btn.visible, "в лавке можно поговорить: " + person)
 			game.ui.shop.talk.keeper(person)
 		else:
+			h.land.riddles.eve.open = true                      # Вера ждёт за последней дверью
 			h.land.handle(1, id)
 		check(game.ui.shop.mode == "talk" and game.ui.shop.talk.who == person and game.ui.shop.talk.text.text.length() > 8, "окно разговора открылось: " + person)
 		check(game.ui.shop.talk.extra.get_child_count() >= 1, "вопросы видны: " + person)

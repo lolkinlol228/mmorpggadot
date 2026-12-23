@@ -41,6 +41,7 @@ var sunken = preload("res://scripts/sunken_view.gd").new()       # вода, в�
 var sky = preload("res://scripts/sky_view.gd").new()             # ветер, полёты и пустота Парящих скал
 var foundry = preload("res://scripts/foundry_view.gd").new()     # струя, заслонки, прессы и голосование Литейной
 var ringer = preload("res://scripts/ringer_view.gd").new()       # семь колокольчиков гильдии и колодец
+var eve = preload("res://scripts/eve_view.gd").new()            # Изнанка: дома, стол и часы до удара
 var names := {}                      # Круг: marks (знак на столбе), years (год знака), step, cracked
 ## Знаки литейщиков 5×5: молот, наковальня, колокол, ключ, звезда, колесо.
 const MARK_SIGNS := [
@@ -80,6 +81,8 @@ func _ready() -> void:
 	add_child(foundry)
 	ringer.game = game
 	add_child(ringer)
+	eve.game = game
+	add_child(eve)
 	for at in R.COCOONS:
 		var s := Sprite2D.new()
 		s.texture = COCOON
@@ -127,11 +130,11 @@ func fire_left(key: String) -> float:
 
 
 func label(s: Dictionary) -> String:
-	return ringer.label(str(s.id), foundry.label(str(s.id), sky.label(str(s.id), sands.label(str(s.id), cross.label(str(s.id), bog.label(woods.label(peaks.label(s), s), s))))))
+	return eve.label(str(s.id), ringer.label(str(s.id), foundry.label(str(s.id), sky.label(str(s.id), sands.label(str(s.id), cross.label(str(s.id), bog.label(woods.label(peaks.label(s), s), s)))))))
 
 
 func spot_visible(s: Dictionary) -> bool:
-	if not woods.spot_visible(str(s.id)) or not bog.spot_visible(str(s.id)) or not road.spot_visible(str(s.id)) or not cross.spot_visible(str(s.id)) or not sands.spot_visible(str(s.id)) or not sunken.spot_visible(str(s.id)) or not sky.spot_visible(str(s.id)) or not foundry.spot_visible(str(s.id)):
+	if not woods.spot_visible(str(s.id)) or not bog.spot_visible(str(s.id)) or not road.spot_visible(str(s.id)) or not cross.spot_visible(str(s.id)) or not sands.spot_visible(str(s.id)) or not sunken.spot_visible(str(s.id)) or not sky.spot_visible(str(s.id)) or not foundry.spot_visible(str(s.id)) or not eve.spot_visible(str(s.id)):
 		return false
 	if str(s.id).begins_with("riddle:pillar"):
 		return not names.get("cracked", false)

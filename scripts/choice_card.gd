@@ -15,7 +15,7 @@ static func make(title: String, pic: String, text: String, gain: String, price: 
 	v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 7)
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.add_child(v)
-	_line(v, title, 18 if title.length() < 16 else 11, Kit.GOLD, wide)
+	_line(v, title, 18 if pic != "" else 11, Kit.GOLD, wide)
 	if pic != "":
 		var t := TextureRect.new()
 		t.texture = load("res://assets/custom/props/%s.png" % pic)

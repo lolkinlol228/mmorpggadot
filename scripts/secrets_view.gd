@@ -78,6 +78,8 @@ func c_secret(what: String, data) -> void:
 		"sands_warm": game.land_view.riddles.sands.c_warm(data)
 		"sands_heat": game.land_view.riddles.sands.c_heat(data)
 		"foundry": game.land_view.riddles.foundry.c_state(data)
+		"eve": game.land_view.riddles.eve.c_state(data)
+		"eve_strike": game.land_view.riddles.eve.c_strike()
 		"ringer": game.land_view.riddles.ringer.c_state(data)
 		"ringer_ring": game.land_view.riddles.ringer.c_ring(int(data))
 		"fd_flow": game.land_view.riddles.foundry.c_flow(data)

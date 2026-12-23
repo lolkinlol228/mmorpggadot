@@ -24,6 +24,7 @@ var host:
 		foundry.host = v
 		ringer.host = v
 		deeds.host = v
+		eve.host = v
 var mine = preload("res://scripts/mine_riddles.gd").new()   # заслонки и немой колокольчик
 var peaks = preload("res://scripts/peaks_host.gd").new()    # туры, подъёмник и тихий склон Седых пиков
 var woods = preload("res://scripts/woods_host.gd").new()    # брёвна, медведь и светлячок Дальнего бора
@@ -36,6 +37,7 @@ var sky = preload("res://scripts/sky_host.gd").new()        # ветер, пол
 var foundry = preload("res://scripts/foundry_host.gd").new()   # отливка, прессы и судьба колокола в Литейной
 var ringer = preload("res://scripts/ringer_host.gd").new()  # семь колокольчиков и комната звонаря
 var deeds = preload("res://scripts/deeds_host.gd").new()    # решения героя и то, чем они оборачиваются
+var eve = preload("res://scripts/eve_host.gd").new()        # Изнанка: вечер перед третьим ударом
 var wolf_at := -WOLF_AGAIN           # когда белый волк выходил в последний раз
 var lit := [false, false, false]     # жаровни перевала: общие для всех
 var fire_from := 0                   # мс: когда зажгли первую из горящих
@@ -80,6 +82,7 @@ func welcome(pid: int) -> void:
 	sky.welcome(pid)
 	foundry.welcome(pid)
 	ringer.welcome(pid)
+	eve.welcome(pid)
 
 
 func names() -> Dictionary:
@@ -109,6 +112,7 @@ func tick(t: int) -> void:
 	foundry.tick(t)
 	ringer.tick(t)
 	deeds.tick(t)
+	eve.tick(t)
 	if cracked:
 		for e in host.enemies.values():
 			if e.kind == "golem" and not e.has("cracked"):
@@ -174,6 +178,7 @@ func handle(pid: int, what: String, i: int) -> void:
 				foundry.handle(pid, what, i)
 				ringer.handle(pid, what, i)
 				deeds.handle(pid, what, i)
+				eve.handle(pid, what, i)
 
 
 ## Столб Круга. Верный по году — загорается; все шесть — броня Голема трескается. Ошибка гасит все.

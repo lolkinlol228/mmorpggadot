@@ -62,6 +62,8 @@ func _process(_delta: float) -> void:
 			break
 	if Sites.MINE.has_point(game.my_pos):    # в шахте всегда полумрак, светят фонари
 		c = Color(0.76, 0.77, 0.9)
+	elif preload("res://scripts/eve.gd").RECT.has_point(game.my_pos):    # в Изнанке всегда один и тот же вечер
+		c = Color(1.0, 0.86, 0.76)
 	tint.color = c
 	World.night = clampf((1.0 - c.g) / 0.44, 0.0, 1.0)
 	(vignette.material as ShaderMaterial).set_shader_parameter("strength", 0.35 + World.night * (0.08 if Rules.Gifts.has_flag(game.me, "night_vision") else 0.35))
