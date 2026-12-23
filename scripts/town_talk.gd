@@ -5,7 +5,16 @@ const Quarter := preload("res://scripts/burnt_quarter.gd")
 
 
 ## Слова жителя для этого героя; пустой список — говорит обычное.
+## Кто не дошёл до Северина, тот и в мире с решённым колоколом сначала слышит о своей дороге.
 static func lines(spot: Dictionary, p: Dictionary) -> Array:
+	var bell: Array = _bell(str(spot.label), p)
+	if "kill:boss_severin" in p.get("firsts", []) and not bell.is_empty():
+		return bell
+	var own: Array = _story(spot, p)
+	return own if own.is_empty() else own + bell
+
+
+static func _story(spot: Dictionary, p: Dictionary) -> Array:
 	var who := str(spot.label)
 	var q: Dictionary = p.get("quarter", {})
 	var level := int(p.get("level", 1))
@@ -18,9 +27,6 @@ static func lines(spot: Dictionary, p: Dictionary) -> Array:
 	var letter: bool = q.get("cellar", false)
 	var woodsman: bool = "secret:woodsman" in p.get("firsts", [])
 	var journal: bool = "secret:journal" in p.get("firsts", [])
-	var bell: Array = _bell(who, p)
-	if not bell.is_empty():
-		return bell
 	match who:
 		"Горн, кузнец":
 			if journal and not after:

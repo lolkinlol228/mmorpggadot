@@ -6,6 +6,8 @@ import math
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
+import numpy as np
+
 from bandit import INK, MATS as MAN, WHITE, Man, fall, mix
 from bog import pen
 from kit import NEW, sheet
@@ -143,86 +145,154 @@ def machine(d, p):
 
 # ---------- Северин, 132 на 116
 SW, SH = 132, 116
+FACE = ("skin", "grey")
+SHARDS = [(math.tau * (i + 0.5 * (r % 2) + 0.24 * math.sin(i * 7.1 + r * 3.3)) / 7, 0.02 + 0.27 * r + 0.07 * math.sin(i * 4.7 + r * 1.9)) for r in range(4) for i in range(7)]
+METAL = ["bell", "bell", "copper", "bell", "brass", "bell", "bell", "copper", "bell", "soot", "bell"]        # из чего отлит осколок
+
+
 def severin(d, p):
     row, c, h, back, roar = p["row"], p["coil"], p["hit"], p["back"], p["special"]
-    b = Body(SW, SH, 110, 62, yaw=50, pitch=14)
+    b = Body(SW, SH, 110, 60, yaw=50, pitch=17)
     b.base = 3
     g = 1.86
     m = Man(b, p, g, -0.4)
     fall(b, p)
     b.shift += p["hurt"] * 2
     v = max(c, h)
-    m.lean = -0.6 - p["hurt"] * 6 + ((h * 9 - c * 5) if row in (0, 3) else (h * 5 - c * 3) if row == 1 else -2 * v)
+    m.lean = -1.6 - p["hurt"] * 6 + ((h * 9 - c * 5) if row in (0, 3) else (h * 5 - c * 3) if row == 1 else -2 * v)
     m.legs("coatb", "boot", 3.8)
     sway = 0.0 if p["walk"] is None else math.sin(p["walk"] * math.tau) * 1.4
-    # колокол из осколков за спиной, на ремнях
-    top, low = (12.0, 36.5, 1.5), (15.5, 13.5, 1.5)
-    for t, r in ((0.06, 5.6), (0.22, 7.2), (0.42, 7.9), (0.64, 8.8), (0.84, 10.6)):
-        q = mix(top, low, t)
-        b.ell(m.at(*q), (r * g, 5.2 * g, r * g), "bell", 7.0)
-    b.ell(m.at(*mix(top, low, 0.97)), (12.8 * g, 1.9 * g, 12.8 * g), "bell", 5.0)
-    b.ell(m.at(*mix(top, low, 0.90)), (12.0 * g, 0.7 * g, 12.0 * g), "brass", 0.4)
-    b.ell(m.at(*mix(top, low, 0.24)), (7.9 * g, 0.7 * g, 7.9 * g), "brass", 0.4)
-    b.limb([m.at(11.4, 41, -1), m.at(11.2, 43.6, 1.5), m.at(11.4, 41, 4)], [1.1 * g] * 3, "brass", 0.6)
-    # рубаха, долгополый фартук мастера
-    b.ell(m.at(0.6, 13.5, 0), (5.6 * g, 6.0 * g, 6.8 * g), "coatb", 4)
-    b.ell(m.at(0.2, 20.6, 0), (5.8 * g, 7.4 * g, 7.8 * g), "coatb", 4)
-    b.ell(m.at(-2.8, 18.0, 0.3), (4.2 * g, 8.4 * g, 5.6 * g), "leather", 1.0)
-    b.ell(m.at(-2.9 + sway * 0.2, 8.6, 0.3), (4.6 * g, 7.0 * g, 6.6 * g), "leather", 3)
-    b.ell(m.at(-0.2, 14.6, 0.1), (6.2 * g, 1.2 * g, 7.3 * g), "hide", 0.6)
-    b.ell(m.at(-6.6, 14.6, 0.6), (1.0 * g, 1.6 * g, 1.6 * g), "brass", 0.4)
-    for z in (-3.4, 4.0):
-        b.limb([m.at(-5.4, 20, z * 0.8), m.at(-2.4, 26.6, z * 1.2), m.at(4.4, 26.0, z * 1.2)], [0.95 * g] * 3, "hide", 0.5)
-    b.ell(m.at(0, 26.4, 0), (4.4 * g, 2.2 * g, 4.9 * g), "shirt", 1.4)
-    # голова: сухое лицо, седые волосы назад, короткая борода, уши залиты платиной
-    b.ell(m.at(-1.6, 32.4, 0), (4.6 * g, 5.7 * g, 4.6 * g), "skin", 1)
-    b.ell(m.at(-6.2, 31.6, 0.2), (1.5 * g, 1.7 * g, 1.1 * g), "skin", 1.0)
-    b.ell(m.at(0.9, 34.6, 0), (5.0 * g, 4.6 * g, 5.0 * g), "grey", 1)
-    b.ell(m.at(-1.8, 37.4, 0), (4.0 * g, 1.7 * g, 4.2 * g), "grey", 1.6)
-    b.ell(m.at(4.0, 31.0, 0), (2.6 * g, 4.4 * g, 4.0 * g), "grey", 2)
-    b.ell(m.at(-4.4, 28.0, 0), (2.4 * g, 2.0 * g, 3.0 * g), "grey", 1.2)
-    b.limb([m.at(-4.8, 27.4, 0), m.at(-5.6, 24.4, 0)], [1.7 * g, 0.7 * g], "grey", 1.2)
-    b.ell(m.at(-0.9, 32.0, 4.5), (1.3 * g, 1.7 * g, 1.0 * g), "plat", 0.4)
-    b.ell(m.at(-0.9, 32.0, -4.5), (1.3 * g, 1.7 * g, 1.0 * g), "plat", 0.4)
-    # железная рука с литейным молотом: ближняя
+    # колокол за спиной: купол, плечо, талия, раструб с толстой губой
+    top, low = (11.5, 38.5, 2.5), (16.5, 13.0, 4.0)
+    for t, r, k in ((0.10, 5.2, 3), (0.24, 6.9, 4), (0.44, 7.5, 6), (0.64, 8.3, 6), (0.80, 9.6, 5), (0.91, 11.2, 3)):
+        b.ell(m.at(*mix(top, low, t)), (r * g, 4.2 * g, r * g), "bell", k)
+    b.ell(m.at(*mix(top, low, 0.985)), (12.6 * g, 1.7 * g, 12.6 * g), "brass", 0.5)
+    b.ell(m.at(*mix(top, low, 0.27)), (7.9 * g, 0.8 * g, 7.9 * g), "brass", 0.4)
+    b.limb([m.at(9.6, 40.6, 1), m.at(9.4, 45.4, 2.5), m.at(13.2, 45.4, 2.5), m.at(12.8, 40.6, 4)], [1.2 * g] * 4, "brass", 0.4)
+    # широкие плечи, рубаха; фартук двумя полотнищами, с карманом, поясом и подпалённым краем
+    b.ell(m.at(0.8, 13.0, 0), (5.4 * g, 5.6 * g, 6.6 * g), "coatb", 3)
+    b.ell(m.at(0.6, 21.0, 0), (5.6 * g, 6.6 * g, 8.4 * g), "coatb", 3)
+    b.slab(m.at(-4.4, 20.4, 0.2), (1.5 * g, 5.0 * g, 4.6 * g), "leather", 1.2, lean=-6)
+    b.slab(m.at(-3.4 + sway * 0.3, 8.4, -3.3), (2.6 * g, 4.6 * g, 3.4 * g), "leather", 3.0, yaw=10, lean=5)
+    b.slab(m.at(-3.8 - sway * 0.3, 8.2, 3.7), (2.6 * g, 4.9 * g, 3.8 * g), "leather", 3.0, yaw=-10, lean=6)
+    b.ell(m.at(-2.6, 10.6, 0.3), (4.8 * g, 5.4 * g, 6.8 * g), "leather", 4)
+    b.slab(m.at(-6.3 - sway * 0.3, 9.4, 4.6), (1.5 * g, 1.7 * g, 1.8 * g), "hide", 0.4, yaw=-14, lean=6)
+    b.ell(m.at(-0.6, 14.4, 0.1), (6.3 * g, 1.3 * g, 7.4 * g), "hide", 0.4)
+    b.slab(m.at(-7.0, 14.5, 0.8), (0.8 * g, 1.7 * g, 1.6 * g), "brass", 0.3)
+    for z in (-3.6, 4.2):                                                                 # ремни держат колокол
+        b.limb([m.at(-6.0, 17.5, z * 0.8), m.at(-4.6, 24.6, z * 1.1), m.at(0.5, 28.0, z * 1.25), m.at(6.0, 26.5, z * 1.2)], [1.05 * g] * 4, "hide", 0.3)
+    b.limb([m.at(-3.6, 25.4, -3), m.at(-4.6, 24.6, 0), m.at(-3.6, 25.4, 3)], [1.5 * g] * 3, "shirt", 0.6)
+    b.ell(m.at(0.4, 26.6, 0), (4.6 * g, 2.0 * g, 5.4 * g), "shirt", 1.0)
+    # голова: скулы, нос с горбинкой, глубокие глазницы, волосы прядями назад, борода клином
+    b.ell(m.at(-1.8, 32.6, 0), (4.4 * g, 5.4 * g, 4.3 * g), "skin", 1)
+    b.ell(m.at(-4.6, 34.9, 0), (1.5 * g, 1.0 * g, 3.4 * g), "skin", 0.8)
+    for z in (-2.7, 2.7):
+        b.ell(m.at(-4.2, 31.3, z), (1.6 * g, 1.3 * g, 1.4 * g), "skin", 0.8)
+    b.limb([m.at(-5.7, 34.0, 0.1), m.at(-7.6, 31.4, 0.1)], [0.8 * g, 1.15 * g], "skin", 0.8)
+    b.ell(m.at(1.2, 35.0, 0), (4.8 * g, 4.4 * g, 4.8 * g), "grey", 0.6)
+    for z, y in ((-3.6, 36.4), (-1.2, 37.8), (1.4, 37.8), (3.8, 36.4)):
+        b.limb([m.at(-4.2, y - 0.4, z), m.at(-0.6, y + 1.4, z * 1.1), m.at(4.4, y - 1.8, z * 1.15), m.at(6.6, y - 7.0, z * 0.9)], [0.9 * g, 1.5 * g, 1.6 * g, 0.8 * g], "grey", 0.5)
+    b.limb([m.at(-1.8, 34.4, 4.3), m.at(-2.6, 29.0, 3.8), m.at(-4.4, 27.2, 2.0)], [1.0 * g, 1.3 * g, 1.4 * g], "grey", 0.8)
+    b.limb([m.at(-1.8, 34.4, -4.3), m.at(-2.6, 29.0, -3.8), m.at(-4.4, 27.2, -2.0)], [1.0 * g, 1.3 * g, 1.4 * g], "grey", 0.8)
+    b.limb([m.at(-5.0, 27.8, 0), m.at(-6.4, 22.8, 0.2)], [2.3 * g, 0.7 * g], "grey", 0.8)
+    b.limb([m.at(-6.4, 30.2, 0.1), m.at(-5.2, 29.0, 2.8)], [0.9 * g, 0.7 * g], "grey", 0.5)
+    b.limb([m.at(-6.4, 30.2, 0.1), m.at(-5.2, 29.0, -2.6)], [0.9 * g, 0.7 * g], "grey", 0.5)
+    b.ell(m.at(-0.6, 32.0, 4.9), (1.3 * g, 1.8 * g, 0.9 * g), "plat", 0.3)
+    b.limb([m.at(-0.8, 30.6, 5.0), m.at(-1.0, 27.6, 4.8)], [0.7 * g, 0.4 * g], "plat", 0.3)        # потёк
+    b.ell(m.at(-0.6, 32.0, -4.9), (1.3 * g, 1.8 * g, 0.9 * g), "plat", 0.3)
+    # железная рука с литейным молотом: наплечник в три пластины, поршень вдоль предплечья, гранёный боёк
     s = m.dx[1] * 0.3
-    elbow, hand, head = (0, 16.5, 11.5), (-4.5 + s, 11.5, 12.5), (-9.5 + s, 4.6, 13.5)
+    elbow, hand, head = (0.6, 16.5, 12.5), (-4.5 + s, 11.0, 13.2), (-8.5 + s, 7.6, 12.2)
     if row in (0, 3):
         elbow = mix(elbow, (1.5, 27, 11), max(c, 0.4 * h))
         hand = mix(mix(hand, (4, 35, 9), c), (-14, 13, 8), h)
-        head = mix(mix(head, (13, 42, 9), c), (-24, 4.5, 6), h)
+        head = mix(mix(head, (13, 42, 9), c), (-22, 9.0, 6), h)
     if row == 1:                                                                         # рука вылетает на цепи
         elbow = mix(elbow, (-3, 21, 11), v)
         hand = mix(mix(hand, (3, 19, 13), c), (-24, 19, 7), h)
-        head = mix(head, (4, 4.6, 14), v)
+        head = mix(head, (4, 4.8, 14), v)
     if row == 2:                                                                         # поднял молот вверх: команда цеху
         elbow, hand, head = mix(elbow, (-1, 25, 11.5), v), mix(hand, (-5, 35, 10), v), mix(head, (-7, 45, 10), v)
-    b.ell(m.at(0.6, 23.6, 7.8), (3.7 * g, 3.4 * g, 3.4 * g), "mask", 1)
-    b.limb([m.at(0.5, 22.5, 8.4), m.at(*elbow)], [2.5 * g, 2.2 * g], "mask", 0.8)
-    b.ell(m.at(*elbow), (2.8 * g,) * 3, "brass", 0.6)
-    b.limb([m.at(*elbow), m.at(*hand)], [2.3 * g, 2.1 * g], "mask", 0.8)
-    b.ell(m.at(*hand), (2.9 * g, 2.7 * g, 2.9 * g), "mask", 0.6)
+    b.ell(m.at(0.8, 25.4, 7.6), (4.3 * g, 2.6 * g, 4.0 * g), "mask", 0.3)
+    b.ell(m.at(0.7, 23.2, 9.0), (4.0 * g, 2.3 * g, 3.6 * g), "mask", 0.3)
+    b.ell(m.at(0.6, 21.2, 9.8), (3.5 * g, 2.1 * g, 3.1 * g), "mask", 0.3)
+    b.ell(m.at(-0.6, 26.6, 9.0), (1.0 * g,) * 3, "brass", 0.2)
+    b.limb([m.at(0.5, 21.5, 9.8), m.at(*elbow)], [2.0 * g, 1.9 * g], "soot", 0.3)
+    b.ell(m.at(*elbow), (2.7 * g,) * 3, "brass", 0.3)
+    b.limb([m.at(*mix(elbow, hand, 0.2)), m.at(*mix(elbow, hand, 0.8))], [2.7 * g, 2.2 * g], "mask", 0.3)
+    b.limb([m.at(elbow[0] - 1, elbow[1] + 1, elbow[2] + 2.4), m.at(hand[0] - 0.4, hand[1] + 1, hand[2] + 1.9)], [0.8 * g, 0.8 * g], "copper", 0.2)
+    b.ell(m.at(*mix(elbow, hand, 0.84)), (2.6 * g, 2.0 * g, 2.6 * g), "brass", 0.3)
+    b.ell(m.at(*hand), (2.6 * g, 2.4 * g, 2.7 * g), "soot", 0.4)
+    for z in (-1.5, 0.2, 1.8):                                                            # пальцы
+        b.ell(m.at(hand[0] - 2.0, hand[1] - 0.5, hand[2] + z), (1.3 * g, 1.5 * g, 0.9 * g), "mask", 0.3)
     grip = hand if row != 1 or v < 0.3 else (4, 13, 13.5)
     b.limb([m.at(*grip), m.at(*head)], [1.0 * g, 1.0 * g], "door", 0.4)
-    b.limb([m.at(head[0] - 4.0, head[1], head[2] + 0.6), m.at(head[0] + 4.0, head[1], head[2] - 0.6)], [3.2 * g, 3.2 * g], "soot", 0.5)
+    b.slab(m.at(*head), (4.6 * g, 2.5 * g, 2.5 * g), "soot", 0.8, yaw=24)
     for q in (-1, 1):
-        b.ell(m.at(head[0] + q * 4.4, head[1], head[2] - q * 0.6), (1.0 * g, 3.4 * g, 3.4 * g), "mask", 0.3)
-    # живая рука: дальняя, держит мел
-    e2, h2 = (2.5, 17.5, -10), (-3 - s, 12.5, -10.5)
+        b.slab(m.at(head[0] + q * 4.4, head[1], head[2] - q * 1.9), (1.3 * g, 3.1 * g, 3.1 * g), "mask", 0.3, yaw=24)
+    b.slab(m.at(*head), (0.9 * g, 2.9 * g, 2.9 * g), "brass", 0.2, yaw=24)
+    # живая рука: дальняя, рукав закатан, держит мел
+    e2, h2 = (2.0, 17.5, -11), (-4 - s, 12.5, -11.5)
     if row == 2:
         e2, h2 = mix(e2, (-2, 20, -11), v), mix(h2, (-11, 23 - 6 * h, -8), v)
     if row in (0, 3):
         h2 = mix(h2, (-5, 21, -9), v)
-    m.arm(-1, e2, h2, "coatb", 2.8)
+    m.arm(-1, e2, h2, "coatb", 3.0)
+    b.ell(m.at(*mix(e2, h2, 0.45)), (2.5 * g, 2.2 * g, 2.5 * g), "shirt", 0.4)
 
-    d.a[:] = b.shade(MATS, bell_tint)
+    # место на колоколе: угол вокруг оси и доля высоты, поэтому осколки едут вместе с ним
+    hi, lo = np.array(m.at(*top)), np.array(m.at(*low))
+    tall = np.linalg.norm(hi - lo)
+    axis = (lo - hi) / tall
+    side = np.cross(axis, [0.0, 0.0, 1.0])
+    side /= np.linalg.norm(side)
+    other = np.cross(axis, side)
+
+    def plates(w):
+        q = w - hi
+        t, a = q @ axis / tall, np.arctan2(q @ other, q @ side)
+        far = []
+        for sa, st in SHARDS:
+            da = (a - sa + math.pi) % math.tau - math.pi
+            far.append(np.hypot(da * (4.5 + 5.5 * np.clip(t, 0, 1)) * g, (t - st) * tall))
+        far = np.array(far)
+        order = np.sort(far, 0)
+        return far.argmin(0), order[1] - order[0]
+
+    def tint(name, q, n, w):
+        name = name.copy()
+        on = name == "bell"
+        if on.any():
+            who, gap = plates(w[on])
+            got = np.array(METAL, object)[who * 5 % len(METAL)]
+            got[(gap < 1.1) & (who % 3 == 0)] = "plat"
+            name[on] = got
+        return name
+
+    def relief(name, q, n, w):
+        out = np.zeros(len(name))
+        # ткань: косые складки, кожа: тяжёлые заломы и потёртая грудь
+        x, y, z = q[:, 0], q[:, 1], q[:, 2]
+        cloth = name == "coatb"
+        out[cloth] = 0.22 * np.sin(y * 0.85 + z * 0.5 + 1.4 * np.sin(z * 0.45))[cloth] - 0.06
+        hide = name == "leather"
+        out[hide] = (0.11 * np.sin(z * 0.55 + 1.1 * np.sin(y * 0.22)) + 0.10 * noise(q * 0.8, 3.0) + 0.012 * y)[hide]
+        for k in ("mask", "soot"):                                                       # железо: резкий блик и чёрный провал
+            on = name == k
+            out[on] = 0.30 * np.clip(n[on] @ np.array([-0.42, 0.80, 0.43]), 0, 1) ** 6 - 0.12
+        hair = name == "grey"
+        out[hair] = 0.14 * np.sin(z * 1.5 + x * 0.3)[hair] - 0.04
+        near = np.linalg.norm(w - hi - ((w - hi) @ axis)[:, None] * axis, axis=1) < 13.5 * g
+        ring = near & np.isin(name, ["bell", "copper", "soot", "brass", "plat"]) & ((w - hi) @ axis > -1) & (n @ np.array([1.0, 0, 0]) > -2)
+        ring &= np.isin(name, ["bell", "copper", "plat"])
+        if ring.any():
+            who, gap = plates(w[ring])
+            step = np.array([0.10, -0.12, 0.02, 0.14, -0.05])[who % 5]                   # каждый осколок стоит под своим углом
+            out[ring] = step + np.where(gap < 1.9, -0.5, np.where(gap < 3.4, 0.12, 0.0)) + np.where(name[ring] == "plat", 0.55, 0.0)
+        return out
+
+    d.a[:] = b.shade(MATS, tint, relief=relief, deep=1.0)
     put = pen(d, b)
-    for a, e in SEAMS:                                                                    # платиновые швы между осколками
-        n = 26
-        for i in range(n + 1):
-            q = mix(a, e, i / n)
-            u, w, dep = b.spot(m.at(*q))
-            put(MATS["plat"][1 if i % 5 else 0], (u, w), need=("bell",))
     shut = p["blink"] or p["fall"] > 0.4 or p["hurt"] == 1
     for side in (-1, 1):
         u, w, _ = b.spot(m.at(-6.0, 33.0, side * 2.3 + 0.1))
@@ -230,37 +300,21 @@ def severin(d, p):
         if shut:
             put(INK, (u - 1, w), (u, w), (u + 1, w))
         else:
-            put(WHITE, (u - 1, w), (u, w), (u + 1, w), (u, w + 1), need=FACE)
-            put((70, 112, 150), (u, w + 1), (u, w), need=FACE)
-            put(INK, (u - 1, w - 1), (u, w - 1), (u + 1, w - 1), (u, w), need=FACE)
-            put(MATS["skin"][3], (u - 1, w + 2), (u, w + 2), (u + 1, w + 2))                  # усталые мешки под глазами
+            put(WHITE, (u - 1, w), (u, w), (u + 1, w), need=FACE)
+            put((70, 112, 150), (u, w), (u, w + 1), need=FACE)
+            put(INK, (u - 1, w - 1), (u, w - 1), (u + 1, w - 1), need=FACE)
+            put(MATS["skin"][3], (u - 1, w + 2), (u, w + 2), (u + 1, w + 2), need=FACE)       # усталые мешки под глазами
         for k in range(-1, 4):
-            put(MATS["grey"][2], (u + k * o, w - 3 - (k > 1)), (u + k * o, w - 4 - (k > 1)), need=FACE)
-    u, w, _ = b.spot(m.at(-6.6, 28.8, 0.2))
+            put(MATS["grey"][1 if k < 2 else 2], (u + k * o, w - 2 - (k > 1)), (u + k * o, w - 3 - (k > 1)), need=FACE)
     if roar or (h > 0.6 and row in (0, 3)):
+        u, w, _ = b.spot(m.at(-6.6, 28.6, 0.2))
         put((96, 44, 46), *[(u + x, w + y) for x in range(-1, 3) for y in range(0, 3)])
         put(WHITE, (u, w), (u + 1, w))
-    else:
-        put(MATS["skin"][4], (u - 1, w), (u, w), (u + 1, w))
     if row == 1 and h > 0.3:                                                              # цепь от локтя до кулака
         a, e = b.spot(m.at(*elbow)), b.spot(m.at(*hand))
         for i in range(0, 30):
             q = mix(a[:2], e[:2], i / 29)
             put(MATS["mask"][0 if i % 4 < 2 else 4], q, (q[0], q[1] + 1))
-
-
-FACE = ("skin", "grey")
-SEAMS = [((13, 33, 9), (15.5, 26, 9)), ((15.5, 26, 9), (13, 14, 14)), ((15.5, 26, 9), (21, 22, 7.6)), ((21, 22, 7.6), (24, 14, 9)), ((15.5, 26, 9), (18, 34, 6.6))]
-
-
-def bell_tint(name, q, n, w):
-    """Осколки разного цвета: старая бронза, медь с зеленью, свежая латунь."""
-    name = name.copy()
-    f = noise(w * 0.42, 5.0)
-    here = name == "bell"
-    name[here & (f > 0.5)] = "copper"
-    name[here & (f < -0.62)] = "brass"
-    return name
 
 
 JOBS = {"founder": (founder, 60, 54, NEW), "furnace_machine": (machine, 72, 64, NEW), "boss_severin": (severin, SW, SH, boss_rows())}

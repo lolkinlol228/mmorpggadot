@@ -108,8 +108,10 @@ class Body:
         c = c * self.scale
         return (c @ self.right + self.cx + self.shift, self.g - self.base - self.lift - (c @ self.up) * self.squash, c @ self.look)
 
-    def shade(self, mats, tint=None, dim=None, cuts=(0.93, 0.74, 0.52, 0.3)):
-        """mats: имя -> шесть цветов от света к тени. tint(имя, место на части, нормаль) меняет имя."""
+    def shade(self, mats, tint=None, dim=None, cuts=(0.93, 0.74, 0.52, 0.3), relief=None, deep=0.0):
+        """mats: имя -> шесть цветов от света к тени. tint(имя, место на части, нормаль) меняет имя.
+        relief(имя, место на части, нормаль, место) - складки и щели: насколько светлее или темнее.
+        deep - насколько гуще тень от частей друг на друга и ярче кромка, что выступает вперёд."""
         sy, sx = np.mgrid[0:self.h, 0:self.w].astype(float)
         o = self.world(sx, sy)
         t = np.full(sx.shape, 90.0)
@@ -138,12 +140,14 @@ class Body:
         for far in (3.0, 6.0, 10.0, 15.0):
             sun = np.minimum(sun, np.clip(self.dist(p + n * 0.8 + KEY * far) / (far * 0.25) + 0.25, 0, 1))
         low = np.clip(p[:, 1] / 26.0, 0, 1) * 0.16 - 0.1                    # низ у земли темнее
-        lum = np.clip(n @ KEY, -0.4, 1) * (0.35 + 0.65 * sun) * 0.72 + 0.34 * ao + low
+        lum = np.clip(n @ KEY, -0.4, 1) * (0.35 + 0.65 * sun) * (0.72 + 0.16 * deep) + 0.34 * ao + low - deep * 0.3 * (1 - np.clip(ao, 0, 1)) - deep * 0.05
         every = self.parts + self.cuts
         name = np.array([v[3] for v in every], object)[idx]
         home = np.array([v[1] for v in every])[idx]
         if tint:
             name = tint(name, p - home, n, p)
+        if relief:
+            lum = lum + relief(name, p - home, n, p)
         for m, v in (dim or {}).items():
             lum = np.where(name == m, lum - v, lum)
         tone = np.full(sx.shape, -1)
@@ -156,6 +160,11 @@ class Body:
         for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):                  # складка там, где одна часть заходит за другую
             near = np.roll(np.roll(depth, dx, 1), dy, 0)
             tone[hit & (near - depth > 3.2) & (near > -900)] = 4
+        if deep:                                                           # кромка ближней части ловит свет там, где за ней провал
+            for dx, dy in ((1, 0), (0, 1)):
+                back = np.roll(np.roll(depth, dx, 1), dy, 0)
+                edge = hit & (depth - back > 3.2) & (back > -900) & (tone > 0) & (tone < 4)
+                tone[edge] -= 1
         a = np.zeros((self.h, self.w, 4), np.uint8)
         for m in mats:
             for k in range(5):

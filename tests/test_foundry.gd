@@ -27,6 +27,7 @@ func _initialize() -> void:
 func run() -> void:
 	world = root.get_node("World")
 	root.get_node("Net").player_name = "Литейная"
+	root.get_node("Save").WORLD_PATH = "user://autotest/foundry_world.json"     # соседние тесты читают общий файл
 	S = load("res://scripts/foundry.gd")
 	M = load("res://scripts/foundry_moves.gd")
 	game = load("res://scripts/game.gd").new()
@@ -61,6 +62,8 @@ func run() -> void:
 
 
 func fresh() -> void:
+	world.bell = ""                                          # чужой прогон мог записать свой выбор в общий файл
+	K.read = true
 	p.firsts = [S.NEED]
 	p.max_hp = 1000
 	p.hp = 1000
@@ -173,6 +176,9 @@ func chains() -> void:
 
 func melt(turned: Array) -> void:
 	K.turned = turned.duplicate()
+	p.xp = 0                                                 # новый уровень посреди теста пересчитал бы здоровье
+	p.max_hp = 1000
+	p.hp = 1000
 	K.rest_until = 0
 	p.pos = S.TAP + Vector2(0, 12)
 	K.handle(1, "tap", -1)
@@ -212,6 +218,8 @@ func pour() -> void:
 	check(h.enemies.size() <= 2, "машин больше двух не копится")
 	melt([0, 0, 0, 0, 1])
 	check(not K.open and p.hp == 1000, "сток ничего не даёт")
+	p.max_hp = 1000
+	p.hp = 1000
 	K.turned = [0, 0, 0, 0, 0]
 	K.rest_until = 0
 	p.pos = S.TAP + Vector2(0, 12)
@@ -347,6 +355,11 @@ func fate() -> void:
 	check(K.vote.is_empty(), "второй раз не решают")
 	var Talk = load("res://scripts/town_talk.gd")
 	check(not Talk._bell("Стражник", p).is_empty() and Talk._bell("Стражник", p) != (func(): world.bell = "recast"; return Talk._bell("Стражник", p)).call(), "город говорит о выборе по-разному")
+	world.bell = "smash"
+	var spot := {"label": "Стражник", "x": 900.0}
+	check(Talk.lines(spot, p) == Talk._bell("Стражник", p), "победитель слышит о колоколе")
+	p.firsts = ["kill:boss_ataman"]
+	check("Перевал" in Talk.lines(spot, p)[0], "новичку в том же мире не забывают сказать про дорогу")
 	world.bell = ""
 	root.get_node("Save").store_world({"bell": str(kept.get("bell", ""))})
 
