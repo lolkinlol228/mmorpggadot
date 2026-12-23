@@ -53,7 +53,7 @@ func camps_tick(delta: float) -> void:
 	var camps: Array = World.zones.get("camps", [])
 	for i in camps.size():
 		var c: Dictionary = camps[i]
-		var full: float = 180.0 if c.kind in ["boss_pike", "boss_mushroom", "boss_bog_mother", "boss_ataman", "boss_mirror", "boss_choir", "boss_stormbird"] else CAMP_RESPAWN * (4.0 if c.leader != "" and int(c.n) == 1 else 1.0)
+		var full: float = 180.0 if c.kind in ["boss_pike", "boss_mushroom", "boss_bog_mother", "boss_ataman", "boss_mirror", "boss_choir", "boss_stormbird", "boss_severin"] else CAMP_RESPAWN * (4.0 if c.leader != "" and int(c.n) == 1 else 1.0)
 		if _camp_alive(i) >= int(c.n):
 			camp_wait[i] = full
 			continue
@@ -276,7 +276,7 @@ func _kill(eid: int, killer: int) -> void:
 		loot_mult = host.gifts.factor(killer, "loot", ctx)
 		for key in ["rare_find", "mega_rare", "mythic_find"]:
 			drop_mods[key] = host.gifts.factor(killer, key, ctx) - 1.0
-		drop_mods.rare_find = minf(Rules.Gifts.CAPS.rare_find, float(drop_mods.rare_find) + Rules.luck_find(p))
+		drop_mods.rare_find = minf(Rules.Gifts.CAPS.rare_find, float(drop_mods.rare_find) + Rules.luck_find(p) + (0.05 if World.bell == "recast" else 0.0))   # перелитый колокол звонит для всех
 	host.skills.on_kill(killer, e.kind, e.pos, ctx)
 	host.drop(Items.make_coins(maxi(1, int(ctx.coins * minf(1.0 + Rules.Gifts.CAPS.coin, ctx.coin_mult)))), e.pos + Vector2(randf_range(-12, 12), randf_range(-8, 8)))
 	var drops := Items.BOSS_DROPS if boss else (1 if randf() < Items.MOB_DROP_CHANCE * loot_mult else 0)
@@ -289,6 +289,8 @@ func _kill(eid: int, killer: int) -> void:
 		if host.gifts.has(owner, "rarity_gamble"):
 			shift = int(owner.get("gift_rarity_shift", 1))
 			owner.gift_rarity_shift = -shift
+		if World.bell == "smash" and e.has("leader") and randf() < 0.25:
+			shift += 1                                       # разбитый колокол: вожаки надышались удачи
 		var taker: Dictionary = host.players[host.rewards.next(party)] if not party.is_empty() else owner
 		var found := Items.roll_drop(boss, drop_mods, shift, str(taker.get("cls", "")), e.has("leader"))
 		var item_ctx := {"enemy": e, "item": Items.apply_level(found, int(e.get("level", 1)))}

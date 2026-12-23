@@ -38,6 +38,9 @@ const SPRITES := {
 	"boss_mushroom": {"tex": preload("res://assets/custom/actors/boss_mushroom.png"), "w": 96, "h": 96, "frames": 8, "fps": 10.0},
 	"drowned": {"tex": preload("res://assets/custom/actors/drowned.png"), "w": 64, "h": 52, "frames": 8, "fps": 9.0},
 	"jellyfish": {"tex": preload("res://assets/custom/actors/jellyfish.png"), "w": 44, "h": 52, "frames": 8, "fps": 9.0},
+	"founder": {"tex": preload("res://assets/custom/actors/founder.png"), "w": 60, "h": 54, "frames": 8, "fps": 9.0},
+	"furnace_machine": {"tex": preload("res://assets/custom/actors/furnace_machine.png"), "w": 72, "h": 64, "frames": 8, "fps": 9.0},
+	"boss_severin": {"tex": preload("res://assets/custom/actors/boss_severin.png"), "w": 132, "h": 116, "frames": 8, "fps": 9.0},
 	"griffin": {"tex": preload("res://assets/custom/actors/griffin.png"), "w": 88, "h": 80, "frames": 8, "fps": 9.0},
 	"stone_bird": {"tex": preload("res://assets/custom/actors/stone_bird.png"), "w": 60, "h": 54, "frames": 8, "fps": 9.0},
 	"boss_stormbird": {"tex": preload("res://assets/custom/actors/boss_stormbird.png"), "w": 196, "h": 150, "frames": 8, "fps": 9.0},
@@ -60,8 +63,8 @@ const MINE_KINDS := ["shell", "ringer", "warden"]
 # у этих зверей в листе 3 ряда (tools/art/enemy_poses.py): 0 — ходьба, 1 — замах ×2 и удар ×2, 2 — урон, падение, лежит
 const POSED := ["slime", "wolf", "boar", "bear", "spider", "wasp", "bat", "undead"]
 const DEATH_TIME := 1.4          # падение, полежать, раствориться
-const FACES_LEFT := ["griffin", "stone_bird", "boss_stormbird", "drowned", "jellyfish", "boss_choir", "scorpion", "glass_double", "boss_mirror", "shield_bandit", "bow_bandit", "boss_ataman", "leech", "bogman", "boss_bog_mother", "wolf", "shell", "ringer", "warden", "undead", "boar", "spider", "wasp", "bear", "looter", "ember_dog", "arsonist", "crab", "water_snake", "mushroomer", "firefly", "boss_pike", "boss_mushroom"]
-const SETTLE := {"griffin": 3, "stone_bird": 3, "boss_stormbird": 5, "boss_choir": 6, "scorpion": 4, "leech": 3, "bogman": 4, "boss_bog_mother": 8}            # широкие туши лежат на своей тени, а не над ней
+const FACES_LEFT := ["founder", "furnace_machine", "boss_severin", "griffin", "stone_bird", "boss_stormbird", "drowned", "jellyfish", "boss_choir", "scorpion", "glass_double", "boss_mirror", "shield_bandit", "bow_bandit", "boss_ataman", "leech", "bogman", "boss_bog_mother", "wolf", "shell", "ringer", "warden", "undead", "boar", "spider", "wasp", "bear", "looter", "ember_dog", "arsonist", "crab", "water_snake", "mushroomer", "firefly", "boss_pike", "boss_mushroom"]
+const SETTLE := {"founder": 4, "furnace_machine": 5, "boss_severin": 6, "griffin": 3, "stone_bird": 3, "boss_stormbird": 5, "boss_choir": 6, "scorpion": 4, "leech": 3, "bogman": 4, "boss_bog_mother": 8}            # широкие туши лежат на своей тени, а не над ней
 const FLYERS := ["wasp", "bat", "firefly"]                                  # парят над землёй: тень меньше, спрайт покачивается   # в листах эти враги смотрят влево
 var phase_elapsed := 0.0
 var phase := "":
@@ -185,7 +188,7 @@ func setup(k: String, pos: Vector2, h: int, mh: int, archetype:="warrior") -> vo
 		k = "boss_mirror"
 	kind = k
 	data = Items.ENEMIES[k]
-	sheet_rows = Sheet.rows_of(SPRITES.get(k, SPRITES.slime).tex, int(SPRITES.get(k, SPRITES.slime).h)) if k in ["looter", "griffin", "stone_bird", "boss_stormbird", "drowned", "jellyfish", "boss_choir", "scorpion", "glass_double", "boss_mirror", "shield_bandit", "bow_bandit", "boss_ataman", "leech", "bogman", "boss_bog_mother", "ember_dog", "arsonist", "crab", "water_snake", "mushroomer", "firefly", "boss_pike", "boss_mushroom"] else 0
+	sheet_rows = Sheet.rows_of(SPRITES.get(k, SPRITES.slime).tex, int(SPRITES.get(k, SPRITES.slime).h)) if k in ["looter", "founder", "furnace_machine", "boss_severin", "griffin", "stone_bird", "boss_stormbird", "drowned", "jellyfish", "boss_choir", "scorpion", "glass_double", "boss_mirror", "shield_bandit", "bow_bandit", "boss_ataman", "leech", "bogman", "boss_bog_mother", "ember_dog", "arsonist", "crab", "water_snake", "mushroomer", "firefly", "boss_pike", "boss_mushroom"] else 0
 	if Sheet.known(sheet_rows):
 		art_sheet = preload("res://assets/custom/actors/pike_fry.png") if role == "fry" else (preload("res://assets/custom/actors/leech_egg.png") if role == "egg" else SPRITES[k].tex)
 	else:

@@ -8,7 +8,7 @@ const Shape := preload("res://scripts/zone_shape.gd")
 const Sites := preload("res://scripts/adventure_sites.gd")
 const Leaders := preload("res://scripts/leader_moves.gd")
 const Burnt := preload("res://scripts/burnt_moves.gd")
-const AREAS := [Burnt, preload("res://scripts/grove_moves.gd"), preload("res://scripts/bog_moves.gd"), preload("res://scripts/tract_moves.gd"), preload("res://scripts/sands_moves.gd"), preload("res://scripts/lake_moves.gd"), preload("res://scripts/sunken_moves.gd"), preload("res://scripts/sky_moves.gd")]   # атаки локаций: MOVES, can, build, finish, died, tick
+const AREAS := [Burnt, preload("res://scripts/grove_moves.gd"), preload("res://scripts/bog_moves.gd"), preload("res://scripts/tract_moves.gd"), preload("res://scripts/sands_moves.gd"), preload("res://scripts/lake_moves.gd"), preload("res://scripts/sunken_moves.gd"), preload("res://scripts/sky_moves.gd"), preload("res://scripts/foundry_moves.gd")]   # атаки локаций: MOVES, can, build, finish, died, tick
 const BOSSES := preload("res://scripts/boss_kinds.gd").STAGED   # бьют чаще и связками
 # hp — доля здоровья, ниже которой атака открывается; range — расстояние до цели; cast, rec, cd — секунды; pose — сколько враг стоит, если зоны падают уже без него; mult — доля урона вида
 const MOVES := {
@@ -398,6 +398,8 @@ func _guard_view(e: Dictionary, seconds: float, half: float) -> void:
 
 ## Множитель урона по врагу: закрытое ядро, панцирь, упавший Голем.
 func guard(e: Dictionary, from: Vector2) -> float:
+	if e.kind == "boss_severin" and not preload("res://scripts/foundry.gd").in_pit(from):
+		return 0.0                                       # сверху, через решётку, его закрывает колокол
 	if not e.has("guard"):
 		return 1.0
 	var g: Dictionary = e.guard

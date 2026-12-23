@@ -24,7 +24,8 @@ const RECIPES := {
 }
 # Картограф Лина (у колодца в городе) рисует карты местности на заказ: монеты + материалы для пергамента и красок.
 const CARTOGRAPHER := Vector2(1050, 1084)
-const MAP_ORDERS := {"sky": {"coins": 260, "mats": {"rich_hide": 3, "gem": 2}},
+const MAP_ORDERS := {"foundry": {"coins": 280, "mats": {"ingot": 6, "gem": 2}},
+	"sky": {"coins": 260, "mats": {"rich_hide": 3, "gem": 2}},
 	"sunken": {"coins": 220, "mats": {"rich_hide": 3, "gem": 2}},
 	"sands": {"coins": 190, "mats": {"rich_hide": 3, "gem": 1}},
 	"tract": {"coins": 160, "mats": {"rich_hide": 2, "ingot": 2}},

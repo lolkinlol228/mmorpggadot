@@ -20,6 +20,7 @@ var regions := {}    # id -> {"id", "name", "sub", "rect": Rect2}
 var exits: Array = []  # {"id", "region", "rect": Rect2, "to": Vector2, "label", "side", "locked"}
 var nodes := {}        # точки добычи: id -> {"id", "sprite", "res", "tier", "x", "y"} (tools/art/regions.py)
 var props: Array = []
+var bell := ""        # судьба колокола в этом мире: пусто, recast или smash (foundry_host.gd)
 var night := 0.0     # 0 — день, 1 — ночь (ставит ambience.gd)
 var _grid := {}      # Vector2i -> Array of [type, data]
 
@@ -43,6 +44,7 @@ func _ready() -> void:
 	preload("res://scripts/sands.gd").install(data)
 	preload("res://scripts/sunken.gd").install(data)
 	preload("res://scripts/sky.gd").install(data)
+	preload("res://scripts/foundry.gd").install(data)
 	size = Vector2(data.size[0], data.size[1])
 	preload("res://scripts/secrets.gd").install(data)
 	preload("res://scripts/riddles.gd").install(data)

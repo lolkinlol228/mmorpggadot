@@ -359,7 +359,7 @@ func _refresh_board() -> void:
 		notes.add_child(_note(b, mini(int(prog.get(b.id, 0)), int(b.need))))
 
 
-const TROPHY := {"griffin": "griffin_quill", "stone_bird": "stone_heart", "boss_stormbird": "storm_crest", "drowned": "drowned_watch", "jellyfish": "jelly_lamp", "boss_choir": "choir_candle", "scorpion": "glass_sting", "glass_double": "blank_face", "boss_mirror": "mirror_shard", "shield_bandit": "caravan_seal", "bow_bandit": "red_fletching", "boss_ataman": "ataman_coin", "leech": "blood_pearl", "bogman": "bog_iron", "boss_bog_mother": "crooked_shard", "slime": "slime_gel", "wolf": "wolf_fang", "golem": "golem_shard", "boar": "hide", "spider": "rich_cloth", "bear": "thick_hide",
+const TROPHY := {"founder": "founder_ladle", "furnace_machine": "machine_valve", "boss_severin": "severin_chalk", "griffin": "griffin_quill", "stone_bird": "stone_heart", "boss_stormbird": "storm_crest", "drowned": "drowned_watch", "jellyfish": "jelly_lamp", "boss_choir": "choir_candle", "scorpion": "glass_sting", "glass_double": "blank_face", "boss_mirror": "mirror_shard", "shield_bandit": "caravan_seal", "bow_bandit": "red_fletching", "boss_ataman": "ataman_coin", "leech": "blood_pearl", "bogman": "bog_iron", "boss_bog_mother": "crooked_shard", "slime": "slime_gel", "wolf": "wolf_fang", "golem": "golem_shard", "boar": "hide", "spider": "rich_cloth", "bear": "thick_hide",
 	"bat": "echo_dust", "undead": "echo_dust", "looter": "recipe_scrap", "ember_dog": "coal", "warden": "bell_tongue"}
 
 

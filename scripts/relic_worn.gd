@@ -87,6 +87,23 @@ static func storm(host, pid: int, eid: int, now: int) -> void:
 			host.gifts.deal(pid, id, maxi(1, roundi(Rules.damage(p) * 0.8)))
 
 
+## Фартук мастера: копит жар от ран и отдаёт его первым же попаданием умения.
+static func heat(host, pid: int, eid: int, now: int) -> void:
+	var p: Dictionary = host.players[pid]
+	var apron := worn(p, "master_apron")
+	var glow := int(p.get("_glow", 0))
+	if apron.is_empty() or glow <= 0 or not ready(p, "_pour_at", now, 4000):
+		return
+	p._glow = 0
+	var from: Vector2 = host.enemies[eid].pos
+	host._all("c_world_pulse", [from, 60.0, Items.BASES.master_apron.glow])
+	if apron.get("awake", false):
+		host.skills._heal(pid, maxi(1, floori(p.max_hp * 0.02 * glow)))
+	Awake.practice(host, pid, apron, host.enemies[eid], now)
+	for id in near(host, from, 60.0):
+		host.gifts.deal(pid, id, maxi(1, roundi(Rules.damage(p) * 0.45 * glow)))
+
+
 static func _boots(host, pid: int, origin: Vector2, now: int, boots: Dictionary) -> void:
 	for other in (host.skills._allies_near(origin, 100.0) if boots.get("awake", false) else [pid]):
 		host.gifts.buff(host.players[other], "speed", 0.2, 2.0)
@@ -171,6 +188,8 @@ static func hurt(host, pid: int, eid: int, dealt: int, now: int) -> void:
 			for id in near(host, p.pos, 80.0):
 				slow(host.enemies[id], 2.0, now)
 				host.gifts.deal(pid, id, maxi(1, roundi(Rules.damage(p) * 0.8)))
+	if not foe.is_empty() and not worn(p, "master_apron").is_empty() and ready(p, "_glow_at", now, 500):
+		p._glow = mini(3, int(p.get("_glow", 0)) + 1)
 	var visor := worn(p, "mirror_visor")
 	if not visor.is_empty() and not foe.is_empty() and ready(p, "_mirror_at", now, 8000):
 		_reflect(host, pid, eid, dealt, visor, now)

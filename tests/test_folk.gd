@@ -34,6 +34,7 @@ func run() -> void:
 	talks.append_array(load("res://scripts/sands.gd").spots())
 	talks.append_array(load("res://scripts/sunken.gd").spots())
 	talks.append_array(load("res://scripts/sky.gd").spots())
+	talks.append_array(load("res://scripts/foundry.gd").spots())
 	for id in shown:
 		var v = shown[id]
 		var img: Image = v.sheet.get_image()

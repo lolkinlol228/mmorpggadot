@@ -90,6 +90,11 @@ static func touch(host, pid: int, id: String) -> String:
 			return "Ты завыл в ответ. Теперь стой тихо и не поднимай оружие."
 		"sands":
 			return "Стекло помнит камень, а земля нет. Встань на его место и не шевелись."
+		"foundry":
+			if "secret:foundry_corner" in p.get("firsts", []):
+				wake(host, pid, id)
+				return ""
+			return "У камня отбит угол, на сколе видна форма. Такая же лежит в литейном дворе, у западной стены. Отлей ему недостающий угол."
 		"sky":
 			var have: int = range(3).filter(func(k): return "secret:sky_chunk%d" % k in p.get("firsts", [])).size()
 			if have == 3:

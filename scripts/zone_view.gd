@@ -4,7 +4,7 @@ extends Node2D
 
 const Danger := preload("res://scripts/danger.gd")
 const INK := {"hit": "ff9060", "goo": "73daa1", "web": "ceb6e5", "bone": "ded6b4", "sound": "ffce77", "chain": "c9d2dc",
-	"rock": "d0b48c", "blood": "ff6c6c", "arrow": "ffdb68", "wolf": "e8e2d2", "frost": "a8e4ff", "spark": "8fd3ff", "rise": "9ad9a0", "fire": "ffab52", "ash": "b9b2ae", "shade": "c39bff", "water": "7fc8f0", "wind": "d8f2ff", "storm": "8fdcff"}
+	"rock": "d0b48c", "blood": "ff6c6c", "arrow": "ffdb68", "wolf": "e8e2d2", "frost": "a8e4ff", "spark": "8fd3ff", "rise": "9ad9a0", "fire": "ffab52", "ash": "b9b2ae", "shade": "c39bff", "water": "7fc8f0", "wind": "d8f2ff", "melt": "ffb040", "steam": "dfe6ea", "chalk": "f2eee0", "mold": "c98a62", "storm": "8fdcff"}
 const ROCK_PAL := {"k": "2c2b33", "s": "50505a", "m": "74747c", "l": "9a988f", "i": "bdb7a0", "g": "4d6a4c"}
 const ROCK := [
 	"......kkkk........",
@@ -58,6 +58,8 @@ func _draw() -> void:
 	var ink := Color(str(INK.get(look, INK.hit)))
 	if t < warn:
 		mark.lay(z, ink, look, Danger.SWING, t / maxf(0.01, warn), t)
+		if z.has("sign"):
+			_chalk(int(z.sign), ink)
 		if z.get("bud", false):
 			draw_texture(preload("res://assets/custom/props/song_cap.png"),Vector2(-10,-14),Color.PLUM)
 		if z.get("fin", false):
@@ -96,6 +98,17 @@ func _guard() -> void:
 		var back := (-Vector2(z.dir) * (float(z.r) + 3.0 + sin(t * 8.0) * 2.0)).round()
 		draw_rect(Rect2(back - Vector2(4, 4), Vector2(8, 8)), Color(0.16, 0.12, 0.1, a))
 		draw_rect(Rect2(back - Vector2(3, 3), Vector2(6, 6)), Color(1.0, 0.82, 0.35, a))
+
+
+## Знак мелом: треугольник, крест или круг литейщиков. Пишется по штриху, дописан — взорвётся.
+func _chalk(i: int, ink: Color) -> void:
+	var line: Array = [[Vector2(0, -9), Vector2(9, 6), Vector2(-9, 6), Vector2(0, -9)], [Vector2(-8, -7), Vector2(8, 7), Vector2(0, 0), Vector2(8, -7), Vector2(-8, 7)], [Vector2(0, -9), Vector2(8, -3), Vector2(6, 7), Vector2(-6, 7), Vector2(-8, -3), Vector2(0, -9)]][i]
+	var part := clampf(t / (float(z.warn) * 0.7), 0.0, 1.0) * (line.size() - 1)
+	for k in line.size() - 1:
+		if part > k:
+			var to: Vector2 = line[k].lerp(line[k + 1], minf(1.0, part - k))
+			draw_line(line[k] + Vector2(1, 1), to + Vector2(1, 1), Color(0.1, 0.08, 0.1, 0.7), 3.0)
+			draw_line(line[k], to, ink, 2.0)
 
 
 func _boulder(up: float, alpha: float) -> void:

@@ -24,7 +24,7 @@ func target(enemy: Dictionary, stats: Dictionary) -> int:
 			continue
 		if enemy.kind == "boss_choir" and not preload("res://scripts/sunken.gd").in_hall(p.pos):
 			continue                                    # хор поёт только тем, кто вошёл в дом
-		if not preload("res://scripts/sky_moves.gd").sees(enemy, p.pos):
+		if not preload("res://scripts/sky_moves.gd").sees(enemy, p.pos) or not preload("res://scripts/foundry_moves.gd").sees(enemy, p.pos):
 			continue
 		var distance: float = enemy.pos.distance_to(p.pos)
 		if Grass.unseen(p, distance):

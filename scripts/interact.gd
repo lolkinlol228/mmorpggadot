@@ -194,6 +194,8 @@ func _draw() -> void:
 			continue                                              # точки добычи видно по спрайту, значок над ними не нужен
 		if (s.get("action", "") == "ore" or s.get("res", "") == "ore") and Rules.Gifts.has_flag(game.me, "see_ore"):
 			draw_circle(base, 16.0, Color(0.38, 0.78, 1.0, 0.30))
+		if not on and prompt.visible and Rect2(prompt.position, prompt.size).intersects(Rect2(top - Signs.SIZE * Vector2(0.5, 1.0), Signs.SIZE)):
+			continue                                              # соседний значок не закрывает слова подсказки
 		Signs.draw(self, s, top, on)
 
 

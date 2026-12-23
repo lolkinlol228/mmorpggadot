@@ -9,6 +9,7 @@ glades — лазы в лесной стене: path — тропка, glade —
 import numpy as np
 
 import sand
+import foundry as foundry_art
 import sky as sky_art
 import sunken as sunken_art
 
@@ -253,6 +254,11 @@ def sky(g):
     sky_art.make(g)
 
 
+def foundry(g):
+    """Литейная. Её врубили в холм, чтобы печи стояли между двумя площадками: сверху засыпают, снизу выпускают."""
+    foundry_art.make(g)
+
+
 def sunken(g):
     """Утонувший город. Первый город гильдии сошёл к реке тремя уступами: наверху жили и держали ворот плотины, посередине торговали,
     внизу грузили колокола на баржи. Лестницы стоят на двух улицах: по западной ходили певчие, по восточной катили колокола."""
@@ -276,6 +282,7 @@ def moved(dx, spec):
 HEATH = [hx("4a4a30"), hx("8a8a4c"), hx("b3a860")]
 PARTS = {
     "sands": {"seed": 181, "tint": [1, 1, 1], "alone": True, "sand": True},
+    "foundry": {"seed": 239, "tint": [0.8, 0.72, 0.7], "alone": True},
     "sky": {"seed": 227, "tint": [1.02, 1.0, 0.86], "alone": True},
     "sunken": {"seed": 211, "tint": [0.92, 1.0, 0.96], "alone": True},
     "cross": {
@@ -346,6 +353,12 @@ LANDS = {
         "yards": [(1085, 850, 176, 84), (2180, 490, 96, 50), (1500, 330, 120, 60)],
         "keep": [(170, 160, 500, 340), (900, 690, 380, 280), (1240, 130, 520, 330), (140, 930, 560, 170), (2060, 400, 240, 130), (1560, 700, 470, 300)],
         "thickets": [], "boulders": [], "glades": [],
+    },
+    "foundry": {
+        "seed": 241, "make": foundry, "stone": True, "road": "4b423f", "old_width": 0, "water": False,
+        "rock": ["241c22", "513735", "68463d", "80594a", "9c735b"], "dirt": ["3b3435", "4b423f", "5f5349"],
+        "roads": [[(150, 320), (150, 530)], [(1480, 320), (1480, 530)]],
+        "keep": [(0, 0, 1620, 1360)], "thickets": [], "boulders": [], "glades": [],
     },
     "sky": {
         "seed": 229, "make": sky, "stone": True, "road": "8a6e50", "old_width": 0, "water": False,

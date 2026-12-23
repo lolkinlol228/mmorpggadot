@@ -10,7 +10,7 @@ extends RefCounted
 
 # уровни по зонам: Тихие луга (у города) 1–4 — для новичков, Волчий лес 5–8, Пещера эха 9–10, голем 12
 const Crypt=preload("res://scripts/crypt_roles.gd")
-const LEVELS := {"griffin": 22, "stone_bird": 22, "boss_stormbird": 24, "drowned": 19, "jellyfish": 20, "boss_choir": 22, "scorpion": 17, "glass_double": 18, "boss_mirror": 20, "shield_bandit": 15, "bow_bandit": 15, "boss_ataman": 17, "leech": 14, "bogman": 15, "boss_bog_mother": 16, "mushroomer": 6, "firefly": 7, "boss_pike": 7, "boss_mushroom": 8, "crab": 5, "water_snake": 6, "looter": 3, "ember_dog": 4, "arsonist": 3, "slime": 1, "wasp": 2, "boar": 4, "wolf": 6, "spider": 6, "bear": 8, "bat": 9, "undead": 10, "golem": 12, "shade": 6}
+const LEVELS := {"founder": 24, "furnace_machine": 24, "boss_severin": 26, "griffin": 22, "stone_bird": 22, "boss_stormbird": 24, "drowned": 19, "jellyfish": 20, "boss_choir": 22, "scorpion": 17, "glass_double": 18, "boss_mirror": 20, "shield_bandit": 15, "bow_bandit": 15, "boss_ataman": 17, "leech": 14, "bogman": 15, "boss_bog_mother": 16, "mushroomer": 6, "firefly": 7, "boss_pike": 7, "boss_mushroom": 8, "crab": 5, "water_snake": 6, "looter": 3, "ember_dog": 4, "arsonist": 3, "slime": 1, "wasp": 2, "boar": 4, "wolf": 6, "spider": 6, "bear": 8, "bat": 9, "undead": 10, "golem": 12, "shade": 6}
 const HP_PER_LEVEL := 0.30          # здоровье врага +30% за уровень сверх первого
 const DMG_PER_LEVEL := 0.20         # урон +20% за уровень
 const DMG_BASE := 1.5               # звери бьют ощутимо: слизень 1 ур. ~8, волк 6 ур. ~30 (было: урон почти съедала броня)
@@ -20,10 +20,10 @@ const LEADER_HP := 4.5              # вожак лагеря крепче об�
 const BOSS_PER_HERO := 0.6          # каждый следующий участник боя добавляет боссу 60% здоровья
 const GREY_GAP := 4                 # враг на 4+ уровня слабее героя — почти без опыта
 # секунд замаха перед ударом
-const WINDUP := {"griffin": 0.5, "stone_bird": 0.55, "boss_stormbird": 0.6, "drowned": 0.6, "jellyfish": 0.5, "boss_choir": 0.6, "scorpion": 0.5, "glass_double": 0.5, "boss_mirror": 0.55, "shield_bandit": 0.6, "bow_bandit": 0.55, "boss_ataman": 0.5, "leech": 0.5, "bogman": 0.7, "boss_bog_mother": 0.6, "slime": 0.68, "wasp": 0.42, "boar": 0.6, "wolf": 0.35, "spider": 0.65, "bear": 0.75, "bat": 0.5,
+const WINDUP := {"founder": 0.55, "furnace_machine": 0.6, "boss_severin": 0.6, "griffin": 0.5, "stone_bird": 0.55, "boss_stormbird": 0.6, "drowned": 0.6, "jellyfish": 0.5, "boss_choir": 0.6, "scorpion": 0.5, "glass_double": 0.5, "boss_mirror": 0.55, "shield_bandit": 0.6, "bow_bandit": 0.55, "boss_ataman": 0.5, "leech": 0.5, "bogman": 0.7, "boss_bog_mother": 0.6, "slime": 0.68, "wasp": 0.42, "boar": 0.6, "wolf": 0.35, "spider": 0.65, "bear": 0.75, "bat": 0.5,
 	"undead": 0.5, "golem": 0.8, "looter": 0.45, "ember_dog": 0.38, "arsonist": 0.6, "mushroomer": 0.55, "firefly": 0.55, "boss_pike": 0.55, "boss_mushroom": 0.55, "crab": 0.55, "water_snake": 0.4}
 # [шанс уклониться, шанс блока, доля урона в блоке]
-const EVADE := {"griffin": [0.14, 0.0, 1.0], "stone_bird": [0.0, 0.3, 0.35], "boss_stormbird": [0.1, 0.08, 0.5], "drowned": [0.0, 0.2, 0.4], "jellyfish": [0.14, 0.0, 1.0], "boss_choir": [0.0, 0.12, 0.5], "scorpion": [0.0, 0.25, 0.4], "glass_double": [0.16, 0.0, 1.0], "boss_mirror": [0.12, 0.1, 0.5], "shield_bandit": [0.0, 0.3, 0.4], "bow_bandit": [0.14, 0.0, 1.0], "boss_ataman": [0.1, 0.15, 0.5], "leech": [0.1, 0.0, 1.0], "bogman": [0.0, 0.2, 0.4], "boss_bog_mother": [0.0, 0.15, 0.5], "wolf": [0.15, 0.0, 1.0], "boar": [0.0, 0.25, 0.35], "spider": [0.12, 0.0, 1.0], "bat": [0.22, 0.0, 1.0],
+const EVADE := {"founder": [0.05, 0.15, 0.5], "furnace_machine": [0.0, 0.2, 0.3], "boss_severin": [0.05, 0.15, 0.5], "griffin": [0.14, 0.0, 1.0], "stone_bird": [0.0, 0.3, 0.35], "boss_stormbird": [0.1, 0.08, 0.5], "drowned": [0.0, 0.2, 0.4], "jellyfish": [0.14, 0.0, 1.0], "boss_choir": [0.0, 0.12, 0.5], "scorpion": [0.0, 0.25, 0.4], "glass_double": [0.16, 0.0, 1.0], "boss_mirror": [0.12, 0.1, 0.5], "shield_bandit": [0.0, 0.3, 0.4], "bow_bandit": [0.14, 0.0, 1.0], "boss_ataman": [0.1, 0.15, 0.5], "leech": [0.1, 0.0, 1.0], "bogman": [0.0, 0.2, 0.4], "boss_bog_mother": [0.0, 0.15, 0.5], "wolf": [0.15, 0.0, 1.0], "boar": [0.0, 0.25, 0.35], "spider": [0.12, 0.0, 1.0], "bat": [0.22, 0.0, 1.0],
 	"wasp": [0.18, 0.0, 1.0], "bear": [0.0, 0.2, 0.4], "undead": [0.08, 0.1, 0.5], "golem": [0.0, 0.15, 0.5],
 	"looter": [0.08, 0.1, 0.5], "ember_dog": [0.14, 0.0, 1.0], "arsonist": [0.0, 0.1, 0.5], "mushroomer": [0.0, 0.2, 0.4], "firefly": [0.0, 0.2, 0.4], "boss_pike": [0.0, 0.2, 0.4], "boss_mushroom": [0.0, 0.2, 0.4], "crab": [0.0, 0.2, 0.4], "water_snake": [0.16, 0.0, 1.0]}
 # выпад на ударе: на сколько шагов зверь прыгает к точке удара (к упреждённому месту героя)
@@ -71,7 +71,7 @@ func leader(e: Dictionary) -> void:
 
 func _scale_hp(e: Dictionary) -> void:
 	var base := float(Items.ENEMIES[e.kind].hp) * (1.0 if e.kind == "golem" else HP_BASE)
-	e.max_hp = int(base * (1.0 + HP_PER_LEVEL * (int(e.level) - 1)) * (LEADER_HP if e.has("leader") else 1.0))
+	e.max_hp = int(base * (1.0 + HP_PER_LEVEL * (int(e.level) - 1)) * (LEADER_HP * (1.25 if World.bell == "smash" else 1.0) if e.has("leader") else 1.0))
 	e.hp = e.max_hp
 
 
