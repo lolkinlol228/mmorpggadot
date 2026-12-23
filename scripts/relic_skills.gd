@@ -4,6 +4,7 @@ const Gifts := preload("res://scripts/gifts.gd")
 const Awake := preload("res://scripts/relic_awake.gd")
 const Worn := preload("res://scripts/relic_worn.gd")
 const TEXT := {
+	"storm_feather": "Первое попадание умением за 3 с после рывка зовёт молнию:\n80% урона врагу и ещё двоим рядом. Раз в 4 с.",
 	"choir_fork": "Каждое третье попадание умением по одному врагу звенит:\n80% урона всем в радиусе 70 от него. Раз в 2 с.",
 	"mirror_visor": "Удар по тебе отражается: половина раны затягивается,\nа враг получает её целиком. Раз в 8 с.",
 	"ataman_cloak": "Рывок рядом с врагом поднимает дым: враги в радиусе 60\nвязнут на 1 с, а 3 с ты бьёшь на 20% сильнее. Раз в 8 с.",
@@ -80,6 +81,7 @@ static func contact(host, pid: int, eid: int, dealt: int, crit: bool, now: int) 
 	var base := weapon(p)
 	if TEXT.has(base):
 		Awake.skill_hit(host, pid, eid, p.equip.weapon, dealt, crit, now)
+	Worn.storm(host, pid, eid, now)
 	match base:
 		"tusk_axe":
 			if now < int(p.get("_tusk_until", 0)) and Worn.ready(p, "_tusk_at", now, 4000):

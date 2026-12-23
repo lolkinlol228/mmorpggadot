@@ -5,7 +5,7 @@ const Land := preload("res://scripts/terrain.gd")
 const GRASS := preload("res://assets/custom/props/tall_grass.png")      # 4 кадра 16×24
 const BOULDER := preload("res://assets/custom/props/boulder.png")
 const CACHE := preload("res://assets/custom/props/chest.png")
-const SHADE := {"meadow": Color(1, 1, 1), "forest": Color(0.62, 0.78, 0.74), "highlands": Color(0.74, 0.86, 0.94), "grove": Color(0.46, 0.60, 0.56), "swamp": Color(0.62, 0.64, 0.46), "tract": Color(1.0, 0.86, 0.5), "cross": Color(1.0, 0.9, 0.6), "sands": Color(1.0, 0.92, 0.62), "sunken": Color(0.6, 0.78, 0.7)}
+const SHADE := {"sky": Color(0.95, 1.0, 0.8), "meadow": Color(1, 1, 1), "forest": Color(0.62, 0.78, 0.74), "highlands": Color(0.74, 0.86, 0.94), "grove": Color(0.46, 0.60, 0.56), "swamp": Color(0.62, 0.64, 0.46), "tract": Color(1.0, 0.86, 0.5), "cross": Color(1.0, 0.9, 0.6), "sands": Color(1.0, 0.92, 0.62), "sunken": Color(0.6, 0.78, 0.7)}
 const HOP := 0.26
 const LIFT := 15.0
 
@@ -155,7 +155,7 @@ func flying() -> bool:
 
 ## Двигает героя в прыжке; вызывает client_input вместо ходьбы.
 func fly(delta: float) -> void:
-	hop.t = float(hop.t) + delta / HOP
+	hop.t = float(hop.t) + delta / float(hop.get("dur", HOP))
 	game.my_pos = Vector2(hop.from).lerp(hop.to, minf(1.0, hop.t))
 	if hop.t >= 1.0:
 		game.my_pos = hop.to
@@ -165,7 +165,7 @@ func fly(delta: float) -> void:
 
 
 func lift() -> Vector2:
-	return Vector2(0, -sin(PI * clampf(float(hop.t), 0.0, 1.0)) * LIFT) if flying() else Vector2.ZERO
+	return Vector2(0, -sin(PI * clampf(float(hop.t), 0.0, 1.0)) * float(hop.get("lift", LIFT))) if flying() else Vector2.ZERO
 
 
 func say(kind: String) -> void:

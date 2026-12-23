@@ -53,7 +53,7 @@ func camps_tick(delta: float) -> void:
 	var camps: Array = World.zones.get("camps", [])
 	for i in camps.size():
 		var c: Dictionary = camps[i]
-		var full: float = 180.0 if c.kind in ["boss_pike", "boss_mushroom", "boss_bog_mother", "boss_ataman", "boss_mirror", "boss_choir"] else CAMP_RESPAWN * (4.0 if c.leader != "" and int(c.n) == 1 else 1.0)
+		var full: float = 180.0 if c.kind in ["boss_pike", "boss_mushroom", "boss_bog_mother", "boss_ataman", "boss_mirror", "boss_choir", "boss_stormbird"] else CAMP_RESPAWN * (4.0 if c.leader != "" and int(c.n) == 1 else 1.0)
 		if _camp_alive(i) >= int(c.n):
 			camp_wait[i] = full
 			continue

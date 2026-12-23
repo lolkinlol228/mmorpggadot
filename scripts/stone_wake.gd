@@ -90,6 +90,12 @@ static func touch(host, pid: int, id: String) -> String:
 			return "Ты завыл в ответ. Теперь стой тихо и не поднимай оружие."
 		"sands":
 			return "Стекло помнит камень, а земля нет. Встань на его место и не шевелись."
+		"sky":
+			var have: int = range(3).filter(func(k): return "secret:sky_chunk%d" % k in p.get("firsts", [])).size()
+			if have == 3:
+				wake(host, pid, id)
+				return ""
+			return "Камень раскололся вместе с горой. Осколков у тебя: %d из 3. Они на мельнице, у камнерезов и на козьем выпасе." % have
 		"sunken":
 			return "Огонь в камне не дышит. Возьми пузырь у трубы и донеси его сюда, не получив ни одной раны."
 		"swamp":

@@ -1,7 +1,7 @@
 shader_type canvas_item;
 // Опасное место на земле. Всё считается по целым точкам мира, поэтому край и трещины такие же крупные, как рисунки вокруг.
 // form: 0 круг, 1 кольцо, 2 сектор, 3 полоса. phase: 0 замах, 1 удар, 2 лежит на земле, 3 каменный щит.
-// weave: 0 трещины, 1 лужа, 2 паутина и лёд, 3 волны звука, 4 следы когтей.
+// weave: 0 трещины, 1 лужа, 2 паутина и лёд, 3 волны звука, 4 следы когтей, 5 спёкшаяся земля, 6 бегущие молнии.
 uniform int form = 0;
 uniform int phase = 0;
 uniform int weave = 0;
@@ -117,6 +117,11 @@ void fragment() {
 		if (weave == 5) {
 			slit = slabs((p + centre) / 30.0) * 30.0;
 			mark = step(slit, 1.3);
+		} else if (weave == 6) {                                  // молнии ветвятся по земле, вспыхивают то тут, то там
+			vec2 jag = (vec2(soft((p + centre) / 5.0), soft((p + centre) / 5.0 + 40.0)) - 0.5) * 11.0;
+			slit = slabs((p + centre + jag) / 46.0) * 46.0;
+			float live = soft((p + centre) / 38.0 + floor(clock * 9.0) * 3.7);
+			mark = step(slit, live > 0.62 ? 2.0 : 0.9) * step(0.34, live);
 		} else if (form == 3 && weave != 2) {                     // трещина вдоль полосы, отростки смотрят по ходу удара
 			float zig = (soft(vec2(along / 13.0, seed)) - 0.5) * width * 0.9 + (soft(vec2(along / 4.0, seed + 7.0)) - 0.5) * 3.0;
 			float barb = mod(along - abs(across - zig) * 1.3 + 600.0, 19.0);

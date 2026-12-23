@@ -19,6 +19,7 @@ import bog
 import finish
 import layouts
 import sand
+import sky as sky_art
 import stairs
 import sunken as sunken_art
 
@@ -418,10 +419,11 @@ def make(job):
             protect[y:y + h, x:x + w] = True
         for x, y, rx, ry in layouts.LANDS[rid].get("plazas", []):
             protect |= np.hypot((land.X - x) / rx, (land.Y - y) / ry) < 1
-        if layouts.LANDS[rid].get("stone"):                      # каменный город: рисует его sunken.py
-            z = sunken_art.height(land)
+        if layouts.LANDS[rid].get("stone"):                      # земля рисуется целиком своим файлом
+            art = {"sunken": sunken_art, "sky": sky_art}[rid]
+            z = art.height(land)
             Image.fromarray((z * 80).clip(0, 255).astype(np.uint8)).save(WORLD / (rid + "_height.png"), optimize=True)
-            img = sunken_art.paint(img, land.solid, land.ramps, z)
+            img = art.paint(img, land.solid, land.ramps, z, land.spec)
     return rid, data, img, water, protect, solid
 
 

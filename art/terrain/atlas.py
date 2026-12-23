@@ -165,7 +165,7 @@ def bridges(img, rows, rng):
             img[e:e + 3, x:x + bw] = [66, 48, 36]
 
 
-ROAD = {"meadow": 17, "forest": 16, "highlands": 24, "burnt": 17, "lake": 15, "grove": 13, "swamp": 14, "tract": 20, "cross": 20, "sands": 16, "sunken": 1}
+ROAD = {"meadow": 17, "forest": 16, "highlands": 24, "burnt": 17, "lake": 15, "grove": 13, "swamp": 14, "tract": 20, "cross": 20, "sands": 16, "sunken": 1, "sky": 1}
 
 
 def hx(s):

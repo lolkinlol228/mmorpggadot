@@ -175,7 +175,7 @@ func level_of(region: String) -> int:
 func _kinds(region: String) -> Array:
 	var out := []
 	for c in World.zones.get("camps", []):
-		if World.region_at(Vector2(c.x, c.y)) == region and c.kind not in out and c.kind not in ["undead", "arsonist", "boss_pike", "boss_mushroom", "boss_bog_mother", "boss_ataman", "boss_mirror", "boss_choir", "jellyfish"]:
+		if World.region_at(Vector2(c.x, c.y)) == region and c.kind not in out and c.kind not in ["undead", "arsonist", "boss_pike", "boss_mushroom", "boss_bog_mother", "boss_ataman", "boss_mirror", "boss_choir", "jellyfish", "boss_stormbird"]:
 			out.append(str(c.kind))
 	return out if not out.is_empty() else ["slime"]
 

@@ -43,6 +43,8 @@ static func dash(host, pid: int, from: Vector2, now: int) -> void:
 	var p: Dictionary = host.players[pid]
 	if not worn(p, "tusk_axe").is_empty():
 		p._tusk_until = now + 3000
+	if not worn(p, "storm_feather").is_empty():
+		p._storm_until = now + 3000
 	var charm := worn(p, "backwater_charm")
 	if not charm.is_empty() and now >= int(p.get("_backwater_at", 0)):
 		_backwater(host, pid, from, now, charm)
@@ -63,6 +65,26 @@ static func dash(host, pid: int, from: Vector2, now: int) -> void:
 		host.get_tree().create_timer(0.5 * (i + 1)).timeout.connect(func():
 			if is_instance_valid(host) and host.players.has(pid):
 				web(host, pid, from, cloak, caught))
+
+
+## Перо Буревестника: рывок заряжает, первое попадание умением отпускает молнию.
+static func storm(host, pid: int, eid: int, now: int) -> void:
+	var p: Dictionary = host.players[pid]
+	var plume := worn(p, "storm_feather")
+	if plume.is_empty() or now >= int(p.get("_storm_until", 0)) or not ready(p, "_storm_at", now, 4000):
+		return
+	p._storm_until = 0
+	var from: Vector2 = host.enemies[eid].pos
+	var more: int = 4 if plume.get("awake", false) else 2
+	var hits: Array = [eid] + near(host, from, 100.0).filter(func(id): return id != eid).slice(0, more)
+	host._all("c_world_pulse", [from, 50.0, Items.BASES.storm_feather.glow])
+	if plume.get("awake", false):
+		host.gifts.buff(p, "speed", 0.15, 3.0)
+	Awake.practice(host, pid, plume, host.enemies[eid], now)
+	for id in hits:
+		if host.enemies.has(id):
+			host._all("c_shot", [from, host.enemies[id].pos, "arrow", 0.0])
+			host.gifts.deal(pid, id, maxi(1, roundi(Rules.damage(p) * 0.8)))
 
 
 static func _boots(host, pid: int, origin: Vector2, now: int, boots: Dictionary) -> void:

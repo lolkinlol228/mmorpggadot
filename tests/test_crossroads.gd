@@ -100,8 +100,8 @@ func gate() -> void:
 	p.portal_at = 0
 	h.host_players.portal(1, "cross_e")
 	check(world.region_at(p.pos) == "tract" and not world.blocked(p.pos, 6.0), "и обратно на тракт")
-	for id in ["cross_n"]:
-		check(exit(id).locked, "дорога ещё закрыта: " + id)
+	for id in ["cross_w", "cross_s", "cross_n"]:
+		check(not exit(id).locked and exit(id).has("need"), "дорога открыта, но пускает по делу: " + id)
 
 
 func reach(from: Vector2) -> Dictionary:

@@ -2,7 +2,7 @@ extends Node2D
 ## Опасное место, проступившее на земле. Геометрию даёт тот, кто бьёт; здесь только вид - shaders/danger.gdshader.
 const LOOK := preload("res://shaders/danger.gdshader")
 const FORMS := {"circle": 0, "ring": 1, "cone": 2, "line": 3}
-const WEAVES := {"goo": 1, "blood": 1, "water": 1, "burst": 1, "web": 2, "frost": 2, "sound": 3, "echo": 3, "shade": 3, "spark": 3, "claw": 4, "cut": 4, "wolf": 4, "ember": 5}
+const WEAVES := {"goo": 1, "blood": 1, "water": 1, "burst": 1, "web": 2, "frost": 2, "sound": 3, "echo": 3, "shade": 3, "spark": 3, "wind": 3, "claw": 4, "cut": 4, "wolf": 4, "ember": 5, "storm": 6}
 enum {SWING, HIT, LIE, SHIELD}
 
 var paint := ShaderMaterial.new()

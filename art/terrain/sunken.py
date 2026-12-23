@@ -251,7 +251,7 @@ def _breach(out, rng):
         out[y + b - 1:y + b + 1, x:x + a] = WALLS[0]
 
 
-def paint(img, solid, ramps, z):
+def paint(img, solid, ramps, z, _spec=None):
     h, w = solid.shape
     rng = np.random.default_rng(907)
     out = img.astype(np.float32).copy()

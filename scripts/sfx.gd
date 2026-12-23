@@ -144,6 +144,8 @@ func set_ambience(region: String, near_water: float, night: float) -> void:
 			t.amb_birds = -17.0
 		"sands":
 			t.amb_wind = -8.0
+		"sky":
+			t.amb_wind = -7.0
 		"sunken":
 			t.amb_wind = -18.0
 		"tract":
