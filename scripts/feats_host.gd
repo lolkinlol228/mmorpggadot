@@ -8,7 +8,7 @@ const CALM := 5000                   # мс без боя, чтобы помен
 
 func handle(pid: int, what: String, i: int) -> void:
 	match what:
-		"habit", "wake": _choose(pid, what, i)
+		"habit", "wake", "path": _choose(pid, what, i)
 		"skillset": _swap(pid)
 
 
@@ -22,10 +22,11 @@ func _choose(pid: int, what: String, i: int) -> void:
 	if i < 0 or i >= ways.size():
 		return
 	var key: String = ways[i][0]
-	if what == "habit":
-		p.gift_state.habit = key
+	if what != "wake":
+		p.gift_state[what] = key
 		firsts.append(key)
-		Story.show(host, pid, "feat:habit")
+		Story.show(host, pid, "feat:" + what)
+		host._all("c_title", [pid, Feats.Paths.title(p)])
 	else:
 		if i < ways.size() - 1:
 			p.gifts.append(Feats.gifts(p)[i])

@@ -123,6 +123,8 @@ func sanitize_char(d) -> Dictionary:
 		out.gift_state.pet = state.get("pet") is bool and state.pet
 		if Rules.Feats.valid(str(state.get("habit", ""))):
 			out.gift_state.habit = str(state.habit)
+		if Rules.Feats.valid(str(state.get("path", ""))):
+			out.gift_state.path = str(state.path)
 	var professions = preload("res://scripts/host_professions.gd")
 	for field in ["materials", "professions"]:
 		var values = d.get(field, {})

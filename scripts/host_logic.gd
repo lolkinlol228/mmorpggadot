@@ -124,7 +124,7 @@ func _nid() -> int:
 func _public(pid: int) -> Dictionary:
 	var p: Dictionary = players[pid]
 	return {"id": pid, "name": p.name, "pos": p.pos, "equip": p.equip.duplicate(true), "look": p.look,
-		"hp": p.hp, "max_hp": p.max_hp, "cls": p.cls, "gifts": p.gifts.duplicate()}
+		"hp": p.hp, "max_hp": p.max_hp, "cls": p.cls, "title": Rules.Feats.Paths.title(p), "gifts": p.gifts.duplicate()}
 
 
 func _private(pid: int) -> Dictionary:

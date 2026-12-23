@@ -58,7 +58,7 @@ func show_row(d: Dictionary, act: String, base: int) -> void:
 	cards.clear()
 	for k in d.ways.size():
 		var way: Array = d.ways[k]
-		var card: Array = Card.make(way[1], "", "", way[2], way[3], _choose.bind(k), 194.0 if d.ways.size() < 3 else 150.0, 56.0 if d.title == "Привычка" else 84.0)
+		var card: Array = Card.make(way[1], "", "", way[2], way[3], _choose.bind(k), 194.0 if d.ways.size() < 3 else 150.0, 56.0 if d.title == "Привычка" else 76.0 if d.title == "Прозвище" else 84.0)
 		row.add_child(card[0])
 		cards.append(card[0])
 	_refresh()

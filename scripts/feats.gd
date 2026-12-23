@@ -1,5 +1,5 @@
 extends RefCounted
-## Вехи героя после шестого уровня: привычка (10), второй набор умений (15), пятое умение (20), пробуждение (25).
+## Вехи героя после шестого уровня: привычка (10), второй набор умений (15), пятое умение (20), пробуждение (25), прозвище (30, paths.gd).
 ## Опыт в долине и есть память, и смерть её отнимает. Веха — то, что вошло в руки и уже не забудется.
 ## Привычка и пробуждение — решения: у каждого пути выгода, цена и сцена позже. Привычка описана так же, как дар
 ## (gifts.gd), поэтому её числа считает общий код даров. Сцены — story.gd, хозяин правил — feats_host.gd.
@@ -8,10 +8,13 @@ const HABIT := 10
 const SETS := 15
 const FIFTH := 20
 const WAKE := 25
-const MARKS := {HABIT: "feat:10", SETS: "feat:15", FIFTH: "feat:20", WAKE: "feat:25"}
-const WHO := {"habit": "Стражница", "wake": "Старый Ив"}
+const PATH := 30
+const Paths := preload("res://scripts/paths.gd")
+const MARKS := {HABIT: "feat:10", SETS: "feat:15", FIFTH: "feat:20", WAKE: "feat:25", PATH: "feat:30"}
+const WHO := {"habit": "Стражница", "wake": "Старый Ив", "path": "Лина"}
+const AT := {"habit": HABIT, "wake": WAKE, "path": PATH}
 const NEWS := {HABIT: "Рука запомнила удар. Стражница в Броде хочет с тобой поговорить.", SETS: "Второй набор умений: окно «Умения» [K], смена на X вне боя.",
-	FIFTH: "Пятое умение: выбери его в окне «Умения» [K].", WAKE: "Осколок отозвался. Старый Ив в Броде ждёт тебя."}
+	FIFTH: "Пятое умение: выбери его в окне «Умения» [K].", WAKE: "Осколок отозвался. Старый Ив в Броде ждёт тебя.", PATH: "В Броде о тебе спорят. Лина у колодца хочет записать твоё прозвище."}
 
 ## класс -> два пути: [id, название, что получишь, чем заплатишь, добавка, цена]
 const HABITS := {
@@ -49,13 +52,15 @@ static func chosen(what: String, firsts: Array) -> String:
 ## Какого решения ждёт этот житель: "habit", "wake" или пусто.
 static func due(who: String, firsts: Array) -> String:
 	for what in WHO:
-		if WHO[what] == who and MARKS[HABIT if what == "habit" else WAKE] in firsts and chosen(what, firsts) == "":
+		if WHO[what] == who and MARKS[AT[what]] in firsts and chosen(what, firsts) == "":
 			return what
 	return ""
 
 
 ## Всё для окна решения: кто, слова и пути [ключ, название, выгода, цена].
 static func row(what: String, me: Dictionary) -> Dictionary:
+	if what == "path":
+		return Paths.row(Rules.class_id(me))
 	if what == "habit":
 		var cls := Rules.class_id(me)
 		return {"who": WHO.habit, "title": "Привычка", "text": "Видела, как ты бьёшь. Каждый раз одно и то же, даже когда не надо. Такое уже не вытрясти, хоть сто раз помри. Одну привычку оставим, вторую я из тебя выбью.",
@@ -105,10 +110,14 @@ static func echo(firsts: Array) -> String:
 
 # ---------- привычка как дар ----------
 
-## Дары-привычки героя: сама привычка и её цена. Выбор лежит в gift_state.habit.
+## Привычка и прозвище героя, у каждого рядом его цена. Выбор лежит в gift_state.
 static func ids(p: Dictionary) -> Array:
-	var habit := str(p.get("gift_state", {}).get("habit", ""))
-	return [habit, habit + ":price"] if habit != "" and habit.begins_with("feat:habit:%s:" % p.get("cls", "")) else []
+	var out := []
+	for what in ["habit", "path"]:
+		var key := str(p.get("gift_state", {}).get(what, ""))
+		if key.begins_with("feat:%s:%s:" % [what, p.get("cls", "")]):
+			out.append_array([key, key + ":price"])
+	return out
 
 
 static func valid(key: String) -> bool:
@@ -119,7 +128,7 @@ static func gift(key: String) -> Dictionary:
 	var parts := key.split(":")
 	if parts.size() < 4:
 		return {}
-	for h in HABITS.get(parts[2], []):
+	for h in (Paths.PATHS if parts[1] == "path" else HABITS).get(parts[2], []):
 		if h[0] == parts[3]:
 			var out: Dictionary = h[5 if parts.size() > 4 else 4].duplicate()
 			out.merge({"id": key, "name": h[1], "desc": "%s\n%s" % [h[2], h[3]], "rarity": "c"})

@@ -54,6 +54,7 @@ func c_player_joined(pub: Dictionary) -> void:
 	v.pname = pub.name
 	v.equip = pub.equip
 	v.look = pub.get("look", {})
+	v.role = str(pub.get("title", ""))                 # прозвище из книги Лины
 	v.hp = pub.hp
 	v.max_hp = pub.max_hp
 	v.is_me = pid == game.my_id
@@ -61,6 +62,13 @@ func c_player_joined(pub: Dictionary) -> void:
 	v.target = pub.pos
 	game.entities.add_child(v)
 	game.player_views[pid] = v
+
+
+func c_title(pid: int, title: String) -> void:
+	var v = game.player_views.get(pid)
+	if v:
+		v.role = title
+		v._update_label()
 
 
 func c_player_left(pid: int) -> void:

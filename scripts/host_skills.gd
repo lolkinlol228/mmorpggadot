@@ -120,7 +120,9 @@ func hit_enemy(pid: int, eid: int, mult: float, crit_bonus: float, opts: Diction
 		var hits: Dictionary = p.get_or_add("gift_first", {})
 		crit = crit or not hits.has(eid)
 		hits[eid] = true
-	var cmult := Rules.crit_mult(p) * float(gifts.factor(pid, "crit_dmg", ctx))
+	var shade: bool = gifts.paths.sure(p)
+	crit = crit or shade
+	var cmult := (Rules.crit_mult(p) + (1.0 if shade else 0.0)) * float(gifts.factor(pid, "crit_dmg", ctx))
 	if has_buff(p, "dirty_trick"):                   # подлый приём: гарантированный крит ×3
 		crit = true
 		cmult += float(p.get("gift_buff_power", {}).get("dirty_trick", 1.0))
@@ -227,6 +229,8 @@ func _heal(pid: int, amount: int, from_skill: bool = false, caster: int = -1) ->
 		host.gifts.shield(pid, excess)
 	elif from_skill and excess > 0 and Affixes.has_signature(host, p, "head"):
 		Affixes.barrier(host, pid, floori(excess * 0.3), 0.1)
+	if from_skill and excess > 0:
+		host.gifts.paths.overheal(caster, pid, excess)
 	var restored := mini(int(p.max_hp) - int(p.hp), amount)
 	p.hp += restored
 	if from_skill:

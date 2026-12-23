@@ -3,7 +3,11 @@ extends Node
 
 const Sites := preload("res://scripts/adventure_sites.gd")
 const Gifts := preload("res://scripts/gifts.gd")
-var host
+var host:
+	set(v):
+		host = v
+		paths.host = v
+var paths = preload("res://scripts/paths_host.gd").new()     # приёмы прозвищ
 var tick_at := 0
 var dot_at := 0
 
@@ -16,6 +20,7 @@ func cond(pid: int, when: String, ctx: Dictionary = {}) -> bool:
 	match when:
 		"": return true
 		"low_hp": return ratio(p) < 0.35
+		"half_hp": return ratio(p) < 0.5
 		"still": return now() - int(p.get("moved_at", 0)) >= 500
 		"night": return World.night > 0.5
 		"day": return World.night < 0.5
@@ -106,6 +111,7 @@ func combat(pid: int, ctx: Dictionary = {}) -> void:
 func update() -> void:
 	var time := now()
 	var tick := time >= tick_at
+	paths.tick(time)
 	if tick:
 		tick_at = time + 1000
 	for pid in host.players:
@@ -143,6 +149,7 @@ func fire(pid: int, event: String, ctx: Dictionary = {}) -> void:
 	if not host.players.has(pid):
 		return
 	var p: Dictionary = host.players[pid]
+	paths.event(pid, event, ctx)
 	var pool := {}
 	for id in Gifts.ids(p):
 		pool[id] = 1.0
@@ -391,7 +398,7 @@ func attack_factor(pid: int, eid: int, skill: bool, ctx: Dictionary) -> float:
 	multiplier = clampf(multiplier, 0.0, 1.0 + Gifts.CAPS.dmg)
 	if Gifts.has_flag(p, "random_dmg"):
 		multiplier *= randf_range(0.3, 2.2)
-	return minf(multiplier, 1.0 + Gifts.CAPS.dmg)
+	return minf(multiplier, 1.0 + Gifts.CAPS.dmg) * paths.power(pid, eid)
 
 
 ## Дополнительные удары без повторного запуска даров удара.

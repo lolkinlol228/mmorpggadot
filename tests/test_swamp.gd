@@ -250,6 +250,7 @@ func chests() -> void:
 		var i := o.find(kind)
 		p.pos = B.CHESTS[i] + Vector2(0, 10)
 		p.hp = 1000
+		p.gifts = []                                            # случайный дар героя мог отбить укус
 		act("bogchest:%d" % i)
 		check(("secret:badchests" in p.firsts) == (kind == 2), "награда только в гнилом")
 		check((p.hp < 1000) == (kind == 0), "кусается только нарядный")

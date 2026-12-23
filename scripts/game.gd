@@ -419,6 +419,14 @@ func c_secret(what: String, data) -> void:
 	land_view.secrets.c_secret(what, data)
 
 @rpc("authority", "call_remote", "reliable")
+func c_path(pid: int, what: String, value: int, at: Vector2) -> void:
+	preload("res://scripts/path_view.gd").play(self, pid, what, value, at)
+
+@rpc("authority", "call_remote", "reliable")
+func c_title(pid: int, title: String) -> void:
+	client_session.c_title(pid, title)
+
+@rpc("authority", "call_remote", "reliable")
 func c_world_pulse(pos: Vector2, radius: float, color: Color) -> void:
 	client_adventure.c_world_pulse(pos, radius, color)
 

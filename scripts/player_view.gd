@@ -257,7 +257,7 @@ func _best() -> Dictionary:
 func _update_label() -> void:
 	if not label:
 		return
-	label.text = pname if role == "" or not _near_me() else "%s · %s" % [pname, role]
+	label.text = pname if role == "" or npc and not _near_me() else "%s · %s" % [pname, role]
 	var best := _best()
 	var c := Color(1, 0.92, 0.65) if is_me else Color(0.9, 0.9, 0.95)
 	if npc:

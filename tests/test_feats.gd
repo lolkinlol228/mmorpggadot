@@ -75,9 +75,9 @@ func marks() -> void:
 	p.level = 9
 	W.tick(100000)
 	check(p.firsts.is_empty(), "до десятого уровня тихо")
-	p.level = 26
+	p.level = 30
 	var t := 200000
-	for want in ["feat:10", "feat:15", "feat:20", "feat:25"]:
+	for want in ["feat:10", "feat:15", "feat:20", "feat:25", "feat:30"]:
 		W.tick(t)
 		check(p.firsts.back() == want, "веха пришла: " + want)
 		W.tick(t + 1000)

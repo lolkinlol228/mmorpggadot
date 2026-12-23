@@ -89,7 +89,7 @@ static func bounty(p: Dictionary, b: Dictionary) -> int:
 
 
 static func says(who: String, firsts: Array) -> Array:
-	return SAYS.keys().filter(func(k): return k in firsts and SAYS[k].has(who)).map(func(k): return SAYS[k][who])
+	return preload("res://scripts/paths.gd").says(who, firsts) + SAYS.keys().filter(func(k): return k in firsts and SAYS[k].has(who)).map(func(k): return SAYS[k][who])
 
 
 ## Сцена «чем обернулось», если с выбора прошло достаточно событий; пусто — рано или уже была.
