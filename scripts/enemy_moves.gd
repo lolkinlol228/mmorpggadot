@@ -8,7 +8,7 @@ const Shape := preload("res://scripts/zone_shape.gd")
 const Sites := preload("res://scripts/adventure_sites.gd")
 const Leaders := preload("res://scripts/leader_moves.gd")
 const Burnt := preload("res://scripts/burnt_moves.gd")
-const AREAS := [Burnt, preload("res://scripts/grove_moves.gd"), preload("res://scripts/bog_moves.gd"), preload("res://scripts/tract_moves.gd"), preload("res://scripts/sands_moves.gd"), preload("res://scripts/lake_moves.gd")]   # атаки локаций: MOVES, can, build, finish, died, tick
+const AREAS := [Burnt, preload("res://scripts/grove_moves.gd"), preload("res://scripts/bog_moves.gd"), preload("res://scripts/tract_moves.gd"), preload("res://scripts/sands_moves.gd"), preload("res://scripts/lake_moves.gd"), preload("res://scripts/sunken_moves.gd")]   # атаки локаций: MOVES, can, build, finish, died, tick
 const BOSSES := preload("res://scripts/boss_kinds.gd").STAGED   # бьют чаще и связками
 # hp — доля здоровья, ниже которой атака открывается; range — расстояние до цели; cast, rec, cd — секунды; pose — сколько враг стоит, если зоны падают уже без него; mult — доля урона вида
 const MOVES := {
@@ -404,7 +404,7 @@ func guard(e: Dictionary, from: Vector2) -> float:
 	if now() >= int(g.until) or (g.has("post") and e.pos.distance_to(g.post) > POST_R):
 		e.erase("guard")
 		return 1.0
-	return float(g.front) if Vector2(g.dir).dot(e.pos.direction_to(from)) >= cos(2.2) else float(g.back)
+	return float(g.front) if Vector2(g.dir).dot(e.pos.direction_to(from)) >= cos(float(g.get("half", 2.2))) else float(g.back)
 
 
 # ---------- малыши, призывы, вторая жизнь ----------
@@ -475,6 +475,8 @@ func _land(z: Dictionary, dmg: int, fx: Dictionary) -> void:
 			continue
 		if Sites.MINE.has_point(p.pos) and Sites.mine_wall_between(z.pos, p.pos):
 			continue
+		if (z.has("hall") or z.has("wet")) and preload("res://scripts/sunken_moves.gd").spares(host, z, p.pos):
+			continue
 		if z.get("flash", false) and Vector2(p.get("facing", Vector2.ZERO)).dot(p.pos.direction_to(z.pos)) < 0:
 			continue
 		var landed := dmg <= 0 and now() >= int(p.get("invuln_until", 0))
@@ -496,6 +498,11 @@ func _effects(pid: int, p: Dictionary, z: Dictionary, fx: Dictionary, eid: int) 
 		match key:
 			"burn":                                          # пятна рядом жгут один раз, а не каждое
 				Burnt.scorch(host, pid, int(value), eid)
+			"air":
+				host.land.riddles.sunken.drain(pid, value)
+			"bubble":                                        # висит в пузыре утопца, зато дышит
+				host.land.riddles.sunken.hold(pid, value * resist)
+				host._to(pid, "c_hero_effect", ["root", value * resist, Vector2.ZERO])
 			"steal":
 				Burnt.steal(host, pid, host.enemies.get(eid, {}))
 			"drain":

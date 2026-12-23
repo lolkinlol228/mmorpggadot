@@ -16,6 +16,9 @@ const BOUNTIES := [
 	{"id": "looter6", "title": "Чужое добро", "text": "Убей 6 мародёров в Сгоревшем квартале", "kind": "looter", "need": 6, "reward": 85, "lvl": 3},
 	{"id": "ember5", "title": "Горячий след", "text": "Убей 5 тлеющих псов", "kind": "ember_dog", "need": 5, "reward": 100, "lvl": 4},
 	{"id": "arsonist1", "title": "Погасить факел", "text": "Победи Поджигателя", "kind": "arsonist", "need": 1, "reward": 220, "lvl": 5},
+	{"id": "drowned8", "title": "Горожане не спят", "text": "Упокой 8 утопцев в Утонувшем городе", "kind": "drowned", "need": 8, "reward": 420, "lvl": 19},
+	{"id": "jelly8", "title": "Огни под водой", "text": "Погаси 8 медуз", "kind": "jellyfish", "need": 8, "reward": 430, "lvl": 20},
+	{"id": "choir1", "title": "Последняя служба", "text": "Заставь замолчать Хор утопленных", "kind": "boss_choir", "need": 1, "reward": 1100, "lvl": 22},
 	{"id": "scorpion8", "title": "Осторожно, жалят", "text": "Убей 8 скорпионов в Стеклянных песках", "kind": "scorpion", "need": 8, "reward": 380, "lvl": 17},
 	{"id": "double8", "title": "Чужие отражения", "text": "Разбей 8 стеклянных двойников", "kind": "glass_double", "need": 8, "reward": 390, "lvl": 18},
 	{"id": "mirror1", "title": "Хозяин печи", "text": "Победи Зеркального у Солнечной печи", "kind": "boss_mirror", "need": 1, "reward": 950, "lvl": 20},
@@ -128,6 +131,9 @@ const BASES := {
 	"mother_pearl": {"name": "Сердце грибницы", "slot": "trophy", "dmg": 0, "armor": 0, "icon": Vector2i(15, 12), "stack": 20, "find": true, "glow": Color(0.78, 0.88, 0.96)},
 	"lake_pincer": {"name": "Перламутровая клешня", "slot": "trophy", "dmg": 0, "armor": 0, "icon": Vector2i(15, 12), "stack": 20, "find": true, "glow": Color(0.7, 0.82, 1.0)},
 	"reed_scale": {"name": "Изумрудная чешуйка", "slot": "trophy", "dmg": 0, "armor": 0, "icon": Vector2i(15, 12), "stack": 20, "find": true, "glow": Color(0.35, 0.95, 0.75)},
+	"drowned_watch": {"name": "Часы утопца", "slot": "trophy", "dmg": 0, "armor": 0, "icon": Vector2i(15, 12), "stack": 20, "find": true, "glow": Color(0.5, 0.9, 0.7)},
+	"jelly_lamp": {"name": "Огонёк медузы", "slot": "trophy", "dmg": 0, "armor": 0, "icon": Vector2i(15, 12), "stack": 20, "find": true, "glow": Color(1.0, 0.7, 0.85)},
+	"choir_candle": {"name": "Свеча Хора", "slot": "trophy", "dmg": 0, "armor": 0, "icon": Vector2i(15, 12), "stack": 20, "find": true, "glow": Color(1.0, 0.85, 0.5)},
 	"glass_sting": {"name": "Стеклянное жало", "slot": "trophy", "dmg": 0, "armor": 0, "icon": Vector2i(15, 12), "stack": 20, "find": true, "glow": Color(1.0, 0.8, 0.4)},
 	"blank_face": {"name": "Гладкая грань", "slot": "trophy", "dmg": 0, "armor": 0, "icon": Vector2i(15, 12), "stack": 20, "find": true, "glow": Color(0.6, 1.0, 0.88)},
 	"mirror_shard": {"name": "Осколок Зеркального", "slot": "trophy", "dmg": 0, "armor": 0, "icon": Vector2i(15, 12), "stack": 20, "find": true, "glow": Color(0.7, 1.0, 0.95)},
@@ -154,6 +160,7 @@ const BASES := {
 	"map_highlands": {"name": "Карта: Северный перевал", "slot": "use", "dmg": 0, "armor": 0, "icon": Vector2i(12, 13), "stack": 5, "map": "highlands"},
 	"map_mine": {"name": "Карта: Затопленная шахта", "slot": "use", "dmg": 0, "armor": 0, "icon": Vector2i(12, 13), "stack": 5, "map": "mine"},
 	"map_arena": {"name": "Карта: Круг Голема", "slot": "use", "dmg": 0, "armor": 0, "icon": Vector2i(12, 13), "stack": 5, "map": "arena"},
+	"map_sunken": {"name": "Карта: Утонувший город", "slot": "use", "dmg": 0, "armor": 0, "icon": Vector2i(12, 13), "stack": 5, "map": "sunken"},
 	"map_sands": {"name": "Карта: Стеклянные пески", "slot": "use", "dmg": 0, "armor": 0, "icon": Vector2i(12, 13), "stack": 5, "map": "sands"},
 	"map_tract": {"name": "Карта: Западный тракт", "slot": "use", "dmg": 0, "armor": 0, "icon": Vector2i(12, 13), "stack": 5, "map": "tract"},
 	"map_swamp": {"name": "Карта: Гнилые топи", "slot": "use", "dmg": 0, "armor": 0, "icon": Vector2i(12, 13), "stack": 5, "map": "swamp"},
@@ -167,6 +174,7 @@ const BASES := {
 	"recipe_silent_dagger": {"name": "Рецепт: Кинжал Тишины", "slot": "use", "dmg": 0, "armor": 0, "icon": Vector2i(11, 13), "stack": 5, "teaches": "silent_dagger"},
 	"recipe_weaver_cloak": {"name": "Рецепт: Плащ Ткачихи", "slot": "use", "dmg": 0, "armor": 0, "icon": Vector2i(11, 13), "stack": 5, "teaches": "weaver_cloak"},
 	"recipe_backwater_charm": {"name": "Рецепт: Оберег заводи", "slot": "use", "dmg": 0, "armor": 0, "icon": Vector2i(11, 13), "stack": 5, "teaches": "backwater_charm"},
+	"recipe_choir_fork": {"name": "Рецепт: Камертон Хора", "slot": "use", "dmg": 0, "armor": 0, "icon": Vector2i(11, 13), "stack": 5, "teaches": "choir_fork"},
 	"recipe_mirror_visor": {"name": "Рецепт: Зеркальное забрало", "slot": "use", "dmg": 0, "armor": 0, "icon": Vector2i(11, 13), "stack": 5, "teaches": "mirror_visor"},
 	"recipe_ataman_cloak": {"name": "Рецепт: Плащ Атамана", "slot": "use", "dmg": 0, "armor": 0, "icon": Vector2i(11, 13), "stack": 5, "teaches": "ataman_cloak"},
 	"recipe_bog_boots": {"name": "Рецепт: Сапоги Дозорного", "slot": "use", "dmg": 0, "armor": 0, "icon": Vector2i(11, 13), "stack": 5, "teaches": "bog_boots"},
@@ -194,6 +202,8 @@ const BASES := {
 		"grants": ["evasive", "long_dash"], "glow": Color(0.8, 0.6, 1.0), "icon": Vector2i(6, 7)},
 	"backwater_charm": {"name": "Оберег заводи", "slot": "neck", "dmg": 0, "armor": 1, "stuff": "ingot", "relic": true,
 		"grants": ["evasive", "poison_immune"], "glow": Color(0.35, 0.95, 0.75), "icon": Vector2i(9, 8)},
+	"choir_fork": {"name": "Камертон Хора", "slot": "weapon", "dmg": 21, "armor": 0, "art": "staff", "relic": true,
+		"grants": ["quick_cast", "storm_caller"], "glow": Color(0.55, 0.9, 1.0), "icon": Vector2i(8, 6)},
 	"mirror_visor": {"name": "Зеркальное забрало", "slot": "head", "dmg": 0, "armor": 4, "kind": "plate", "relic": true,
 		"grants": ["evasive", "first_strike"], "glow": Color(0.65, 1.0, 0.92), "icon": Vector2i(1, 7)},
 	"ataman_cloak": {"name": "Плащ Атамана", "slot": "back", "dmg": 0, "armor": 3, "stuff": "cloth", "relic": true,
@@ -217,7 +227,7 @@ const COIN_NAMES := ["Платиновый Осколок", "Золотой", "�
 const COIN_SHORT := ["пл.", "зол.", "сер.", "мед."]
 const COIN_SHEET := preload("res://assets/custom/coins.png")     # медь, серебро, золото, платина
 # цена предметов в медяках (до множителя редкости)
-const VALUE := {"map_sands": 50, "glass_sting": 1700, "blank_face": 1700, "mirror_shard": 3300, "mirror_visor": 4300, "recipe_mirror_visor": 1300, "map_tract": 45, "caravan_seal": 1500, "red_fletching": 1500, "ataman_coin": 3000, "ataman_cloak": 4000, "recipe_ataman_cloak": 1200, "map_swamp": 40, "bog_iron": 26, "blood_pearl": 1500, "bog_lantern": 1500, "crooked_shard": 3000, "bog_boots": 3800, "recipe_bog_boots": 1200, "map_meadow": 10, "map_burnt": 15, "family_locket": 1500, "live_ember": 1500, "map_forest": 20, "map_cave": 30, "map_highlands": 30, "map_mine": 30, "map_arena": 30,
+const VALUE := {"map_sunken": 55, "drowned_watch": 1900, "jelly_lamp": 1900, "choir_candle": 3600, "choir_fork": 4600, "recipe_choir_fork": 1400, "map_sands": 50, "glass_sting": 1700, "blank_face": 1700, "mirror_shard": 3300, "mirror_visor": 4300, "recipe_mirror_visor": 1300, "map_tract": 45, "caravan_seal": 1500, "red_fletching": 1500, "ataman_coin": 3000, "ataman_cloak": 4000, "recipe_ataman_cloak": 1200, "map_swamp": 40, "bog_iron": 26, "blood_pearl": 1500, "bog_lantern": 1500, "crooked_shard": 3000, "bog_boots": 3800, "recipe_bog_boots": 1200, "map_meadow": 10, "map_burnt": 15, "family_locket": 1500, "live_ember": 1500, "map_forest": 20, "map_cave": 30, "map_highlands": 30, "map_mine": 30, "map_arena": 30,
 	"ore": 3, "coal": 2, "ingot": 10, "silver": 40, "wood": 2, "cloth": 2, "hide": 3, "fish": 2, "herb": 2, "rich_ore": 12, "oak": 10, "rich_wood": 8, "rich_cloth": 12, "rich_hide": 12, "rich_fish": 8, "rich_herb": 8, "cobalt_ore": 24, "ironwood": 20, "thick_hide": 24, "frostleaf": 12, "moonflower": 25, "frost_potion": 30, "moon_potion": 60, "gem": 60, "ancient_wood": 45, "moon_silk": 45, "prime_hide": 45, "star_iron": 60,
 	"bell_tongue": 65, "recipe_bell_hammer": 1500, "bell_hammer": 4500, "recipe_scrap": 25, "recipe_acid_blade": 700, "recipe_moon_bow": 900, "recipe_mountain_hammer": 1500,
 	"recipe_soul_lantern": 1100, "recipe_shadow_fang": 1100, "recipe_dawn_scepter": 1200,
@@ -233,7 +243,7 @@ const VALUE := {"map_sands": 50, "glass_sting": 1700, "blank_face": 1700, "mirro
 	"boots": 6, "potion": 8, "abyss_blade": 6000, "dawn_crown": 6000}
 const LEVEL_VALUE := 0.25          # цена снаряжения: +25% за каждый уровень предмета сверх первого
 const RARITY_VALUE := [1, 3, 10, 40, 220, 1500]
-const COIN_DROPS := {"scorpion": [17, 40], "glass_double": [18, 42], "boss_mirror": [620, 1020], "shield_bandit": [15, 36], "bow_bandit": [13, 32], "boss_ataman": [560, 940], "leech": [10, 24], "bogman": [14, 34], "boss_bog_mother": [500, 850], "mushroomer": [7, 18], "firefly": [8, 19], "boss_pike": [200, 360], "boss_mushroom": [240, 400], "crab": [6, 17], "water_snake": [7, 18], "shade": [30, 60], "looter": [6, 16], "ember_dog": [3, 9], "arsonist": [40, 70], "shell": [12, 22], "ringer": [8, 15], "warden": [600, 950], "slime": [2, 7], "wolf": [8, 34], "boar": [5, 16], "spider": [7, 20], "wasp": [2, 6], "bear": [25, 60], "bat": [5, 12], "golem": [450, 900], "undead": [12, 30]}
+const COIN_DROPS := {"drowned": [20, 46], "jellyfish": [16, 38], "boss_choir": [700, 1150], "scorpion": [17, 40], "glass_double": [18, 42], "boss_mirror": [620, 1020], "shield_bandit": [15, 36], "bow_bandit": [13, 32], "boss_ataman": [560, 940], "leech": [10, 24], "bogman": [14, 34], "boss_bog_mother": [500, 850], "mushroomer": [7, 18], "firefly": [8, 19], "boss_pike": [200, 360], "boss_mushroom": [240, 400], "crab": [6, 17], "water_snake": [7, 18], "shade": [30, 60], "looter": [6, 16], "ember_dog": [3, 9], "arsonist": [40, 70], "shell": [12, 22], "ringer": [8, 15], "warden": [600, 950], "slime": [2, 7], "wolf": [8, 34], "boar": [5, 16], "spider": [7, 20], "wasp": [2, 6], "bear": [25, 60], "bat": [5, 12], "golem": [450, 900], "undead": [12, 30]}
 const ICON_SHEET := preload("res://assets/icons/shikashi_icons.png")
 # Своё оружие (tools/art/gen_art.py): строки — тип, столбцы — редкость 0..5.
 const WEAPON_SHEET := preload("res://assets/custom/weapons.png")
@@ -285,6 +295,9 @@ const ENEMIES := {
 	"firefly": {"name": "Светлячок", "hp": 34, "dmg": 9, "speed": 117.0, "radius": 10.0, "aggro": 165.0, "cooldown": 1.5, "color": Color(0.65, 0.8, 0.68), "fly": true},
 	"boss_pike": {"name": "Старая Щука", "hp": 195, "dmg": 11, "speed": 103.0, "radius": 22.0, "aggro": 230.0, "cooldown": 1.5, "color": Color(0.65, 0.8, 0.68)},
 	"boss_mushroom": {"name": "Мать-Гриб", "hp": 210, "dmg": 12, "speed": 54.0, "radius": 24.0, "aggro": 230.0, "cooldown": 1.5, "color": Color(0.65, 0.8, 0.68)},
+	"drowned": {"name": "Утопец", "hp": 74, "dmg": 13, "speed": 70.0, "radius": 15.0, "aggro": 180.0, "cooldown": 1.5, "color": Color(0.42, 0.56, 0.6)},
+	"jellyfish": {"name": "Медуза", "hp": 48, "dmg": 14, "speed": 62.0, "radius": 13.0, "aggro": 170.0, "cooldown": 1.5, "color": Color(0.8, 0.6, 0.82)},
+	"boss_choir": {"name": "Хор утопленных", "hp": 700, "dmg": 16, "speed": 40.0, "radius": 34.0, "aggro": 230.0, "cooldown": 1.6, "leash": 330.0, "color": Color(0.5, 0.66, 0.72)},
 	"scorpion": {"name": "Стеклянный скорпион", "hp": 66, "dmg": 12, "speed": 92.0, "radius": 15.0, "aggro": 180.0, "cooldown": 1.4, "color": Color(0.82, 0.58, 0.32)},
 	"glass_double": {"name": "Стеклянный двойник", "hp": 50, "dmg": 13, "speed": 98.0, "radius": 14.0, "aggro": 170.0, "cooldown": 1.4, "color": Color(0.45, 0.8, 0.74)},
 	"boss_mirror": {"name": "Зеркальный", "hp": 580, "dmg": 15, "speed": 84.0, "radius": 24.0, "aggro": 210.0, "cooldown": 1.4, "leash": 330.0, "color": Color(0.6, 0.95, 0.88)},

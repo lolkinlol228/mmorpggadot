@@ -4,6 +4,7 @@ const Gifts := preload("res://scripts/gifts.gd")
 const Awake := preload("res://scripts/relic_awake.gd")
 const Worn := preload("res://scripts/relic_worn.gd")
 const TEXT := {
+	"choir_fork": "Каждое третье попадание умением по одному врагу звенит:\n80% урона всем в радиусе 70 от него. Раз в 2 с.",
 	"mirror_visor": "Удар по тебе отражается: половина раны затягивается,\nа враг получает её целиком. Раз в 8 с.",
 	"ataman_cloak": "Рывок рядом с врагом поднимает дым: враги в радиусе 60\nвязнут на 1 с, а 3 с ты бьёшь на 20% сильнее. Раз в 8 с.",
 	"bog_boots": "Вода, чаща и трясина не вяжут. После рывка 2 с\nбежишь на 20% быстрее. Раз в 6 с.",
@@ -99,6 +100,18 @@ static func contact(host, pid: int, eid: int, dealt: int, crit: bool, now: int) 
 								p.cds[id] = maxi(now, int(p.cds[id]) - 1500)
 						host._send_self(pid)
 				host.gifts.deal(pid, eid, maxi(1, roundi(dealt * 0.5)))
+		"choir_fork":
+			var heard: Dictionary = e.get_or_add("_fork", {})
+			heard[pid] = int(heard.get(pid, 0)) + 1
+			if int(heard[pid]) >= 3 and Worn.ready(p, "_fork_at", now, 2000):
+				heard[pid] = 0
+				var center: Vector2 = e.pos
+				host._all("c_world_pulse", [center, 70.0, Items.BASES.choir_fork.glow])
+				for id in Worn.near(host, center, 70.0):
+					host.gifts.deal(pid, id, maxi(1, roundi(Rules.damage(p) * 0.8)))
+				if p.equip.weapon.get("awake", false):
+					for ally in host.skills._allies_near(p.pos, 100.0):
+						host.skills._heal(ally, maxi(1, floori(host.players[ally].max_hp * 0.03)))
 		"bell_hammer":
 			host.mine.interrupt(e, pid, now)
 		"mountain_hammer":

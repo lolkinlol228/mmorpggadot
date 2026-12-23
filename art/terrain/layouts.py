@@ -9,6 +9,7 @@ glades — лазы в лесной стене: path — тропка, glade —
 import numpy as np
 
 import sand
+import sunken as sunken_art
 
 
 def hx(s):
@@ -245,6 +246,15 @@ def sands(g):
         g.grove(cx, cy, rad, n, ["saxaul", "saxaul", "glass_spikes"], 46)
 
 
+def sunken(g):
+    """Утонувший город. Первый город гильдии сошёл к реке тремя уступами: наверху жили и держали ворот плотины, посередине торговали,
+    внизу грузили колокола на баржи. Лестницы стоят на двух улицах: по западной ходили певчие, по восточной катили колокола."""
+    for k, e in enumerate((sunken_art.UP, sunken_art.MID, sunken_art.LOW)):
+        g.cut(g.Y < e, sunken_art.FACE[k], [], 11 + k)
+    for m in sunken_art.walls(g):
+        g.solid |= m & ~g.ramps
+
+
 def moved(dx, spec):
     """Дороги, воду, заросли и прочее новой части — в координаты всей локации."""
     out = dict(spec)
@@ -259,6 +269,7 @@ def moved(dx, spec):
 HEATH = [hx("4a4a30"), hx("8a8a4c"), hx("b3a860")]
 PARTS = {
     "sands": {"seed": 181, "tint": [1, 1, 1], "alone": True, "sand": True},
+    "sunken": {"seed": 211, "tint": [0.92, 1.0, 0.96], "alone": True},
     "cross": {
         "seed": 163, "tint": [1.10, 1.03, 0.82], "alone": True, "lakes": [(1135, 235, 84, 46, 0.2)],
     },
@@ -327,6 +338,12 @@ LANDS = {
         "yards": [(1085, 850, 176, 84), (2180, 490, 96, 50), (1500, 330, 120, 60)],
         "keep": [(170, 160, 500, 340), (900, 690, 380, 280), (1240, 130, 520, 330), (140, 930, 560, 170), (2060, 400, 240, 130), (1560, 700, 470, 300)],
         "thickets": [], "boulders": [], "glades": [],
+    },
+    "sunken": {
+        "seed": 213, "make": sunken, "stone": True, "road": "6f675c", "old_width": 0, "water": False,
+        "rock": ["2b2c33", "474b50", "5f6463", "777b75", "969889"], "dirt": ["4b4540", "6b645c", "7f776c"],
+        "roads": [[(760, 200), (760, 900)], [(1560, 200), (1560, 900)], [(900, 960), (900, 1100)], [(1860, 960), (1860, 1100)]],
+        "keep": [(0, 0, 2200, 1280)], "thickets": [], "boulders": [], "glades": [],
     },
     "cross": {
         "seed": 167, "make": cross, "gild": [1.30, 1.04, 0.76], "road": "8a6c48", "old_width": 0,

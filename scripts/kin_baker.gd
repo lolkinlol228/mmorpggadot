@@ -10,7 +10,7 @@ const RACES := ["human", "elf", "dwarf", "orc", "undead", "felin", "goblin"]
 const BOWS := ["bow", "moon_bow"]
 const ARTS := {"body": ["armor", "jerkin", "robe"], "feet": ["boots"], "head": ["helm", "hood", "dawn_crown", "mirror_visor"], "offhand": ["shield"],
 	"weapon": ["sword", "abyss_blade", "acid_blade", "axe", "dagger", "shadow_fang", "hammer", "bell_hammer", "mountain_hammer",
-		"wand", "dawn_scepter", "staff", "soul_lantern", "bow", "moon_bow"]}
+		"wand", "dawn_scepter", "staff", "soul_lantern", "choir_fork", "bow", "moon_bow"]}
 const CLOSED := ["helm", "mirror_visor"]     # под глухим шлемом волос не видно
 const SLOTS := ["", "body", "feet", "head", "weapon", "offhand"]
 const Old := preload("res://scripts/native_human_baker.gd")
@@ -41,11 +41,17 @@ static func _layer(race: String, name: String) -> Image:
 	return _layers[path]
 
 
+## Чей рисунок: свой, если он есть, иначе основы.
+static func art_of(item, slot: String) -> String:
+	var base := str(item.get("base", "")) if item is Dictionary else ""
+	return base if base in ARTS[slot] else Old.art(item)
+
+
 static func supported(equip: Dictionary, look: Dictionary) -> bool:
 	if not enabled or not look.get("race", "human") in RACES:
 		return false
 	for slot in ARTS:
-		if equip.get(slot) is Dictionary and not Old.art(equip[slot]) in ARTS[slot]:
+		if equip.get(slot) is Dictionary and not art_of(equip[slot], slot) in ARTS[slot]:
 			return false
 	return true
 
@@ -54,7 +60,7 @@ static func supported(equip: Dictionary, look: Dictionary) -> bool:
 static func stacks(equip: Dictionary, look: Dictionary) -> Array:
 	var art := {}
 	for slot in ARTS:
-		art[slot] = Old.art(equip.get(slot))
+		art[slot] = art_of(equip.get(slot), slot)
 	var body: String = art.body if art.body != "" else "base"
 	var bow: String = "-bow" if art.weapon in BOWS else ""
 	var arms := "arms-%s-%s%s" % [body, look.sex, bow]

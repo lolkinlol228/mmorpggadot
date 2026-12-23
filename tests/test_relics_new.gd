@@ -91,7 +91,7 @@ func _run() -> void:
 		for part in Relics.RELICS[key].items:
 			used[part] = true
 		check(ResourceLoader.exists("res://assets/custom/redesign/items/%s.png" % key) and ResourceLoader.exists("res://assets/custom/redesign/items/recipe_%s.png" % key), key + " рисунок")
-	check(Relics.RELICS.size() == 17, "семнадцать")
+	check(Relics.RELICS.size() == 18, "восемнадцать")
 	for kind in Finds.OF:
 		check(used.has(Finds.OF[kind]) or Finds.OF[kind] == Awake.SEAL or Finds.wearable(Finds.OF[kind]), "находке нужно дело: " + Finds.OF[kind])
 	var texts := {}

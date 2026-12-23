@@ -53,7 +53,7 @@ func camps_tick(delta: float) -> void:
 	var camps: Array = World.zones.get("camps", [])
 	for i in camps.size():
 		var c: Dictionary = camps[i]
-		var full: float = 180.0 if c.kind in ["boss_pike", "boss_mushroom", "boss_bog_mother", "boss_ataman", "boss_mirror"] else CAMP_RESPAWN * (4.0 if c.leader != "" and int(c.n) == 1 else 1.0)
+		var full: float = 180.0 if c.kind in ["boss_pike", "boss_mushroom", "boss_bog_mother", "boss_ataman", "boss_mirror", "boss_choir"] else CAMP_RESPAWN * (4.0 if c.leader != "" and int(c.n) == 1 else 1.0)
 		if _camp_alive(i) >= int(c.n):
 			camp_wait[i] = full
 			continue
@@ -77,6 +77,8 @@ func spawn_in_camp(i: int, initial: bool) -> bool:
 	for attempt in 24:
 		var p: Vector2 = center + Vector2.from_angle(randf() * TAU) * sqrt(randf()) * float(c.r)
 		if World.blocked(p, 12.0) or host.Sites.is_safe(World, p, 24.0) or World.region_at(p) != World.region_at(center):
+			continue
+		if not host.land.riddles.sunken.can_live(str(c.kind), p):
 			continue
 		if not initial and host.players.values().any(func(pl): return pl.pos.distance_to(p) < UNSEEN):
 			continue

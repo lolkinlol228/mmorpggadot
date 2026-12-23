@@ -20,6 +20,7 @@ import finish
 import layouts
 import sand
 import stairs
+import sunken as sunken_art
 
 WORLD = ROOT / "assets" / "custom" / "world"
 CELL = 8
@@ -417,6 +418,10 @@ def make(job):
             protect[y:y + h, x:x + w] = True
         for x, y, rx, ry in layouts.LANDS[rid].get("plazas", []):
             protect |= np.hypot((land.X - x) / rx, (land.Y - y) / ry) < 1
+        if layouts.LANDS[rid].get("stone"):                      # каменный город: рисует его sunken.py
+            z = sunken_art.height(land)
+            Image.fromarray((z * 80).clip(0, 255).astype(np.uint8)).save(WORLD / (rid + "_height.png"), optimize=True)
+            img = sunken_art.paint(img, land.solid, land.ramps, z)
     return rid, data, img, water, protect, solid
 
 
@@ -446,8 +451,10 @@ def pier_posts(img, water, bridges):
 
 
 def render(rid, img, water, protect, solid):
-    result = finish.finish(rid, img, water, protect, solid)
     spec = layouts.LANDS.get(rid, {})
+    if spec.get("stone"):
+        return img
+    result = finish.finish(rid, img, water, protect, solid)
     if "mires" in spec:
         result = bog.paint(result, spec, finish.whole(water), protect)
     if "sheets" in spec:                                         # песок и сплавленное стекло

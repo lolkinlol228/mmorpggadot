@@ -1,4 +1,4 @@
-"""Жители Перекрёстка и Стеклянных песков. Кадры и занятия собирает folk.py."""
+"""Жители Перекрёстка, Стеклянных песков и Утонувшего города. Кадры и занятия собирает folk.py."""
 import hero
 from doll import Doll
 from layer import Layer
@@ -106,3 +106,58 @@ def cross(who, sway=0, bob=0, shut=False, look=0, lift=0):
     outfit = "jerkin" if who in ("savva", "marta") else ""
     k.arm(False, outfit).fist(False).arm(True, outfit)
     return (k.put(d).fist(True))
+
+
+# ---------- Утонувший город: старшая водолазов с медным воротом и верёвкой, её ученик со шлемом, второй мастер в капюшоне
+SUNK = {"fekla": ("dwarf", "f"), "tim": ("human", "m"), "master2": ("human", "m")}
+
+
+def sunk(who, sway=0, bob=0, shut=False, look=0, lift=0):
+    race, sex = SUNK[who]
+    k = Doll(race, DOWN, sex, main=(-8, (1 if who == "fekla" else 6) - lift), off=(7, 6), bob=bob, gaze=look, shut=shut)       # фонарь держит выше: он не должен волочиться
+    k.legs().torso("")
+    x, y, hx, hy = k.x, k.y, k.hx, k.hy
+    d = k.new()
+    if who == "fekla":                                                 # промасленная куртка, медный ворот от шлема, моток верёвки
+        d.part("moss", ("p", [(x - 7, y + 1), (x + 6, y + 1), (x + 7, y + 9), (x - 8, y + 9)]), lit=1, dark=2)
+        d.dots("moss", 3, *[(x, y + j) for j in range(5, 9)])
+        d.part("gold", ("e", [x - 7, y - 2, x + 6, y + 3]), lit=2, dark=1)
+        d.dots("gold", 3, (x - 5, y + 1), (x - 2, y + 2), (x + 1, y + 2), (x + 4, y + 1))
+        d.part("linen", ("l", [(x - 6, y + 3), (x + 5, y + 8)], 2), dark=1)
+        d.part("linen", ("e", [x + 2, y + 5, x + 8, y + 10]), lit=1, dark=1)
+        d.dots("dark", 2, (x + 5, y + 8), (x + 5, y + 7))
+    elif who == "tim":                                                 # мокрая рубаха на вырост и загубник на шнурке
+        d.part("linen", ("p", [(x - 6, y), (x + 5, y), (x + 7, y + 12), (x - 8, y + 12)]), lit=1, dark=2)
+        d.part("slate", ("p", [(x - 8, y + 9), (x + 7, y + 9), (x + 7, y + 12), (x - 8, y + 12)]), line=False)
+        d.part("leather", ("l", [(x - 4, y), (x, y + 5), (x + 3, y)], 1), line=False)
+        d.part("gold", ("r", [x - 1, y + 5, x + 1, y + 7]))
+    else:                                                              # рабочий балахон и кожаный фартук литейщика
+        d.part("slate", ("p", [(x - 7, y), (x + 6, y), (x + 8, 43), (x - 9, 43)]), lit=1, dark=2)
+        d.part("leather", ("p", [(x - 4, y + 2), (x + 3, y + 2), (x + 5, y + 15), (x - 6, y + 15)]), lit=1, dark=2)
+        d.part("leather", ("r", [x - 3, y + 9, x + 2, y + 13]), line=False, tone=2)
+        d.part("steel", ("l", [(x + 1, y + 6), (x + 1, y + 10)], 1))
+    k.put(d).head({"fekla": "tail", "tim": "short", "master2": "short"}[who], "", ears=False)
+    hat = Layer()
+    if who == "fekla":                                                 # платок узлом
+        hat.part("cloth", ("p", [(hx - 7, hy - 9), (hx - 6, hy - 13), (hx - 2, hy - 15), (hx + 2, hy - 15), (hx + 5, hy - 13), (hx + 6, hy - 9)]), lit=1, dark=1)
+        hat.part("cloth", ("p", [(hx + 6, hy - 10), (hx + 10 + (sway in (2, 3)), hy - 12), (hx + 9, hy - 7)]))
+    elif who == "master2":                                             # глубокий капюшон, седые пряди у лица
+        hat.part("slate", ("p", [(hx - 8, hy + 1), (hx - 9, hy - 8), (hx - 5, hy - 15), (hx, hy - 17), (hx + 4, hy - 15), (hx + 8, hy - 8), (hx + 7, hy + 1), (hx + 5, hy - 2), (hx + 5, hy - 8), (hx + 2, hy - 10), (hx - 3, hy - 10), (hx - 6, hy - 8), (hx - 6, hy - 2)]), lit=2, dark=1)
+        hat.dots("white", 1, *[(hx - 5, hy - j) for j in range(1, 8)], *[(hx + 4, hy - j) for j in range(1, 8)])
+    k.put(hat)
+    h = k.hand(True)
+    d = Layer()
+    if who == "fekla":                                                 # фонарь на кольце: им светят вниз
+        d.part("steel", ("l", [(h[0] - 1, h[1]), (h[0] - 1, h[1] + 3)], 1))
+        d.part("gold", ("r", [h[0] - 4, h[1] + 3, h[0] + 2, h[1] + 4]))
+        d.part("fire", ("r", [h[0] - 3, h[1] + 5, h[0] + 1, h[1] + 9]), lit=1)
+        d.part("gold", ("r", [h[0] - 4, h[1] + 10, h[0] + 2, h[1] + 11]))
+    elif who == "tim":                                                 # медный шлем больше его головы
+        d.part("gold", ("e", [h[0] - 8, h[1] - 6, h[0] + 3, h[1] + 5]), lit=3, dark=2)
+        d.part("gold", ("r", [h[0] - 7, h[1] + 4, h[0] + 2, h[1] + 6]), dark=1)
+        d.part("ghost", ("e", [h[0] - 5, h[1] - 3, h[0], h[1] + 2]), lit=1)
+    else:                                                              # свёрнутый чертёж
+        d.part("white", ("l", [(h[0] - 4, h[1] - 7), (h[0] + 2, h[1] + 6)], 4), lit=1, dark=1)
+        d.part("cloth", ("l", [(h[0] - 2, h[1] - 1), (h[0], h[1] - 2)], 2), line=False)
+    k.arm(False, "").fist(False).arm(True, "")
+    return k.put(d).fist(True)

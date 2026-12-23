@@ -1,7 +1,7 @@
 extends SceneTree
 ## Ищет места, запертые одними деревьями, и прорубает к ним кратчайшую просеку.
 ## Запуск после terrain.py: godot --path . --headless --script res://art/terrain/cuts.gd
-const ENTRY := {"meadow": Vector2(800, 5030), "forest": Vector2(1770, 2260), "highlands": Vector2(4110, 1240), "burnt": Vector2(2100, 3075), "swamp": Vector2(4830, 2158), "tract": Vector2(7740, 3246), "cross": Vector2(6720, 4268), "sands": Vector2(7200, 5700)}
+const ENTRY := {"meadow": Vector2(800, 5030), "forest": Vector2(1770, 2260), "highlands": Vector2(4110, 1240), "burnt": Vector2(2100, 3075), "swamp": Vector2(4830, 2158), "tract": Vector2(7740, 3246), "cross": Vector2(6720, 4268), "sands": Vector2(7200, 5700), "sunken": Vector2(3500, 5230)}
 const OUT := "res://assets/custom/world/cuts.json"
 const SIDES := [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]
 

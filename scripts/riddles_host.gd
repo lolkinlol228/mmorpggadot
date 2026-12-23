@@ -19,6 +19,7 @@ var host:
 		road.host = v
 		cross.host = v
 		sands.host = v
+		sunken.host = v
 var mine = preload("res://scripts/mine_riddles.gd").new()   # заслонки и немой колокольчик
 var peaks = preload("res://scripts/peaks_host.gd").new()    # туры, подъёмник и тихий склон Седых пиков
 var woods = preload("res://scripts/woods_host.gd").new()    # брёвна, медведь и светлячок Дальнего бора
@@ -26,6 +27,7 @@ var bog = preload("res://scripts/bog_host.gd").new()        # огоньки, с
 var cross = preload("res://scripts/cross_host.gd").new()    # напёрсточник, мастера и кулачный круг Перекрёстка
 var road = preload("res://scripts/tract_host.gd").new()     # засады, обоз и пропавшая повозка Западного тракта
 var sands = preload("res://scripts/sands_host.gd").new()    # жар, водоносы, камень и дверь Стеклянных песков
+var sunken = preload("res://scripts/sunken_host.gd").new()  # вода, воздух и водолазный колокол Утонувшего города
 var wolf_at := -WOLF_AGAIN           # когда белый волк выходил в последний раз
 var lit := [false, false, false]     # жаровни перевала: общие для всех
 var fire_from := 0                   # мс: когда зажгли первую из горящих
@@ -66,6 +68,7 @@ func welcome(pid: int) -> void:
 	road.welcome(pid)
 	cross.welcome(pid)
 	sands.welcome(pid)
+	sunken.welcome(pid)
 
 
 func names() -> Dictionary:
@@ -90,6 +93,7 @@ func tick(t: int) -> void:
 	road.tick(t)
 	cross.tick(t)
 	sands.tick(t)
+	sunken.tick(t)
 	if cracked:
 		for e in host.enemies.values():
 			if e.kind == "golem" and not e.has("cracked"):
@@ -148,6 +152,7 @@ func handle(pid: int, what: String, i: int) -> void:
 				road.handle(pid, what, i)
 				cross.handle(pid, what, i)
 				sands.handle(pid, what, i)
+				sunken.handle(pid, what, i)
 
 
 ## Столб Круга. Верный по году — загорается; все шесть — броня Голема трескается. Ошибка гасит все.

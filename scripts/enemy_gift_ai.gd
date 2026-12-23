@@ -22,6 +22,8 @@ func target(enemy: Dictionary, stats: Dictionary) -> int:
 			continue                                    # враг видит только тех, кто в его локации
 		if Sites.MINE.has_point(enemy.pos) and Sites.mine_wall_between(enemy.pos, p.pos):
 			continue
+		if enemy.kind == "boss_choir" and not preload("res://scripts/sunken.gd").in_hall(p.pos):
+			continue                                    # хор поёт только тем, кто вошёл в дом
 		var distance: float = enemy.pos.distance_to(p.pos)
 		if Grass.unseen(p, distance):
 			continue                                    # герой затаился в зарослях

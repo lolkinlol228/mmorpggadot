@@ -7,9 +7,9 @@ from layer import Layer, polar
 from poses import DOWN, REST, SIDE, UP
 
 REACH = {"sword": 15, "abyss_blade": 16, "acid_blade": 15, "axe": 14, "dagger": 9, "shadow_fang": 10, "hammer": 14, "bell_hammer": 14,
-         "mountain_hammer": 15, "wand": 9, "dawn_scepter": 11, "staff": 14, "soul_lantern": 14, "bow": 0, "moon_bow": 0}
+         "mountain_hammer": 15, "wand": 9, "dawn_scepter": 11, "staff": 14, "soul_lantern": 14, "choir_fork": 14, "bow": 0, "moon_bow": 0}
 HEAVY = ("axe", "hammer", "bell_hammer", "mountain_hammer")
-POLE = ("staff", "soul_lantern")
+POLE = ("staff", "soul_lantern", "choir_fork")
 RODS = ("wand", "dawn_scepter")
 BOWS = ("bow", "moon_bow")
 CAST = {SIDE: [-75, -118, -60, -38, -46, -80], DOWN: [-92, -98, -86, -78, -82, -90], UP: [-88, -82, -94, -102, -98, -90]}
@@ -95,6 +95,11 @@ def rod(d, h, g, kind):
     elif kind == "dawn_scepter":
         d.part("gold", ball(2.6))
         d.part("fire", ball(1), line=False)
+    elif kind == "choir_fork":                                          # камертон: два зубца, между ними стоит нота света
+        for s in (-1, 1):
+            d.part("steel", ("l", [polar(h, g, n - 5), polar(h, g, n - 3, 3 * s), polar(h, g, n + 4, 3 * s)], 1))
+        d.part("gold", ("r", [polar(h, g, n - 5)[0] - 1, polar(h, g, n - 5)[1] - 1, polar(h, g, n - 5)[0] + 1, polar(h, g, n - 5)[1] + 1]))
+        d.dots("ghost", 0, (x, y), polar(h, g, n + 1), polar(h, g, n - 1))
     else:
         d.part("iron", ("r", [x - 2, y - 2, x + 2, y + 3]))
         d.part("ghost", ("r", [x - 1, y - 1, x + 1, y + 2]), line=False)

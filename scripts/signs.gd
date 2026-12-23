@@ -14,7 +14,7 @@ const POINT := {"dig": "dig", "stash": "dig", "boat": "boat", "mirror": "hand", 
 	"listen": "look", "pillar": "hand", "lever": "hand", "cash": "chest", "bell": "bell", "crow": "hand", "note": "look", "hatch": "enter", "tower": "look", "severin": "look",
 	"peaks": "look", "cairn": "hand", "weight": "hand", "basket": "chest", "niche": "dig",
 	"woods": "look", "log": "hand", "wedge": "hand", "crate": "chest", "honey": "hand", "stump": "hand", "den": "look", "lamp": "fire",
-	"wisp": "fire", "bogchest": "chest", "plank": "hand", "bank": "hand", "luka": "talk", "lukahome": "talk", "watch": "look", "estate": "look", "gong": "bell", "bout": "hand", "shell": "luck", "ledger": "look", "tell": "talk", "cup": "hand", "sleeve": "hand", "mark": "hand", "convoy": "talk", "zahra": "talk", "dew": "hand", "twin": "talk", "trust": "hand", "arch": "hand", "buried": "look", "clue": "look", "suspect": "talk", "accuse": "hand", "food": "hand"}
+	"wisp": "fire", "tim": "talk", "bogchest": "chest", "plank": "hand", "bank": "hand", "luka": "talk", "lukahome": "talk", "watch": "look", "estate": "look", "gong": "bell", "bout": "hand", "shell": "luck", "ledger": "look", "tell": "talk", "cup": "hand", "sleeve": "hand", "mark": "hand", "convoy": "talk", "zahra": "talk", "fekla": "talk", "balcony": "hand", "wheel": "hand", "vent": "hand", "store": "hand", "cargo": "chest", "chain": "look", "rise": "bell", "dew": "hand", "twin": "talk", "trust": "hand", "arch": "hand", "buried": "look", "clue": "look", "suspect": "talk", "accuse": "hand", "food": "hand"}
 
 
 static func icon(s: Dictionary) -> String:

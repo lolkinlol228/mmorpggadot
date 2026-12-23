@@ -8,7 +8,7 @@ from PIL import Image
 
 import hero
 from doll import Doll
-from folk_road import cross
+from folk_road import cross, sunk
 from layer import ROLES, Layer, polar
 from palette import EYES, FUR, HAIR, INK, R, SKIN
 from poses import DOWN, SIDE
@@ -316,6 +316,9 @@ FOLK = {
     "savva": (lambda **k: cross("savva", **k), "human", "light", "white", "blue", STAND * 2 + BLINK + [(900, dict(look=1)), (200, {}), (700, dict(look=-1)), (200, {})] + STAND),
     "zahra": (lambda **k: cross("zahra", **k), "human", "dark", "black", "amber", sway(8) + BLINK + [(260, dict(lift=2)), (900, dict(lift=5)), (260, dict(lift=2))] + STAND + [(700, dict(look=1)), (200, {})]),
     "ilyas": (lambda **k: cross("ilyas", **k), "human", "mid", "white", "brown", STAND + BLINK + [(700, dict(look=-1)), (200, {}), (700, dict(look=1)), (200, {})] + [(160, dict(lift=2)), (160, dict(lift=4)), (900, dict(lift=6)), (160, dict(lift=4)), (160, dict(lift=2))] + STAND),
+    "fekla": (lambda **k: sunk("fekla", **k), "dwarf", "mid", "white", "blue", sway(8) + BLINK + STAND + [(260, dict(lift=2)), (900, dict(lift=5)), (260, dict(lift=2))] + STAND + [(700, dict(look=1)), (200, {})]),
+    "tim": (lambda **k: sunk("tim", **k), "human", "light", "red", "green", STAND + BLINK + [(160, dict(lift=2)), (500, dict(lift=4)), (160, dict(lift=2))] + STAND + [(700, dict(look=-1)), (200, {}), (700, dict(look=1)), (200, {})]),
+    "master2": (lambda **k: sunk("master2", **k), "human", "light", "white", "grey", STAND * 2 + BLINK + [(220, dict(lift=2)), (900, dict(lift=5)), (220, dict(lift=2))] + STAND + [(800, dict(look=-1)), (200, {})]),
     "lina": (lina, "human", "light", "blond", "blue", STAND + PEN * 3 + [(300, dict(pen=0))] + PEN * 2 + [(900, {}), (120, dict(shut=True)), (700, {})]),
     "iv": (iv, "human", "light", "white", "blue", STAND + RUB * 3 + [(800, dict(show=1)), (120, dict(show=1, shut=True)), (400, dict(show=1))] + RUB * 2 + BLINK),
     "fisher": (fisher, "orc", "olive", "black", "amber",

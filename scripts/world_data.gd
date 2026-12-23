@@ -41,6 +41,7 @@ func _ready() -> void:
 	preload("res://scripts/tract.gd").install(data)
 	preload("res://scripts/crossroads.gd").install(data)
 	preload("res://scripts/sands.gd").install(data)
+	preload("res://scripts/sunken.gd").install(data)
 	size = Vector2(data.size[0], data.size[1])
 	preload("res://scripts/secrets.gd").install(data)
 	preload("res://scripts/riddles.gd").install(data)
@@ -125,7 +126,13 @@ func add_circle(p: Vector2, r: float) -> void:
 var veins: Array = []          # позиции рудных жил — для столкновений (жилы стоят на своих местах)
 
 
+var shut := {}                 # закрытые сейчас ворота: имя -> прямоугольник
+
+
 func blocked(p: Vector2, r: float) -> bool:
+	for name in shut:
+		if shut[name].has_area() and shut[name].grow(r).has_point(p):
+			return true
 	if Sites.MINE.has_point(p):
 		for wall: Rect2 in Sites.MINE_WALLS:
 			if wall.grow(r).has_point(p):

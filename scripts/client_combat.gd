@@ -246,7 +246,24 @@ func c_zone(z: Dictionary) -> void:
 	zone_views[int(z.id)] = v
 	game.add_child(v)
 	game.move_child(v, game.entities.get_index())
+	if z.get("hall", false):
+		_inside(v)
 	v.tree_exited.connect(func(): zone_views.erase(int(z.id)))
+
+
+## Голос хора не выходит из дома: рисунок обрезан по стенам.
+func _inside(v: Node2D) -> void:
+	var room: Rect2 = preload("res://scripts/sunken.gd").HALL
+	var frame := Control.new()
+	frame.position = room.position
+	frame.size = room.size
+	frame.clip_contents = true
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var place := v.get_index()
+	game.add_child(frame)
+	game.move_child(frame, place)
+	v.reparent(frame)                                    # место на земле остаётся прежним
+	v.tree_exited.connect(frame.queue_free)
 
 
 func c_zone_end(ids: Array) -> void:

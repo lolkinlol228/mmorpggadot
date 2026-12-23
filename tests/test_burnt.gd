@@ -105,7 +105,7 @@ func place() -> void:
 		var reach: float = float(c.r) + float(root.get_node("Items").ENEMIES[c.kind].aggro)
 		check(Vector2(c.x, c.y).distance_to(Q.STONE + Vector2(0, 20)) > reach, "у камня квартала не нападает " + str(c.kind))
 	for id in Stones.STONES:
-		check(world.region_at(Stones.STONES[id].pos) == Stones.STONES[id].region and not world.blocked(Stones.STONES[id].pos + Vector2(0, 20), 6.0), "у камня есть где встать: " + id)
+		check(world.region_at(Stones.STONES[id].pos) == Stones.STONES[id].region and not world.blocked(Stones.STONES[id].pos + Stones.STONES[id].get("stand", Vector2(0, 20)), 6.0), "у камня есть где встать: " + id)
 
 
 ## Сетка путей крупнее героя: хватит открытой клетки рядом с точкой.
