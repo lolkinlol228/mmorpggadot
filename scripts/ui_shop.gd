@@ -9,9 +9,8 @@ const ItemSlot := preload("res://scripts/item_slot.gd")
 
 var game
 var ui
-var talk_stamp := ""
-var maps_open := false          # у Лины открыт список карт вместо вопросов
-var talk_extra: VBoxContainer     # заказы у картографа
+var talk := preload("res://scripts/talk_window.gd").new()   # разговор с жителем
+var chat_btn: Button             # из лавки — к разговору с торговкой
 var mode := ""                 # "", "bank", "shop", "board", "talk"
 const Questions := preload("res://scripts/town_questions.gd")
 var bank_win: PanelContainer
@@ -22,6 +21,7 @@ var bank_space: Label
 var plain_btn: Button
 var shop_win: PanelContainer
 var shop_title: Label
+var keeper := ""                 # чья лавка открыта
 var shop_grid: GridContainer
 var offer_grid: GridContainer
 var offer_title: Label
@@ -30,9 +30,6 @@ var back_grid: GridContainer
 var shop_stamp := ""
 var board_win: PanelContainer
 var board_list: VBoxContainer
-var talk_win: PanelContainer
-var talk_title: Label
-var talk_text: Label
 
 
 func build() -> void:
@@ -41,7 +38,7 @@ func build() -> void:
 	_build_bank()
 	_build_shop()
 	_build_board()
-	_build_talk()
+	talk.build(self)
 
 
 func _place_left(p: PanelContainer) -> void:
@@ -76,6 +73,8 @@ func open(kind: String, spot: Dictionary) -> void:
 			_refresh_bank()
 		"shop":
 			shop_title.text = str(spot.get("label", "Лавка Миры"))
+			keeper = Questions.who(spot)
+			chat_btn.visible = keeper != ""
 			shop_win.show()
 			game.eco("look")
 			_refresh_prices()
@@ -84,88 +83,9 @@ func open(kind: String, spot: Dictionary) -> void:
 			board_win.show()
 			_refresh_board()
 		"talk":
-			talk_title.text = spot.label
-			talk_text.text = "«%s»" % (spot.lines as Array).pick_random()
-			maps_open = false
-			talk_stamp = ""
-			_fill_talk(str(spot.label))
-			talk_win.show()
-			_fit_talk.call_deferred()
+			talk.open(str(spot.label), str(spot.label), "«%s»" % (spot.lines as Array).pick_random())
 	Sfx.play("open")
 	ui.refresh()
-
-
-## Под словами жителя — о чём его можно спросить; у картографа ещё и заказы карт.
-func _fill_talk(who: String) -> void:
-	var stamp := str([who, Questions.of(who, game.me.get("firsts", [])), game.me.get("coins", 0), game.me.get("materials", {}), game.me.get("maps", [])] if who == "Лина" else [who, Questions.of(who, game.me.get("firsts", []))])
-	if stamp == talk_stamp and talk_win.visible:      # строить заново на каждое обновление нельзя: щелчок не дойдёт до кнопки
-		return
-	talk_stamp = stamp
-	if maps_open:
-		_fill_cartographer(true)
-		return
-	for ch in talk_extra.get_children():
-		talk_extra.remove_child(ch)
-		ch.queue_free()
-	var firsts: Array = game.me.get("firsts", [])
-	for i in Questions.of(who, firsts):
-		var row: Dictionary = Questions.LIST[i]
-		var old: bool = Questions.asked(row, firsts)
-		var b := Kit.button("— " + str(row.q), _ask.bind(i))
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.tooltip_text = "Ты уже спрашивал\nОтвет записан в книге [B], журнал истории." if old else "Спросить\nОтвет останется в журнале истории."
-		b.add_theme_color_override("font_color", Kit.DIM if old else Kit.GOLD)
-		talk_extra.add_child(b)
-	_fill_cartographer(false)
-	if who == "Лина":
-		talk_extra.add_child(Kit.primary(Icons.button(Items.icon({"base": "map_meadow", "rarity": 0}), "Карты местности", "Карты местности
-Лина нарисует карту за монеты и материалы. На ней видны пути и лагеря зверей.", _show_maps.bind(true), true, 16)))
-
-
-func _show_maps(on: bool) -> void:
-	maps_open = on
-	talk_stamp = ""
-	Sfx.play("click")
-	_fill_talk(talk_title.text)
-	_fit_talk.call_deferred()
-
-
-func _ask(i: int) -> void:
-	Sfx.play("click")
-	talk_text.text = "«%s»" % str(Questions.LIST[i].a)
-	_fit_talk.call_deferred()
-	game.adventure("land", "riddle:ask:%d" % i)
-
-
-## Картограф: заказ карт местности. Цена — монеты и материалы для пергамента и красок.
-func _fill_cartographer(on: bool) -> void:
-	talk_win.offset_left = -270 if on else -180
-	talk_win.offset_right = -talk_win.offset_left
-	if not on:
-		return
-	talk_extra.add_child(Kit.label("Прочитай карту в сумке. Наведи на лагерь, чтобы узнать вид врага.", 9, Kit.GOLD))
-	var me: Dictionary = ui.game.me
-	var Prof := preload("res://scripts/host_professions.gd")
-	var grid := GridContainer.new()
-	grid.columns = 2
-	talk_extra.add_child(grid)
-	for region in Prof.MAP_ORDERS:
-		var o: Dictionary = Prof.MAP_ORDERS[region]
-		var ok: bool = int(me.get("coins", 0)) >= int(o.coins)
-		var parts := PackedStringArray([Items.format_coins(int(o.coins))])
-		for m in o.mats:
-			var have := int(me.get("materials", {}).get(m, 0))
-			ok = ok and have >= int(o.mats[m])
-			parts.append("%s %d/%d" % [Prof.NAMES[m], have, int(o.mats[m])])
-		var known: bool = region in me.get("maps", [])
-		var b := Kit.card(Icons.button(Items.icon({"base": "map_" + region, "rarity": 0}), "%s%s\n%s" % [Items.BASES["map_" + region].name, " · уже изучена" if known else "", ", ".join(parts)],
-			"Заказать карту" if ok else "Не хватает монет или материалов", func(): ui.game.adventure("map", region), ok, 20))
-		b.add_theme_stylebox_override("disabled", Kit.box("card", 3))
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.custom_minimum_size.x = 256
-		b.clip_text = true
-		grid.add_child(b)
-	talk_extra.add_child(Kit.button("Назад к разговору", _show_maps.bind(false)))
 
 
 func close_all() -> void:
@@ -176,7 +96,7 @@ func close_all() -> void:
 	mode = ""
 	if ui.market:
 		ui.market.close()
-	for w in [bank_win, shop_win, board_win, talk_win]:
+	for w in [bank_win, shop_win, board_win, talk.win]:
 		w.hide()
 
 
@@ -188,7 +108,7 @@ func refresh() -> void:
 	elif mode == "shop":
 		_refresh_prices()
 	elif mode == "talk":
-		_fill_talk(talk_title.text)                          # после заказа — обновить «есть/нужно»
+		talk.fill()                          # после заказа — обновить «есть/нужно»
 
 
 ## Клик по вещи в сумке, пока открыто хранилище/лавка. true — клик обработан здесь.
@@ -282,6 +202,8 @@ func _build_shop() -> void:
 	help.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(help)
 	plain_btn = Kit.primary(Icons.button(Items.icon_at(Icons.GIVE), "Продать простое", "Продать простое\nУйдут обычные вещи, которые хуже надетых. Редкие, сияющие и вещи под замком останутся.\nВсё проданное можно сразу выкупить за ту же цену.", func(): game.eco("sell_plain"), true, 14))
+	chat_btn = Icons.button(null, "Поговорить", "Поговорить\nРасспросить хозяйку лавки о ней самой и о том, что происходит в долине.", func(): talk.keeper(keeper), true, 14)
+	row.add_child(chat_btn)
 	row.add_child(plain_btn)
 
 
@@ -428,12 +350,11 @@ func _note(b: Dictionary, n: int) -> Control:
 	text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	text.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	v.add_child(text)
-	var bar := Kit.bar(145, 13, Color("#6fae5c") if done else Color("#c08a3e"))
+	var bar := Kit.bar(145, 14, Color("#6fae5c") if done else Color("#c08a3e"))
 	bar[1].size.x = bar[2] * n / float(b.need)
 	bar[0].size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	var count := Kit.label("Готово" if done else "%d из %d" % [n, int(b.need)], 9)
-	count.position = Vector2(0, -1)
-	count.size = Vector2(145, 15)
+	Kit.middle(count, 9, Vector2(145, 14))
 	count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	bar[0].add_child(count)
 	v.add_child(bar[0])
@@ -451,44 +372,3 @@ func _note(b: Dictionary, n: int) -> Control:
 	var btn := Icons.button(Items.icon_at(Icons.TAKE), "Забрать", "Забрать награду" if done else "Сначала выполни заказ", func(): game.eco("claim", b.id), done, 16)
 	v.add_child(Kit.primary(btn) if done else btn)
 	return sheet
-
-
-# ---------- разговор ----------
-
-## Разговор с картографом широкий: заказы карт.
-func wide_talk() -> bool:
-	return mode == "talk" and talk_win.offset_right > 200
-
-
-## Высота по тексту: окно растёт вверх от нижней панели.
-func _fit_talk() -> void:
-	talk_win.offset_bottom = -72
-	talk_win.offset_top = -72
-
-
-func _build_talk() -> void:
-	var w := Kit.window("", close_all)
-	talk_win = w[0]
-	talk_title = w[2]
-	var body: VBoxContainer = w[1]
-	talk_win.anchor_left = 0.5
-	talk_win.anchor_right = 0.5
-	talk_win.anchor_top = 1.0
-	talk_win.anchor_bottom = 1.0
-	talk_win.offset_left = -180
-	talk_win.offset_right = 180
-	talk_win.offset_top = -72
-	talk_win.offset_bottom = -72
-	talk_win.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	talk_win.visible = false
-	add_child(talk_win)
-	var sheet := Kit.paper(8)
-	body.add_child(sheet)
-	talk_text = Kit.ink("", 11)
-	talk_text.custom_minimum_size = Vector2(300, 0)
-	sheet.add_child(talk_text)
-	talk_text.resized.connect(func(): _fit_talk.call_deferred())
-	talk_extra = VBoxContainer.new()
-	talk_extra.add_theme_constant_override("separation", 2)
-	body.add_child(talk_extra)
-	body.add_child(Kit.button("До встречи", close_all))

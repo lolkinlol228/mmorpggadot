@@ -143,7 +143,7 @@ func handle(pid: int, what: String, i: int) -> void:
 				_arch(pid, p, i)
 		"zahra":
 			if p.pos.distance_to(Sands.ZAHRA) <= REACH * 1.3:
-				tell(pid, "Захра: «%s»" % _zahra(p))
+				talk(pid, "Захра", "«%s»" % _zahra(p))
 		"buried":
 			if p.pos.distance_to(Sands.BURIED) <= REACH:
 				_share(pid, Sands.BURIED, "secret:buried", "Стоянка под стеклом", 140, {"cobalt_ore": 2, "gem": 1}, "Под стеклом стоят повозки, и вода в колодце не шелохнётся. На борту нацарапано: «Звон шёл с востока. Песок запел и потёк».")

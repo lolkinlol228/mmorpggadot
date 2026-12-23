@@ -2,6 +2,8 @@ extends RefCounted
 ## Общий стиль интерфейса: дерево, железо и пергамент из art/ui/kit.py, шрифт Silver (9 / 18 px в базе 640×360).
 
 const DIR := "res://assets/custom/ui/"
+const FONT := "res://assets/fonts/silver_ui.tres"
+const BIG := "res://assets/fonts/silver_big.tres"      # строка на пиксель ниже: крупные буквы иначе сидят выше середины
 const TEXT := Color("#ece2cf")
 const DIM := Color("#bdb2a4")
 const OK := Color("#93d97f")
@@ -102,8 +104,8 @@ static func _button_box(name: String) -> StyleBoxTexture:
 	var sb := box(name)
 	sb.content_margin_left = 8
 	sb.content_margin_right = 8
-	sb.content_margin_top = 2
-	sb.content_margin_bottom = 4
+	sb.content_margin_top = 3
+	sb.content_margin_bottom = 3
 	return sb
 
 
@@ -183,6 +185,23 @@ static func key(text: String) -> PanelContainer:
 	return p
 
 
+## Шрифт для размера: у 11, 16 и 18 буквы опущены до середины строки.
+static func font_of(size: int) -> Font:
+	return load(BIG if size in [11, 16, 18] else FONT)
+
+
+## Середина заглавных букв и цифр от верха строки: по ней надпись и ставится в элемент.
+static func caps(font: Font, size: int) -> float:
+	return font.get_ascent(size) - size * 0.235
+
+
+## Ставит надпись ровно посередине высоты элемента. Вручную надписи поверх полосок и ячеек не двигать.
+static func middle(l: Label, size: int, box: Vector2, left := 0.0) -> void:
+	var font := font_of(size)
+	l.position = Vector2(left, roundf(box.y * 0.5 - caps(font, size)))
+	l.size = Vector2(box.x, font.get_height(size))
+
+
 ## Полоска. Возвращает [рамка, шкала, полная ширина шкалы]; доля задаётся через fill.size.x.
 static func bar(width: float, height: float, color: Color) -> Array:
 	var frame := plate("bar_frame")
@@ -218,6 +237,7 @@ static func label(text: String, size := 9, color := TEXT) -> Label:
 	l.text = text
 	if size != 9:
 		l.add_theme_font_size_override("font_size", size)
+		l.add_theme_font_override("font", font_of(size))
 	l.add_theme_color_override("font_color", color)
 	return l
 

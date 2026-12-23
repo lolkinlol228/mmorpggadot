@@ -14,6 +14,21 @@ static func lines(spot: Dictionary, p: Dictionary) -> Array:
 	return own if own.is_empty() else own + bell
 
 
+## Слова торговки, когда с ней говорят, а не покупают.
+static func keeper(who: String, firsts: Array) -> String:
+	if who == "Зарина":
+		return "Склад Миры закрыли? Значит, осколков на площади станет меньше. Мне от этого только легче" if "story:store" in firsts else "Подходи! Вещи честные, цены почти"
+	if "secret:bell_fate" in firsts:
+		return "Я купила Тилю тёплую куртку. По полной цене, представляешь?"
+	if "ask:mira_til" in firsts:
+		return "Он правда ест хорошо? В детстве он всегда врал про суп"
+	if "story:store" in firsts:
+		return "Склад опечатали. Торгую тем, что на прилавке, и смотрю людям в глаза. Второе труднее"
+	if "story:mira" in firsts:
+		return "Чужие листы читать вредно, глаза портятся. Может, зелье?"
+	return "Зелья свежие, железо острое, вопросы лишние. Что берёшь?"
+
+
 static func _story(spot: Dictionary, p: Dictionary) -> Array:
 	var who := str(spot.label)
 	var q: Dictionary = p.get("quarter", {})

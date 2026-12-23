@@ -43,7 +43,7 @@ func build() -> void:
 	back.self_modulate.a = 0.8
 	add_child(back)
 	_portrait()
-	_bar("hp", "Здоровье", Vector2i(0, 9), Color("#cf4247"), Rect2(LEFT, 3, INNER, 11))
+	_bar("hp", "Здоровье", Vector2i(0, 9), Color("#cf4247"), Rect2(LEFT, 2, INNER, 12))
 	var third := (INNER - 4.0) / 3.0
 	_bar("res", "", Vector2i(11, 3), Color.WHITE, Rect2(LEFT, 15, third, 10))
 	_bar("stam", "Силы", Vector2i(2, 8), Color("#b9973a"), Rect2(LEFT + third + 2, 15, third, 10))
@@ -122,12 +122,10 @@ func _bar(id: String, title: String, cell: Vector2i, color: Color, r: Rect2) -> 
 	pic.size = Vector2(9, 9)
 	frame.add_child(pic)
 	var name := _text(title, HORIZONTAL_ALIGNMENT_LEFT)
-	name.position = Vector2(14, r.size.y * 0.5 - 10)
-	name.size = Vector2(r.size.x - 16, 15)
+	Kit.middle(name, 9, Vector2(r.size.x - 16, r.size.y), 14)
 	frame.add_child(name)
 	var num := _text("", HORIZONTAL_ALIGNMENT_RIGHT)
-	num.position = Vector2(14, r.size.y * 0.5 - 10)
-	num.size = Vector2(r.size.x - 17, 15)
+	Kit.middle(num, 9, Vector2(r.size.x - 17, r.size.y), 14)
 	frame.add_child(num)
 	bars[id] = {"frame": frame, "fill": made[1], "full": made[2], "text": num, "icon": pic, "title": name}
 
@@ -137,7 +135,6 @@ func _text(text: String, align: int) -> Label:
 	l.add_theme_constant_override("outline_size", 3)
 	l.add_theme_color_override("font_outline_color", Color(0.08, 0.04, 0.05, 0.9))
 	l.horizontal_alignment = align as HorizontalAlignment
-	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return l
 

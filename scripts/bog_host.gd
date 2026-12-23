@@ -114,7 +114,7 @@ func handle(pid: int, what: String, i: int) -> void:
 				_luka(pid, p)
 		"lukahome":
 			if p.pos.distance_to(B.HOME) <= REACH and Swamp.SAVED in p.get("firsts", []):
-				tell(pid, "Ребят уже не вернуть, но огни я теперь знаю в лицо. Матку бей, когда она подавится: она просит одно, а ты бросай другое.", Story.VOICE)
+				talk(pid, "Лука", "«Ребят уже не вернуть, но огни я теперь знаю в лицо. Матку бей, когда она подавится: она просит одно, а ты бросай другое»")
 		"food":
 			if i >= 0 and i < B.FOODS.size() and p.pos.distance_to(B.FOODS[i]) <= REACH:
 				_food(pid, i)

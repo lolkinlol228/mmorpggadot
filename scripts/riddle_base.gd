@@ -19,6 +19,11 @@ func tell(pid: int, text: String, color := Color.WHEAT) -> void:
 	host._to(pid, "c_announce", [text, color])
 
 
+## Житель отвечает в окне разговора; под словами — вопросы к нему. name — если зовут иначе, чем в списке вопросов.
+func talk(pid: int, who: String, words: String, name := "") -> void:
+	host._to(pid, "c_secret", ["talk", [who, name if name != "" else who, words]])
+
+
 ## Кто уже получал, слышит об этом, только если открывал сам.
 func _share(pid: int, at: Vector2, key: String, title: String, coins: int, mats: Dictionary, text: String) -> void:
 	for other in host.players:

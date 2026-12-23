@@ -107,7 +107,7 @@ func beside(id := "bag") -> bool:
 
 ## Окна города и меню: мир позади тоже темнеет, карта и кнопки прячутся.
 func _town() -> bool:
-	return ui.trading or ui.menu_open() or (ui.shop != null and (ui.shop.mode not in ["", "talk"] or ui.shop.wide_talk())) \
+	return ui.trading or ui.menu_open() or (ui.shop != null and (ui.shop.mode not in ["", "talk"] or ui.shop.talk.wide())) \
 		or (ui.adventure_panel.panel != null and ui.adventure_panel.panel.visible)
 
 

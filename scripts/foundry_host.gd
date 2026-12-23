@@ -327,7 +327,7 @@ func handle(pid: int, what: String, i: int) -> void:
 				_turn(i)
 		"til":
 			if near.call(F.BROTHER, 1.3):
-				tell(pid, "Тиль пишет мелом: «%s»" % _til(firsts))
+				talk(pid, "Тиль", "«%s»" % _til(firsts), "Тиль пишет мелом")
 		"plans":
 			if near.call(F.PLANS, 1.3):
 				_share(pid, F.PLANS, "secret:foundry_plans", "Чертёжная Северина", 200, {"gem": 1}, "На столе чертежи всех, кто сторожил осколки: где стоят, как бьют. На полях: «Уши залил. Звон больше не уговорит».")

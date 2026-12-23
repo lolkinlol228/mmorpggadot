@@ -69,12 +69,11 @@ func _build_who(parent: Control) -> void:
 	warn.modulate = Color(1, 0.5, 0.45)
 	top.add_child(warn)
 	v.add_child(Icons.chip(Items.icon_at(Vector2i(0, 21)), "Опыт", "", Kit.DIM, 12, 9))
-	var bar := Kit.bar(XP_W, 13, Color("#8570c4"))
+	var bar := Kit.bar(XP_W, 14, Color("#8570c4"))
 	xp_fill = bar[1]
 	v.add_child(bar[0])
 	xp_label = Kit.label("", 9)
-	xp_label.position = Vector2(0, -1)
-	xp_label.size = Vector2(XP_W, 15)
+	Kit.middle(xp_label, 9, Vector2(XP_W, 14))
 	xp_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	bar[0].add_child(xp_label)
 	v.add_child(Kit.divider())

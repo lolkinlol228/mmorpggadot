@@ -108,9 +108,9 @@ static func scrambled(world_seed: int) -> Array:
 
 static func spots() -> Array:
 	var out := [_spot("gong", "Ударить в гонг: поединок", GONG + Vector2(0, 12), 40), _spot("bout", "Бой с наёмником", O + Vector2(812, 682), 58),
-		_spot("shell", "Сыграть в напёрстки", TABLE + Vector2(0, 16), 60), _spot("ledger", "Весовая книга", O + Vector2(690, 490), 58),
-		_spot("tell:0", "Спросить Савву о мастерах", O + Vector2(996, 400), 58), _spot("tell:1", "Спросить Марту о мастерах", O + Vector2(786, 672), 40),
-		_spot("tell:2", "Спросить Бруно о мастерах", O + Vector2(520, 392), 58)]
+		_spot("shell", "Сыграть в напёрстки", TABLE + Vector2(0, 16), 60), _spot("ledger", "Поговорить с Агатой", O + Vector2(690, 490), 58),
+		_spot("tell:0", "Поговорить с Саввой", O + Vector2(996, 400), 58), _spot("tell:1", "Поговорить с Мартой", O + Vector2(786, 672), 40),
+		_spot("tell:2", "Поговорить с Бруно", O + Vector2(520, 392), 58)]
 	for i in 3:
 		out.append(_spot("cup:%d" % i, ["Левый стакан", "Средний стакан", "Правый стакан"][i], CUPS[i], 36))
 		out.append(_spot("sleeve:%d" % i, "Схватить за " + SLEEVE_NAMES[i], SLEEVES[i], 30 if i < 2 else 42))

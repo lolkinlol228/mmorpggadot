@@ -44,6 +44,7 @@ func _sprite(tex: Texture2D, frames: int, at: Vector2, off: Vector2) -> Sprite2D
 
 func c_secret(what: String, data) -> void:
 	match what:
+		"talk": game.ui.shop.talk.folk(data)
 		"farm":
 			if not farm.is_empty() and farm.dirs != data.dirs:
 				Sfx.play("step", 0.0, 0.8)

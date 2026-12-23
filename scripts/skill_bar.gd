@@ -73,13 +73,11 @@ func _rebuild(me: Dictionary) -> void:
 		shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		s.add_child(shade)
 		var timer := Kit.label("", 18, Color.WHITE)       # крупная цифра перезарядки по центру ячейки
-		timer.position = Vector2(0, 3)
-		timer.size = Vector2(26, 20)
+		Kit.middle(timer, 18, Vector2(26, 26))
 		timer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		s.add_child(timer)
 		var lock := Kit.label("ур.%d" % Rules.skill_level(me, id), 9, Kit.DIM)
-		lock.position = Vector2(0, 10)
-		lock.size = Vector2(26, 10)
+		Kit.middle(lock, 9, Vector2(26, 26))
 		lock.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		s.add_child(lock)
 		var k := Kit.key(Rules.SKILL_KEYS[i] if i < Rules.SKILL_KEYS.size() else "5")

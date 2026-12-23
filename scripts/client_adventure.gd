@@ -2,6 +2,7 @@ extends RefCounted
 ## Взаимодействия, приключения и ремёсла на клиенте.
 
 const PlayerView := preload("res://scripts/player_view.gd")
+const Questions := preload("res://scripts/town_questions.gd")
 
 var game
 
@@ -28,6 +29,8 @@ func use_spot() -> void:
 		game.adventure("node", sp.id)
 		return
 	if sp.kind == "land":
+		if Questions.who(sp) != "":                          # окно разговора закроется, когда герой отойдёт
+			game.open_spot = game.interact.focused
 		game.adventure("land", sp.id)
 		return
 	if sp.kind == "burnt":

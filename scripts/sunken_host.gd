@@ -199,10 +199,10 @@ func handle(pid: int, what: String, i: int) -> void:
 	match what:
 		"fekla":
 			if p.pos.distance_to(S.FEKLA) <= REACH * 1.3:
-				tell(pid, "Фёкла: «%s»" % _fekla(p))
+				talk(pid, "Фёкла", "«%s»" % _fekla(p))
 		"tim":
 			if PIN in firsts and p.pos.distance_to(S.TIM) <= REACH * 1.3:
-				tell(pid, "Тим: «%s»" % ("Второй мастер учит меня отливать стекло для шлемов. Фёкла ворчит, но рада." if MASTER in firsts else "Три дня под крышей, и воздуха на локоть. Больше без верёвки не нырну. Ну, почти."))
+				talk(pid, "Тим", "«%s»" % ("Второй мастер учит меня отливать стекло для шлемов. Фёкла ворчит, но рада." if MASTER in firsts else "Три дня под крышей, и воздуха на локоть. Больше без верёвки не нырну. Ну, почти."))
 		"balcony":
 			if p.pos.distance_to(S.TOWER) <= REACH * 1.2:
 				_balcony(pid, p)

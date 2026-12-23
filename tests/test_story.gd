@@ -94,8 +94,8 @@ func questions() -> void:
 		check(row.id not in ids, "один id: " + str(row.id))
 		ids.append(row.id)
 		check(short(str(row.a), 200, 4) and str(row.q).length() <= 52, "вопрос и ответ короткие: " + str(row.id))
-		check(world.zones.interact.any(func(s): return s.kind == "talk" and s.label == row.who), "такой житель есть: " + str(row.who))
-		for key in row.need:
+		check(not Q.places(row.who).is_empty(), "такой житель есть: " + str(row.who))
+		for key in row.need + row.get("gone", []):
 			var ok: bool = Story.SCENES.has(key) or '"' + key + '"' in code or key.begins_with("kill:") and root.get_node("Items").ENEMIES.has(key.trim_prefix("kill:")) \
 				or key.begins_with("ask:") and Q.LIST.any(func(r): return "ask:" + str(r.id) == key)
 			check(ok, "повод достижим: " + str(key))
@@ -160,10 +160,39 @@ func flow(game) -> void:
 	p.level = 1
 	h._send_self(1)
 	game.ui.shop.open("talk", iv)
-	var first = game.ui.shop.talk_extra.get_child(0)
+	var first = game.ui.shop.talk.extra.get_child(0)
 	game.ui.refresh()
-	check(is_instance_valid(first) and first.get_parent() == game.ui.shop.talk_extra, "обновление не перестраивает вопросы")
+	check(is_instance_valid(first) and first.get_parent() == game.ui.shop.talk.extra, "обновление не перестраивает вопросы")
 	game.ui.shop.close_all()
+	# жители дальних мест: слова приходят в окно, спросить можно только рядом
+	for person in Q.POINTS.values() + Q.SHOPS.values():
+		var rows: Array = Q.LIST.filter(func(r): return r.who == person)
+		check(rows.size() >= 2, "есть о чём спросить: " + person)
+		check(rows.any(func(r): return r.need.is_empty()) or person in ["Лука", "Тим", "Третий мастер"], "вопрос при первой встрече: " + person)
+		var row: Dictionary = rows[0]
+		p.firsts = row.need.duplicate()
+		if person == "Третий мастер":
+			p.firsts = ["secret:third_master"]
+		p.pos = Q.places(person)[0] + Vector2(300, 0)
+		h.land.handle(1, "riddle:ask:%d" % Q.LIST.find(row))
+		check("ask:" + str(row.id) not in p.firsts, "издали не спросить: " + person)
+		p.pos = Q.places(person)[0] + Vector2(0, 8)
+		h.land.handle(1, "riddle:ask:%d" % Q.LIST.find(row))
+		check("ask:" + str(row.id) in p.firsts, "ответ записан: " + person)
+		var id = Q.POINTS.find_key(person)
+		if id == null:
+			game.ui.shop.open("shop", {"kind": "shop", "label": Q.SHOPS.find_key(person)})
+			check(game.ui.shop.chat_btn.visible, "в лавке можно поговорить: " + person)
+			game.ui.shop.talk.keeper(person)
+		else:
+			h.land.handle(1, id)
+		check(game.ui.shop.mode == "talk" and game.ui.shop.talk.who == person and game.ui.shop.talk.text.text.length() > 8, "окно разговора открылось: " + person)
+		check(game.ui.shop.talk.extra.get_child_count() >= 1, "вопросы видны: " + person)
+		game.ui.shop.close_all()
+	var mira: Array = ["story:mira", "story:store"]
+	var buyer: Dictionary = Q.LIST.filter(func(r): return r.id == "mira_buyer")[0]
+	check(Q.open(buyer, ["story:mira"]) and not Q.open(buyer, mira), "когда Мира созналась, старый вопрос уходит")
+	check(Q.open(Q.LIST.filter(func(r): return r.id == "mira_til")[0], ["ask:til_mira"]), "весть от Тиля доходит до Миры")
 	# после боссов
 	for kind in Story.AFTER:
 		var row := {"kind": kind if root.get_node("Items").ENEMIES.has(kind) else "wolf", "pos": Vector2.ZERO}
