@@ -16,6 +16,7 @@ const Combos = preload("res://scripts/combo_book.gd")
 const NOTE := "При замене начинается перезарядка. Ранг сохраняется."
 var note: Label
 var combo_tab: Button
+var swap_btn: Button
 var browsing := false
 var viewed := ""
 var current_weapon := ""
@@ -30,8 +31,9 @@ func build(parent: Control) -> void:
 	keys.add_theme_constant_override("separation", 3)
 	w[1].add_child(keys)
 	keys.add_child(Kit.label("Умения на клавишах", 9, Kit.GOLD))
-	for i in 4:
+	for i in 5:
 		tabs.append(_side_button(keys, null, str(i + 1), select_slot.bind(i)))
+	swap_btn = _side_button(keys, Items.icon_at(Vector2i(13, 3)), "Другой набор  X", func(): game.adventure("land", "riddle:skillset:0"))
 	keys.add_child(Kit.divider())
 	keys.add_child(Kit.label("Удары оружием", 9, Kit.GOLD))
 	combo_tab = _side_button(keys, Items.icon_at(Vector2i(9, 5)), "Комбо", _show_combos)
@@ -89,31 +91,48 @@ func refresh(me: Dictionary) -> void:
 		return
 	combo_tab.disabled = false
 	note.text = NOTE
-	var options: Array = Book.OPTIONS[Rules.class_id(me)][slot]
-	var current: String = Rules.class_skills(me)[slot]
 	var level := int(me.get("level", 1))
-	var view := [slot, Rules.class_skills(me).duplicate(), level, Rules.cost_name(me), Rules.cd_mult(me)]
+	var mine: Array = Rules.class_skills(me)
+	var options: Array = Rules.Feats.class_book(Rules.class_id(me)).filter(func(id): return id not in mine.slice(0, 4)) if slot == 4 else Book.OPTIONS[Rules.class_id(me)][slot]
+	var current: String = "" if slot == 4 and level < Rules.Feats.FIFTH else mine[slot]
+	_spare(me, level)
+	var view := [slot, me.get("loadout", []), Rules.class_skills(me).duplicate(), level, Rules.cost_name(me), Rules.cd_mult(me)]
 	for id in options:
 		view.append([id, Rules.skill_cost(me, id), me.get("skill_uses", {}).get(id, 0), Rules.skill_focus(me, id), Rules.skill_form(me, id)])
 	if view == last_view:
 		return
 	last_view = view
-	for i in 4:
+	for i in 5:
 		var b := tabs[i]
 		var open: bool = level >= Rules.SKILL_LEVELS[i]
-		var chosen: Dictionary = Rules.SKILLS[Rules.class_skills(me)[i]]
-		b.icon = SkillIcons.of(Rules.class_skills(me)[i])
+		b.disabled = i == slot
+		if i == 4 and not open:                                   # пятого ещё нет: показываем только когда откроется
+			b.icon = null
+			b.text = "5  с %d уровня" % Rules.SKILL_LEVELS[i]
+			b.tooltip_text = "Клавиша 5\nЛюбое умение твоего класса, которого нет на первых четырёх."
+			continue
+		var chosen: Dictionary = Rules.SKILLS[mine[i]]
+		b.icon = SkillIcons.of(mine[i])
 		b.add_theme_constant_override("icon_max_width", SkillIcons.SIZE)
 		b.text = "%d  %s" % [i + 1, chosen.name if open else "с %d уровня" % Rules.SKILL_LEVELS[i]]
 		b.tooltip_text = "Клавиша %d: %s" % [i + 1, chosen.name]
-		b.disabled = i == slot
 	var lvl: int = Rules.SKILL_LEVELS[slot]
-	hint.text = "Выбери умение заранее · откроется на %d уровне" % lvl if level < lvl else "Ранг 2: сила или откат. Ранг 3: новое действие. Смена после перезарядки."
+	hint.text = "Откроется на %d уровне: любое умение класса, которого нет на первых четырёх" % lvl if slot == 4 and level < lvl else "Выбери умение заранее · откроется на %d уровне" % lvl if level < lvl else "Ранг 2: сила или откат. Ранг 3: новое действие. Смена после перезарядки."
 	for ch in rows.get_children():
 		rows.remove_child(ch)
 		ch.queue_free()
 	for id in options:
 		_option(me, id, id == current)
+
+
+## Кнопка запасного набора: до 15 уровня видно, когда он откроется.
+func _spare(me: Dictionary, level: int) -> void:
+	var open: bool = level >= Rules.Feats.SETS
+	swap_btn.disabled = not open
+	swap_btn.text = "Другой набор  X" if open else "2-й набор с %d ур." % Rules.Feats.SETS
+	swap_btn.tooltip_text = "Другой набор\n" + (", ".join(Rules.Feats.spare(me).map(func(id): return str(Rules.SKILLS[id].name))) + ".\nМеняется вне боя, новые умения начинают с перезарядки." if open else "Второй набор умений. Меняется вне боя.")
+	swap_btn.add_theme_color_override("font_disabled_color", Kit.DIM)
+	swap_btn.add_theme_stylebox_override("disabled", Kit.box("card", 3))
 
 
 func _show_combos() -> void:
@@ -212,7 +231,7 @@ func _option(me: Dictionary, id: String, active: bool) -> void:
 			line.add_child(button)
 	else:
 		var select := Kit.button("✓ Выбрано" if active else "Выбрать", _choose.bind(slot, id))
-		select.disabled = active
+		select.disabled = active or slot == 4 and int(me.get("level", 1)) < Rules.Feats.FIFTH
 		if not active:
 			Kit.primary(select)
 		select.add_theme_color_override("font_disabled_color", Kit.OK)

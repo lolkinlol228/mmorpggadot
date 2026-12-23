@@ -76,7 +76,7 @@ func texts() -> void:
 			used += code if f != "story.gd" else code.get_slice("const SCENES", 0) + code.get_slice("static func show", 1)
 			check("орок лет" not in code or "взял" in code, "двенадцать лет, а не сорок: " + f)
 	for key in Story.SCENES:
-		check('"' + key + '"' in used or ["story:bog", "story:cut", "story:page", "story:recast", "story:smash", "story:ring", "deed:"].any(func(s): return key.begins_with(s)), "сцену кто-то показывает: " + key)
+		check('"' + key + '"' in used or ["story:bog", "story:cut", "story:page", "story:recast", "story:smash", "story:ring", "deed:", "feat:"].any(func(s): return key.begins_with(s)), "сцену кто-то показывает: " + key)
 	for list in Story.AFTER.values():
 		for key in list:
 			check(Story.SCENES.has(key), "сцена есть: " + key)

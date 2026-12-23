@@ -75,6 +75,7 @@ static func factor(p: Dictionary, what: String) -> float:
 	for key in EFFECT:
 		if EFFECT[key].has(what) and key in firsts:
 			out *= float(EFFECT[key][what])
+	out *= preload("res://scripts/feats.gd").factor(firsts, what)
 	out *= float(BELL.get(World.bell, {}).get(what, 1.0))
 	return out * RINGER_MEMORY if what == "memory" and RINGER in firsts else out
 

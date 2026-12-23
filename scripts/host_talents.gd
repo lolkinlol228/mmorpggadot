@@ -376,7 +376,7 @@ func action(pid: int, op: String, arg: String) -> void:
 						distance = dist
 				if nearest != -1:
 					for id in Gifts.ids(host.players[nearest]):
-						if id not in Gifts.ids(p) and Gifts.get_gift(id).get("flag") != "copy_gift":
+						if not str(id).begins_with("feat:") and id not in Gifts.ids(p) and Gifts.get_gift(id).get("flag") != "copy_gift":
 							p.get_or_add("temp_gifts", {})[id] = time + 600000
 							p.gift_copy_at = time + 600000
 							host._to(pid, "c_announce", ["Скопирован дар: %s" % Gifts.get_gift(id).name, Color.MEDIUM_PURPLE])

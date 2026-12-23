@@ -26,7 +26,7 @@ var sprinting := false
 var send_acc := 0.0
 var aiming := ""                 # умение, которое сейчас прицеливается (клавиша зажата)
 var aiming_key := 0
-const SKILL_KEYS := {KEY_1: 0, KEY_2: 1, KEY_3: 2, KEY_4: 3, KEY_5: 4}
+const SKILL_KEYS := {KEY_1: 0, KEY_2: 1, KEY_3: 2, KEY_4: 3, KEY_5: 4, KEY_6: 5}
 
 
 func _move_local(delta: float) -> void:
@@ -155,10 +155,13 @@ func _unhandled_input(event: InputEvent) -> void:
 				game.ui.adventure_panel.show_page(false)
 			KEY_R:
 				game.adventure("rescue")
-			KEY_1, KEY_2, KEY_3, KEY_4, KEY_5:
+			KEY_X:
+				if int(game.me.get("level", 1)) >= Rules.Feats.SETS:
+					game.adventure("land", "riddle:skillset:0")
+			KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6:
 				var ids: Array = game.ui.hud.skills.ids
 				var i: int = SKILL_KEYS[event.physical_keycode]
-				if i < 4 and game.ui.skillwin.panel.visible:
+				if i < 5 and game.ui.skillwin.panel.visible:
 					game.ui.skillwin.select_slot(i)
 					return
 				if i < ids.size():

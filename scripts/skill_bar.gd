@@ -1,5 +1,5 @@
 extends HBoxContainer
-## Панель умений класса: 1–4 (открываются на 1, 2, 4 и 6 уровнях).
+## Панель умений класса: 1–4 (открываются на 1, 2, 4 и 6 уровнях), с 20 уровня пятое.
 ## Затемнение сверху вниз — перезарядка, замок — ещё не открыто, синеватая иконка — не хватает ресурса.
 ## Время считается по своим часам, а хост присылает остаток в c_self, так что расхождение не накапливается.
 
@@ -80,7 +80,7 @@ func _rebuild(me: Dictionary) -> void:
 		Kit.middle(lock, 9, Vector2(26, 26))
 		lock.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		s.add_child(lock)
-		var k := Kit.key(Rules.SKILL_KEYS[i] if i < Rules.SKILL_KEYS.size() else "5")
+		var k := Kit.key(Rules.SKILL_KEYS[i])
 		k.position = Vector2(-1, -2)
 		s.add_child(k)
 		var rim := Control.new()

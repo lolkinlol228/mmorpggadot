@@ -7,6 +7,7 @@ const Deeds := preload("res://scripts/deeds.gd")
 
 var shop                         # ui_shop.gd
 var deed := -1
+var order := ""
 var pick := -1
 var cards: Array = []
 var row: HBoxContainer
@@ -42,9 +43,14 @@ func build(owner) -> void:
 
 
 func open(i: int) -> void:
-	deed = i
+	show_row(Deeds.LIST[i], "riddle:deed:", i * 10)
+
+
+## act — что сказать хосту, к нему добавится base + номер пути.
+func show_row(d: Dictionary, act: String, base: int) -> void:
+	order = act
+	deed = base
 	pick = -1
-	var d: Dictionary = Deeds.LIST[i]
 	title.text = d.title
 	text.text = "%s: «%s»" % [d.who, d.text]
 	for c in cards:
@@ -52,7 +58,7 @@ func open(i: int) -> void:
 	cards.clear()
 	for k in d.ways.size():
 		var way: Array = d.ways[k]
-		var card: Array = Card.make(way[1], "", "", way[2], way[3], _choose.bind(k), 194.0, 84.0)
+		var card: Array = Card.make(way[1], "", "", way[2], way[3], _choose.bind(k), 194.0 if d.ways.size() < 3 else 150.0, 56.0 if d.title == "Привычка" else 84.0)
 		row.add_child(card[0])
 		cards.append(card[0])
 	_refresh()
@@ -75,5 +81,5 @@ func _refresh() -> void:
 
 func _send() -> void:
 	if pick >= 0:
-		shop.game.adventure("land", "riddle:deed:%d" % (deed * 10 + pick))
+		shop.game.adventure("land", order + str(deed + pick))
 		shop.close_all()

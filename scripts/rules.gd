@@ -1,6 +1,7 @@
 extends Node
 
 const Gifts := preload("res://scripts/gifts.gd")
+const Feats := preload("res://scripts/feats.gd")
 const SkillBook := preload("res://scripts/skill_book.gd")
 ## Правила развития героя: характеристики, расы, классы, умения, ресурсы (мана / ярость / энергия),
 ## штраф за чужую экипировку. Хост считает по этим формулам; клиент — только показывает.
@@ -9,7 +10,7 @@ const STATS := ["str", "agi", "vit", "spi", "int", "def", "luk", "spd"]
 const STAT_NAMES := {"str": "Сила", "agi": "Ловкость", "vit": "Живучесть", "spi": "Дух",
 	"int": "Интеллект", "def": "Стойкость", "luk": "Удача", "spd": "Скорость"}
 ## Точная прибавка следующего очка показывается в подсказке окна героя (считается по этим же формулам).
-const STAT_HELP := {"str": "урон +0,4 за очко", "agi": "крит +0,5% и скорость атаки +0,8% за очко",
+const STAT_HELP := {"str": "урон +0,4 за очко", "agi": "крит +0,5% и скорость атаки +0,8% за очко, после 40 — вдвое меньше",
 	"vit": "здоровье +8 и выносливость +3% за очко",
 	"spi": "мана +6, перезарядка умений −1,2%, лечение +4% за очко",
 	"int": "урон умений +1% за очко", "def": "броня +1,5 за очко, снижение урона: броня / (броня + 60)",
@@ -20,6 +21,7 @@ const STAT_PER := {"str_dmg": 0.4, "agi_crit": 0.005, "agi_aspd": 0.008, "vit_hp
 	"spd_speed": 0.01, "spd_dodge": 0.006}
 ## Урон за очко главной характеристики класса (CLASSES.main). Меньше там, где она даёт и другое.
 const MAIN_DMG := {"str": 1.4, "agi": 0.8, "int": 0.8}
+const AGI_SOFT := 40
 const BASE_STAT := 5
 const POINTS_PER_LEVEL := 4
 const MAX_LEVEL := 100             # один предел для игры и сохранения
@@ -27,8 +29,8 @@ const XP_FOR_KILL := {"founder": 43, "furnace_machine": 45, "boss_severin": 620,
 const XP_PER_HOUR := 150.0          # час игры со всеми занятиями приносит опыта как столько врагов своего уровня
 const SHARE_XP_RADIUS := 320.0      # опыт получают все союзники рядом — играть вместе выгодно
 const OFF_CLASS := 0.5              # чужое оружие и броня дают только половину характеристик
-const SKILL_LEVELS := [1, 2, 4, 6]  # с какого уровня открываются 1-е…4-е умения класса
-const SKILL_KEYS := ["1", "2", "3", "4"]
+const SKILL_LEVELS := [1, 2, 4, 6, 20]  # с какого уровня открываются умения класса; пятое — веха (feats.gd)
+const SKILL_KEYS := ["1", "2", "3", "4", "5", "6"]
 # Минимумы, чтобы враги оставались опасными при любой броне, дарах и баффах:
 const ENEMY_MIN_DMG := 0.2          # удар врага после брони — не меньше 20% от его силы
 const MIN_DMG_TAKEN := 0.15         # все множители защиты вместе — не ниже ×0.15 (кроме божественного щита)
@@ -211,7 +213,9 @@ func class_skills(p: Dictionary) -> Array:
 		var pick := str(chosen[i]) if i < chosen.size() else ""
 		native.append(pick if pick in opts[i] else opts[i][0])
 	if native.is_empty():
-		native = class_of(p).skills
+		native = class_of(p).skills.duplicate()
+	if int(p.get("level", 1)) >= SKILL_LEVELS[4]:
+		native.append(Feats.fifth(class_id(p), str(chosen[4]) if chosen.size() > 4 else "", native))
 	var extra := str(p.get("cross_skill", ""))
 	if Gifts.has_flag(p, "cross_skill") and SKILLS.has(extra) and extra not in native:
 		return native + [extra]
@@ -220,7 +224,9 @@ func class_skills(p: Dictionary) -> Array:
 
 func skill_level(p: Dictionary, id: String) -> int:
 	var i := class_skills(p).find(id)
-	return SKILL_LEVELS[mini(i, SKILL_LEVELS.size() - 1)] if i >= 0 else 999
+	if i >= 4 and id == str(p.get("cross_skill", "")):          # чужое умение даёт дар, а не уровень
+		return SKILL_LEVELS[3]
+	return SKILL_LEVELS[i] if i >= 0 else 999
 
 
 ## Какие классы считают предмет своим (для подсказки). Пусто — подходит всем.
@@ -355,14 +361,20 @@ func crit_chance(p: Dictionary) -> float:
 	return clampf(base_crit_chance(p) + Gifts.mod(p, "crit"), 0.0, Gifts.CAPS.crit)
 
 
+## Ловкость для крита и скорости атаки: сверх 40 очко даёт половину, иначе к 50 уровню лук и кинжал бьют вдвое сильнее остальных.
+func quick(p: Dictionary) -> float:
+	var agi := stat(p, "agi")
+	return agi if agi <= AGI_SOFT else AGI_SOFT + (agi - AGI_SOFT) * 0.5
+
+
 ## Шанс крита до даров и потолка.
 func base_crit_chance(p: Dictionary) -> float:
-	return stat(p, "agi") * STAT_PER.agi_crit + float(race_of(p).get("crit", 0.0)) + extra(p, "luk") * STAT_PER.luk_crit
+	return quick(p) * STAT_PER.agi_crit + float(race_of(p).get("crit", 0.0)) + extra(p, "luk") * STAT_PER.luk_crit
 
 
 ## Делитель перезарядки атаки.
 func attack_speed(p: Dictionary, bonus: float = INF) -> float:
-	return clampf(1.0 + stat(p, "agi") * STAT_PER.agi_aspd + (Gifts.mod(p, "aspd") if bonus == INF else bonus), 0.1, 1.0 + Gifts.CAPS.aspd)
+	return clampf(1.0 + quick(p) * STAT_PER.agi_aspd + (Gifts.mod(p, "aspd") if bonus == INF else bonus), 0.1, 1.0 + Gifts.CAPS.aspd)
 
 
 func armor(p: Dictionary, gift_factor: float = -1.0) -> int:

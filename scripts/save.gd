@@ -121,6 +121,8 @@ func sanitize_char(d) -> Dictionary:
 		if state.get("devourer") is float or state.get("devourer") is int:
 			out.gift_state.devourer = clampi(int(state.devourer), 0, 1000)
 		out.gift_state.pet = state.get("pet") is bool and state.pet
+		if Rules.Feats.valid(str(state.get("habit", ""))):
+			out.gift_state.habit = str(state.habit)
 	var professions = preload("res://scripts/host_professions.gd")
 	for field in ["materials", "professions"]:
 		var values = d.get(field, {})
@@ -152,7 +154,7 @@ func sanitize_char(d) -> Dictionary:
 				out.explored[str(r)] = str(ex[r])
 	var lo = d.get("loadout", [])                                 # выбранные варианты умений (окно «Умения»)
 	if lo is Array:
-		for v in lo.slice(0, 4):
+		for v in lo.slice(0, 10):
 			out.loadout.append(str(v) if Rules.SKILLS.has(str(v)) else "")
 	var su = d.get("skill_uses", {})                              # сколько раз применено — ранги умений
 	if su is Dictionary:

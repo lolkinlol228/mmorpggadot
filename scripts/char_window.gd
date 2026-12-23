@@ -211,6 +211,8 @@ func _show_gifts(list: Array) -> void:
 		gifts_box.add_child(Kit.label("Даров нет", 9, Kit.DIM))
 		return
 	for id in list:
+		if str(id).ends_with(":price"):                          # цена привычки уже в её подсказке
+			continue
 		var g := Gifts.get_gift(str(id))
 		var l := Kit.label("◆ " + str(g.get("name", id)), 9, Gifts.color(str(id)))
 		l.tooltip_text = Gifts.tooltip(str(id))

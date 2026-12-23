@@ -24,6 +24,7 @@ var host:
 		foundry.host = v
 		ringer.host = v
 		deeds.host = v
+		feats.host = v
 		eve.host = v
 var mine = preload("res://scripts/mine_riddles.gd").new()   # заслонки и немой колокольчик
 var peaks = preload("res://scripts/peaks_host.gd").new()    # туры, подъёмник и тихий склон Седых пиков
@@ -37,6 +38,7 @@ var sky = preload("res://scripts/sky_host.gd").new()        # ветер, пол
 var foundry = preload("res://scripts/foundry_host.gd").new()   # отливка, прессы и судьба колокола в Литейной
 var ringer = preload("res://scripts/ringer_host.gd").new()  # семь колокольчиков и комната звонаря
 var deeds = preload("res://scripts/deeds_host.gd").new()    # решения героя и то, чем они оборачиваются
+var feats = preload("res://scripts/feats_host.gd").new()    # вехи героя: привычка, наборы умений, пробуждение
 var eve = preload("res://scripts/eve_host.gd").new()        # Изнанка: вечер перед третьим ударом
 var wolf_at := -WOLF_AGAIN           # когда белый волк выходил в последний раз
 var lit := [false, false, false]     # жаровни перевала: общие для всех
@@ -112,6 +114,7 @@ func tick(t: int) -> void:
 	foundry.tick(t)
 	ringer.tick(t)
 	deeds.tick(t)
+	feats.tick(t)
 	eve.tick(t)
 	if cracked:
 		for e in host.enemies.values():
@@ -178,6 +181,7 @@ func handle(pid: int, what: String, i: int) -> void:
 				foundry.handle(pid, what, i)
 				ringer.handle(pid, what, i)
 				deeds.handle(pid, what, i)
+				feats.handle(pid, what, i)
 				eve.handle(pid, what, i)
 
 

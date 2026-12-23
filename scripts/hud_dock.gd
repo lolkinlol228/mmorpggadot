@@ -13,6 +13,8 @@ const LEFT := 44.0                   # где кончается портрет 
 const INNER := 200.0
 const ROW := 26.0                    # верх ряда ячеек
 
+var back: Control
+var more := 0.0                      # на сколько панель стала шире: пятое умение с 20 уровня
 var game
 var ui
 var bars := {}                       # hp, res, stam, xp -> {frame, fill, full, text, icon, title}
@@ -36,7 +38,7 @@ func build() -> void:
 	offset_right = W * 0.5
 	offset_top = -H - 1.0
 	offset_bottom = -1.0
-	var back := Kit.plate("chat")
+	back = Kit.plate("chat")
 	back.mouse_filter = Control.MOUSE_FILTER_STOP
 	back.position = Vector2(20, 0)
 	back.size = Vector2(W - 20, H)
@@ -167,8 +169,30 @@ func ratio(id: String, value: float) -> void:
 	bars[id].fill.size.x = bars[id].full * clampf(value, 0.0, 1.0)
 
 
+## Умений больше четырёх — панель растёт влево: справа вплотную стоят кнопки окон.
+func _widen(add: float) -> void:
+	var d := add - more
+	if is_zero_approx(d):
+		return
+	more = add
+	offset_left -= d
+	back.size.x += d
+	for c in [potion, acts.dash.slot, acts.parry.slot]:
+		c.position.x += d
+	var k := 0
+	for id in ["hp", "res", "stam", "xp"]:
+		var grow := d if id == "hp" else d / 3.0
+		var b: Dictionary = bars[id]
+		b.frame.position.x += grow * k
+		b.frame.size.x += grow
+		b.full += grow
+		b.text.size.x += grow
+		k += 0 if id == "hp" else 1
+
+
 func refresh(me: Dictionary) -> void:
 	skills.sync(me)
+	_widen(28.0 * maxi(0, skills.ids.size() - 4))
 	potion_uid = ""
 	var total := 0
 	for it in me.inv:

@@ -75,6 +75,10 @@ func fill() -> void:
 	var deed := Deeds.due(who, firsts)
 	if deed >= 0:
 		extra.add_child(Kit.primary(Icons.button(Items.icon_at(Vector2i(12, 13)), "Решить: %s" % Deeds.LIST[deed].title, "Решить\nУ каждого пути есть выгода и цена. Выбор делают один раз.", func(): shop.deed.open(deed), true, 14)))
+	var feat: String = Rules.Feats.due(who, firsts)
+	if feat != "":
+		var row: Dictionary = Rules.Feats.row(feat, shop.game.me)
+		extra.add_child(Kit.primary(Icons.button(Items.icon_at(Vector2i(12, 13)), "Решить: %s" % row.title, "Решить\nУ каждого пути есть выгода и цена. Выбор нужно подтвердить.", shop.deed.show_row.bind(row, "riddle:%s:" % feat, 0), true, 14)))
 	if who in Questions.SHOPS.values():
 		extra.add_child(Kit.primary(Icons.button(Items.icon_at(Icons.GIVE), "К товарам", "К товарам\nВернуться в лавку.", _to_shop, true, 14)))
 	if who == "Лина":

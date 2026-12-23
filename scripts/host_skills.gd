@@ -269,14 +269,8 @@ func _skill_opts(sk: Dictionary, p: Dictionary) -> Dictionary:
 func set_loadout(slot: int, id: String) -> void:
 	var pid: int = host._sender()
 	var p = host.players.get(pid)
-	if p == null or slot < 0 or slot > 3 or Rules.skill_slot(p, id) != slot:
+	if p == null or not Rules.Feats.put(p, slot, id):
 		return
-	var lo: Array = p.get_or_add("loadout", ["", "", "", ""])
-	while lo.size() < 4:
-		lo.append("")
-	if Rules.class_skills(p)[slot] == id:
-		return
-	lo[slot] = id
 	p.cds[id] = maxi(int(p.cds.get(id, 0)), now_ms() + int(Rules.skill_cooldown(p, id, host.gifts.mod(pid, "cd")) * 1000.0))
 	host._send_self(pid)
 

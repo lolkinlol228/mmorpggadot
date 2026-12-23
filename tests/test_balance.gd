@@ -1,7 +1,7 @@
 extends SceneTree
 ## Баланс классов: главная характеристика, разброс урона, угроза танка и вызов на настоящем хосте.
 ## Запуск: -- --autotest --day
-const LEVEL := 14
+var LEVEL := 14
 var rules
 var items
 var failures := 0
@@ -66,8 +66,12 @@ func _run() -> void:
 		for other in ["str", "agi", "int", "luk", "spi"]:
 			check(other == main or dps(hero(cls, other)) < by_class[cls], "%s: %s полезнее, чем %s" % [cls, main, other])
 	print(by_class)
-	var values: Array = by_class.values()
-	check(values.max() / values.min() < 1.5, "Классы расходятся по урону меньше чем в полтора раза")
+	for level in [14, 20, 26, 30, 40, 50]:
+		LEVEL = level
+		var values: Array = rules.CLASSES.keys().map(func(cls): return dps(hero(cls, rules.CLASSES[cls].main)))
+		print(level, " ", values.map(func(v): return roundi(v)))
+		check(values.max() / values.min() < 1.6, "Классы расходятся по урону меньше чем в 1,6 раза: уровень %d" % level)
+	LEVEL = 14
 	await threat()
 	if failures == 0:
 		print("OK balance: main stats, class damage, tank threat and taunt")

@@ -60,6 +60,8 @@ static func all() -> Array:
 
 
 static func get_gift(id: String) -> Dictionary:
+	if id.begins_with("feat:"):                                  # привычка устроена как дар
+		return load("res://scripts/feats.gd").gift(id)
 	_load()
 	return _by_id.get(id, {})
 
@@ -114,7 +116,7 @@ static func tooltip(id: String) -> String:
 	var g := get_gift(id)
 	if g.is_empty():
 		return ""
-	return "%s — %s\n%s" % [g.name, RARITY_NAMES.get(str(g.rarity), ""), g.desc]
+	return "%s — %s\n%s" % [g.name, "привычка" if id.begins_with("feat:") else RARITY_NAMES.get(str(g.rarity), ""), g.desc]
 
 
 const COMBAT_KEYS := ["hp", "armor", "dmg", "crit", "aspd", "speed", "cd", "heal", "mana", "mana_regen", "stam_regen", "hp_regen"]
@@ -152,6 +154,8 @@ static func factor(p: Dictionary, key: String) -> float:
 ## Объединяет врождённые и временные дары без повторов.
 static func ids(p: Dictionary) -> Array:
 	var result: Array = p.get("gifts", []).duplicate()
+	if p.get("gift_state", {}).get("habit", "") != "":
+		result.append_array(load("res://scripts/feats.gd").ids(p))
 	for id in p.get("temp_gifts", {}):
 		if id not in result and exists(id):
 			result.append(id)
