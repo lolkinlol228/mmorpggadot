@@ -250,6 +250,7 @@ def moved(dx, spec):
 
 HEATH = [hx("4a4a30"), hx("8a8a4c"), hx("b3a860")]
 PARTS = {
+    "posad": {"seed": 307, "tint": [1, 1, 1], "alone": True, "from": ("town", (300, 300, 480, 520))},
     "sands": {"seed": 181, "tint": [1, 1, 1], "alone": True, "sand": True},
     "foundry": {"seed": 239, "tint": [0.8, 0.72, 0.7], "alone": True},
     "sky": {"seed": 227, "tint": [1.02, 1.0, 0.86], "alone": True},

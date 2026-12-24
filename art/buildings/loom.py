@@ -53,7 +53,7 @@ def loom():
 
 
 def shade(im):                                                             # тень от подошвы вправо, как у соседних построек
-    out = Image.new("RGBA", (im.width + 48, im.height)); a = im.getchannel("A").load(); p = out.load()
+    out = Image.new("RGBA", (im.width + max(48, int(im.height * .8)), im.height)); a = im.getchannel("A").load(); p = out.load()
     for y in range(20, im.height - 4):
         up = im.height - 4 - y
         for x in range(im.width):

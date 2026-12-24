@@ -3,28 +3,32 @@ extends Node
 ## Высокие стены, башни и ворота становятся прозрачными, пока за ними стоит свой герой.
 
 const DIR := "res://assets/custom/props/"
-const AREA := Rect2(310, 250, 950, 950)
+const AREA := Rect2(310, 250, 1200, 1020)
 const PAD := 4                       # пустых строк под основанием
 const TALL := 26                     # высота прохода над землёй
 const STEP := 16                     # боковая стена режется на куски, чтобы герой был то перед ней, то за ней
 const GHOST := 0.4
 # вид, середина основания
-const PIECES := [["town_wall_nw", Vector2(580, 270)], ["town_wall_ne", Vector2(1085, 270)], ["town_wall_s", Vector2(785, 1184)],
-	["tower", Vector2(324, 274)], ["town_gate", Vector2(880, 272)], ["town_tower_flag", Vector2(836, 274)], ["town_tower_flag", Vector2(924, 274)], ["tower", Vector2(1246, 274)],
-	["town_bastion", Vector2(1246, 972)], ["town_bastion", Vector2(1246, 1064)], ["town_bastion", Vector2(324, 932)], ["town_bastion", Vector2(324, 1024)],
-	["tower", Vector2(324, 1187)], ["tower", Vector2(1246, 1187)]]
-const SIDES := [["town_wall_w1", Vector2(324, 922)], ["town_wall_w2", Vector2(324, 1178)], ["town_wall_e1", Vector2(1246, 962)], ["town_wall_e2", Vector2(1246, 1178)]]
+const PIECES := [["town_wall_n0", Vector2(442, 470)], ["town_wall_nw", Vector2(700, 270)], ["town_wall_ne", Vector2(1198, 270)], ["town_wall_sw", Vector2(540, 1250)], ["town_wall_s", Vector2(1036, 1184)], ["town_wall_se", Vector2(1434, 1184)],
+	["tower", Vector2(324, 474)], ["tower", Vector2(560, 274)], ["town_gate", Vector2(880, 272)], ["town_tower_flag", Vector2(836, 274)], ["town_tower_flag", Vector2(924, 274)], ["tower", Vector2(1486, 274)],
+	["town_bastion", Vector2(324, 932)], ["town_bastion", Vector2(324, 1024)], ["tower", Vector2(324, 1253)], ["tower", Vector2(760, 1253)],
+	["town_gate", Vector2(1344, 1186)], ["town_bastion", Vector2(1492, 1188)]]
+const SIDES := [["town_wall_w1", Vector2(324, 922)], ["town_wall_w2", Vector2(324, 1244)], ["town_wall_w3", Vector2(560, 462)], ["town_wall_e1", Vector2(760, 1244)]]
 # где сквозь камень не пройти
-const BODY := [Rect2(330, 258, 514, 12), Rect2(916, 258, 324, 12), Rect2(330, 1170, 910, 14), Rect2(318, 258, 12, 676), Rect2(318, 1006, 12, 178), Rect2(1240, 258, 12, 716), Rect2(1240, 1046, 12, 138),
-	Rect2(826, 262, 20, 12), Rect2(914, 262, 20, 12), Rect2(314, 262, 20, 12), Rect2(1236, 262, 20, 12), Rect2(314, 920, 20, 12), Rect2(314, 1012, 20, 12),
-	Rect2(1236, 960, 20, 12), Rect2(1236, 1052, 20, 12), Rect2(314, 1174, 20, 12), Rect2(1236, 1174, 20, 12)]
-const FADES := ["town_wall_nw", "town_wall_ne", "tower", "town_tower_flag", "town_gate", "town_bastion"]
+const BODY := [Rect2(330, 458, 236, 12), Rect2(554, 258, 12, 212), Rect2(560, 258, 284, 12), Rect2(916, 258, 570, 12), Rect2(330, 1236, 436, 14), Rect2(754, 1170, 12, 80), Rect2(760, 1170, 559, 14), Rect2(1369, 1170, 123, 14),
+	Rect2(318, 458, 12, 476), Rect2(318, 1006, 12, 244), Rect2(826, 262, 20, 12), Rect2(914, 262, 20, 12), Rect2(314, 462, 20, 12), Rect2(550, 262, 20, 12), Rect2(1476, 262, 20, 12), Rect2(314, 920, 20, 12), Rect2(314, 1012, 20, 12),
+	Rect2(314, 1240, 20, 12), Rect2(750, 1240, 20, 12), Rect2(1482, 1176, 20, 12)]
+const FADES := ["town_wall_n0", "town_wall_nw", "town_wall_ne", "tower", "town_tower_flag", "town_gate", "town_bastion"]
+const HOUSES := ["home_red", "home_straw", "home_slate", "home_moss", "home_wash", "gable_red", "gable_slate", "gable_moss", "gable_straw", "tall_red", "tall_slate", "shed", "bakery", "carpenter", "barracks", "town_stable", "forge", "tavern", "house_b", "house_c"]
 
 var game
 var _tall := []
 
 
 func populate(sorted_parent: Node2D, shadow_parent: Node2D) -> void:
+	for s in sorted_parent.get_children():                       # дома тоже просвечивают, когда герой за ними
+		if s is Sprite2D and s.texture != null and s.texture.resource_path.get_file().get_basename() in HOUSES:
+			_tall.append(s)
 	for piece in PIECES:
 		var s := _sprite(piece[0], piece[1], sorted_parent, shadow_parent)
 		if piece[0] in FADES:

@@ -37,6 +37,7 @@ func _ready() -> void:
 	preload("res://scripts/burnt_quarter.gd").install(data)
 	preload("res://scripts/way_stones.gd").install(data)
 	preload("res://scripts/atlas.gd").install(data)
+	preload("res://scripts/town_plan.gd").posad(data)
 	preload("res://scripts/quiet_lake.gd").install(data)
 	preload("res://scripts/whisper_grove.gd").install(data)
 	preload("res://scripts/swamp.gd").install(data)

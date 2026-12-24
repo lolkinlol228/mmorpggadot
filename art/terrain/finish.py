@@ -22,7 +22,7 @@ STYLE = {"forest": "mud", "grove": "mud", "swamp": "mud", "highlands": "cold"}
 STONE = [hx(c) for c in ("57524f", "645f5b", "6f6963", "7c756d")]      # шов, тень, камень, свет: тёплый, швы неглубокие
 # площади [cx, cy, rx, ry] и поля [x, y, w, h], нарисованные на старой земле
 PLAZAS = {"sands": [(420, 330, 214, 150)], "arena": [(400, 330, 229, 201)], "burnt": [(1001, 371, 158, 136)], "meadow": [(1330, 251, 103, 88)]}
-FIELDS = {"cross": [(116, 716, 254, 100)], "town": [(38, 788, 254, 152), (38, 1000, 254, 152), (372, 288, 172, 72), (594, 288, 172, 72)], "meadow": [(170, 610, 250, 180)], "tract": [(1690, 690, 254, 152)]}
+FIELDS = {"cross": [(116, 716, 254, 100)], "town": [(38, 788, 254, 152), (38, 1000, 254, 152), (960, 292, 172, 72), (594, 288, 172, 72), (2190, 560, 150, 184), (720, 672, 96, 50), (1800, 712, 90, 56)], "meadow": [(170, 610, 250, 180)], "tract": [(1690, 690, 254, 152)]}
 LEVELS = 6                # тонов в переходе
 
 
@@ -337,7 +337,7 @@ def finish(rid, img, water, protect, solid=None):
     if hard.any():
         calm(out, hard, 0.72)
     out = out.clip(0, 255).astype(np.uint8)
-    return out if rid == "town" else finish_forms(rid, out)        # город целиком по плану town_plan.py
+    return town_plan.crossings(out, town_plan.water()) if rid == "town" else finish_forms(rid, out)        # город целиком по плану town_plan.py
 
 
 def mask(water):

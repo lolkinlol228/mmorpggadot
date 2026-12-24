@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://7wtgwirmw3l6"
-path="res://.godot/imported/town_wall_e2.png-e07ff13cda550d12d98e644daf758584.ctex"
+uid="uid://bnyldwbduv2rx"
+path="res://.godot/imported/town_wall_se_shadow.png-343eea0afc2369cdbd7c38ce2f1599d1.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/custom/props/town_wall_e2.png"
-dest_files=["res://.godot/imported/town_wall_e2.png-e07ff13cda550d12d98e644daf758584.ctex"]
+source_file="res://assets/custom/props/town_wall_se_shadow.png"
+dest_files=["res://.godot/imported/town_wall_se_shadow.png-343eea0afc2369cdbd7c38ce2f1599d1.ctex"]
 
 [params]
 

@@ -1,4 +1,5 @@
-"""Дома Пепельного Брода, нарисованы пикселями прямо спереди: python art/buildings/homes.py. Кадры и тени в assets/custom/props.
+"""Дома Пепельного Брода пикселями, в том же повороте, что кузница и трактир (blocks.py): фасад прямо, глубина уходит вправо и вверх.
+python art/buildings/homes.py — кадры и тени в assets/custom/props.
 Одно пятно — один материал, свет слева сверху, основание на 4 точки выше нижнего края."""
 from PIL import Image, ImageDraw
 
@@ -81,47 +82,145 @@ class Pic:
                 if k != ".": s.im.putpixel((x + 3 + i, y + 7 + j), c[k])
 
 
-def home(w, tall, roof, pal, wall, door, windows, sign=None, pipe=None):
-    """w — ширина стены, tall — её высота, roof — высота крыши; door и окна — отступ от левого угла."""
-    top = 14; p = Pic(w + 16, top + roof + tall + 4); y = top + roof; foot = y + tall
-    if pipe is not None: p.pipe(8 + pipe, 0, 12, top + 12)
-    p.wall(8, y, w, tall, wall)
-    for q in windows: p.window(8 + q, y + (9 if tall < 40 else 10))
-    for q in (door if isinstance(door, list) else [door]): p.door(8 + q, foot - 1)
-    p.roof(1, top, w + 14, roof, pal)
-    if sign: p.sign(8 + sign[1], y + 3, sign[0])
+RIGHT, UP = 0.28, 0.55                                                     # шаг глубины на экране, как A и B в blocks.py
+MX = 6
+
+
+def dim(c, k): return tuple(round(v * k) for v in c[:3]) + (255,)
+
+
+def tile(pal, along, course, j, tall=7):
+    """Цвет черепицы: along — вдоль ряда, course — номер ряда, j — строка ряда снизу."""
+    c = ROOFS[pal]
+    if pal == "straw": return c[0] if j == 0 and int(along) % 5 else c[2] if (int(along) + course * 4) % 9 == 0 and j < 5 else c[1]
+    q = (along + (course % 2) * 6 + course * 3 % 4) % 12
+    if j == tall - 1 or q < 1: return c[3]
+    n = int((along + (course % 2) * 6 + course * 3 % 4) // 12)
+    return c[0] if j == 0 else c[2] if (n * 5 + course * 3) % 4 == 0 else c[1]
+
+
+def side(p, x, foot, tall, deep, kind, low=None, peak=0):
+    """Боковая стена в тени; peak — высота щипца, если конёк идёт вдоль фасада."""
+    for px in range(round(RIGHT * deep) + 1):
+        d = px / RIGHT; top = tall + peak * (1 - abs(2 * d / deep - 1)); y0 = foot - UP * d
+        for z in range(round(top)):
+            m = WALLS[low if low and z < 30 else kind]; stone = z < 7 or (low or kind) == "stone" and (not low or z < 30)
+            c = dim(STONE[2] if z < 7 else m[2], 0.72)
+            if stone and z % 6 == 5: c = dim(STONE[3], 0.8)
+            if not (low or kind) == "stone" or low and z >= 30:
+                if z >= 7 and (px < 2 or px > round(RIGHT * deep) - 2 or abs(z - tall) < 2 or low and 29 < z < 34): c = WOOD[2] if px < 2 else WOOD[3]
+            if 0 <= x + px < p.w and 0 <= round(y0) - z < p.h: p.im.putpixel((x + px, round(y0) - z), c)
+
+
+def slope(p, x, foot, w, tall, deep, rise, pal, over=4, eave=5):
+    """Передний скат: конёк вдоль фасада."""
+    half = deep / 2; k = UP + rise / half; base = foot - tall
+    for y in range(int(base - k * half), int(base + k * eave) + 1):
+        r = (base - y) / k
+        if not -eave <= r <= half: continue
+        row = int(base + k * eave) - y
+        for X in range(-over, w + over):
+            sx = x + X + round(RIGHT * r)
+            c = tile(pal, X + over, row // 7, row % 7)
+            if row == 0: c = ROOFS[pal][3]
+            if X >= w + over - 2: c = ROOFS[pal][3] if X == w + over - 1 else ROOFS[pal][2]
+            if 0 <= sx < p.w and 0 <= y < p.h: p.im.putpixel((sx, y), c)
+    top = round(base - k * half); a = x - over + round(RIGHT * half)          # конёк
+    p.box(a, top - 1, w + over * 2, 3, ROOFS[pal][1]); p.box(a, top - 1, w + over * 2, 1, ROOFS[pal][0]); p.box(a, top + 1, w + over * 2, 1, ROOFS[pal][3])
+    for i in range(round(RIGHT * (half + eave)) + 1):                        # край заднего ската
+        r = i / RIGHT; y = top + round((rise / half - UP) * r)
+        p.box(a + w + over * 2 - 2 + i, y, 1, 5, ROOFS[pal][3] if i else ROOFS[pal][2])
+
+
+def chimney(p, x, y, h, w=10):
+    """Труба: лицо, тёмный бок, светлый верх. y — низ."""
+    p.box(x, y - h, w, h, STONE[1]); p.box(x, y - h, 1, h, STONE[0]); p.box(x + w, y - h - 2, 4, h, STONE[3])
+    for q in range(y - h + 9, y, 6): p.box(x, q, w, 1, STONE[2])
+    p.box(x - 1, y - h, w + 2, 4, STONE[1]); p.box(x - 1, y - h, w + 2, 1, STONE[0]); p.box(x - 1, y - h + 3, w + 2, 1, STONE[3])
+    p.box(x + 1, y - h - 3, w + 2, 3, STONE[0]); p.box(x + 3, y - h - 2, w - 2, 1, DARK); p.box(x + w + 1, y - h - 1, 3, 4, STONE[2])
+
+
+SPOTS = {}                                                                  # дверь и труба от места дома: их знают town_plan.py и buildings.gd
+
+
+def house(name, w, tall, pal, wall, door, windows, pipe=None, sign=None, low=None, upper=(), deep=44, rise=20):
+    """Конёк вдоль фасада. low — материал первого этажа, если этажей два."""
+    head = round((UP + rise / (deep / 2)) * deep / 2) + 4
+    p = Pic(MX + w + round(RIGHT * deep) + 12, head + tall + 22); foot = p.h - 4; y = foot - tall
+    side(p, MX + w, foot, tall, deep, wall, low, rise)
+    p.wall(MX, y, w, tall, wall)
+    if low:
+        p.wall(MX, foot - 30, w, 30, low); p.beam(MX - 2, foot - 33, w + 3, 5); p.box(MX, foot - 28, w, 3, WALLS[low][2])
+        for q in (MX, MX + w // 2 - 2, MX + w - 4): p.beam(q, y + 3, 4, tall - 36)
+        for a, b in ((MX + 4, 1), (MX + w - 6, -1)):
+            for i in range(12): p.box(a + i * b, foot - 34 - i, 2, 2, WOOD[1])
+        for q in upper: p.window(MX + q, y + 12, 11, 9)
+    for q in windows: p.window(MX + q, foot - tall + 13 if not low else foot - 20, 12 if not low else 11, 10 if not low else 9)
+    for q in door: p.door(MX + q, foot - 1)
+    slope(p, MX, foot, w, tall, deep, rise, pal)
+    c = p.w / 2; SPOTS[name] = {"door": round(MX + door[0] + 6 - c) if door else 0, "w": w}
+    if pipe is not None:
+        r = deep * 0.30; py = round(foot - tall - (UP + rise / (deep / 2)) * r); chimney(p, MX + pipe, py, 30); SPOTS[name]["smoke"] = [round(MX + pipe + 6 - c), py - 32 - foot]
+    if sign: p.sign(MX + sign[1], foot - tall + 9, sign[0])
+    return p
+
+
+def gable(name, w, tall, pal, wall, door, windows, sign=None, deep=46):
+    """Дом торцом к улице: щипец с балками, конёк уходит в глубину."""
+    dx, dy = round(RIGHT * deep), round(UP * deep); peak = round(w * 0.52); ov = 5
+    p = Pic(MX + w + dx + 12, peak + dy + tall + 12); foot = p.h - 4; y = foot - tall; cx = MX + w / 2; c = ROOFS[pal]; m = WALLS[wall]
+    side(p, MX + w, foot, tall, deep, wall)
+    drop = (peak + 2) / (w / 2 + 0.5)
+    edge = lambda x: y - peak - 2 + abs(x - cx) * drop                       # верх ската над фасадом
+    for d10 in range(deep * 4, -1, -1):                                     # скаты из глубины к улице
+        d = d10 / 4
+        for x in range(int(cx - w / 2 - ov), int(cx + w / 2 + ov) + 1):
+            left = x <= cx; run = abs(x - cx); row = int((w / 2 + ov - run) // 5); j = int((w / 2 + ov - run) % 5)
+            t = tile(pal, d * 0.62, row, j, 5); t = t if left else dim(t, 0.74)
+            sx, sy = x + round(RIGHT * d), round(edge(x) - UP * d)
+            for yy in (sy, sy + 1):
+                if 0 <= sx < p.w and 0 <= yy < p.h: p.im.putpixel((sx, yy), t)
+    for i in range(deep * 2):                                               # светлый конёк
+        d = i / 2; p.box(round(cx + RIGHT * d) - 1, round(y - peak - 3 - UP * d), 3, 2, c[0])
+    for x in range(MX, MX + w):                                             # щипец
+        e = round(edge(x)) + 3; p.box(x, e, 1, max(1, y - e + 1), m[1]); p.box(x, e, 1, 3, m[2])
+    p.wall(MX, y, w, tall, wall); p.beam(MX, y - 1, w, 4); p.beam(round(cx) - 2, y - peak + 8, 4, peak - 8)
+    if w > 46: p.window(round(cx) - 5, y - 14, 10, 7)
+    for x in range(int(cx - w / 2 - ov), int(cx + w / 2 + ov) + 1):         # ветровая доска
+        e = round(edge(x)); p.box(x, e, 1, 4, WOOD[1]); p.box(x, e, 1, 1, WOOD[0]); p.box(x, e + 4, 1, 1, WOOD[3])
+    for q in windows: p.window(MX + q, y + 10, 12, 10)
+    p.door(MX + door, foot - 1)
+    if sign: p.sign(MX + sign[1], y + 3, sign[0])
+    SPOTS[name] = {"door": round(MX + door + 6 - p.w / 2), "w": w}
     return p
 
 
 def bakery():
-    p = home(84, 36, 35, "straw", "clay", 10, [32], None, 58); y = 49         # окно-прилавок с хлебом
-    p.box(62, y + 9, 26, 14, DARK); p.box(60, y + 7, 30, 2, WOOD[0]); p.beam(59, y + 23, 32, 3)
-    for i in range(3): p.box(64 + i * 8, y + 19, 7, 4, hx("b87c3a")[0]); p.box(65 + i * 8, y + 18, 5, 2, hx("e0ac5c")[0])
-    p.sign(40, y - 12, "bread")
-    return p
+    p = house("bakery", 84, 36, "straw", "clay", [8], [28], 60); y = p.h - 40                       # окно-прилавок с хлебом
+    p.box(MX + 50, y + 12, 28, 13, DARK); p.box(MX + 48, y + 10, 32, 2, WOOD[0]); p.beam(MX + 47, y + 24, 34, 4)
+    for i in range(3): p.box(MX + 53 + i * 8, y + 20, 7, 4, hx("b87c3a")[0]); p.box(MX + 54 + i * 8, y + 19, 5, 2, hx("e0ac5c")[0])
+    p.sign(MX + 30, y - 10, "bread"); return p
 
 
 def carpenter():
-    p = Pic(124, 80); q = home(66, 34, 28, "moss", "wood", 8, [47], ("saw", 26)); p.im.paste(q.im, (0, 0), q.im)
-    p.box(84, 40, 34, 34, DARK)                                             # навес с досками
-    for i in range(4): p.beam(86, 68 - i * 5, 30, 4)
-    for i in range(3): p.beam(90 + i * 8, 40, 4, 14)
-    for x in (82, 116): p.beam(x, 38, 4, 38)
-    p.roof(78, 28, 45, 14, "moss", 4)
+    p = house("carpenter", 104, 34, "moss", "wood", [8], [46], None, ("saw", 26)); foot = p.h - 4      # правая треть — открытый навес с досками
+    p.box(MX + 68, foot - 26, 34, 25, DARK)
+    for i in range(4): p.beam(MX + 70, foot - 6 - i * 5, 30, 4)
+    for x in (66, 100): p.beam(MX + x, foot - 27, 4, 27)
     return p
 
 
 def barracks():
-    p = home(124, 40, 35, "slate", "stone", [22, 90], [48, 68], None, 8); p.sign(62, 40, "shield"); return p
+    p = house("barracks", 116, 42, "slate", "stone", [16, 88], [42, 62], 14, None, None, (), 52, 22); p.sign(MX + 50, 30, "shield"); return p
 
 
 def stable():
-    p = Pic(132, 82); y = 40; p.box(8, y, 116, 38, DARK)
+    p = house("town_stable", 112, 38, "straw", "wood", [], [], None, None, None, (), 46, 18); foot = p.h - 4; y = foot - 30; p.box(MX, y, 112, 30, DARK)
     for i in range(3):
-        x = 12 + i * 38; p.box(x, y + 26, 34, 12, WALLS["wood"][1]); p.beam(x, y + 24, 34, 3); p.beam(x, y + 31, 34, 2)
-        p.box(x + 5, y + 20, 24, 4, ROOFS["straw"][1]); p.box(x + 5, y + 20, 24, 1, ROOFS["straw"][0])
-    for i in range(4): p.beam(8 + i * 38, y, 4, 38)
-    p.beam(8, y, 118, 3); p.roof(1, 6, 130, 35, "straw"); p.sign(59, y + 1, "shoe"); return p
+        x = MX + 3 + i * 37; p.box(x, y + 19, 34, 11, WALLS["wood"][1]); p.beam(x, y + 17, 34, 3); p.beam(x, y + 24, 34, 2)
+        p.box(x + 5, y + 13, 24, 4, ROOFS["straw"][1]); p.box(x + 5, y + 13, 24, 1, ROOFS["straw"][0])
+    for i in range(4): p.beam(MX + min(i * 37, 108), y, 4, 30)
+    p.beam(MX, y - 1, 112, 3); p.sign(MX + 48, y + 1, "shoe"); return p
 
 
 def dummy():
@@ -130,11 +229,16 @@ def dummy():
     return p
 
 
-ALL = {"dummy": dummy, "home_red": lambda: home(74, 36, 35, "red", "clay", 10, [38], None, 52), "home_straw": lambda: home(66, 32, 35, "straw", "wood", 42, [14], None, 10),
-       "home_slate": lambda: home(80, 38, 35, "slate", "stone", 34, [10, 57], None, 60), "home_moss": lambda: home(70, 34, 35, "moss", "clay", 46, [14], None, 14),
-       "home_wash": lambda: home(74, 34, 28, "slate", "clay", 10, [48], ("drop", 26), 50), "bakery": bakery, "carpenter": carpenter, "barracks": barracks, "town_stable": stable}
+_h = lambda n, *a, **k: (lambda: house(n, *a, **k))
+_g = lambda n, *a, **k: (lambda: gable(n, *a, **k))
+ALL = {"dummy": dummy, "home_red": _h("home_red", 70, 34, "red", "clay", [8], [38], 48), "home_straw": _h("home_straw", 64, 32, "straw", "wood", [42], [14], 8),
+       "home_slate": _h("home_slate", 78, 36, "slate", "stone", [33], [10, 56], 58), "home_moss": _h("home_moss", 66, 33, "moss", "clay", [44], [14], 10),
+       "home_wash": _h("home_wash", 70, 33, "slate", "clay", [8], [46], 48, ("drop", 25)), "bakery": bakery, "carpenter": carpenter, "barracks": barracks, "town_stable": stable,
+       "gable_red": _g("gable_red", 50, 34, "red", "clay", 6, [30]), "gable_slate": _g("gable_slate", 54, 35, "slate", "stone", 34, [10]), "gable_moss": _g("gable_moss", 46, 32, "moss", "wood", 26, [7]), "gable_straw": _g("gable_straw", 44, 30, "straw", "clay", 6, [25]),
+       "tall_red": _h("tall_red", 64, 60, "red", "clay", [8], [28, 46], 46, None, "stone", (9, 42)), "tall_slate": _h("tall_slate", 64, 60, "slate", "clay", [43], [7, 24], 8, None, "clay", (9, 42)), "shed": _h("shed", 32, 24, "moss", "wood", [10], [], None, None, None, (), 26, 11)}
 
 if __name__ == "__main__":
     import json
     for name, make in ALL.items():
         im = make().im; im.save(OUT / f"{name}.png", optimize=True); shade(im).save(OUT / f"{name}_shadow.png", optimize=True); print(name, im.size)
+    (OUT / "../town_homes.json").write_text(json.dumps(SPOTS, separators=(",", ":")))

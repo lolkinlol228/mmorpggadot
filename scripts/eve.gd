@@ -3,7 +3,7 @@ extends RefCounted
 ## Дома и улицы стоят там же, где в настоящем квартале (burnt_quarter.gd): чья дверь, подскажут руины. Рисунки — art/terrain/eve.py, art/buildings/eve.py.
 
 const Quarter := preload("res://scripts/burnt_quarter.gd")
-const O := Vector2(1560, 60)
+const O := Vector2(100, 5240)
 const RECT := Rect2(O, Vector2(900, 640))
 const FROM := Vector2(2020, 3040)    # эта точка настоящего квартала совпадает с углом Изнанки
 const ART := ["house", "forge", "house_b", "house", "house", "house_c"]
