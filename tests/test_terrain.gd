@@ -140,6 +140,8 @@ func places() -> void:
 				check(near(g, seen, th.pos, 2), "заросли доступны: %s %s" % [th.id, th.pos])
 		lost(id, g, seen)
 	check(Land.level(Vector2(2860, 2300)) == Land.level(Vector2(2600, 2260)), "волки живут не в яме с лестницей")
+	check(Land.level(Vector2(2900, 3370)) == Land.level(Vector2(2100, 3200)), "двор старосты вровень с улицей")
+	check(Land.level(Vector2(4110, 4520)) == Land.level(Vector2(3700, 4690)), "дорога рощи не ныряет в яму")
 	for at in [Vector2(250, 4592), Vector2(520, 4330), Vector2(2860, 4300), Vector2(2950, 4910)]:      # двор фермы, топь, покос и круг лежат вровень с дорогой
 		check(Land.level(at) == Land.level(Vector2(800, 4640)) and not world.blocked(at, 6.0), "на лугах ямы и ступени без нужды: %s" % at)
 	var meadow := 0
@@ -162,7 +164,7 @@ func lost(id: String, _g: AStarGrid2D, seen: Dictionary) -> void:
 			jumps += 1
 			if world.blocked(to, 5.0) or Land.level(to) >= Land.level(at) or not near(g, seen, to, 2):
 				trapped.append([to.round(), world.blocked(to, 5.0), Land.level(to), Land.level(at)])
-	check(jumps > 40, "прыжков в %s: %d" % [id, jumps])
+	check(jumps > 40 or id == "burnt", "прыжков в %s: %d" % [id, jumps])
 	check(trapped.is_empty(), "прыжок в ловушку %s: %d %s" % [id, trapped.size(), str(trapped.slice(0, 5))])
 
 

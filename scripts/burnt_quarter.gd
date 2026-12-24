@@ -43,9 +43,9 @@ static func install(data: Dictionary) -> void:
 	z.exits.append({"id": "town_s", "region": "town", "rect": [TOWN_GATE.position.x, TOWN_GATE.position.y, TOWN_GATE.size.x, TOWN_GATE.size.y],
 		"side": "bottom", "to": [2100, 3075], "min_level": MIN_LEVEL, "label": "Сгоревший квартал · ур. 3–6"})
 	z.exits.append({"id": "burnt_n", "region": "burnt", "rect": [2055, 3000, 90, 40], "side": "top", "to": [TOWN_GATE.get_center().x, 1350], "label": "Пепельный Брод"})
-	z.labels.append(["Двор старосты", YARD.x, 3200])
-	for road in [[[2100, 3000], [2100, 3200], [2115, 3330], [2230, 3385], [2460, 3390], [2760, 3380], [2850, 3372]],
-			[[2460, 3390], [2490, 3300], [2520, 3120]], [[2460, 3390], [2370, 3480], [2350, 3640]], [[2760, 3380], [2750, 3500], [2780, 3640]]]:
+	z.labels.append(["Двор старосты", YARD.x, 3146])
+	for road in [[[2100, 3000], [2100, 3596]], [[2100, 3390], [2760, 3390]], [[2100, 3283], [2760, 3283]], [[2350, 3283], [2350, 3596]],
+			[[2100, 3596], [2830, 3596], [2830, 3500]]]:
 		z.roads.append(road)
 	for c in [["looter", 2340, 3330, 85, 4, 3], ["looter", 2110, 3590, 75, 3, 3], ["looter", 2590, 3470, 75, 3, 4],
 			["ember_dog", 2520, 3180, 80, 3, 4], ["ember_dog", 2850, 3610, 70, 3, 4]]:
@@ -63,8 +63,9 @@ static func install(data: Dictionary) -> void:
 		_spot(z, "barrel", str(i), "Опрокинуть бочку", BARRELS[i] + Vector2(0, 8), 26)
 	for i in FIRES.size():
 		_spot(z, "fire", str(i), "Залить огонь", FIRES[i], 20)
-	for at in [[1970, 3160], [1985, 3440], [2260, 3625], [3040, 3140], [2690, 3120], [3040, 3590]]:
+	for at in [[1970, 3160], [1985, 3440], [2040, 3625], [3040, 3140], [2690, 3120], [3040, 3590]]:
 		z.nodes.append({"id": "burnt%d" % (int(at[0]) + int(at[1])), "sprite": "vein_coal", "res": "coal", "tier": 1, "x": at[0], "y": at[1]})
+	_prop(data, "ruin_b", Vector2(YARD.x, 3236), Rect2(-36, -38, 72, 36))        # дом старосты: окнами на свой двор
 	_scenery(data)
 
 
@@ -106,7 +107,7 @@ static func _scenery(data: Dictionary) -> void:
 		var x := rng.randf_range(8, RECT.size.x - 8)
 		var y := rng.randf_range(12, RECT.size.y)
 		var edge := minf(minf(x, RECT.size.x - x), minf(y, RECT.size.y - y))
-		if edge > 46.0 or (y < 120.0 and absf(x - 200.0) < 64.0):
+		if edge > (46.0 if y < 600.0 or x > 960.0 else 22.0) or (y < 120.0 and absf(x - 200.0) < 64.0):
 			continue
 		_tree(data, rng, ORIGIN + Vector2(x, y))
 	for i in 60:
@@ -118,8 +119,8 @@ static func _scenery(data: Dictionary) -> void:
 			_tree(data, rng, at)
 		else:
 			data.props.append({"k": "ash_hot" if i % 5 == 0 else "ash_pile", "x": roundf(at.x), "y": roundf(at.y)})
-	for c in [[2300, 3275, "crate"], [2575, 3260, "cart"], [2170, 3545, "barrel"], [2715, 3555, "sacks"], [2845, 3235, "pillar_broken"],
-			[2960, 3238, "pillar_broken"], [3035, 3440, "pillar_broken"], [2785, 3450, "pillar_broken"]]:
+	for c in [[2300, 3255, "crate"], [2575, 3250, "cart"], [2170, 3545, "barrel"], [2715, 3555, "sacks"], [2756, 3250, "pillar_broken"],
+			[3044, 3250, "pillar_broken"], [3044, 3496, "pillar_broken"], [2756, 3496, "pillar_broken"]]:
 		_prop(data, c[2], Vector2(c[0], c[1]), Rect2(-8, -7, 16, 7))
 
 

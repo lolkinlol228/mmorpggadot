@@ -23,7 +23,7 @@ BANKS = {"sand": ("6b634a", "86795a", "978a68"), "mud": ("403d32", "524a3b", "5f
 STYLE = {"forest": "mud", "grove": "mud", "swamp": "mud", "highlands": "cold"}
 STONE = [hx(c) for c in ("57524f", "645f5b", "6f6963", "7c756d")]      # шов, тень, камень, свет: тёплый, швы неглубокие
 # площади [cx, cy, rx, ry] и поля [x, y, w, h], нарисованные на старой земле
-PLAZAS = {"sands": [(420, 330, 214, 150)], "arena": [(400, 330, 229, 201)], "burnt": [(1001, 371, 158, 136)], "meadow": [(1330, 251, 103, 88)]}
+PLAZAS = {"sands": [(420, 330, 214, 150)], "arena": [(400, 330, 229, 201)], "meadow": [(1330, 251, 103, 88)]}
 FIELDS = {"cross": [(116, 716, 254, 100)], "town": [(38, 788, 254, 152), (38, 1000, 254, 152), (2190, 560, 150, 184)], "meadow": [(170, 610, 250, 180)], "tract": [(1690, 690, 254, 152)]}
 for _b in json.loads(town_plan.YARDS.read_text())["beds"]:            # грядки во дворах: town_yards.py
     farm.BEDS["town", len(FIELDS["town"])] = [(0, 0, _b[2], _b[3], _b[4])]
@@ -326,17 +326,7 @@ def finish(rid, img, water, protect, solid=None):
         ground &= ~soil
     if soil.any():
         trails(out, ground, soil, rng)
-    street = np.zeros_like(water)
-    if rid == "burnt":                                            # остатки мостовой на улицах квартала
-        near = nd.distance_transform_edt(nd.distance_transform_edt(~soil) < 26) > 26     # пробелы между кусками одной улицы
-        pale = nd.gaussian_filter(img.mean(-1).astype(np.float32), 2) > 64
-        street = nd.gaussian_filter(nd.binary_opening(near & ~soil & pale, iterations=4).astype(np.float32), 2.5) > 0.42
-        street &= ground | soil
     paint.ground(out, rid, lawn & ~soil, soil, ash & ~soil, snow & ~soil, np.random.default_rng(sum(map(ord, rid)) * 17))
-    if street.any():
-        stone = cobbles(*street.shape, rng, (13, 9))[0] * 0.80
-        out[street] = stone[street]
-        out[street & ~np.roll(street, 1, 0)] *= 0.70
     for i, box in enumerate(FIELDS.get(rid, [])):
         farm.field(out, (rid, i), box, rng, melt, lay)
     if rid == "town":
@@ -348,7 +338,12 @@ def finish(rid, img, water, protect, solid=None):
         deck = out[y - town_plan.O:y - town_plan.O + h, x - town_plan.O:x - town_plan.O + w].clip(0, 255).astype(np.uint8)
     if plaza.any():
         mark = glyph.copy()
-        paving(out, plaza, ground | soil, rng, 0.86 if rid == "burnt" else 1.0)
+        if rid != "burnt":
+            paving(out, plaza, ground | soil, rng)
+        else:                                                     # улицы вокруг домов: середину кварталов не мостим, копоть лежит пятнами
+            slabs(out, plaza, ground | soil, rng, 0.86)
+            soot = np.rint((noise(rng, *plaza.shape, 60) - 0.52).clip(0, 0.24) * 16) / 16
+            out *= np.where(plaza, 1 - soot * 1.5, 1)[..., None]
         if mark.any():
             line = np.rint(nd.gaussian_filter(mark.astype(np.float32), 1.4) * 5) / 5
             lay(out, np.array(hx("8d82ad"), np.float32), (line * 0.95).clip(0, 0.8), plaza)

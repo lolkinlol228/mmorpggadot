@@ -172,6 +172,10 @@ def hx(s):
     return np.array([int(s[i:i + 2], 16) for i in (0, 2, 4)], np.float32)
 
 
+OLD_BURNT = [[(200, 0), (200, 200), (215, 330), (330, 385), (560, 390), (860, 380), (950, 372)], [(560, 390), (590, 300), (620, 120)],
+             [(560, 390), (470, 480), (450, 640)], [(860, 380), (850, 500), (880, 640)]]
+
+
 def lay_roads(home, img, land):
     """Дороги кладутся поверх уже сшитой локации, старые и новые вместе: ни на стыке, ни на развилке нет ступенек."""
     fresh = not (HERE / "base" / (home + ".png")).exists()       # локация целиком новая: старых дорог нет
@@ -200,7 +204,10 @@ def lay_roads(home, img, land):
         for dx in range(-6, 7, 3):
             alien |= np.roll(blue | keep, (dy, dx), (0, 1))
     was = out[keep].copy()
-    if home == "burnt":                                          # мощёные улицы квартала не трогаем
+    if home == "burnt":                                          # кривые тропы и круглая площадь уходят под золу: улицы кладёт finish.py
+        gone = np.minimum.reduce([dist(*out.shape[:2], r) for r in OLD_BURNT]) < 30
+        gone |= np.hypot((X - 1001) / 168, (Y - 371) / 148) + (noise(rng, *out.shape[:2], 20) - 0.5) * 0.1 < 1
+        out[gone] = quilt(base[40:235, 640:830], *out.shape[:2], rng)[gone]
         pave(out, land["new_roads"], rng, np.median(seen, 0), ROAD[home], alien)
     else:
         if old:

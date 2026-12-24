@@ -36,7 +36,7 @@ const DECOR := {
 		["haybale", 1040, 410], ["haybale", 1240, 410], ["haybale", 1330, 410], ["haybale", 1410, 410]],
 	"deepwood": [["cave_mouth", -175, 1136], ["signpost", 545, 660], ["deadtree", 800, 960], ["deadtree", 905, 1005], ["pillar_broken", 700, 130], ["pillar", 740, 130], ["log", 600, 610], ["log", 340, 690]],
 	"peaks": [["signpost", 420, 720], ["pillar_broken", 350, 120], ["pillar", 410, 120], ["pillar_broken", 490, 570]],
-	"orchard": [["cart", 250, 380], ["crate", 270, 120], ["sacks", 300, 125], ["barrel", 650, 200], ["fence_long", 150, 415], ["fence_long", 200, 415], ["fence_long", 260, 415], ["campfire0", 660, 235]]}
+	"orchard": [["cart", 596, 330], ["crate", 604, 196], ["crate", 618, 204], ["sacks", 700, 200], ["barrel", 650, 200], ["crate", 690, 262], ["bench", 616, 250], ["fence_long", 150, 415], ["fence_long", 200, 415], ["fence_long", 260, 415], ["campfire0", 660, 235]]}
 const LABELS := [["hills", "Старая мельница", 470, 130], ["hills", "Каменный круг", 1350, 838], ["hills", "Межевое озеро", 800, 425], ["hills", "Дальний покос", 1260, 112], ["deepwood", "Дальний бор", 520, 600],
 	["deepwood", "Чёрная лощина", 850, 1060], ["peaks", "Седые пики", 400, 90], ["orchard", "Сгоревший сад", 320, 425]]
 const BODY := {"cave_mouth": Rect2(-56, -26, 112, 26), "house": Rect2(-36, -36, 72, 36), "haybale": Rect2(-9, -5, 18, 5), "fence_long": Rect2(-19, -4, 38, 4), "cart": Rect2(-18, -8, 36, 8), "scarecrow": Rect2(-3, -3, 6, 3),
