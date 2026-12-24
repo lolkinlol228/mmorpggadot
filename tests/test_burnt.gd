@@ -253,7 +253,7 @@ func talk() -> void:
 	for s in world.zones.interact:
 		if s.kind == "talk":
 			said[s.label] = s.lines[0]
-	check("сосед" in said["Лина"] and "Спроси других" in said["Старый Ив"], "сосед узнаёт имя, остальные отправляют дальше")
+	check("сосед" in said["Лина"] and "Поспрашивай других" in said["Старый Ив"], "сосед узнаёт имя, остальные отправляют дальше")
 
 
 func thief() -> void:

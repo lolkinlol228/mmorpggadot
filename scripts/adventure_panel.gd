@@ -16,6 +16,7 @@ var head: VBoxContainer       # слева: разделы мастерской 
 var scroll: ScrollContainer
 var hint: Label
 var workshop := false
+var station := ""      # печь или станок: своя страница без вкладок
 var shop := preload("res://scripts/workshop_page.gd").new()   # вкладки и карточки мастерской
 
 
@@ -56,18 +57,25 @@ func close() -> void:
 
 
 ## Показывает активные действия или рецепты у мастерской.
-func show_page(at_workshop: bool) -> void:
-	if panel.visible and workshop == at_workshop:
+func show_page(at_workshop: bool, at := "") -> void:
+	if panel.visible and workshop == at_workshop and station == at:
 		close()
 		return
 	workshop = at_workshop
+	station = at
 	shop.ask = []
 	game.ui.shop.close_all()
 	game.ui.pages.clear()
-	head.visible = workshop
+	head.visible = workshop and station == ""
 	Kit.place(panel, Kit.PAGE if workshop else Rect2(170, 70, 300, 170))
 	panel.show()
 	refresh()
+
+
+## Печь или ткацкий станок: только своё дело, без вкладок мастерской.
+func show_station(at: String) -> void:
+	shop.tab = "smelt" if at == "smelter" else "weave"
+	show_page(true, at)
 
 
 ## Перестраивает список после подтверждённой хостом операции.
@@ -79,7 +87,7 @@ func refresh() -> void:
 			box.remove_child(child)
 			child.queue_free()
 	var p: Dictionary = game.me
-	title_label.text = "Мастерская Горна" if workshop else "Действия"
+	title_label.text = {"smelter": "Плавильня", "loom": "Ткацкий станок"}.get(station, "Мастерская Горна") if workshop else "Действия"
 	if workshop:
 		_workshop_page(p)
 		return

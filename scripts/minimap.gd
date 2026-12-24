@@ -1,7 +1,7 @@
 extends Control
 ## Карта локации. В углу четыре вида (N или щелчок): вся локация, рядом с героем, прозрачная, скрыта.
 ## M — большая карта поверх игры (big): подписи выходов и мест, с ней можно идти.
-## Во всех видах одни и те же знаки: стрелка — герой, треугольник — выход, кольцо — цель, ромб — путевой камень.
+## Во всех видах одни и те же знаки: белая стрелка — герой, светлые воротца — выход, золотое кольцо или стрелка — цель, ромб — путевой камень.
 
 const Sites := preload("res://scripts/adventure_sites.gd")
 const Kit := preload("res://scripts/ui_kit.gd")
@@ -17,6 +17,7 @@ const CLEAR := 2
 const HIDDEN := 3
 const NEAR_K := 0.13             # точек карты на точку мира вблизи
 const GOLD := Color(1.0, 0.85, 0.35)
+const EXIT := Color(0.93, 0.86, 0.72)
 const STONE_COLOR := Color(0.45, 0.95, 0.88)
 const MEMORY := Color(0.78, 0.7, 1.0)
 const FRIEND := Color(0.4, 0.75, 1.0)
@@ -32,7 +33,7 @@ var _frame: StyleBox
 var src := Rect2()               # видимый кусок мира
 var dst := Rect2()               # куда он ложится на карте
 var _used: Array = []            # занятые знаками и подписями места большой карты
-var _asks: Array = []            # куда просятся надетые вещи: [точка карты, слова подсказки]
+var _asks: Array = []            # знаки, у которых есть слова под курсором: [точка карты, слова]
 var _words: Array = []           # подписи рисуются последними, поверх знаков
 
 
@@ -123,6 +124,7 @@ func _draw() -> void:
 		_draw_camps(id)
 	elif not big:
 		_hint("")
+	_asks = []                                                   # до этого места подсказка берёт знаки прошлого кадра
 	_draw_places(id)
 	_draw_exits(id)
 	_draw_units()
@@ -251,13 +253,16 @@ func _draw_exits(id: String) -> void:
 		if e.region != id:
 			continue
 		var d: Vector2 = {"top": Vector2.UP, "bottom": Vector2.DOWN, "left": Vector2.LEFT}.get(e.side, Vector2.RIGHT)
-		var color := Color(0.6, 0.6, 0.6) if e.locked or not preload("res://scripts/swamp.gd").allowed(game.me, e) else GOLD
+		var color := Color(0.6, 0.6, 0.6) if e.locked or not preload("res://scripts/swamp.gd").allowed(game.me, e) else EXIT
 		var p: Vector2 = e.rect.get_center()
 		var at := _to_map(p).clamp(dst.position + Vector2(5, 5), dst.end - Vector2(5, 5))
-		if src.has_point(p):
-			_arrow(at, d, color, 4.5 if big else 3.0)
-		else:
-			_mark(p, "", color)
+		if not src.has_point(p):
+			continue                                             # выход за краем карты: туда зовёт только цель
+		var side := d.orthogonal() * (4.0 if big else 3.0)
+		for k in [-1.0, 1.0]:                                    # два столба по бокам дороги
+			draw_rect(Rect2(at + side * k - Vector2(2, 2), Vector2(4, 4)), Color.BLACK)
+			draw_rect(Rect2(at + side * k - Vector2(1, 1), Vector2(2, 2)), color)
+		_asks.append([at, ("Выход: " if color == EXIT else "Закрыто: ") + str(e.label)])
 		_label(at, str(e.label), color)
 
 
@@ -290,12 +295,13 @@ func _draw_goal() -> void:
 	var goal: Array = Journey.now(World, game.me)
 	var wp: Vector2 = Journey.waypoint(World, game.my_pos, goal[2]) if not goal.is_empty() else Vector2.INF
 	if wp != Vector2.INF and not Memory.wants(game.me).any(func(id): return Memory.LIST[id].at == goal[2]):   # у места вещи свой знак
-		_label(_mark(wp, "ring", GOLD), "Цель", GOLD)
+		var at := _mark(wp, "ring", GOLD)
+		_asks.append([at, "Цель: " + str(goal[1])])
+		_label(at, "Цель", GOLD)
 
 
 ## Надетая вещь просится на своё место: знак там или у выхода, через который туда идти.
 func _draw_memory() -> void:
-	_asks = []
 	for id in Memory.wants(game.me):
 		var goal: Vector2 = Memory.LIST[id].at
 		var wp: Vector2 = Journey.waypoint(World, game.my_pos, goal)
@@ -381,7 +387,7 @@ func _draw_legend(known: bool) -> void:
 	var y := 16.0
 	draw_string(font, Vector2(x, y), str(World.regions.get(region(), {}).get("name", "")), HORIZONTAL_ALIGNMENT_LEFT, LEGEND, 18, Kit.GOLD)
 	y += 20.0
-	for row in [["Ты", Color.WHITE], ["Друзья", FRIEND], ["Враги рядом", FOE], ["Выход и цель", GOLD], ["Путевой камень", STONE_COLOR]]:
+	for row in [["Ты", Color.WHITE], ["Друзья", FRIEND], ["Враги рядом", FOE], ["Выход", EXIT], ["Цель", GOLD], ["Путевой камень", STONE_COLOR]]:
 		draw_rect(Rect2(x, y - 7, 8, 8), Color.BLACK)
 		draw_rect(Rect2(x + 1, y - 6, 6, 6), row[1])
 		draw_string(font, Vector2(x + 13, y), row[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Kit.TEXT)

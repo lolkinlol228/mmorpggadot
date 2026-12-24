@@ -30,7 +30,7 @@ func update_label(value: Dictionary) -> void:
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		l.size = Vector2(120, 10)
 		l.position = Vector2(-60, -26)
-		l.add_theme_font_size_override("font_size", 9)
+		l.add_theme_font_size_override("font_size", 10)
 		l.add_theme_constant_override("shadow_offset_y", 1)
 		l.add_theme_color_override("font_color", Items.color(item))
 		l.add_theme_constant_override("outline_size", 4)

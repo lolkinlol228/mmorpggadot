@@ -356,10 +356,10 @@ func fate() -> void:
 	var Talk = load("res://scripts/town_talk.gd")
 	check(not Talk._bell("Стражник", p).is_empty() and Talk._bell("Стражник", p) != (func(): world.bell = "recast"; return Talk._bell("Стражник", p)).call(), "город говорит о выборе по-разному")
 	world.bell = "smash"
-	var spot := {"label": "Стражник", "x": 900.0}
+	var spot := {"label": "Стражник", "x": 858.0}
 	check(Talk.lines(spot, p) == Talk._bell("Стражник", p), "победитель слышит о колоколе")
 	p.firsts = ["kill:boss_ataman"]
-	check("Перевал" in Talk.lines(spot, p)[0], "новичку в том же мире не забывают сказать про дорогу")
+	check("Перекрёсток" in Talk.lines(spot, p)[0], "новичку в том же мире не забывают сказать про дорогу")
 	world.bell = ""
 	root.get_node("Save").store_world({"bell": str(kept.get("bell", ""))})
 

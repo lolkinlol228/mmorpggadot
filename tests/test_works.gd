@@ -93,7 +93,7 @@ func tables() -> void:
 			check(T.level_of(key, base) < last and items.BASES.has(key), "от лучшего к простому: " + key)
 			last = T.level_of(key, base)
 	for row in [["ingot", "rich_ore", "cobalt_ore", "star_iron", "guild_bronze"], ["wood", "rich_wood", "ironwood", "ancient_wood", "bog_oak"],
-			["cloth", "rich_cloth", "", "moon_silk", "sailcloth"], ["hide", "rich_hide", "thick_hide", "prime_hide", "griffin_hide"]]:
+			["cloth", "rich_cloth", "", "moon_silk", "sailcloth"], ["linen", "silk", "", "moon_weave", "sailcloth"], ["hide", "rich_hide", "thick_hide", "prime_hide", "griffin_hide"]]:
 		for i in 5:
 			if row[i] != "":
 				check(T.level_of(row[i], row[0]) == [3, 6, 9, 12, 20][i], "уровень материала: " + row[i])
@@ -148,6 +148,7 @@ func tools() -> void:
 		var price := {"guild_bronze": 4, second: 2, "ancient_wood": 2}
 		reset(price)
 		p.tools[tool] = 4
+		p.professions = {load("res://scripts/gather_skill.gd").OF[tool]: 9000.0}
 		p.coins = 319
 		pro.craft(1, "tool:" + tool)
 		check(not p.has("work"), "монет не хватает: " + tool)

@@ -13,7 +13,7 @@ var mine_top := 0.0          # северный откос шахты: на не
 const CELL := 128.0
 
 var size := Vector2(2400, 1600)
-var spawn := Vector2(1020, 1005)
+var spawn := Vector2(880, 900)
 var town := Rect2()
 var zones := {}
 var regions := {}    # id -> {"id", "name", "sub", "rect": Rect2}
@@ -31,6 +31,7 @@ func _ready() -> void:
 		push_error("layout.json не загрузился")
 		return
 	size = Vector2(data.size[0], data.size[1])
+	preload("res://scripts/town_plan.gd").install(data)
 	preload("res://scripts/north_pass.gd").install(data)
 	preload("res://scripts/advanced_resources.gd").install(data)
 	preload("res://scripts/burnt_quarter.gd").install(data)
@@ -55,7 +56,6 @@ func _ready() -> void:
 	preload("res://scripts/whisper_grove.gd").clear(data)
 	preload("res://scripts/swamp.gd").clear(data)
 	preload("res://scripts/buildings.gd").install(data)
-	preload("res://scripts/town_plan.gd").install(data)
 	zones = data.zones
 	spawn = Vector2(zones.spawn[0], zones.spawn[1])
 	var t: Array = zones.town
@@ -80,11 +80,14 @@ func _ready() -> void:
 		if str(n.get("sprite", "")).begins_with("vein_"):
 			veins.append(Vector2(n.x, n.y))
 	var sites := preload("res://scripts/adventure_sites.gd")
-	for m: Vector2 in [Vector2(1153, 1053), sites.CAMPS.east + Vector2(30, -6)]:
+	for m: Vector2 in [Vector2(1090, 1092), sites.CAMPS.east + Vector2(30, -6)]:
 		zones.interact.append({"kind": "market", "x": m.x, "y": m.y + 8, "h": 58, "label": "Рынок"})
 		props.append({"k": "market_stall", "x": m.x, "y": m.y})
 		var counter := Rect2(m + Vector2(-28, -13), Vector2(56, 13))
 		_add(counter.grow(12), ["r", counter])
+	props.append({"k": "loom", "x": 640, "y": 930})
+	for box in [Rect2(604, 898, 70, 24), Rect2(590, 920, 18, 9), Rect2(668, 920, 16, 9)]:      # станок с навесом, корзина, стопка ткани
+		_add(box, ["r", box])
 	for pair in [[sites.MINE_GATE, "Затопленная шахта", "enter"], [sites.MINE_EXIT, "К Пристани", "leave"]]:
 		zones.interact.append({"kind": "mine", "x": pair[0].x, "y": pair[0].y, "label": pair[1], "action": pair[2], "h": 12})
 	for spot in zones.interact:

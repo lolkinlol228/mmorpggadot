@@ -48,9 +48,11 @@ static func fighters(game, here: Vector2) -> Array:
 	var bosses := []
 	var others := []
 	for v in game.enemy_views.values():
-		if not is_instance_valid(v) or v.dying or World.region_at(v.position) != World.region_at(here):
+		if not is_instance_valid(v) or v.dying:
 			continue
 		var d: float = v.position.distance_to(here)
+		if d >= maxf(BOSS_SIGHT, SIGHT) or World.region_at(v.position) != World.region_at(here):
+			continue
 		if v.kind in BOSSES and d < BOSS_SIGHT:
 			bosses.append(v)
 		elif d < SIGHT and (v.hp < v.max_hp or v.windup_t > 0.0):

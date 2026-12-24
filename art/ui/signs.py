@@ -37,6 +37,8 @@ ICONS = {
     "mushroom": ["...kkkkk...", ".kkrrrrrkk.", ".krwwrrwrk.", "krrwwrrrrRk", "krrrrrwwrRk", "kRrrrrwwRRk", ".kkkkkkkkk.", "...kwwsk...", "...kwwsk...", "...kwssk...", "....kkk...."],
     "dig": ["........kk.", ".......kNnk", "......knNk.", ".....knk...", ".k..knk....", "kskknk.....", "kwsskk.....", "kwsssk.....", "kwwsSk.....", ".kwsSk.....", "..kkk......"],
     "bell": [".....k.....", "....kyk....", "...kYyyk...", "..kYyyyyk..", "..kYyyyok..", "..kYyyyok..", "..kYyyyok..", ".kYyyyyook.", "kkkkkkkkkkk", "....kok....", "....kkk...."],
+    "pick": ["..kkkkkk...", ".kwwssSSkk.", "..kkkkssSSk", ".....knkSSk", "....knnkkSk", "...knnk.kSk", "..knnk..kSk", ".knnk...kSk", "knnk.....k.", "kNk........", ".k........."],
+    "cloth": ["...........", "..kkkkkkk..", ".kwwwwwwwk.", "kwccwwwwwsk", "kkkkkkkkkwk", "kwwwwwwskwk", "kbbbbbbBkwk", "kwwwwwwskk.", "kbbbbbbBk..", "kwwwwwwsk..", ".kkkkkkkk.."],
 }
 hx = lambda s: tuple(int(s[i:i + 2], 16) for i in (0, 2, 4)) + (255,)
 

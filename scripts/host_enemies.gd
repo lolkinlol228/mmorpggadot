@@ -7,6 +7,9 @@ const Burnt := preload("res://scripts/burnt_moves.gd")
 const ROCK := {"cd": 3200, "min": 70.0, "max": 240.0, "delay": 600, "r": 34.0, "mult": 0.8}
 
 
+const AWAKE := 1100.0           # ближе этого к герою враг живёт в полную силу
+const NAP := 0.25
+
 func _count(kind: String) -> int:
 	var n := 0
 	for e in host.enemies.values():
@@ -51,12 +54,16 @@ func camps_start() -> void:
 
 func camps_tick(delta: float) -> void:
 	var camps: Array = World.zones.get("camps", [])
+	var alive := {}                                            # один проход по врагам на все лагеря
+	for e in host.enemies.values():
+		var at := int(e.get("camp", -1))
+		alive[at] = int(alive.get(at, 0)) + 1
 	for i in camps.size():
 		var c: Dictionary = camps[i]
-		var full: float = 180.0 if c.kind in ["boss_pike", "boss_mushroom", "boss_bog_mother", "boss_ataman", "boss_mirror", "boss_choir", "boss_stormbird", "boss_severin"] else CAMP_RESPAWN * (4.0 if c.leader != "" and int(c.n) == 1 else 1.0)
-		if _camp_alive(i) >= int(c.n):
-			camp_wait[i] = full
+		if int(alive.get(i, 0)) >= int(c.n):
+			camp_wait.erase(i)
 			continue
+		var full: float = 180.0 if c.kind in ["boss_pike", "boss_mushroom", "boss_bog_mother", "boss_ataman", "boss_mirror", "boss_choir", "boss_stormbird", "boss_severin"] else CAMP_RESPAWN * (4.0 if c.leader != "" and int(c.n) == 1 else 1.0)
 		camp_wait[i] = float(camp_wait.get(i, full)) - delta
 		if float(camp_wait[i]) <= 0.0:
 			camp_wait[i] = full if spawn_in_camp(i, false) else 2.0
@@ -118,6 +125,13 @@ func spawn_at(kind: String, pos: Vector2, level := 0, role := "warrior", mini :=
 	return eid
 
 
+func _far(at: Vector2) -> bool:
+	for p in host.players.values():
+		if p.pos.distance_squared_to(at) < AWAKE * AWAKE:
+			return false
+	return true
+
+
 func _enemy_ai(delta: float) -> void:
 	for eid in host.enemies.keys():
 		if not host.enemies.has(eid):
@@ -131,8 +145,15 @@ func _enemy_ai(delta: float) -> void:
 		if e.kind == "shade":
 			host.events.rift.brain(e, delta)
 			continue
+		var step := delta
+		if _far(e.pos):                                        # рядом никого: думает четыре раза в секунду, а не каждый кадр
+			e.nap = float(e.get("nap", randf() * NAP)) + delta
+			if e.nap < NAP:
+				continue
+			step = e.nap
+			e.nap = 0.0
 		if e.kind in ["shell", "ringer", "warden"]:
-			host.mine.brain(e, host.enemy_gift_ai.target(e, k), k, delta, Time.get_ticks_msec())
+			host.mine.brain(e, host.enemy_gift_ai.target(e, k), k, step, Time.get_ticks_msec())
 			continue
 		if int(e.get("stun_until", 0)) > Time.get_ticks_msec():
 			host.combat.cancel(e)
@@ -149,13 +170,13 @@ func _enemy_ai(delta: float) -> void:
 				continue
 		if target == -1:host.combat.cancel(e)
 		if e.kind == "golem" and target == -1 and e.pos.distance_to(e.get("home", e.pos)) > 24.0:
-			_go_home(e, k, delta)                           # все ушли с арены — назад к центру круга
+			_go_home(e, k, step)                           # все ушли с арены — назад к центру круга
 		elif target != -1:
 			if e.kind == "golem":
 				throw_rock(e, host.players[target].pos, Time.get_ticks_msec())
-			host.enemy_gift_ai.engage(eid, target, k, delta)
+			host.enemy_gift_ai.engage(eid, target, k, step)
 		else:
-			_wander(e, k, delta)
+			_wander(e, k, step)
 
 
 ## Без цели враг бродит у своего лагеря; ушёл дальше радиуса лагеря — возвращается по пути.
@@ -164,6 +185,8 @@ func _wander(e: Dictionary, k: Dictionary, delta: float) -> void:
 	host.combat.regen(e, delta)                             # без цели — залечивает раны
 	var home: Vector2 = e.get("home", e.pos)
 	if e.pos.distance_to(home) > float(e.get("roam", 150.0)):
+		if e.get("nap", -1.0) == 0.0 and _far(e.pos) and not host.nav.grids.has(World.region_at(e.pos)):
+			return                                              # вдали от героев дорога домой подождёт, пока готова сетка
 		host._step(e, host.nav.dir(e, home, float(k.radius) * 0.5) * float(k.speed) * 0.6 * delta, k)
 		return
 	e.wander_t -= delta

@@ -49,6 +49,11 @@ func run() -> void:
 					check(col >= 0 and col < 86, "%s/%s: кадр %d есть на листе" % [id, style, col])
 	# каждый эффект проигрывается целиком и убирает за собой
 	var v = game.player_views[game.my_id]
+	var crowd: int = preload("res://scripts/town_day.gd").PEOPLE.size()
+	for i in 600:                                    # жители выходят на улицу по одному
+		if game.interact.spots.filter(func(s): return s.has("folk")).size() == crowd:
+			break
+		await create_timer(0.05).timeout
 	var before: int = game.entities.get_child_count()
 	for id in rules.SKILLS:
 		for dir in [Vector2.RIGHT, Vector2.UP]:

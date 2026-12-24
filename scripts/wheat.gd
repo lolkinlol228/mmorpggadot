@@ -4,7 +4,7 @@ extends RefCounted
 
 const TEX := preload("res://assets/custom/props/wheat.png")
 const FRAMES := 6
-const BEDS := [["town", Rect2(38, 288, 118, 92)], ["town", Rect2(174, 500, 118, 92)], ["meadow", Rect2(170, 610, 140, 116)], ["tract", Rect2(1690, 690, 112, 92)], ["tract", Rect2(1832, 690, 112, 92)]]
+const BEDS := [["town", Rect2(38, 788, 118, 92)], ["town", Rect2(174, 1000, 118, 92)], ["meadow", Rect2(170, 610, 140, 116)], ["tract", Rect2(1690, 690, 112, 92)], ["tract", Rect2(1832, 690, 112, 92)]]
 const EDGE := 7.0
 
 

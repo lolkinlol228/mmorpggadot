@@ -4,6 +4,7 @@ extends RefCounted
 ## справа — кнопка. Так видно сразу, что можно сделать и чего не хватает.
 
 const Kit := preload("res://scripts/ui_kit.gd")
+const Skill := preload("res://scripts/gather_skill.gd")
 const GatherTools := preload("res://scripts/gather_tools.gd")
 const Professions := preload("res://scripts/host_professions.gd")
 const Relics := preload("res://scripts/relics.gd")
@@ -32,11 +33,12 @@ const TABS := [["gear", "Снаряжение"], ["smith", "Улучшение"]
 const TAB_ICONS := {"gear": Vector2i(5, 7), "smith": Vector2i(4, 4), "supplies": Vector2i(0, 9), "smelt": Vector2i(8, 19),
 	"tools": Vector2i(2, 10), "relics": Vector2i(5, 8), "misc": Vector2i(6, 2)}
 const HINTS := {
-	"gear": "Оружие и броня из материалов. Из лучших материалов вещь выходит выше уровнем и чаще редкой.",
+	"gear": "Из материалов получше и вещь выйдет выше уровнем. Мантии и капюшоны шьют рядом, на ткацком станке.",
 	"smith": "Сделай надетую вещь сильнее или поменяй её бонусы. Неудач не бывает.",
 	"supplies": "Еда, свитки и книги. Карты местности рисует картограф Лина у колодца.",
-	"smelt": "Руда и уголь превращаются в слитки — из них куются оружие и инструменты.",
-	"tools": "Простой → железный → серебряный → кобальтовый → бронзовый. Чем лучше инструмент, тем ценнее добыча.",
+	"smelt": "Две руды и уголь дают слиток. Печь плавит по одному, пока хватает угля. Отойдёшь, и она встанет.",
+	"weave": "Сначала из льна или шёлка соткать ткань, потом из ткани сшить мантию или капюшон.",
+	"tools": "Набей руку на том, что есть, и Горн скуёт инструмент лучше. С ним пойдёт новая руда и новое дерево.",
 	"relics": "Трофеи с врагов → часть → реликвия. «Путь» покажет, что собрать и где это взять.",
 	"misc": "Разобрать ненужные вещи на материалы, вставить самоцвет, перековать оружие.",
 }
@@ -59,7 +61,10 @@ func build(p: Dictionary) -> void:
 			smith.shop = self
 			smith.build(p)
 		"supplies": _gear(p, true)
-		"smelt": _smelt(p)
+		"smelt": _smelt(p, "smelter")
+		"weave":
+			_smelt(p, "loom")
+			_gear(p, false)
 		"tools": _tools(p)
 		"relics": _relics(p)
 		"misc": _misc(p)
@@ -170,13 +175,13 @@ func _gear(p: Dictionary, supplies: bool) -> void:
 	var stock: Dictionary = p.get("materials", {})
 	var own: Array = Professions.RECIPES.keys().filter(func(k): return Rules.fits(p, {"base": k}))
 	var other: Array = Professions.RECIPES.keys().filter(func(k): return k not in own)
-	for base in own + ([] if supplies else [""]) + other:
+	for base in own + ([] if supplies or tab == "weave" else [""]) + other:
 		if base == "":
 			owner.rows.add_child(Kit.label("Для других классов", 9, Kit.GOLD))
 			continue
 		var b: Dictionary = Items.BASES[base]
 		var is_gear: bool = b.slot in Items.SLOTS
-		if is_gear == supplies:
+		if is_gear == supplies or (Professions.station(base) == "loom") != (tab == "weave"):
 			continue
 		var r: Array = Professions.RECIPES[base]
 		var need := int(r[2])
@@ -222,18 +227,14 @@ func _spend(base: String, material: String) -> void:
 	_ask([])
 
 
-func _smelt(p: Dictionary) -> void:
-	var stock: Dictionary = p.get("materials", {})
-	var iron := mini(int(stock.get("ore", 0)) / 2, int(stock.get("coal", 0)))
-	card(icon_of("ingot"), "Железный слиток", "2 железной руды + 1 уголь",
-		[mat(p, "ore", 2), mat(p, "coal", 1)],
-		[["×1", "make", "smelt:1", iron >= 1], ["Всё (%d)" % iron, "make", "smelt:%d" % maxi(1, iron), iron > 1]])
-	var silver := 99
-	for m in Professions.SMELT_SILVER:
-		silver = mini(silver, int(stock.get(m, 0)) / int(Professions.SMELT_SILVER[m]))
-	card(icon_of("silver"), "Серебряный слиток", "2 серебряной руды + 1 уголь. Серебро — в глубоких жилах (железная кирка)",
-		[mat(p, "rich_ore", 2), mat(p, "coal", 1)],
-		[["×1", "make", "smelt_silver:1", silver >= 1], ["Всё (%d)" % silver, "make", "smelt_silver:%d" % maxi(1, silver), silver > 1]])
+func _smelt(p: Dictionary, at: String) -> void:
+	var from := {"smelt": "Руда из рыжих жил на лугах и в лесу", "smelt_silver": "Руда из глубоких жил. Нужна кирка рудокопа", "smelt_cobalt": "Руда с Северного перевала. Нужна серебряная кирка",
+		"weave": "Лён растёт на лугах. Срезать серпом", "weave_silk": "Шёлк с паучьих гнёзд в лесу. Нужен серп травника", "weave_moon": "Лунный кокон на востоке леса. Нужен кобальтовый серп"}
+	for key in Professions.SMELTS.keys().filter(func(k): return Professions.station(k) == at):
+		var row: Array = Professions.SMELTS[key]
+		var most: int = Professions.smelt_max(p, key)
+		card(icon_of(row[0]), Professions.NAMES[row[0]], from[key], row[1].keys().map(func(m): return mat(p, m, int(row[1][m]))),
+			[["×1", "make", key + ":1", most >= 1], ["Всё (%d)" % most, "make", "%s:%d" % [key, maxi(1, most)], most > 1]])
 
 
 func _tools(p: Dictionary) -> void:
@@ -251,9 +252,10 @@ func _tools(p: Dictionary) -> void:
 		var pairs: Array = [["медяки", Items.coin_icon(3), coins, int(cost.coins)]]
 		for m in cost.mats:
 			pairs.append(mat(p, m, int(cost.mats[m])))
+		pairs.append([Skill.NAMES[Skill.OF[tool]].to_lower(), GatherTools.icon(tool, GatherTools.tier(p, tool)), Skill.level(p, tool), Skill.gate(p, tool)])
 		var extra := " · " + str({1:GatherTools.TOOLS[tool].unlocks,2:"дуб или сосна для рукояти; откроет кобальт, железное дерево, морозник и толстые шкуры",3:"откроет звёздную жилу, древнее дерево, луноцвет, шкуры вожаков и грифонов, бронзу Литейной, морёный дуб и парусную ткань",4:"добыча быстрее, двойная выходит чаще: 35% вместо 20%"}.get(GatherTools.tier(p,tool),""))
 		card(GatherTools.icon(tool, GatherTools.tier(p, tool)), "%s → %s" % [GatherTools.title(p, tool), cost.name],
-			state + extra, pairs, [["Выковать", "make", "tool:" + tool, GatherTools.can_forge(p, tool)]], Kit.TEXT, worn)
+			state + extra, pairs, [["Выковать", "make", "tool:" + tool, GatherTools.can_forge(p, tool) and Skill.ready(p, tool)]], Kit.TEXT, worn)
 
 
 func _relics(p: Dictionary) -> void:

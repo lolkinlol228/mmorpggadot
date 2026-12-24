@@ -1,27 +1,27 @@
 extends Node
-## Крепостная стена Пепельного Брода (рисунки — art/buildings/walls.py). Преграды остаются прежними, из карты города.
+## Крепостная стена Пепельного Брода (рисунки — art/buildings/walls.py). Преграды — BODY.
 ## Высокие стены, башни и ворота становятся прозрачными, пока за ними стоит свой герой.
 
 const DIR := "res://assets/custom/props/"
-const AREA := Rect2(780, 830, 480, 370)
+const AREA := Rect2(310, 250, 950, 950)
 const PAD := 4                       # пустых строк под основанием
 const TALL := 26                     # высота прохода над землёй
 const STEP := 16                     # боковая стена режется на куски, чтобы герой был то перед ней, то за ней
 const GHOST := 0.4
 # вид, середина основания
-const PIECES := [["town_wall_nw", Vector2(885, 850)], ["town_wall_ne", Vector2(1155, 850)], ["town_wall_s", Vector2(1020, 1184)],
-	["tower", Vector2(794, 854)], ["town_gate", Vector2(1020, 852)], ["town_tower_flag", Vector2(976, 854)], ["town_tower_flag", Vector2(1064, 854)], ["tower", Vector2(1246, 854)],
-	["town_bastion", Vector2(1246, 972)], ["town_bastion", Vector2(1246, 1064)], ["town_bastion", Vector2(794, 1022)], ["town_bastion", Vector2(794, 1114)],
-	["tower", Vector2(794, 1187)], ["tower", Vector2(1246, 1187)]]
-const SIDES := [["town_wall_w1", Vector2(794, 1012)], ["town_wall_w2", Vector2(794, 1178)], ["town_wall_e1", Vector2(1246, 962)], ["town_wall_e2", Vector2(1246, 1178)]]
+const PIECES := [["town_wall_nw", Vector2(580, 270)], ["town_wall_ne", Vector2(1085, 270)], ["town_wall_s", Vector2(785, 1184)],
+	["tower", Vector2(324, 274)], ["town_gate", Vector2(880, 272)], ["town_tower_flag", Vector2(836, 274)], ["town_tower_flag", Vector2(924, 274)], ["tower", Vector2(1246, 274)],
+	["town_bastion", Vector2(1246, 972)], ["town_bastion", Vector2(1246, 1064)], ["town_bastion", Vector2(324, 932)], ["town_bastion", Vector2(324, 1024)],
+	["tower", Vector2(324, 1187)], ["tower", Vector2(1246, 1187)]]
+const SIDES := [["town_wall_w1", Vector2(324, 922)], ["town_wall_w2", Vector2(324, 1178)], ["town_wall_e1", Vector2(1246, 962)], ["town_wall_e2", Vector2(1246, 1178)]]
+# где сквозь камень не пройти
+const BODY := [Rect2(330, 258, 514, 12), Rect2(916, 258, 324, 12), Rect2(330, 1170, 910, 14), Rect2(318, 258, 12, 676), Rect2(318, 1006, 12, 178), Rect2(1240, 258, 12, 716), Rect2(1240, 1046, 12, 138),
+	Rect2(826, 262, 20, 12), Rect2(914, 262, 20, 12), Rect2(314, 262, 20, 12), Rect2(1236, 262, 20, 12), Rect2(314, 920, 20, 12), Rect2(314, 1012, 20, 12),
+	Rect2(1236, 960, 20, 12), Rect2(1236, 1052, 20, 12), Rect2(314, 1174, 20, 12), Rect2(1236, 1174, 20, 12)]
 const FADES := ["town_wall_nw", "town_wall_ne", "tower", "town_tower_flag", "town_gate", "town_bastion"]
 
 var game
 var _tall := []
-
-
-static func install(data: Dictionary) -> void:
-	data.props = data.props.filter(func(p): return p.k not in ["wall_h", "wall_v"] and not (p.k == "tower" and AREA.has_point(Vector2(p.x, p.y))))
 
 
 func populate(sorted_parent: Node2D, shadow_parent: Node2D) -> void:

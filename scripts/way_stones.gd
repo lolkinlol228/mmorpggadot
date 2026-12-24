@@ -4,14 +4,14 @@ extends RefCounted
 
 const Quarter := preload("res://scripts/burnt_quarter.gd")
 const STONES := {
-	"town": {"name": "Пепельный Брод", "short": "Брод", "lv": 0, "levels": "город", "pos": Vector2(1108, 958), "region": "town", "how": "Открыт сразу"},
+	"town": {"name": "Пепельный Брод", "short": "Брод", "lv": 0, "levels": "город", "pos": Vector2(990, 1040), "region": "town", "how": "Открыт сразу"},
 	"pier": {"name": "Пристань", "short": "Пристань", "lv": 5, "levels": "ур. 5–9", "pos": Vector2(2092, 2332), "region": "forest", "how": "Дойди до Пристани"},
 	"burnt": {"name": "Сгоревший квартал", "short": "Квартал", "lv": 3, "levels": "ур. 3–6", "pos": Quarter.STONE, "region": "burnt", "how": "Сотри пепел с камня и прочти имя мастера его соседу в Броде"},
 	"meadow": {"name": "Тихие луга", "short": "Луга", "lv": 1, "levels": "ур. 1–6", "pos": Vector2(1640, 4580), "region": "meadow", "how": "Принеси камню три разных полевых цветка"},
 	"forest": {"name": "Волчий лес · у Круга", "short": "Лес", "lv": 6, "levels": "ур. 5–9", "pos": Vector2(3440, 1730), "region": "forest", "how": "Ночью ответь у камня на вой и постой тихо. Стая не отвечает тому, кто недавно убил волка"},
 	"arena": {"name": "Круг Голема", "short": "Круг", "lv": 10, "levels": "ур. 9–12 · босс", "pos": Vector2(480, 3440), "region": "arena", "how": "Победи Голема"},
 	"cave": {"name": "Пещера эха", "short": "Пещера", "lv": 9, "levels": "ур. 9–12", "pos": Vector2(1220, 3060), "region": "cave", "how": "Ударь рядом один раз и замри, пока не стихнет эхо"},
-	"highlands": {"name": "Северный перевал", "short": "Перевал", "lv": 8, "levels": "ур. 8–13", "pos": Vector2(4350, 520), "region": "highlands", "how": "Донеси огонь от костра у входа на перевал, не получив ни одной раны"},
+	"highlands": {"name": "Северный перевал", "short": "Перевал", "lv": 8, "levels": "ур. 8–13", "pos": Vector2(4168, 418), "region": "highlands", "how": "Донеси огонь от костра у входа на перевал, не получив ни одной раны"},
 	"grove": {"name": "Шепчущая роща", "short": "Роща", "lv": 6, "levels": "ур. 6–8", "pos": preload("res://scripts/whisper_grove.gd").STONE, "region": "grove", "how": "Ночью пройди от холмов к камню по трём поющим грибам"},
 	"lake": {"name": "Тихое озеро", "short": "Озеро", "lv": 5, "levels": "ур. 5–7", "pos": Vector2(4145, 3550), "region": "lake", "how": "Закинь удочку в омут у камня: со дна поднимется камень с тем же знаком"},
 	"sands": {"name": "Стеклянные пески", "short": "Пески", "lv": 17, "levels": "ур. 17–20 · босс", "pos": preload("res://scripts/sands.gd").STONE, "region": "sands", "how": "Камень виден только в стекле. Встань там, где он должен стоять"},

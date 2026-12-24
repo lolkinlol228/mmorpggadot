@@ -7,6 +7,8 @@ const Icons := preload("res://scripts/ui_icons.gd")
 const ItemSlot := preload("res://scripts/item_slot.gd")
 const DollView := preload("res://scripts/doll_view.gd")
 const ItemCard := preload("res://scripts/item_card.gd")
+const GatherTools := preload("res://scripts/gather_tools.gd")
+const Skill := preload("res://scripts/gather_skill.gd")
 const Guide := preload("res://scripts/item_guide.gd")
 const FILTERS := [["all", "Всё"], ["weapon", "Оружие"], ["armor", "Броня"], ["other", "Прочее"]]
 const SPOTS := {"head": Vector2(50, 2), "weapon": Vector2(2, 48), "body": Vector2(98, 48), "feet": Vector2(50, 96), "offhand": Vector2(98, 96), "back": Vector2(2, 2), "neck": Vector2(98, 2)}
@@ -32,6 +34,7 @@ var low_buttons := {}
 var res_slots: Array = []
 var res_keys: Array = []
 var numbers := {}
+var tool_cells := {}              # инструмент -> [ячейка, значок с числом, полоска]
 var space: Label
 var who: Label
 var filter := "all"
@@ -148,12 +151,40 @@ func _build_bag(body: Control) -> void:
 		var s := _scrolled(g, 52)
 		s.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		mid.add_child(s)
+	_build_tools(mid)
 	wallet = HBoxContainer.new()
 	wallet.alignment = BoxContainer.ALIGNMENT_END
 	mid.add_child(wallet)
 	_fill_slots(inv_slots, inv_grid, cells, Items.MAX_INV)
 	_filter("all")
 	_open_low(low)
+
+
+## Инструменты добычи: значок, уровень навыка, полоска до следующего.
+func _build_tools(mid: Control) -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 0)
+	mid.add_child(row)
+	for tool in GatherTools.TOOLS:
+		var cell := VBoxContainer.new()
+		cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		cell.add_theme_constant_override("separation", 1)
+		cell.mouse_filter = Control.MOUSE_FILTER_STOP
+		var chip := Icons.chip(GatherTools.icon(tool, 1), " ", "", Kit.TEXT, 20, 9)
+		cell.add_child(chip)
+		var bar := Kit.bar(56, 6, Kit.GOLD)
+		cell.add_child(bar[0])
+		row.add_child(cell)
+		tool_cells[tool] = [cell, chip, bar]
+
+
+func _show_tools(me: Dictionary) -> void:
+	for tool in tool_cells:
+		var c: Array = tool_cells[tool]
+		c[0].tooltip_text = Skill.words(me, tool)
+		c[1].get_child(0).texture = GatherTools.icon(tool, GatherTools.tier(me, tool))
+		c[1].get_child(1).text = "%s\nур. %d" % [GatherTools.TOOLS[tool].name, Skill.level(me, tool)]
+		c[2][1].size.x = c[2][2] * Skill.share(me, tool)
 
 
 func _open_low(id: String) -> void:
@@ -261,6 +292,7 @@ func refresh(me: Dictionary) -> void:
 			equip_slots[slot].tooltip_text = "%s\nПока пусто." % Items.SLOT_NAMES[slot]
 	_show_items(me)
 	_show_resources(me)
+	_show_tools(me)
 	_show_card()
 
 

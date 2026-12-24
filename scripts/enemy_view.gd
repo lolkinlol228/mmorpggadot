@@ -204,6 +204,8 @@ var mirrored := false
 var last_source := Rect2()   # что нарисовано сейчас: отражения в стекле берут отсюда
 var last_dest := Rect2()
 var last_flip := false
+const FAR := 1500.0
+var level_tint := Color.TRANSPARENT
 var viewer:Node2D
 var title:Label
 var plate_y:=0.0
@@ -223,7 +225,7 @@ func _ready() -> void:
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		l.size = Vector2(160, 10)
 		l.position = Vector2(-80, -66)
-		l.add_theme_font_size_override("font_size", 9)
+		l.add_theme_font_size_override("font_size", 10)
 		l.add_theme_color_override("font_color", Color(1, 0.6, 0.35))
 		l.add_theme_constant_override("shadow_offset_y", 1)
 		l.add_theme_color_override("font_shadow_color", Color.BLACK)
@@ -231,7 +233,7 @@ func _ready() -> void:
 	level_label = Label.new()
 	level_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	level_label.size = Vector2(92 if kind=="undead" else 40, 10)
-	level_label.add_theme_font_size_override("font_size", 9)
+	level_label.add_theme_font_size_override("font_size", 10)
 	level_label.add_theme_constant_override("shadow_offset_y", 1)
 	level_label.add_theme_color_override("font_shadow_color", Color.BLACK)
 	overlay.add_child(level_label)
@@ -272,6 +274,10 @@ func _process(delta: float) -> void:
 		queue_redraw()
 		overlay.queue_redraw()
 		return
+	var cam := get_viewport().get_camera_2d()                  # за экраном не рисуем и не считаем походку
+	if cam != null and position.distance_squared_to(cam.global_position) > FAR * FAR and target.distance_squared_to(cam.global_position) > FAR * FAR:
+		position = target
+		return
 	hit_t = maxf(0.0, hit_t - delta)
 	after_t += delta
 	roar_t = maxf(0.0, roar_t - delta)
@@ -294,8 +300,13 @@ func _process(delta: float) -> void:
 		title.text = "%s  ·  ур.%d" % [data.name, level]
 	elif level_label:
 		var s: Dictionary = SPRITES.get(kind, SPRITES.slime)
-		level_label.text = ("%s · %d" % [Crypt.NAMES[role],level]) if kind=="undead" else "ур.%d" % level
-		level_label.add_theme_color_override("font_color", level_color())
+		var words: String = ("%s · %d" % [Crypt.NAMES[role],level]) if kind=="undead" else "ур.%d" % level
+		var tint: Color = level_color()
+		if level_label.text != words:
+			level_label.text = words
+		if tint != level_tint:                                 # смена цвета перестраивает надпись: только когда он другой
+			level_tint = tint
+			level_label.add_theme_color_override("font_color", tint)
 		level_label.position = Vector2(-level_label.size.x/2, (12.0 if kind in preload("res://scripts/boss_kinds.gd").FULL else 6.0) - s.h - 16.0 + plate_y)
 	var dx := target.x - position.x
 	if absf(dx) > 0.5 and windup_t<=0.0 and lunge_t<=0.0:

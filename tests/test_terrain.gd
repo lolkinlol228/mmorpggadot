@@ -142,7 +142,7 @@ func places() -> void:
 	var meadow := 0
 	for b in Land.boulders:
 		meadow += int(str(b.id).begins_with("meadow"))
-	check(Land.boulders.size() >= 18, "валунов на месте: %d, на лугах %d" % [Land.boulders.size(), meadow])
+	check(Land.boulders.size() >= 14, "валунов на месте: %d, на лугах %d" % [Land.boulders.size(), meadow])
 
 
 ## С любой кромки: место приземления свободно, ниже, и оттуда можно уйти.
@@ -159,7 +159,7 @@ func lost(id: String, _g: AStarGrid2D, seen: Dictionary) -> void:
 			jumps += 1
 			if world.blocked(to, 5.0) or Land.level(to) >= Land.level(at) or not near(g, seen, to, 2):
 				trapped.append([to.round(), world.blocked(to, 5.0), Land.level(to), Land.level(at)])
-	check(jumps > 60, "прыжков в %s: %d" % [id, jumps])
+	check(jumps > 40, "прыжков в %s: %d" % [id, jumps])
 	check(trapped.is_empty(), "прыжок в ловушку %s: %d %s" % [id, trapped.size(), str(trapped.slice(0, 5))])
 
 

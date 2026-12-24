@@ -59,7 +59,7 @@ static func progress(p: Dictionary, event: String) -> Array:
 
 
 ## Куда вести после Голема, по шагам шахты (mine_quest.gd): Рыбак, Горн, панцирники, звонарь, Страж.
-const MINE_GOALS := [Vector2(2150, 2360), Vector2(931, 976), Vector2(2760, 785), Vector2(2955, 678), Vector2(3400, 300)]
+const MINE_GOALS := [Vector2(2150, 2360), Vector2(691, 771), Vector2(2760, 785), Vector2(2955, 678), Vector2(3400, 300)]
 
 
 ## Чего от героя ждут прямо сейчас: [заголовок, что делать, куда]. Одно и то же видят строка цели, стрелка и карта.
@@ -74,7 +74,7 @@ static func now(world, me: Dictionary) -> Array:
 	for who in feats.WHO.values() + ([feats.Charms.LIST[giver].who] if giver != "" else []):
 		var what: String = feats.due(who, firsts)
 		if what != "":
-			return ["Тебя ждут", talk.get(what, "Просят о помощи: %s" % who), load("res://scripts/town_questions.gd").places(who)[0]]
+			return ["Тебя ждут", talk.get(what, "Просят о помощи: %s" % who), load("res://scripts/town_questions.gd").places(who)[0], who]
 	var pull: Dictionary = feats.Memory.errand(me)
 	if not pull.is_empty():
 		return ["Память вещи", pull.text, pull.at if pull.at != Vector2.INF else Sites.SOURCES.filter(func(s): return s[0] == "workshop")[0][2]]
@@ -85,8 +85,19 @@ static func now(world, me: Dictionary) -> Array:
 		goal = preload("res://scripts/mine_quest.gd").objective(q)
 		kind = "Затопленная шахта"
 	if goal == "":
-		return []
+		var next := next_land(me)                                # дел нет: зовём в самое дальнее место по силам, где героя ещё не было
+		return [] if next.is_empty() else ["Новые места · " + next.name, next.how, next.pos]
 	return ["%s · %s" % [kind, goal.get_slice(" · ", 0).replace("/", " из ")], goal.substr(goal.find(" · ") + 3), target(world, q)]
+
+
+static func next_land(me: Dictionary) -> Dictionary:
+	var stones = load("res://scripts/way_stones.gd")
+	var best := {}
+	for id in stones.STONES:
+		var s: Dictionary = stones.STONES[id]
+		if int(s.get("lv", 0)) > 0 and int(s.lv) <= int(me.get("level", 1)) and int(s.lv) > int(best.get("lv", 0)) and not stones.awake(me, id):
+			best = s
+	return best
 
 
 ## Точка, куда вести героя по пути и шахте (Vector2.INF — некуда).

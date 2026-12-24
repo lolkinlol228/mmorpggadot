@@ -21,7 +21,7 @@ const SHIFT := O + Vector2(592, 196)
 const ANVIL := O + Vector2(690, 1286)
 const BELL := O + Vector2(760, 1200)
 const IV := O + Vector2(822, 1216)
-const TOWN_BELL := Vector2(908, 1064)                       # лужайка у кузницы, лицом к площади Брода: сюда привозят колокол или его осколки
+const TOWN_BELL := Vector2(796, 896)                       # угол площади Брода, ближний к кузнице: сюда привозят колокол или его осколки
 # жёлоб: где стоят заслонки и куда из каждой уходит металл — прямо или в отвод
 const GATES := [O + Vector2(760, 644), O + Vector2(950, 672), O + Vector2(760, 728), O + Vector2(580, 764), O + Vector2(760, 822)]
 const FORK := [["g2", "g1"], ["parts", "pigs"], ["g4", "g3"], ["weight", "corner"], ["pit", "drain"]]

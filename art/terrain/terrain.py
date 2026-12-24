@@ -383,7 +383,7 @@ class Land:
         mid = self.level[CELL // 2::CELL, CELL // 2::CELL][:gh, :gw]
         low = int(self.level.min())
         out = {"walls": self.runs(wall), "ramps": self.runs(ramp), "level": ["".join(str(v - low) for v in row) for row in mid], "props": self.props}
-        for key in ("thickets", "boulders", "glades", "new_roads"):
+        for key in ("thickets", "boulders", "glades", "new_roads", "open"):
             out[key] = self.spec.get(key, [])
         fresh = self.water.copy()
         fresh[:, :self.spec.get("old_width", self.w)] = False

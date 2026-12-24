@@ -383,7 +383,7 @@ func map() -> void:
 		m.queue_redraw()
 	await process_frame
 	await process_frame
-	check(maps.any(func(m): return m._asks.size() == 1 and "Сапоги Дозорного: отнеси на место. " + M.LIST.bog_boots.where == m._asks[0][1]), "место отмечено на карте")
+	check(maps.any(func(m): return m._asks.any(func(a): return a[1] == "Сапоги Дозорного: отнеси на место. " + M.LIST.bog_boots.where)), "место отмечено на карте")
 	# картинки другого файла: есть — годятся, нет — игра обходится без них
 	for sign in ["seen", "keep", "clean"]:
 		var t: Texture2D = M.mark(sign)

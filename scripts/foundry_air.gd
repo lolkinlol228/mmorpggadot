@@ -142,8 +142,8 @@ func _say(at: Vector2, text: String, ink: Color, back := true) -> void:
 	var font := ThemeDB.fallback_font
 	if view.vote.is_inside_tree():
 		font = view.vote.get_theme_font("font", "Label")
-	var wide := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x
+	var wide := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
 	at = (at - Vector2(wide * 0.5, 0)).round()
 	if back:
 		draw_rect(Rect2(at + Vector2(-3, -9), Vector2(wide + 6, 12)), Color(0.08, 0.07, 0.1, 0.72))
-	draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 9, ink)
+	draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, ink)

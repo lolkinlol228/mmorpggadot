@@ -46,6 +46,7 @@ static func install(data: Dictionary) -> void:
 			if not data.zones.camps.any(func(c): return Vector2(c.x, c.y).distance_to(at) < 34.0) and not data.zones.nodes.any(func(n): return Vector2(n.x, n.y).distance_to(at) < 26.0):
 				Lands.place(data, p[0], at)
 	_clearings(data)
+	Atlas.drop(data, func(p): return p.k in GROWS and p.k != "rock" and _on_path(raw, Vector2(p.x, p.y)))
 	for list in [data.zones.nodes, data.zones.camps]:
 		for n in list:
 			var at := clear_spot(Vector2(n.x, n.y), 26.0 if list == data.zones.camps else 10.0)   # стае нужно место
@@ -110,6 +111,22 @@ static func _land(data: Dictionary, region: Dictionary, src: Dictionary) -> void
 		var at := edge(o + Vector2(b[0], b[1]), Vector2(b[2], b[3]).normalized())
 		if not at.is_empty():
 			boulders.append({"id": "%s:%d" % [region.id, i], "pos": at[0], "dir": Vector2(b[2], b[3]).normalized(), "end": at[1]})
+
+
+## Новые тропы и места, куда ходят люди, не зарастают.
+static func _on_path(raw: Dictionary, at: Vector2) -> bool:
+	for l in lands:
+		if not l.rect.has_point(at):
+			continue
+		var local: Vector2 = at - l.rect.position
+		for o in raw[l.id].get("open", []):
+			if ((local - Vector2(o[0], o[1])) / Vector2(o[2], o[3])).length() < 1.0:
+				return true
+		for road in raw[l.id].new_roads:
+			for i in road.size() - 1:
+				if Geometry2D.get_closest_point_to_segment(local, Vector2(road[i][0], road[i][1]), Vector2(road[i + 1][0], road[i + 1][1])).distance_to(local) < 20.0:
+					return true
+	return false
 
 
 static func _on_lane(raw: Dictionary, p: Dictionary) -> bool:

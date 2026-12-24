@@ -19,6 +19,7 @@ const KINDS := {
 	"fish": ["rod", 1.6, Color(0.6, 0.8, 1.0), "splash", "rod"],
 	"cloth": ["sickle", 0.6, Color(0.74, 0.82, 0.45), "rustle", "sweep"],
 	"herb": ["sickle", 0.6, Color(0.45, 0.82, 0.4), "rustle", "sweep"],
+	"weave": ["", 0.5, Color(0.9, 0.86, 0.72), "rustle", "sweep"],
 	"craft": ["hammer", 0.55, Color(1.0, 0.7, 0.3), "anvil", "anvil"],
 }
 const STRIKE := 0.62            # доля такта, в которую инструмент касается цели
@@ -109,6 +110,10 @@ static func draw(v) -> void:
 		var grip = body.get_meta("native_layout").get("grips",{}).get("%s:2:%d"%[sex,frame(v)],[])
 		if grip.size() == 2:
 			hand = (Vector2(grip[0],grip[1])-Vector2(40,54))*Vector2(side,1)
+	if v.work_kind == "weave":                                  # в руке челнок с ниткой
+		v.draw_rect(Rect2(hand.round() + Vector2(-3, -1), Vector2(7, 3)), Color("4a3024"))
+		v.draw_rect(Rect2(hand.round() + Vector2(-1, -1), Vector2(3, 2)), Color("f2ead0"))
+		return
 	var tier:=clampi(v.work_tier,1,GatherTools.MAX_TIER)-1
 	var col:int=GatherTools.COLUMN[tool]
 	var contact:bool=style!="rod" and key in [2,3,4]

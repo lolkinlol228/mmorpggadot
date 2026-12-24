@@ -9,6 +9,7 @@ const CLEARANCE := 9.0          # запас от препятствия для 
 const REPATH_MS := 500
 
 var grids := {}                 # region id -> AStarGrid2D
+var building := {}              # region id -> [сетка, готовых колонок]
 var clock := -1                 # тесты двигают время сами; -1 — реальные часы
 
 
@@ -17,8 +18,40 @@ func _now() -> int:
 
 
 func grid(region: String) -> AStarGrid2D:
-	if grids.has(region):
-		return grids[region]
+	while not grids.has(region):
+		_fill(region)
+	return grids[region]
+
+
+## Заранее, понемногу каждый кадр: сначала местность героев, потом остальные. Иначе первый же враг
+## в новой местности строил всю сетку разом, и игра замирала на четверть секунды.
+func warm(players: Array, usec := 1500) -> void:
+	if grids.size() >= World.regions.size():
+		return
+	var next := ""
+	for id in players.map(func(p): return World.region_at(p.pos)) + World.regions.keys():
+		if id != "" and not grids.has(id):
+			next = id
+			break
+	var until := Time.get_ticks_usec() + usec
+	while next != "" and not grids.has(next) and Time.get_ticks_usec() < until:
+		_fill(next)
+
+
+## Одна колонка сетки; последняя колонка делает сетку готовой.
+func _fill(region: String) -> void:
+	if building.has(region):
+		var b: Array = building[region]
+		var a: AStarGrid2D = b[0]
+		for y in a.region.size.y:
+			var c: Vector2 = a.offset + Vector2(b[1], y) * CELL
+			if World.blocked(c, CLEARANCE) or _edge_blocked(c):
+				a.set_point_solid(Vector2i(b[1], y))
+		b[1] += 1
+		if b[1] >= a.region.size.x:
+			grids[region] = a
+			building.erase(region)
+		return
 	var r: Rect2 = World.regions[region].rect
 	var g := AStarGrid2D.new()
 	g.region = Rect2i(0, 0, ceili(r.size.x / CELL), ceili(r.size.y / CELL))
@@ -26,13 +59,7 @@ func grid(region: String) -> AStarGrid2D:
 	g.offset = r.position + Vector2(CELL, CELL) * 0.5
 	g.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
 	g.update()
-	for x in g.region.size.x:
-		for y in g.region.size.y:
-			var c: Vector2 = g.offset + Vector2(x, y) * CELL
-			if World.blocked(c, CLEARANCE) or _edge_blocked(c):
-				g.set_point_solid(Vector2i(x, y))
-	grids[region] = g
-	return g
+	building[region] = [g, 0]
 
 
 ## Направление (единичный вектор), в котором врагу e идти к точке goal. r — радиус врага.

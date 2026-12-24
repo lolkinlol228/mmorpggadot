@@ -280,8 +280,8 @@ func _braziers(me: Vector2) -> void:
 			Art.flames(self, R.BRAZIERS[i] + Vector2(0, -16), 5.0 if left > 8.0 or fire_left("open") > 0.0 else 3.0, t + i)
 			if left > 0.0:
 				var s := str(ceili(left))
-				draw_string_outline(font, R.BRAZIERS[i] + Vector2(-8, -34), s, HORIZONTAL_ALIGNMENT_CENTER, 16, 9, 3, Color(0, 0, 0, 0.8))
-				draw_string(font, R.BRAZIERS[i] + Vector2(-8, -34), s, HORIZONTAL_ALIGNMENT_CENTER, 16, 9, Color(1, 0.8, 0.4) if left > 8.0 else Color(1, 0.4, 0.3))
+				draw_string_outline(font, R.BRAZIERS[i] + Vector2(-8, -34), s, HORIZONTAL_ALIGNMENT_CENTER, 16, 10, 3, Color(0, 0, 0, 0.8))
+				draw_string(font, R.BRAZIERS[i] + Vector2(-8, -34), s, HORIZONTAL_ALIGNMENT_CENTER, 16, 10, Color(1, 0.8, 0.4) if left > 8.0 else Color(1, 0.4, 0.3))
 	var wind := float(fire.get("wind", 1))
 	var box := Rect2(R.BRAZIERS[1] - Vector2(SNOW_NEAR, 260), Vector2(SNOW_NEAR * 2.0, 520))
 	for k in 110:                                         # снежинка с хвостом: видно, куда несёт

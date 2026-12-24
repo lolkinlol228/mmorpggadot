@@ -22,7 +22,7 @@ STYLE = {"forest": "mud", "grove": "mud", "swamp": "mud", "highlands": "cold"}
 STONE = [hx(c) for c in ("57524f", "645f5b", "6f6963", "7c756d")]      # шов, тень, камень, свет: тёплый, швы неглубокие
 # площади [cx, cy, rx, ry] и поля [x, y, w, h], нарисованные на старой земле
 PLAZAS = {"sands": [(420, 330, 214, 150)], "arena": [(400, 330, 229, 201)], "burnt": [(1001, 371, 158, 136)], "meadow": [(1330, 251, 103, 88)]}
-FIELDS = {"cross": [(116, 716, 254, 100)], "town": [(38, 288, 254, 152), (38, 500, 254, 152)], "meadow": [(170, 610, 250, 180)], "tract": [(1690, 690, 254, 152)]}
+FIELDS = {"cross": [(116, 716, 254, 100)], "town": [(38, 788, 254, 152), (38, 1000, 254, 152), (372, 288, 172, 72), (594, 288, 172, 72)], "meadow": [(170, 610, 250, 180)], "tract": [(1690, 690, 254, 152)]}
 LEVELS = 6                # тонов в переходе
 
 
@@ -301,7 +301,7 @@ def finish(rid, img, water, protect, solid=None):
     if rid == "town":
         soil = dirt & ~water
         Y = np.arange(out.shape[0])[:, None, None]
-        clay = np.array([112, 88, 64]) + (np.array([84, 78, 80]) - np.array([112, 88, 64])) * soft(Y, town_plan.ASH_FROM, 800)
+        clay = np.array([112, 88, 64]) + (np.array([84, 78, 80]) - np.array([112, 88, 64])) * soft(Y, town_plan.ASH_FROM, 1390)
         out[soil] = np.broadcast_to(clay, out.shape)[soil]
         ground &= ~soil
     if soil.any():

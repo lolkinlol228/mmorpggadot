@@ -99,6 +99,10 @@ const BASES := {
 	"moon_silk": {"name": "Лунный шёлк", "slot": "material", "dmg": 0, "armor": 0, "icon": Vector2i(6, 17), "stack": 99},
 	"prime_hide": {"name": "Отборная шкура", "slot": "material", "dmg": 0, "armor": 0, "icon": Vector2i(8, 17), "stack": 99},
 	"star_iron": {"name": "Звёздное железо", "slot": "material", "dmg": 0, "armor": 0, "icon": Vector2i(2, 17), "stack": 99},
+	"cobalt": {"name": "Кобальтовый слиток", "slot": "material", "dmg": 0, "armor": 0, "icon": Vector2i(1, 17), "stack": 99},
+	"linen": {"name": "Льняная ткань", "slot": "material", "dmg": 0, "armor": 0, "icon": Vector2i(7, 17), "stack": 99},
+	"silk": {"name": "Шёлковая ткань", "slot": "material", "dmg": 0, "armor": 0, "icon": Vector2i(7, 17), "stack": 99},
+	"moon_weave": {"name": "Лунная ткань", "slot": "material", "dmg": 0, "armor": 0, "icon": Vector2i(7, 17), "stack": 99},
 	"cobalt_ore":{"name":"Кобальтовая руда","slot":"material","dmg":0,"armor":0,"icon":Vector2i(2,17),"stack":99},
 	"ironwood":{"name":"Железная древесина","slot":"material","dmg":0,"armor":0,"icon":Vector2i(0,17),"stack":99},
 	"frostleaf":{"name":"Морозник","slot":"material","dmg":0,"armor":0,"icon":Vector2i(13,11),"stack":99},
@@ -259,7 +263,7 @@ const COIN_SHORT := ["пл.", "зол.", "сер.", "мед."]
 const COIN_SHEET := preload("res://assets/custom/coins.png")     # медь, серебро, золото, платина
 # цена предметов в медяках (до множителя редкости)
 const VALUE := {"map_foundry": 65, "founder_ladle": 2300, "machine_valve": 2300, "severin_chalk": 4200, "master_apron": 5200, "recipe_master_apron": 1600, "map_sky": 60, "griffin_quill": 2100, "stone_heart": 2100, "storm_crest": 3900, "storm_feather": 4900, "recipe_storm_feather": 1500, "map_sunken": 55, "drowned_watch": 1900, "jelly_lamp": 1900, "choir_candle": 3600, "choir_fork": 4600, "recipe_choir_fork": 1400, "map_sands": 50, "glass_sting": 1700, "blank_face": 1700, "mirror_shard": 3300, "mirror_visor": 4300, "recipe_mirror_visor": 1300, "map_tract": 45, "caravan_seal": 1500, "red_fletching": 1500, "ataman_coin": 3000, "ataman_cloak": 4000, "recipe_ataman_cloak": 1200, "map_swamp": 40, "bog_iron": 26, "blood_pearl": 1500, "bog_lantern": 1500, "crooked_shard": 3000, "bog_boots": 3800, "recipe_bog_boots": 1200, "map_meadow": 10, "map_burnt": 15, "family_locket": 1500, "live_ember": 1500, "map_forest": 20, "map_cave": 30, "map_highlands": 30, "map_mine": 30, "map_arena": 30,
-	"ore": 3, "coal": 2, "ingot": 10, "silver": 40, "wood": 2, "cloth": 2, "hide": 3, "fish": 2, "herb": 2, "rich_ore": 12, "oak": 10, "rich_wood": 8, "rich_cloth": 12, "rich_hide": 12, "rich_fish": 8, "rich_herb": 8, "cobalt_ore": 24, "ironwood": 20, "thick_hide": 24, "frostleaf": 12, "moonflower": 25, "frost_potion": 30, "moon_potion": 60, "gem": 60, "ancient_wood": 45, "moon_silk": 45, "prime_hide": 45, "star_iron": 60, "guild_bronze": 90, "bog_oak": 90, "sailcloth": 90, "griffin_hide": 90,
+	"ore": 3, "coal": 2, "ingot": 10, "silver": 40, "wood": 2, "cloth": 2, "hide": 3, "fish": 2, "herb": 2, "rich_ore": 12, "oak": 10, "rich_wood": 8, "rich_cloth": 12, "rich_hide": 12, "rich_fish": 8, "rich_herb": 8, "cobalt_ore": 24, "cobalt": 70, "linen": 6, "silk": 30, "moon_weave": 60, "ironwood": 20, "thick_hide": 24, "frostleaf": 12, "moonflower": 25, "frost_potion": 30, "moon_potion": 60, "gem": 60, "ancient_wood": 45, "moon_silk": 45, "prime_hide": 45, "star_iron": 60, "guild_bronze": 90, "bog_oak": 90, "sailcloth": 90, "griffin_hide": 90,
 	"bell_tongue": 65, "recipe_bell_hammer": 1500, "bell_hammer": 4500, "recipe_scrap": 25, "recipe_acid_blade": 700, "recipe_moon_bow": 900, "recipe_mountain_hammer": 1500,
 	"recipe_soul_lantern": 1100, "recipe_shadow_fang": 1100, "recipe_dawn_scepter": 1200,
 	"tusk_axe": 3800, "recipe_tusk_axe": 1200, "silent_dagger": 3800, "recipe_silent_dagger": 1200, "weaver_cloak": 3500, "recipe_weaver_cloak": 1100, "hive_amulet": 3500, "spare_minute": 4200, "recipe_hive_amulet": 1100, "winter_plate": 4200, "recipe_winter_plate": 1400, "deep_shield": 4200, "recipe_deep_shield": 1400,
@@ -429,8 +433,21 @@ func value(it: Dictionary) -> int:
 	return roundi(v * Affixes.value_mult(it)) * int(it.get("count", 1)) * (3 if it.get("golden", false) else 1)
 
 
-## Иконка 32×32 из листа Shikashi по координатам клетки.
+## Клетки листа, где нарисована вещь, которая есть в игре: берём наш рисунок, чтобы она везде выглядела одинаково.
+const SAME := {Vector2i(5, 7): "armor", Vector2i(0, 9): "potion", Vector2i(1, 5): "sword", Vector2i(1, 6): "shield", Vector2i(15, 12): "gem", Vector2i(3, 17): "ingot",
+	Vector2i(0, 17): "wood", Vector2i(3, 16): "fish", Vector2i(7, 17): "cloth", Vector2i(11, 13): "scroll", Vector2i(2, 8): "boots", Vector2i(1, 7): "helm"}
+const TOOL_CELLS := {Vector2i(1, 10): 0, Vector2i(2, 10): 1, Vector2i(0, 16): 3, Vector2i(4, 10): 5}      # столбец в tools.png
+
+
+## Значок 32×32 по клетке листа Shikashi; вещи из игры — нашим рисунком.
 func icon_at(cell: Vector2i) -> AtlasTexture:
+	if SAME.has(cell):
+		return DrawnIcons.get_icon(SAME[cell])
+	if not _icon_cache.has(cell) and TOOL_CELLS.has(cell):
+		var tool := AtlasTexture.new()
+		tool.atlas = preload("res://assets/custom/tools.png")
+		tool.region = Rect2(TOOL_CELLS[cell] * 20, 20, 20, 20)
+		_icon_cache[cell] = tool
 	if not _icon_cache.has(cell):
 		var t := AtlasTexture.new()
 		t.atlas = ICON_SHEET

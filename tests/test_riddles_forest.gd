@@ -412,7 +412,7 @@ func story() -> void:
 	check("story:frame" in p.firsts, "после Стража видно пустую раму")
 	var q := {"journey": J.STEPS.size(), "step": 1, "golem": true}
 	p.inv.append({"base": "golem_shard"})
-	check("клеймо моего отца" in Q.dialogue("smith", true, {"quests": q, "inv": p.inv}), "Горн узнаёт клеймо отца на осколке")
+	check("отцово клеймо" in Q.dialogue("smith", true, {"quests": q, "inv": p.inv}), "Горн узнаёт клеймо отца на осколке")
 	p.inv.pop_back()
 	var open: bool = world.mine_open
 	world.mine_open = true

@@ -226,10 +226,10 @@ def side(length):
     return length + H + 18
 
 
-SPEC = {"town_wall_nw": (lambda: across(182, 3), 182, 54, 0, 49, 0.2), "town_wall_ne": (lambda: across(182, 8), 182, 54, 0, 49, 0.2),
-        "town_wall_s": (lambda: across(452, 5, LOW, 14), 452, 40, 0, 35, 0.24),
-        "town_wall_w1": (168, 4), "town_wall_w2": (72, 9),
-        "town_wall_e1": (118, 14), "town_wall_e2": (122, 6),
+SPEC = {"town_wall_nw": (lambda: across(512, 3), 512, 54, 0, 49, 0.2), "town_wall_ne": (lambda: across(322, 8), 322, 54, 0, 49, 0.2),
+        "town_wall_s": (lambda: across(922, 5, LOW, 14), 922, 40, 0, 35, 0.24),
+        "town_wall_w1": (658, 4), "town_wall_w2": (164, 9),
+        "town_wall_e1": (698, 14), "town_wall_e2": (122, 6),
         "tower": (tower, 48, 118, 24, 114, 0.2), "town_tower_flag": (lambda: tower(29, True), 48, 118, 24, 114, 0.14),
         "town_bastion": (bastion, 48, 84, 24, 80, 0.24), "town_gate": (gate, 78, 90, 39, 86, 0.2)}
 

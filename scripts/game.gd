@@ -16,7 +16,7 @@ var interact
 var open_spot := -1
 
 var WORLD_SIZE := Vector2(2400, 1600)   # берутся из карты (World) в _ready
-var SPAWN := Vector2(1020, 1005)
+var SPAWN := Vector2(880, 900)
 const SPEED := 120.0
 const NET_TICK := 0.05
 const PICKUP_RADIUS := 26.0

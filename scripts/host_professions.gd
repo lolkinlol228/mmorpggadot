@@ -4,6 +4,7 @@ extends RefCounted
 const Gifts := preload("res://scripts/gifts.gd")
 const Sites := preload("res://scripts/adventure_sites.gd")
 const GatherTools := preload("res://scripts/gather_tools.gd")
+const Skill := preload("res://scripts/gather_skill.gd")
 const Tiers := preload("res://scripts/craft_tiers.gd")
 const GearWork := preload("res://scripts/gear_work.gd")
 const Guard := preload("res://scripts/item_guard.gd")
@@ -12,20 +13,20 @@ const NAMES := {"ore": "Железная руда", "coal": "Уголь", "ingot
 	"rich_ore": "Серебряная руда", "oak": "Дубовая древесина", "rich_wood": "Сосновая древесина", "rich_cloth": "Тонкий шёлк", "rich_hide": "Крепкая шкура",
 	"moon_trout": "Лунная форель", "rich_fish": "Крупная рыба", "rich_herb": "Редкие травы", "gem": "Самоцвет", "ancient_wood": "Древняя древесина",
 	"moon_silk": "Лунный шёлк", "prime_hide": "Отборная шкура", "star_iron": "Звёздное железо",
-	"cobalt_ore":"Кобальтовая руда", "ironwood":"Железная древесина", "frostleaf":"Морозник", "moonflower":"Луноцвет", "bog_iron": "Болотное железо", "thick_hide":"Толстая медвежья шкура",
+	"cobalt_ore":"Кобальтовая руда", "cobalt": "Кобальтовый слиток", "linen": "Льняная ткань", "silk": "Шёлковая ткань", "moon_weave": "Лунная ткань", "ironwood":"Железная древесина", "frostleaf":"Морозник", "moonflower":"Луноцвет", "bog_iron": "Болотное железо", "thick_hide":"Толстая медвежья шкура",
 	"guild_bronze": "Гильдейская бронза", "bog_oak": "Морёный дуб", "sailcloth": "Парусная ткань", "griffin_hide": "Шкура грифона"}
 const RECIPES := {
 	"keeper_soup": ["cook", "moon_trout", 1],
 	"frost_potion":["cook","frostleaf",3], "moon_potion":["cook","moonflower",3],
-	"sword": ["smith", "ingot", 2], "shield": ["smith", "ingot", 2], "robe": ["tailor", "cloth", 3],
+	"sword": ["smith", "ingot", 2], "shield": ["smith", "ingot", 2], "robe": ["tailor", "linen", 3],
 	"jerkin": ["tanner", "hide", 3], "staff": ["carpenter", "wood", 3], "meal": ["cook", "fish", 2],
 	"axe": ["smith", "ingot", 3], "hammer": ["smith", "ingot", 3], "dagger": ["smith", "ingot", 2],
 	"armor": ["smith", "ingot", 4], "helm": ["smith", "ingot", 2], "bow": ["carpenter", "wood", 3], "wand": ["carpenter", "wood", 2],
-	"hood": ["tailor", "cloth", 2], "boots": ["tanner", "hide", 2],
+	"hood": ["tailor", "linen", 2], "boots": ["tanner", "hide", 2],
 	"scroll": ["scribe", "herb", 2], "book": ["scribe", "cloth", 3]
 }
 # Картограф Лина (у колодца в городе) рисует карты местности на заказ: монеты + материалы для пергамента и красок.
-const CARTOGRAPHER := Vector2(1050, 1084)
+const CARTOGRAPHER := Vector2(910, 988)
 const MAP_ORDERS := {"foundry": {"coins": 280, "mats": {"ingot": 6, "gem": 2}},
 	"sky": {"coins": 260, "mats": {"rich_hide": 3, "gem": 2}},
 	"sunken": {"coins": 220, "mats": {"rich_hide": 3, "gem": 2}},
@@ -37,13 +38,19 @@ const MAP_ORDERS := {"foundry": {"coins": 280, "mats": {"ingot": 6, "gem": 2}},
 	"meadow": {"coins": 15, "mats": {"cloth": 1}}, "burnt": {"coins": 25, "mats": {"cloth": 1, "coal": 1}}, "forest": {"coins": 45, "mats": {"cloth": 2, "hide": 1}},
 	"cave": {"coins": 90, "mats": {"rich_cloth": 1, "herb": 2}}, "arena": {"coins": 90, "mats": {"rich_cloth": 1, "coal": 2}}}
 const PROFESSIONS := {"mining": "Горное дело", "smith": "Кузнечное дело", "tailor": "Ткачество",
-	"tanner": "Кожевничество", "carpenter": "Плотницкое дело", "cook": "Кулинария", "scribe": "Письмо"}
+	"tanner": "Кожевничество", "carpenter": "Плотницкое дело", "cook": "Кулинария", "scribe": "Письмо",
+	"logging": "Рубка леса", "skinning": "Свежевание", "fishing": "Рыбалка", "herbs": "Сбор трав"}
 const MAX_WEAR := 10.0
 const BASE_CARRY := 150
 const RESPAWN_MS := 25000
 const SMELT := {"ore": 2, "coal": 1}      # плавильня Горна: 2 куска руды + уголь → 1 слиток
 const GEM_CHANCE := 0.08            # самоцвет из жилы второго уровня и выше
 const SMELT_SILVER := {"rich_ore": 2, "coal": 1}   # серебряная руда (глубокие жилы, железная кирка) → серебряный слиток
+const SMELTS := {"smelt": ["ingot", SMELT, 6], "smelt_silver": ["silver", SMELT_SILVER, 10], "smelt_cobalt": ["cobalt", {"cobalt_ore": 2, "coal": 1}, 14],
+	"weave": ["linen", {"cloth": 2}, 5], "weave_silk": ["silk", {"rich_cloth": 2}, 9], "weave_moon": ["moon_weave", {"moon_silk": 1, "linen": 1}, 14]}   # что выходит, что уходит, опыт ремесла
+const AT_WORK := {"smelter": ["smith", "На слиток нужно: %s.", "Печь гудит, руда пошла. Слитков: %d.", "Руда или уголь закончились."],
+	"loom": ["tailor", "На ткань нужно: %s.", "Станок застучал. Отрезов: %d.", "Нитки закончились."]}
+const SMELT_TIME := 1.8             # один слиток; следующий начинается сам, пока есть руда и уголь
 const NODE_RESPAWN_MS := {"ore": 60000, "coal": 60000, "wood": 75000, "cloth": 40000, "herb": 45000}   # жилы, деревья, ростки
 
 var host
@@ -73,7 +80,7 @@ func handle(pid: int, op: String, arg: String) -> void:
 		message = field(pid)
 	elif op == "map" and p.pos.distance_to(CARTOGRAPHER) <= 80.0:
 		message = order_map(pid, arg)
-	elif op in ["forge", "make", "repair", "salvage", "transmute", "relic", "smith"] and near_workshop(p):
+	elif op in ["forge", "make", "repair", "salvage", "transmute", "relic", "smith"] and near_station(p, arg if op == "make" else ""):
 		match op:
 			"smith": message = GearWork.apply(host, pid, arg)
 			"forge":
@@ -100,9 +107,9 @@ func near(p: Dictionary, spot: Dictionary) -> bool:
 
 
 ## Сколько слитков можно выплавить из того, что в сумке.
-func smelt_max(p: Dictionary, silver: bool = false) -> int:
+static func smelt_max(p: Dictionary, key := "smelt") -> int:
 	var n := 99
-	var table: Dictionary = SMELT_SILVER if silver else SMELT
+	var table: Dictionary = SMELTS[key][1]
 	for m in table:
 		n = mini(n, int(p.get("materials", {}).get(m, 0)) / int(table[m]))
 	return n
@@ -130,12 +137,23 @@ func spot_of(action: String) -> Dictionary:
 	return {}
 
 
+## Где делают вещь: слитки в печи, ткань и одежду из неё на станке, остальное у Горна.
+static func station(key: String) -> String:
+	if key.begins_with("weave") or str(RECIPES.get(key, [""])[0]) == "tailor":
+		return "loom"
+	return "smelter" if SMELTS.has(key) else "workshop"
+
+
+## Плавить можно и от верстака, до печи там два шага.
+func near_station(p: Dictionary, request: String) -> bool:
+	if station(request.get_slice(":", 0)) == "loom":
+		return near(p, spot_of("loom"))
+	return near_workshop(p)
+
+
 ## Проверяет расстояние до мастерской.
 func near_workshop(p: Dictionary) -> bool:
-	for spot in spots:
-		if spot.action == "workshop":
-			return near(p, spot)
-	return false
+	return spots.any(func(spot): return spot.action in ["workshop", "smelter"] and near(p, spot))
 
 
 ## Направляет запрос к добыче, тайнику или переходу.
@@ -177,7 +195,7 @@ func use_spot(pid: int, spot: Dictionary) -> String:
 		"herb":
 			if not host.gifts.has(p, "herbs"):
 				return "Для сбора этих трав нужен дар травника."
-	if spot.action == "workshop":
+	if spot.action in ["workshop", "smelter", "loom"]:
 		return ""
 	return start_gather(pid, str(spot.action), str(spot.id), int(spot.tier), Vector2(spot.x, spot.y))
 
@@ -253,10 +271,10 @@ func begin(pid: int, job: Dictionary, duration: float) -> void:
 	var at: Vector2 = job.get("source_pos", Vector2.ZERO)
 	if kind == "craft":
 		for spot in spots:
-			if spot.action == "workshop":
+			if spot.action == station(job.key):
 				at = Vector2(spot.x, spot.y)
 	var tool_tier := 2 if kind == "craft" else GatherTools.tier(p, str(GatherTools.FOR_KIND.get(kind, "pick")))
-	host._all("c_work", [pid, kind, duration, at, tool_tier])
+	host._all("c_work", [pid, "weave" if kind == "craft" and station(job.key) == "loom" else kind, duration, at, tool_tier])
 
 
 ## Работа закончилась или прервана — анимация у всех гаснет.
@@ -265,6 +283,10 @@ func stop_work(pid: int) -> void:
 	if p.has("work"):
 		p.erase("work")
 		host._all("c_work", [pid, "", 0.0, Vector2.ZERO, 1])
+
+
+func _smelt(pid: int, key: String, count: int) -> void:
+	begin(pid, {"kind": "craft", "key": key, "material": str(count)}, SMELT_TIME / maxf(0.1, host.gifts.factor(pid, "craft_speed")))
 
 
 ## Что герой уже делает и сколько осталось — вместо непонятного «завершите работу».
@@ -291,7 +313,7 @@ func start_gather(pid: int, kind: String, id: String, tier: int, pos: Vector2) -
 	var tool_tier := GatherTools.tier(p, tool) + int(reinforced)
 	if tool_tier < tier:
 		return "Нужно: %s. Куётся у Горна, %s." % [GatherTools.name_of(tool, tier), GatherTools.FORGED_OF[clampi(tier, 2, GatherTools.MAX_TIER)]]
-	var speed: float = host.gifts.factor(pid, "gather_" + kind) * (1.0 + maxi(0, tool_tier - tier) * 0.15)
+	var speed: float = host.gifts.factor(pid, "gather_" + kind) * (1.0 + maxi(0, tool_tier - tier) * 0.15 + 0.01 * (Skill.earned(p, tool) - 1))
 	begin(pid, {"kind": kind, "id": id, "tier": tier, "source_pos": pos}, 2.2 / maxf(0.1, speed))
 	return "Начата добыча: %s." % NAMES.get(yield_of(id, kind, tier), NAMES[kind])
 
@@ -322,7 +344,8 @@ func finish_gather(pid: int, job: Dictionary) -> String:
 		item = "rich_herb"
 	var additions: Dictionary = context.bonus.duplicate()
 	additions[item] = int(additions.get(item, 0)) + int(context.amount)
-	if job.kind == "ore" and randf() < 0.05 * proficiency(p, "mining"):
+	var used_tool: String = GatherTools.FOR_KIND.get(job.kind, "pick")
+	if randf() < 0.01 * (Skill.earned(p, used_tool) - 1):
 		additions[item] += 1
 	if randf() < GatherTools.double_chance(GatherTools.tier(p, str(GatherTools.FOR_KIND.get(job.kind, "pick")))):
 		additions[item] += 1                                 # с серебряного инструмента: шанс двойной добычи
@@ -343,8 +366,8 @@ func finish_gather(pid: int, job: Dictionary) -> String:
 	if not host.gifts.has(p, "tool_tier_up"):
 		var used := "wear_" + str(GatherTools.FOR_KIND.get(job.kind, "pick"))
 		p.tools[used] = minf(MAX_WEAR, float(p.tools.get(used, 0.0)) + host.gifts.factor(pid, "tool_wear"))
+	var learned := Skill.train(host, pid, str(job.kind), int(job.tier))
 	if job.kind == "ore":
-		gain_xp(pid, "mining", 10)
 		host.host_players.journey(pid, "ore")
 	var discovery := item if item == "moon_trout" or item in Tiers.FAR else "%s%d" % [job.kind, int(job.tier)]
 	Progress.first_of(host, pid, "gather", discovery, str(NAMES[item]))
@@ -353,7 +376,7 @@ func finish_gather(pid: int, job: Dictionary) -> String:
 	var gained := PackedStringArray()
 	for key in additions:
 		gained.append("%s ×%d" % [NAMES[key], additions[key]])
-	return "Добыто: " + ", ".join(gained)
+	return "Добыто: " + ", ".join(gained) + learned
 
 
 ## Вместимость мешка ресурсов (сумма всех материалов).
@@ -385,20 +408,18 @@ func craft(pid: int, requested: String) -> String:
 		var tool := requested.trim_prefix("tool:")
 		if not GatherTools.TOOLS.has(tool) or not GatherTools.can_forge(p, tool):
 			return "Для ковки не хватает материалов или монет."
+		if not Skill.ready(p, tool):
+			return "Горн смотрит на твои руки: рано. %s: %d, а нужно %d." % [Skill.NAMES[Skill.OF[tool]], Skill.level(p, tool), Skill.gate(p, tool)]
 		begin(pid, {"kind": "craft", "key": requested, "material": ""}, 3.0 / maxf(0.1, host.gifts.factor(pid, "craft_speed")))
 		return "Горн раздувает горн: %s." % GatherTools.forge_cost(p, tool).name
-	if requested.begins_with("smelt_silver:"):
-		if smelt_max(p, true) < 1:
-			return "Для серебряного слитка нужны 2 куска серебряной руды и 1 уголь."
-		var want_s := clampi(int(requested.trim_prefix("smelt_silver:")), 1, smelt_max(p, true))
-		begin(pid, {"kind": "craft", "key": "smelt_silver", "material": str(want_s)}, (1.5 + 0.8 * want_s) / maxf(0.1, host.gifts.factor(pid, "craft_speed")))
-		return "Горн плавит серебро: слитков — %d." % want_s
-	if requested.begins_with("smelt:"):
-		var want := clampi(int(requested.trim_prefix("smelt:")), 1, smelt_max(p))
-		if smelt_max(p) < 1:
-			return "Для слитка нужны 2 куска железной руды и 1 уголь."
-		begin(pid, {"kind": "craft", "key": "smelt", "material": str(want)}, (1.2 + 0.6 * want) / maxf(0.1, host.gifts.factor(pid, "craft_speed")))
-		return "Горн плавит руду: слитков — %d." % want
+	if requested.get_slice(":", 0) in SMELTS:
+		var kind := requested.get_slice(":", 0)
+		var most := smelt_max(p, kind)
+		if most < 1:
+			return AT_WORK[station(kind)][1] % ", ".join(SMELTS[kind][1].keys().map(func(m): return "%s ×%d" % [str(NAMES[m]).to_lower(), SMELTS[kind][1][m]]))
+		var want := clampi(int(requested.get_slice(":", 1)), 1, most)
+		_smelt(pid, kind, want)
+		return AT_WORK[station(kind)][2] % want
 	if requested.begins_with("gem:"):
 		return infuse(pid, requested.trim_prefix("gem:"))
 	var order := Tiers.read(requested, RECIPES, p.materials)
@@ -420,24 +441,18 @@ func finish_craft(pid: int, key: String, material: String) -> String:
 	var p: Dictionary = host.players[pid]
 	var context := {"free": false}
 	host.gifts.fire(pid, "craft", context)
-	if key == "smelt":
-		var count := mini(int(material), smelt_max(p))
-		if count < 1:
-			return "Руда или уголь куда-то делись."
-		for m in SMELT:
-			p.materials[m] = int(p.materials[m]) - int(SMELT[m]) * count
-		p.materials.ingot = int(p.materials.get("ingot", 0)) + count
-		gain_xp(pid, "smith", 6 * count)
-		return "Выплавлено: Железный слиток ×%d." % count
-	if key == "smelt_silver":
-		var cs := mini(int(material), smelt_max(p, true))
-		if cs < 1:
-			return "Руда или уголь куда-то делись."
-		for m in SMELT_SILVER:
-			p.materials[m] = int(p.materials[m]) - int(SMELT_SILVER[m]) * cs
-		p.materials.silver = int(p.materials.get("silver", 0)) + cs
-		gain_xp(pid, "smith", 10 * cs)
-		return "Выплавлено: Серебряный слиток ×%d." % cs
+	if SMELTS.has(key):
+		if smelt_max(p, key) < 1:
+			return AT_WORK[station(key)][3]
+		var bar: String = SMELTS[key][0]
+		for m in SMELTS[key][1]:
+			p.materials[m] = int(p.materials[m]) - int(SMELTS[key][1][m])
+		p.materials[bar] = int(p.materials.get(bar, 0)) + 1
+		gain_xp(pid, AT_WORK[station(key)][0], SMELTS[key][2])
+		var left := mini(int(material) - 1, smelt_max(p, key))
+		if left > 0:
+			_smelt(pid, key, left)
+		return "Готово: %s.%s" % [str(NAMES[bar]).to_lower(), " Осталось: %d." % left if left > 0 else ""]
 	if key.begins_with("tool:"):
 		var tool := key.trim_prefix("tool:")
 		if not GatherTools.can_forge(p, tool):

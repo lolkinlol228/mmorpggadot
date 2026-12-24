@@ -43,6 +43,8 @@ func use_spot() -> void:
 	if sp.kind == "adventure":
 		if sp.action == "workshop":
 			game.ui.adventure_panel.show_page(true)
+		elif sp.action in ["smelter", "loom"]:
+			game.ui.adventure_panel.show_station(sp.action)
 		else:
 			game.adventure("spot", sp.id)
 		return

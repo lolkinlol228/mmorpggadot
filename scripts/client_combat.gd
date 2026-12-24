@@ -218,7 +218,7 @@ func float_text(pos: Vector2, text: String, color: Color) -> void:
 	l.position = pos + Vector2(-30, 0)
 	l.size = Vector2(60, 12)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	l.add_theme_font_size_override("font_size", 9)
+	l.add_theme_font_size_override("font_size", 10)
 	l.add_theme_color_override("font_color", color)
 	l.add_theme_color_override("font_shadow_color", Color.BLACK)
 	game.add_child(l)

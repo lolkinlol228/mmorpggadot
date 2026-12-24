@@ -21,12 +21,12 @@ const PITCH := [0.8, 0.9, 1.0, 1.07, 1.2, 1.35, 1.5]
 const WAIT := 1440                   # секунд гудит колокольчик, пока ждёт следующего: три игровых дня
 const NIGHT := [0.59, 0.95]          # доля суток, когда звон слышно
 
-const WELL := Vector2(1020, 1075)
+const WELL := Vector2(880, 970)
 const O := Vector2(100, 3660)
 const RECT := Rect2(O, Vector2(400, 270))
 const LADDER := O + Vector2(200, 90)
 const DOWN := O + Vector2(200, 116)
-const UP := Vector2(1020, 1094)
+const UP := Vector2(880, 989)
 const DESK := O + Vector2(300, 126)
 const TONGUE := O + Vector2(206, 217)
 const SHELF := O + Vector2(98, 102)

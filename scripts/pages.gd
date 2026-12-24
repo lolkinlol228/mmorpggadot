@@ -62,7 +62,6 @@ func _tab(id: String, title: String, key: String, panel: Control, toggle: Callab
 	h.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	h.offset_left = 5
 	h.offset_right = -5
-	h.offset_top = 2
 	h.add_theme_constant_override("separation", 3)
 	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.add_child(h)

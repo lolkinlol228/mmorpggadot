@@ -38,7 +38,7 @@ static func install(data: Dictionary) -> void:
 		if e.id == "town_w":
 			e.merge({"locked": false, "to": [7740, 3246], "min_level": MIN_LEVEL, "label": "Западный тракт · ур. 15–17", "need": BEATEN,
 				"why": "Стража не выпускает на тракт: там разбойники. Сначала победи Болотную Матку."}, true)
-	z.exits.append({"id": "tract_e", "region": "tract", "rect": _a(TOWN_GATE), "side": "right", "to": [566, 1066], "label": "Пепельный Брод"})
+	z.exits.append({"id": "tract_e", "region": "tract", "rect": _a(TOWN_GATE), "side": "right", "to": [96, 976], "label": "Пепельный Брод"})
 	z.exits.append({"id": "tract_w", "region": "tract", "rect": _a(CROSS_GATE), "side": "left", "to": null, "locked": true, "label": "Перекрёсток · ур. 17+ · ещё строится"})
 	for c in CAMPS:
 		z.camps.append({"kind": c[0], "x": ORIGIN.x + c[1], "y": ORIGIN.y + c[2], "level": c[3], "n": c[4], "r": c[5], "leader": ""})

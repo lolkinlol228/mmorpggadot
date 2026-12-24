@@ -5,12 +5,14 @@ extends RefCounted
 const BETTER := {
 	"ingot": ["guild_bronze", "star_iron", "cobalt_ore", "rich_ore"],
 	"wood": ["bog_oak", "ancient_wood", "ironwood", "rich_wood"],
+	"linen": ["sailcloth", "moon_weave", "silk"],
 	"cloth": ["sailcloth", "moon_silk", "rich_cloth"],
 	"hide": ["griffin_hide", "prime_hide", "thick_hide", "rich_hide"],
 }
 ## Уровень вещи без мастерства. Мастерство добавляет до шести.
 const PLAIN := 3
 const LEVEL := {
+	"silk": 6, "moon_weave": 12,
 	"rich_ore": 6, "rich_wood": 6, "rich_cloth": 6, "rich_hide": 6,
 	"cobalt_ore": 9, "ironwood": 9, "thick_hide": 9,
 	"star_iron": 12, "ancient_wood": 12, "moon_silk": 12, "prime_hide": 12,

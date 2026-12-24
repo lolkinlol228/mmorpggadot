@@ -67,7 +67,7 @@ static func _row(body: Control, title: String, width := 100.0) -> HBoxContainer:
 static func _choice(body: Control, title: String, options: PackedStringArray, key: String) -> void:
 	var h := _row(body, title)
 	var b := OptionButton.new()
-	b.add_theme_font_size_override("font_size", 9)
+	b.add_theme_font_size_override("font_size", 10)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.clip_text = true
 	for o in options:
@@ -82,7 +82,7 @@ static func _toggle(body: Control, title: String, key: String, tip := "") -> voi
 	var c := CheckBox.new()
 	c.text = title
 	c.tooltip_text = tip
-	c.add_theme_font_size_override("font_size", 9)
+	c.add_theme_font_size_override("font_size", 10)
 	c.button_pressed = bool(Settings.data[key])
 	c.toggled.connect(func(on: bool): Settings.set_value(key, on))
 	body.add_child(c)

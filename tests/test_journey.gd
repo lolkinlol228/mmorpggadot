@@ -55,7 +55,12 @@ func _run() -> void:
 	check(Journey.now(world, hero)[1].contains("Яна"), "Просьба ведёт к тому, кто подарил")
 	hero.firsts = []
 	hero.equip = {}
-	check(Journey.now(world, hero).is_empty(), "Дел нет: строки нет")
+	check(Journey.now(world, hero)[0].contains("Литейная") and world.region_at(Journey.now(world, hero)[2]) == "foundry", "Дел нет: зовёт в дальнее место, где ещё не был")
+	hero.level = 1
+	hero.firsts = ["stone:meadow"]
+	check(Journey.now(world, hero).is_empty(), "Дел нет и всё по силам пройдено: строки нет")
+	hero.firsts = []
+	hero.level = 45
 	hero.quests = {"journey": 0}
 	check(Journey.now(world, hero)[1].contains("Тихие луга"), "Без дел ведёт путь героя")
 

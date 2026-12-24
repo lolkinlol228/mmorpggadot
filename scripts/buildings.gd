@@ -5,12 +5,13 @@ extends Node
 const DIR := "res://assets/custom/props/"
 const PAD := 3
 # старый дом -> новый вид; стены для прохода остаются прежними
-const SWAP := {Vector2(2070, 4215): "windmill", Vector2(1165, 1150): "house_b", Vector2(1150, 905): "house_c"}
+const SWAP := {Vector2(2070, 4215): "windmill"}
 const NEW := [["watermill", Vector2(4168, 3420), [Rect2(-34, -20, 68, 20), Rect2(34, -10, 30, 10)]],
 	["ruin_tower", Vector2(4345, 4540), [Rect2(-21, -20, 42, 20)]]]
 # кадров, кадров в секунду, где в кадре середина стены
 const MOVING := {"windmill": [12, 7.0, 52], "watermill": [8, 7.0, 45]}
-const CHIMNEY := {"watermill": Vector2(-10, -100), "house_b": Vector2(15, -82), "house_c": Vector2(-17, -114), "inn": Vector2(-47, -117), "exchange": Vector2(33, -118), "glassworks": Vector2(-44, -96)}   # верх трубы от места дома
+const CHIMNEY := {"home_red": Vector2(21, -86), "home_slate": Vector2(26, -88), "home_wash": Vector2(19, -77), "home_straw": Vector2(-17, -82), "home_moss": Vector2(-15, -84), "bakery": Vector2(22, -86), "barracks": Vector2(-48, -90),
+	"watermill": Vector2(-10, -100), "house_b": Vector2(15, -82), "house_c": Vector2(-17, -114), "inn": Vector2(-47, -117), "exchange": Vector2(33, -118), "glassworks": Vector2(-44, -96)}   # верх трубы от места дома
 
 var _wheels := []
 var _clock := 0.0

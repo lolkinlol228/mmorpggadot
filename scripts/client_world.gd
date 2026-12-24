@@ -55,6 +55,9 @@ func start() -> void:
 	game.interact = Interact.new()
 	game.interact.game = game
 	game.add_child(game.interact)
+	var folk = preload("res://scripts/townsfolk.gd").new()       # жители со своим распорядком дня
+	folk.game = game
+	game.add_child(folk)
 	var aim = preload("res://scripts/aim_overlay.gd").new()      # прицел своего героя
 	aim.game = game
 	game.add_child(aim)

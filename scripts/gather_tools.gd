@@ -9,15 +9,15 @@ const GRIP := Vector2(4, 16)          # точка хвата в клетке л
 const COLUMN := {"axe": 0, "pick": 1, "knife": 2, "rod": 3, "sickle": 4, "hammer": 5}
 const FOR_KIND := {"wood": "axe", "ore": "pick", "coal": "pick", "hide": "knife", "fish": "rod", "cloth": "sickle", "herb": "sickle"}
 const TOOLS := {
-	"axe": {"basic": "Простой топор", "name": "Топор", "craft": "Топор лесоруба", "unlocks": "Сосна в лесу и дуб на перевале",
+	"axe": {"basic": "Старый топор", "name": "Топор", "craft": "Топор лесоруба", "unlocks": "Сосна в лесу и дуб на перевале",
 		"cost": {"ingot": 2, "wood": 2}, "coins": 30},
-	"pick": {"basic": "Простая кирка", "name": "Кирка", "craft": "Кирка рудокопа", "unlocks": "Глубокая жила — серебряная руда",
+	"pick": {"basic": "Старая кирка", "name": "Кирка", "craft": "Кирка рудокопа", "unlocks": "Глубокая жила — серебряная руда",
 		"cost": {"ingot": 3, "wood": 2}, "coins": 30},
-	"knife": {"basic": "Простой нож", "name": "Нож", "craft": "Нож свежевальщика", "unlocks": "шкуры медведя и вожаков — крепкая шкура",
+	"knife": {"basic": "Тупой нож", "name": "Нож", "craft": "Нож свежевальщика", "unlocks": "шкуры медведя и вожаков — крепкая шкура",
 		"cost": {"ingot": 2, "hide": 2}, "coins": 25},
-	"rod": {"basic": "Простая удочка", "name": "Удочка", "craft": "Удочка рыбака", "unlocks": "рыбалка у Пристани — крупная рыба",
+	"rod": {"basic": "Старая удочка", "name": "Удочка", "craft": "Удочка рыбака", "unlocks": "рыбалка у Пристани — крупная рыба",
 		"cost": {"wood": 3, "cloth": 2}, "coins": 20},
-	"sickle": {"basic": "Простой серп", "name": "Серп", "craft": "Серп травника", "unlocks": "паучье гнездо — тонкий шёлк",
+	"sickle": {"basic": "Ржавый серп", "name": "Серп", "craft": "Серп травника", "unlocks": "паучье гнездо — тонкий шёлк",
 		"cost": {"ingot": 2, "wood": 2}, "coins": 20},
 }
 
@@ -76,7 +76,7 @@ static func forge_cost(p: Dictionary, tool: String) -> Dictionary:
 		4:
 			var second := "sailcloth" if tool == "rod" else "star_iron"
 			return {"mats": {"guild_bronze": 4, second: 2, "ancient_wood": 2}, "coins": 320, "name": str(BRONZE[tool])}
-		3: return {"mats":{"cobalt_ore":4,"coal":2,"ironwood":3},"coins":180,"name":str(COBALT[tool])}
+		3: return {"mats":{"cobalt":2,"ironwood":3},"coins":180,"name":str(COBALT[tool])}
 		1: return {"mats": TOOLS[tool].cost, "coins": int(TOOLS[tool].coins), "name": str(TOOLS[tool].craft)}
 		2:
 			var mats := {"silver": 2}

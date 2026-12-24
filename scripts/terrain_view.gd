@@ -76,7 +76,7 @@ func _ready() -> void:
 static func spots() -> Array:
 	var out := []
 	for i in Land.boulders.size():
-		out.append({"kind": "land", "action": "boulder", "id": "boulder:%d" % i, "label": "Столкнуть валун", "x": Land.boulders[i].pos.x, "y": Land.boulders[i].pos.y, "h": 22})
+		out.append({"kind": "land", "action": "boulder", "id": "boulder:%d" % i, "label": "Столкнуть валун на врагов внизу", "x": Land.boulders[i].pos.x, "y": Land.boulders[i].pos.y, "h": 22})
 	for i in Land.glades.size():
 		out.append({"kind": "land", "action": "cache", "id": "cache:%d" % i, "label": "Открыть тайник", "x": Land.glades[i].pos.x, "y": Land.glades[i].pos.y + 6, "h": 18})
 	var Secrets := preload("res://scripts/secrets.gd")

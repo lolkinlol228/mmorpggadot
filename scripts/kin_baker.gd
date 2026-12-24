@@ -80,32 +80,48 @@ static func stacks(equip: Dictionary, look: Dictionary) -> Array:
 
 
 static func bake(equip: Dictionary, look: Dictionary) -> Texture2D:
+	var job := draft(equip, look)
+	return _cache[job.key] if _cache.has(job.key) else finish(job, tint(job))
+
+
+## Непокрашенные стопки слоёв и таблица цветов. Читает картинки, поэтому только из главного потока.
+static func draft(equip: Dictionary, look: Dictionary) -> Dictionary:
 	_load()
 	var grades := [0]
 	for i in range(1, SLOTS.size()):
 		grades.append(Old.rarity(equip.get(SLOTS[i])))
 	var plan := stacks(equip, look)
-	var key := str([plan, grades, look])
-	if _cache.has(key):
-		return _cache[key]
-	var lut := colors(look, grades)
+	var job := {"key": str([plan, grades, look]), "race": look.race, "stacks": []}
+	if _cache.has(job.key):
+		return job
+	job.lut = colors(look, grades)
 	var size := Vector2i(CELL * int(data.columns), CELL * 3)
-	var sheets := []
 	for stack in plan:
 		var img := Image.create(size.x, size.y, false, Image.FORMAT_RGBA8)
 		for part in stack:
 			var src: Image = _layer(look.race, part[0]) if part[0] != "" else null
 			if src != null:
 				img.blend_rect(src, Rect2i(Vector2i(0, size.y if part[1] else 0), size), Vector2i.ZERO)
-		sheets.append(paint(img, lut))
-	var flat := Image.create(CELL * BASE, size.y, false, Image.FORMAT_RGBA8)
+		job.stacks.append(img)
+	return job
+
+
+## Самая долгая часть. Текстур не трогает: её можно отдать другому потоку.
+static func tint(job: Dictionary) -> Array:
+	return job.stacks.map(func(img): return paint(img, job.lut))
+
+
+static func finish(job: Dictionary, sheets: Array) -> Texture2D:
+	if _cache.has(job.key):
+		return _cache[job.key]
+	var flat := Image.create(CELL * BASE, CELL * 3, false, Image.FORMAT_RGBA8)
 	for img in sheets:
-		flat.blend_rect(img, Rect2i(0, 0, CELL * BASE, size.y), Vector2i.ZERO)
+		flat.blend_rect(img, Rect2i(0, 0, CELL * BASE, CELL * 3), Vector2i.ZERO)
 	var texture := ImageTexture.create_from_image(flat)
-	texture.set_meta("kin", preload("res://scripts/kin_motion.gd").new(sheets, data.grips[look.race], int(data.shoulders[look.race])))
+	texture.set_meta("kin", preload("res://scripts/kin_motion.gd").new(sheets, data.grips[job.race], int(data.shoulders[job.race])))
 	if _cache.size() >= 40:
 		_cache.erase(_cache.keys()[0])
-	_cache[key] = texture
+	_cache[job.key] = texture
 	return texture
 
 

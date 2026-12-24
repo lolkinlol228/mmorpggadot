@@ -4,10 +4,10 @@ extends RefCounted
 const SHEET := preload("res://assets/custom/ui/signs.png")
 const SIZE := Vector2(17, 20)
 const ORDER := ["talk", "quest", "bank", "shop", "market", "work", "travel", "fish", "enter", "leave", "camp", "water", "luck", "chest", "push",
-	"look", "hand", "home", "frame", "barrel", "fire", "flower", "boat", "paw", "mushroom", "dig", "bell"]      # как в signs.json
-const KIND := {"talk": "talk", "bank": "bank", "shop": "shop", "market": "market", "board": "quest"}
+	"look", "hand", "home", "frame", "barrel", "fire", "flower", "boat", "paw", "mushroom", "dig", "bell", "pick", "cloth"]      # как в signs.json
+const KIND := {"talk": "talk", "bank": "bank", "shop": "shop", "market": "market", "board": "quest", "node": "pick"}
 const ACTION := {"house": "home", "frame": "frame", "stone": "travel", "well": "water", "barrel": "barrel", "fire": "water", "ember": "fire", "flower": "flower",
-	"enter": "enter", "leave": "leave", "fish": "fish", "chest": "chest", "workshop": "work", "cave": "enter", "exit": "leave", "camp": "camp", "spring": "water", "shrine": "luck",
+	"enter": "enter", "leave": "leave", "fish": "fish", "chest": "chest", "workshop": "work", "smelter": "fire", "loom": "cloth", "cave": "enter", "exit": "leave", "camp": "camp", "spring": "water", "shrine": "luck",
 	"boulder": "push", "cache": "chest", "road": "paw", "grove": "mushroom"}
 # загадки, тайны и озеро различаются началом имени точки
 const POINT := {"recall": "paw", "dig": "dig", "stash": "dig", "boat": "boat", "mirror": "hand", "light": "enter", "chest": "chest", "cocoon": "hand", "hollow": "look", "brazier": "fire", "post": "chest", "pipe": "bell",

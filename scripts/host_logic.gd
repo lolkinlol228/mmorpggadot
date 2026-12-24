@@ -171,6 +171,7 @@ func _process(delta: float) -> void:
 	preload("res://scripts/weapon_forge.gd").bleed(self, Time.get_ticks_msec())
 	rewards.tick(Time.get_ticks_msec())
 	mine.tick()
+	nav.warm(players.values())
 	_enemy_ai(delta)
 	shots.tick(delta)
 	moves.update()

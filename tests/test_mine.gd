@@ -399,10 +399,10 @@ func progress_checks() -> bool:
 		check(p.materials.get(source[3],0) >= 1, "Материал получен: " + str(source[3]))
 	p.tools.pick = 3
 	p.coins = 500
-	p.materials.merge({"cobalt_ore":4,"coal":2,"ironwood":3},true)
+	p.materials.merge({"cobalt":2,"ironwood":3},true)
 	check(tools.can_forge(p,"pick"), "Ресурсы третьего тира открывают следующий инструмент")
 	host.professions.finish_craft(1,"tool:pick","")
-	check(p.tools.pick == 4 and p.materials.cobalt_ore == 0 and p.materials.ironwood == 0 and p.coins == 320, "Кобальтовый инструмент создан с оплатой материалов")
+	check(p.tools.pick == 4 and p.materials.cobalt == 0 and p.materials.ironwood == 0 and p.coins == 320, "Кобальтовый инструмент создан с оплатой материалов")
 	var saved: Dictionary = root.get_node("Save").sanitize_char(p)
 	check(saved.tools.pick == 4 and saved.materials.has("moonflower"), "Новые инструменты и ресурсы сохраняются")
 	var items = root.get_node("Items")

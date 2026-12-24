@@ -125,7 +125,7 @@ func _leaves() -> void:
 
 
 func _butterflies() -> void:
-	var spots := [Vector2(1100, 1260), Vector2(600, 980)]              # у пруда и полей города + луга
+	var spots := [Vector2(1100, 1260), Vector2(130, 890)]              # у пруда и полей города + луга
 	for s in World.zones.get("butterflies", []):
 		spots.append(Vector2(s[0], s[1]))
 	for spot in spots:

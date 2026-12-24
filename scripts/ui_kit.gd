@@ -1,6 +1,7 @@
 extends RefCounted
 ## Общий стиль интерфейса: дерево, железо и пергамент из art/ui/kit.py, шрифт Silver (9 / 18 px в базе 640×360).
 
+const SMALL := 10                  # в 9 буквы слипаются; старые вызовы с 9 получают этот размер
 const DIR := "res://assets/custom/ui/"
 const FONT := "res://assets/fonts/silver_ui.tres"
 const BIG := "res://assets/fonts/silver_big.tres"      # строка на пиксель ниже: крупные буквы иначе сидят выше середины
@@ -50,7 +51,7 @@ static func box(name: String, pad := -1.0) -> StyleBoxTexture:
 
 static func make_theme() -> Theme:
 	var th := Theme.new()
-	th.default_font_size = 9
+	th.default_font_size = SMALL
 	th.set_color("font_color", "Label", TEXT)
 	th.set_color("font_shadow_color", "Label", Color(0, 0, 0, 0.85))
 	th.set_constant("shadow_offset_x", "Label", 1)
@@ -95,7 +96,7 @@ static func make_theme() -> Theme:
 	th.set_color("font_color", "LineEdit", TEXT)
 	th.set_stylebox("panel", "TooltipPanel", box("tooltip", 4))
 	th.set_color("font_color", "TooltipLabel", TEXT)
-	th.set_font_size("font_size", "TooltipLabel", 9)
+	th.set_font_size("font_size", "TooltipLabel", SMALL)
 	th.set_stylebox("panel", "PanelContainer", box("panel"))
 	return th
 
@@ -192,6 +193,7 @@ static func font_of(size: int) -> Font:
 
 ## Середина заглавных букв и цифр от верха строки: по ней надпись и ставится в элемент.
 static func caps(font: Font, size: int) -> float:
+	size = maxi(size, SMALL)
 	return font.get_ascent(size) - size * 0.235
 
 
@@ -199,7 +201,7 @@ static func caps(font: Font, size: int) -> float:
 static func middle(l: Label, size: int, box: Vector2, left := 0.0) -> void:
 	var font := font_of(size)
 	l.position = Vector2(left, roundf(box.y * 0.5 - caps(font, size)))
-	l.size = Vector2(box.x, font.get_height(size))
+	l.size = Vector2(box.x, font.get_height(maxi(size, SMALL)))
 
 
 ## Полоска. Возвращает [рамка, шкала, полная ширина шкалы]; доля задаётся через fill.size.x.

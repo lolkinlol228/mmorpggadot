@@ -29,7 +29,7 @@ func build(parent: Control) -> void:
 	parent.add_child(panel)
 	var keys := VBoxContainer.new()                       # слева клавиши с выбранными умениями, справа четыре варианта
 	keys.custom_minimum_size.x = 132
-	keys.add_theme_constant_override("separation", 2)
+	keys.add_theme_constant_override("separation", 1)
 	w[1].add_child(keys)
 	keys.add_child(Kit.label("Умения на клавишах", 9, Kit.GOLD))
 	for i in 6:

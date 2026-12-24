@@ -65,6 +65,29 @@ func professions() -> void:
 	p.work.done = 0
 	craft.update()
 	expect(materials.ingot == 1 and materials.ore == 2 and materials.coal == 0, "Выплавлен слиток: списаны 2 руды и уголь")
+	materials.merge({"ore": 6, "coal": 2}, true)            # печь плавит по одному и сама берётся за следующий
+	craft.craft(1, "smelt:9")
+	for left in [1, 0]:
+		p.work.done = 0
+		craft.update()
+		expect(int(materials.coal) == left and p.has("work") == (left > 0), "Слиток за слитком, пока есть уголь")
+	var loom: Dictionary = craft.spot_of("loom")             # лён, ткань, мантия: всё на станке, а не у Горна
+	materials.merge({"cloth": 6}, true)
+	craft.handle(1, "make", "weave:3")
+	expect(not p.has("work"), "У Горна не ткут")
+	p.pos = Vector2(loom.x, loom.y)
+	craft.handle(1, "make", "weave:3")
+	for left in 3:
+		p.work.done = 0
+		craft.update()
+	expect(materials.linen == 3 and materials.cloth == 0 and not p.has("work"), "Три отреза из шести волокон")
+	craft.handle(1, "make", "sword")
+	expect(not p.has("work"), "На станке меч не куют")
+	craft.handle(1, "make", "robe")
+	expect(p.work.key == "robe", "Мантию шьют на станке")
+	craft.stop_work(1)
+	p.pos = Vector2(workshop.x, workshop.y)
+	materials.merge({"ore": 2, "ingot": 1}, true)
 	expect(craft.craft(1, "smelt:1").contains("уголь"), "Без угля плавить нельзя")
 	materials.ingot = 5
 	craft.craft(1, "sword")
@@ -159,6 +182,12 @@ func party() -> void:
 ## Пять инструментов: старые сохранения, ковка у Горна, редкие источники только с выкованным.
 func forged_tools() -> void:
 	var T = load("res://scripts/gather_tools.gd")
+	var skill = load("res://scripts/gather_skill.gd")
+	for tool in T.TOOLS:                                      # лестница проходима: у каждого инструмента есть чем дорасти до следующего
+		var kinds: Array = T.FOR_KIND.keys().filter(func(k): return T.FOR_KIND[k] == tool and k != "coal")
+		for t in range(1, T.MAX_TIER):
+			var best: int = {"fish": mini(t, 2), "cloth": t if t != 3 else 2}.get(kinds[0], t)
+			expect(skill.cap({"tools": {tool: t}}, kinds[0], best) >= skill.GATE[t + 1], "До следующего инструмента можно дорасти: %s %d" % [tool, t])
 	var old: Dictionary = T.sanitize({"tier": 2, "wear": 3.0})
 	expect(old.axe == 2 and old.knife == 2 and is_equal_approx(old.wear_axe, 3.0), "Старый тир 2 переходит на все инструменты")
 	expect(T.sanitize({}).pick == 1, "Новый герой — простые инструменты")
@@ -172,6 +201,13 @@ func forged_tools() -> void:
 	p.coins = 100
 	expect(not T.can_forge(p, "axe"), "Не хватает древесины — ковать нельзя")
 	p.materials.wood = 2
+	expect(craft.craft(1, "tool:axe").contains("рано") and not p.has("work"), "Без навыка Горн не куёт")
+	for i in 18:                                              # восемнадцать берёз: пятый уровень рубки
+		skill.train(host, 1, "wood", 1)
+	expect(skill.level(p, "axe") == 5 and skill.level(p, "pick") == 1, "Навык растёт у своего инструмента")
+	for i in 200:
+		skill.train(host, 1, "wood", 1)
+	expect(skill.level(p, "axe") == 8, "Простая берёза учит только до восьмого")
 	craft.craft(1, "tool:axe")
 	expect(p.has("work"), "Ковка топора началась")
 	p.work.done = 0

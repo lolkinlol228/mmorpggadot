@@ -3,6 +3,7 @@ extends Node2D
 ## покачивающийся значок, кольцо на земле и подсказка «[E] …», когда подходишь или наводишь мышь.
 ## Всё без значка — декорация.
 
+const FollowCamera := preload("res://scripts/follow_camera.gd")
 const Sites := preload("res://scripts/adventure_sites.gd")
 const Lake := preload("res://scripts/quiet_lake.gd")
 const Swamp := preload("res://scripts/swamp.gd")
@@ -99,10 +100,10 @@ func _process(delta: float) -> void:
 	var best_d := RANGE
 	var mouse := get_global_mouse_position()
 	for i in spots.size():
-		if not spot_visible(spots[i]):
-			continue
 		var p := Vector2(spots[i].x, spots[i].y)
 		var d := p.distance_to(game.my_pos)
+		if d >= maxf(RANGE, 140.0) or not spot_visible(spots[i]):
+			continue
 		var hover := mouse.distance_to(p - Vector2(0, float(spots[i].h) * 0.5)) < 14.0 and d < 140.0
 		if hover:
 			d = 0.0
@@ -190,9 +191,9 @@ func _draw() -> void:
 				preload("res://scripts/danger.gd").ticks(self, hazard[1], 38.0, Color.TOMATO)
 	for i in spots.size():
 		var s: Dictionary = spots[i]
-		if not spot_visible(s):
-			continue
 		var base := Vector2(s.x, s.y)
+		if base.distance_squared_to(game.my_pos) > 1500.0 * 1500.0 or not spot_visible(s):
+			continue                                              # за экраном
 		if base.distance_to(game.my_pos) < 24.0:
 			continue                                              # стоишь на точке — значок не закрывает героя
 		var top := base - Vector2(0, float(s.h) + 3 + sin(t * 3.0 + i) * 2.0)
@@ -201,8 +202,10 @@ func _draw() -> void:
 			draw_set_transform(base + Vector2(0, 1), 0, Vector2(1, 0.4))
 			draw_arc(Vector2.ZERO, 13.0 + sin(t * 5.0), 0, TAU, 24, Color(1, 0.9, 0.5, 0.8), 1.5)
 			draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
-		if s.kind == "node":
-			continue                                              # точки добычи видно по спрайту, значок над ними не нужен
+		if s.has("folk") and not on:
+			continue                                              # прохожие без значков: имя и подсказка рядом
+		if s.kind == "node" and (not str(World.nodes[s.id].sprite).begins_with("vein_") or base.distance_to(game.my_pos) > 110.0):
+			continue                                              # дерево и траву видно и так, над жилой вблизи — кирка
 		if (s.get("action", "") == "ore" or s.get("res", "") == "ore") and Rules.Gifts.has_flag(game.me, "see_ore"):
 			draw_circle(base, 16.0, Color(0.38, 0.78, 1.0, 0.30))
 		if not on and prompt.visible and Rect2(prompt.position, prompt.size).intersects(Rect2(top - Signs.SIZE * Vector2(0.5, 1.0), Signs.SIZE)):
@@ -219,6 +222,13 @@ func _draw_waypoint() -> void:
 		return
 	var dir: Vector2 = me.direction_to(wp)
 	var tip: Vector2 = me + Vector2(0, -12) + dir * (34.0 + sin(t * 4.0) * 3.0)
+	var here: bool = wp == goal[2]                                 # цель в этой же местности или дорога ведёт к выходу
+	var word: String = "сюда: " + ((goal[3] if goal.size() > 3 else str(goal[0]).get_slice(" · ", 0)) if here else str(World.regions.get(World.region_at(goal[2]), {}).get("name", "к выходу")))
+	var font: Font = prompt.get_theme_font("font")
+	var at := (tip + dir * 12.0 + Vector2(-font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x * 0.5, 16.0 if dir.y > -0.3 else -6.0)).round()
+	if FollowCamera.fighters(game, me).is_empty():             # в бою не до подписей
+		draw_string_outline(font, at, word, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, 4, Color(0, 0, 0, 0.85))
+		draw_string(font, at, word, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(1, 0.9, 0.55))
 	var side: Vector2 = dir.orthogonal()
 	var pts := PackedVector2Array([tip + dir * 7, tip - dir * 3 + side * 6, tip - dir * 3 - side * 6])
 	draw_colored_polygon(pts, Color(0, 0, 0, 0.55))

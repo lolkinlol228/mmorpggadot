@@ -160,7 +160,7 @@ func run():
 	hero.equip={"weapon":items.make("sword",0,"qa",false)}
 	actor.look={"race":"human"}
 	game.host._after_equip(1)
-	var origin=Vector2(650,1100)
+	var origin=Vector2(900,800)
 	var eid=game.host.host_enemies.spawn_at("slime",origin+Vector2.RIGHT*28)
 	enemy=game.host.enemies[eid]
 	enemy.max_hp=10000

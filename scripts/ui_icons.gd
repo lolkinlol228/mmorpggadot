@@ -106,7 +106,7 @@ static func button(texture: Texture2D, text: String, tip: String, cb: Callable, 
 	b.expand_icon = false
 	b.add_theme_constant_override("icon_max_width", size)
 	b.add_theme_constant_override("h_separation", 3)
-	b.add_theme_font_size_override("font_size", 9)
+	b.add_theme_font_size_override("font_size", 10)
 	b.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT if text != "" else HORIZONTAL_ALIGNMENT_CENTER
 	b.tooltip_text = tip
 	b.disabled = not enabled

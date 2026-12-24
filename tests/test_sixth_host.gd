@@ -279,10 +279,11 @@ func mirror() -> void:
 	use(strike, Vector2(20, 0))
 	var one := took(e)
 	var full: int = roundi(R.skill_cooldown(p, strike, 0.0) * 1000.0)
-	p.cds[strike] = Time.get_ticks_msec() + 1000
+	var ready: int = Time.get_ticks_msec() + 1000
+	p.cds[strike] = ready
 	var uses: int = p.skill_uses[strike]
 	use("own_mirror", Vector2(20, 0))
-	check(absi(int(p.cds[strike]) - Time.get_ticks_msec() - 1000 - int(full * S.SKILLS.own_mirror.longer)) < 40, "то умение готовится дольше на часть своей перезарядки")
+	check(absi(int(p.cds[strike]) - ready - int(full * S.SKILLS.own_mirror.longer)) < 5, "то умение готовится дольше на часть своей перезарядки")
 	check(took(e) == one, "двойник бьёт не сразу")
 	p.pos = field + Vector2(-150, 0)
 	later(700)

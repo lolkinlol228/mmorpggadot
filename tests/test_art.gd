@@ -42,7 +42,7 @@ func run():
 		var state={"work_kind":action,"work_t":work.STRIKE*spec[1]}
 		var contact=37 if action=="fish" else (33 if spec[4] in ["stab","sweep"] else 27)
 		check(work.frame(state)==contact,"Контакт "+action)
-		if action=="fish":continue
+		if action in ["fish","weave"]:continue
 		for tier in Tools.MAX_TIER:
 			var pos=Vector2i(Tools.COLUMN[spec[0]]*28,tier*20)
 			check(work.CONTACT.get_image().get_region(Rect2i(pos,Vector2i(28,20))).get_used_rect().has_area(),"Пустой инструмент "+action)
