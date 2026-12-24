@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cqttfm4mgq5ih"
-path="res://.godot/imported/goat_shed.png-d1dc8041183abb6847b4aa0578f6c962.ctex"
+uid="uid://s554ic85vur0"
+path="res://.godot/imported/goat_shed_anim.png-abdeb4e49c2376dfb45dc8a54094fdcd.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/custom/props/goat_shed.png"
-dest_files=["res://.godot/imported/goat_shed.png-d1dc8041183abb6847b4aa0578f6c962.ctex"]
+source_file="res://assets/custom/props/goat_shed_anim.png"
+dest_files=["res://.godot/imported/goat_shed_anim.png-abdeb4e49c2376dfb45dc8a54094fdcd.ctex"]
 
 [params]
 

@@ -1,6 +1,6 @@
 """План Пепельного Брода: река, два моста, прямые мощёные улицы. Мировые координаты.
 Город вырос у брода, по обе стороны реки, и обнесён общей стеной. Все улицы внутри стен — камень одной кладки: главные шире,
-переулки уже, каждая ведёт от ворот, моста или площади к другой улице. Земля начинается только за воротами.
+переулки уже, каждая ведёт от ворот, моста или площади к другой улице. На улицах (PAVED, BLOBS) ничего не стоит. Земля начинается только за воротами.
 Дома и предметы стоят в scripts/town_plan.gd, отсюда их читает и этот файл: от каждой двери к улице идёт мощёная дорожка."""
 import json
 import re
@@ -110,12 +110,39 @@ def trails(paved, dirt):
     return yards, [([tuple(p) for p in t], 9) for t in extra["trails"]], doors
 
 
+# всё внутри стен до самой воды замощено; земля остаётся только под зеленью и на дворе стражи
+INSIDE = [[(330, 468), (560, 468), (560, 268), (1640, 268), (1640, 1180), (766, 1180), (766, 1246), (330, 1246)], [(1560, 268), (2146, 268), (2146, 1260), (1560, 1260)]]
+YARD = (1186, 420, 154, 66)         # чучела стоят на утоптанной земле
+GREEN = {"oak": (17, 11), "apple": (17, 11), "birch": (17, 11), "pine": (15, 10), "pine_big": (18, 11), "pine_small": (13, 9), "herb": (9, 7)}     # клумба под деревом: полуширина, полувысота
+
+
+def greens(shape):
+    """Огороды, ягодники, клумбы под деревьями: ровные участки с бордюром посреди мостовой."""
+    im = Image.new("L", (shape[1], shape[0])); d = ImageDraw.Draw(im)
+    box = lambda x, y, w, h: d.rounded_rectangle((x - O, y - O, x - O + w, y - O + h), 5, fill=255)
+    for x, y, w, h in [(594, 288, 192, 106), (960, 288, 192, 106), (400, 522, 134, 46), (338, 494, 62, 42)]: box(x, y, w, h)     # общие огороды у северной стены, сад
+    if YARDS.exists():
+        for x, y, w, h, crop in json.loads(YARDS.read_text()).get("beds", []): box(x - 5, y - 3, w + 10, h + 8) if crop == "bare" else box(x - 9, y - 8, w + 18, h + 18)
+    text = (ROOT / "scripts/town_plan.gd").read_text(encoding="utf8")
+    trees = re.findall(r'\["(\w+)", (-?\d+), (-?\d+)\]', text) + (json.loads(YARDS.read_text()).get("props", []) if YARDS.exists() else [])
+    for k, x, y in trees:
+        if k in GREEN: a, b = GREEN[k]; box(int(x) - a, int(y) - b, a * 2, b * 2 + 3)
+    return nd.binary_closing(np.pad(np.array(im) > 0, 12), iterations=8)[12:-12, 12:-12]
+
+
 def masks(shape):
     paved, dirt = streets(shape)
-    yards, paths, doors = trails(paved, dirt)
-    dirt |= soften(_draw(shape, paths, (), yards), 3, 0.5, 73)
-    paved |= nd.gaussian_filter(_draw(shape, doors).astype(np.float32), 2) > 0.5
-    return paved, dirt & ~paved
+    im = Image.new("L", (shape[1], shape[0])); d = ImageDraw.Draw(im)
+    for p in INSIDE: d.polygon([(x - O, y - O) for x, y in p], fill=255)
+    x, y, w, h = YARD
+    d.rounded_rectangle((x - O, y - O, x - O + w, y - O + h), 8, fill=0)
+    inside = np.array(im) > 0
+    dirt |= soften(_draw(shape, trails(paved, dirt)[1]), 3, 0.5, 73)
+    dirt[y - O:y - O + h, x - O:x - O + w] = True
+    x, y, w, h = STONE_BRIDGE
+    paved |= inside & ~greens(shape)
+    paved[y - O:y - O + h, x - O:x - O + w] = True                 # настил моста — та же мостовая
+    return paved, dirt & ~paved & ~greens(shape)
 
 
 def water():
@@ -134,7 +161,7 @@ def crossing(shape, look=False):
     """Где по воде ходят: мосты и причалы; look — всё, что закрывает воду от глаз: с перилами и лицом моста."""
     m = np.zeros(shape, bool)
     x, y, w, h = STONE_BRIDGE
-    for x, y, w, h in [(x, y - 12, w, h + 42) if look else (x, y + 4, w, h - 10), BRIDGE] + PIERS:
+    for x, y, w, h in [(x, y - 16, w, h + 46) if look else (x, y + 4, w, h - 10), BRIDGE] + PIERS:
         m[y - O:y - O + h, x - O:x - O + w] = True
     return m
 
@@ -187,12 +214,11 @@ def masonry(img, x, y, w, h, rng, tone=1):
             q += ww
 
 
-def stone_bridge(img, mask):
+def stone_bridge(img, mask, deck):
     """Каменный мост на двух опорах: мощёный настил, перила, снизу три арки и тень на воде."""
-    from finish import cobbles
     x, y, w, h = (v - O * (i < 2) for i, v in enumerate(STONE_BRIDGE))
     rng = np.random.default_rng(77)
-    img[y:y + h, x:x + w] = cobbles(h, w, rng)[0].clip(0, 255).astype(np.uint8)
+    img[y:y + h, x:x + w] = deck
     img[y + 6:y + 10, x:x + w] = (img[y + 6:y + 10, x:x + w] * 0.72).astype(np.uint8)      # тень дальних перил
     wet = np.flatnonzero(mask[y + h + 14]); a, b = int(wet[0]) - 6, int(wet[-1]) + 7       # лицо моста — только над водой
     face, top = 30, y + h
@@ -215,23 +241,24 @@ def stone_bridge(img, mask):
             ww = 7 if r > 5 else 3 + r // 2
             img[top + 8 + r, px - ww:px + ww] = MASON[1 if r % 6 else 3]; img[top + 8 + r, px + 1:px + ww] = MASON[2 if r % 6 else 4]
         img[top + face + 2:top + face + 4, px - 9:px + 9] = (150, 180, 178)
-    for yy, hh in ((y - 6, 6), (y + h - 6, 6)):                  # перила: светлая плита поверху
-        masonry(img, x, yy + 4, w, hh, rng, 2)
-        img[yy:yy + 5, x:x + w] = MASON[1]; img[yy, x:x + w] = MASON[0]; img[yy + 4, x:x + w] = MASON[3]
-        for q in range(x + 12, x + w, 17): img[yy + 1:yy + 5, q] = MASON[3]
-        for q in (x, x + w - 12):                                # тумбы по концам
-            masonry(img, q, yy + 1, 12, 13, rng); img[yy - 5:yy + 1, q - 1:q + 13] = MASON[1]; img[yy - 5, q - 1:q + 13] = MASON[0]; img[yy, q - 1:q + 13] = MASON[3]
-            img[yy - 6:yy + 14, q - 2] = MASON[4]; img[yy - 6:yy + 14, q + 13] = MASON[4]; img[yy - 6, q - 1:q + 13] = MASON[4]
-    for q in (x, x + w - 7):                                     # порог из тёсаных плит
-        for r in range(y + 9, y + h - 8, 14): img[r:r + 13, q:q + 7] = MASON[1]; img[r, q:q + 7] = MASON[0]; img[r + 13:r + 14, q:q + 7] = MASON[3]
+    for yy in (y - 6, y + h - 6):                                # перила между столбами: плита поверху, под ней ряд камня
+        masonry(img, x + 12, yy + 5, w - 24, 5, rng, 2)
+        img[yy:yy + 5, x + 12:x + w - 12] = MASON[1]; img[yy, x + 12:x + w - 12] = MASON[0]; img[yy + 4, x + 12:x + w - 12] = MASON[3]
+        for q in range(x + 26, x + w - 20, 17): img[yy + 1:yy + 4, q] = MASON[2]
+        for q in (x, x + w - 16):                                # столб: тёмный край, лицо в два камня, широкая светлая шапка
+            img[yy - 9:yy + 17, q:q + 16] = MASON[4]
+            img[yy + 2:yy + 8, q + 2:q + 14] = MASON[2]; img[yy + 9:yy + 15, q + 2:q + 8] = MASON[2]; img[yy + 9:yy + 15, q + 9:q + 14] = MASON[1]
+            img[yy + 2:yy + 15, q + 13] = MASON[3]; img[yy + 2, q + 2:q + 14] = MASON[3]
+            img[yy - 8:yy + 1, q + 1:q + 15] = MASON[1]; img[yy - 8, q + 1:q + 15] = MASON[0]; img[yy - 8:yy, q + 1] = MASON[0]; img[yy - 1:yy + 1, q + 1:q + 15] = MASON[3]
+            img[yy - 5:yy - 3, q + 5:q + 9] = MASON[0]
 
 
-def crossings(img, mask):
+def crossings(img, mask, deck):
     """Мосты и причалы поверх воды."""
     for p in PIERS:
         planks(img, *p, False)
     planks(img, *BRIDGE, True)
-    stone_bridge(img, mask)
+    stone_bridge(img, mask, deck)
     return img
 
 

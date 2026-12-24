@@ -326,6 +326,8 @@ def finish(rid, img, water, protect, solid=None):
         farm.field(out, (rid, i), box, rng, melt, lay)
     if rid == "town":
         slabs(out, paved, ground & ~paved, rng)
+        x, y, w, h = town_plan.STONE_BRIDGE
+        deck = out[y - town_plan.O:y - town_plan.O + h, x - town_plan.O:x - town_plan.O + w].clip(0, 255).astype(np.uint8)
     if plaza.any():
         mark = glyph.copy()
         paving(out, plaza, ground | soil, rng, 0.86 if rid == "burnt" else 1.0)
@@ -334,7 +336,7 @@ def finish(rid, img, water, protect, solid=None):
             lay(out, np.array(hx("8d82ad"), np.float32), (line * 0.95).clip(0, 0.8), plaza)
     if water.any():
         depth = nd.distance_transform_edt(water)
-        bank(out, water, free & ~plaza, rng, BANKS[style])
+        bank(out, water, free & ~plaza & ~(paved if rid == "town" else plaza), rng, BANKS[style])
         sea(out, water, depth, rng, style == "cold", {"grove": 0.78, "swamp": 0.56, "forest": 0.88, "highlands": 0.92}.get(rid, 1.0))
     if solid.any():
         shade(out, solid, ~solid & ~water)
@@ -342,7 +344,7 @@ def finish(rid, img, water, protect, solid=None):
     if hard.any():
         calm(out, hard, 0.72)
     out = out.clip(0, 255).astype(np.uint8)
-    return town_plan.crossings(out, town_plan.water()) if rid == "town" else finish_forms(rid, out)        # город целиком по плану town_plan.py
+    return town_plan.crossings(out, town_plan.water(), deck) if rid == "town" else finish_forms(rid, out)        # город целиком по плану town_plan.py
 
 
 def mask(water):

@@ -9,7 +9,7 @@ const SWAP := {Vector2(2070, 4215): "windmill"}
 const NEW := [["watermill", Vector2(4168, 3420), [Rect2(-34, -20, 68, 20), Rect2(34, -10, 30, 10)]],
 	["ruin_tower", Vector2(4345, 4540), [Rect2(-21, -20, 42, 20)]]]
 # кадров, кадров в секунду, где в кадре середина стены
-const MOVING := {"windmill": [12, 7.0, 52], "watermill": [8, 7.0, 45]}
+const MOVING := {"windmill": [12, 7.0, 52], "watermill": [8, 7.0, 45], "goat_shed": [48, 8.0, 52]}
 const CHIMNEY := {"forge": Vector2(26, -85), "tavern": Vector2(28, -85), "house": Vector2(24, -85), "house_b": Vector2(9, -84), "house_c": Vector2(-25, -111), "home_red": Vector2(10, -85), "home_straw": Vector2(-27, -83), "home_slate": Vector2(16, -87), "home_moss": Vector2(-26, -84), "home_wash": Vector2(10, -84), "bakery": Vector2(15, -87), "barracks": Vector2(-48, -96), "tall_red": Vector2(11, -111), "tall_slate": Vector2(-27, -111),
 	"watermill": Vector2(-26, -111), "inn": Vector2(-47, -117), "exchange": Vector2(33, -118), "glassworks": Vector2(-44, -96)}   # верх трубы от места дома
 

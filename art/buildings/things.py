@@ -1,6 +1,8 @@
 """Предметы той же рукой, что дома и деревья: python art/buildings/things.py. Размер и точка опоры прежние, меняется только рисунок."""
 import math
 
+from PIL import Image
+
 from homes import DARK, INK, MX, OUT, ROOFS, STONE, WOOD, Pic, hx, house, rnd, shade
 
 LEAF = hx("52775a", "3d604a", "294638", "222b2b")
@@ -81,19 +83,29 @@ def cut():
     p = pile(64, 48, 44, [(4, 3, 16, 11, 9), (12, 2, 17, 11, 8)]); return p
 
 
-def goat_shed():
-    """Козий сарай: дощатый, под соломой, крыша придавлена камнями от ветра. Из-под полудверки смотрит коза, сбоку кормушка."""
+def goat(b, x, foot, f):
+    """Коза за полудверкой, кадр f из 48 (шесть секунд): моргает, жуёт, дёргает ухом, поглядывает в стороны."""
+    c, h = hx("a8754c", "855839", "5e4030"), hx("cbbd9c", "8d8068")
+    blink = f in (9, 27, 29, 44); turn = -1 if 16 <= f < 25 else 1 if 33 <= f < 42 else 0; chew = (0, 1, 1, 0)[f % 4] if 12 <= f < 32 else 0; flick = f in (5, 6, 36, 38); nod = 1 if f in (32, 33, 42, 43) else 0
+    b.box(x + 3, foot - 11, 12, 3, c[2]); x += turn; y = foot + nod          # шея остаётся на месте
+    for q, k in ((x + 5, -1), (x + 11, 1)):                                 # рога дугой назад, уши в стороны
+        b.box(q, y - 19, 2, 4, h[0]); b.box(q + k, y - 21, 2, 2, h[0]); b.box(q + k, y - 21, 1, 1, h[1])
+        up = 2 if flick and k > 0 else 0; b.box(q + (2 if k > 0 else -3), y - 15 - up, 3, 2, c[1]); b.box(q + (3 if k > 0 else -3), y - 14 - up, 2, 1, c[2])
+    b.box(x + 5, y - 15, 8, 5, c[0]); b.box(x + 6, y - 10, 6, 4, c[0]); b.box(x + 12, y - 15, 1, 5, c[1]); b.box(x + 11, y - 10, 1, 4, c[1])
+    b.box(x + 7 + chew, y - 6, 4, 2 + chew, c[1]); b.box(x + 8 + chew, y - 4 + chew, 2, 2, c[2])      # челюсть и бородка ходят при жевании
+    b.box(x + 8 + turn, y - 15, 2, 8, STONE[0]); b.box(x + 7, y - 9, 4, 3, STONE[0])
+    for q in (x + 6, x + 11): b.box(q, y - 13, 1, 2, c[1] if blink else INK); b.box(q, y - 12, 1, 1, c[2]) if blink else None
+    b.box(x + 7, y - 7, 1, 1, h[1]); b.box(x + 10, y - 7, 1, 1, h[1])
+    if 12 <= f < 32: b.box(x + 10 + chew, y - 5, 4, 1, ROOFS["straw"][0]); b.box(x + 13 + chew, y - 6, 1, 1, ROOFS["straw"][1])      # соломинка во рту
+
+
+def goat_shed(f=0):
+    """Козий сарай: дощатый, под соломой, крыша придавлена камнями от ветра. Из-за полудверки смотрит коза, сбоку кормушка."""
     b = house("goat_shed", 60, 25, "straw", "wood", [], [], None, None, None, (), 34, 12); foot = b.h - 4; x = MX + 12
     b.box(x - 2, foot - 22, 22, 21, WOOD[3]); b.box(x, foot - 20, 18, 19, INK); b.beam(x - 3, foot - 23, 24, 3)
-    c, h = hx("a8754c", "855839", "5e4030"), hx("cbbd9c", "8d8068")          # коза: рога, уши, белая морда
     for i in range(3): b.box(x + i * 6, foot - 8, 6, 7, WOOD[1 + i % 2]); b.box(x + i * 6, foot - 8, 1, 7, WOOD[3])
     b.beam(x - 1, foot - 8, 20, 2)
-    b.box(x + 3, foot - 11, 12, 3, c[2])                                    # шея за дверкой
-    for q, k in ((x + 5, -1), (x + 11, 1)):                                 # рога дугой назад, уши в стороны
-        b.box(q, foot - 19, 2, 4, h[0]); b.box(q + k, foot - 21, 2, 2, h[0]); b.box(q + k, foot - 21, 1, 1, h[1]); b.box(q + (2 if k > 0 else -3), foot - 15, 3, 2, c[1]); b.box(q + (3 if k > 0 else -3), foot - 14, 2, 1, c[2])
-    b.box(x + 5, foot - 15, 8, 5, c[0]); b.box(x + 6, foot - 10, 6, 4, c[0]); b.box(x + 7, foot - 6, 4, 2, c[1]); b.box(x + 12, foot - 15, 1, 5, c[1]); b.box(x + 11, foot - 10, 1, 4, c[1]); b.box(x + 8, foot - 4, 2, 2, c[2])
-    b.box(x + 8, foot - 15, 2, 8, STONE[0]); b.box(x + 7, foot - 9, 4, 3, STONE[0])      # белая проточина и нос
-    b.box(x + 6, foot - 13, 1, 2, INK); b.box(x + 11, foot - 13, 1, 2, INK); b.box(x + 7, foot - 7, 1, 1, h[1]); b.box(x + 10, foot - 7, 1, 1, h[1])
+    goat(b, x, foot, f)
     b.box(MX + 42, foot - 17, 10, 6, INK); b.beam(MX + 41, foot - 18, 12, 2); b.beam(MX + 41, foot - 12, 12, 2)      # отдушина
     for q, y in ((12, 7), (36, 9), (57, 7), (2, 18), (25, 21), (47, 19)): b.stone(MX + q, y + 10, 9, 6, 1)
     p = Pic(104, 66); p.im.alpha_composite(b.im, (3, 58 - foot)); foot = 58
@@ -117,9 +129,17 @@ def hay():
     return p
 
 
-ALL = {"woods_hive": hive, "stone_stack": stack, "cut_stones": cut, "goat_shed": goat_shed, "haybale": hay}
+def herd():
+    """Все кадры сарая подряд: их крутит scripts/buildings.gd."""
+    out = Image.new("RGBA", (104 * 48, 66))
+    for f in range(48): out.alpha_composite(goat_shed(f).finish().im, (104 * f, 0))
+    return out
+
+
+ALL = {"woods_hive": hive, "stone_stack": stack, "cut_stones": cut, "haybale": hay}
 if __name__ == "__main__":
     for name, make in ALL.items():
         p = make(); im = p.im if name == "woods_hive" else p.finish().im; im.save(OUT / f"{name}.png", optimize=True)
         if name != "woods_hive": shade(im).save(OUT / f"{name}_shadow.png", optimize=True)
         print(name, im.size)
+    im = herd(); im.save(OUT / "goat_shed_anim.png", optimize=True); shade(im.crop((0, 0, 104, 66))).save(OUT / "goat_shed_shadow.png", optimize=True)
