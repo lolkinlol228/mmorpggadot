@@ -37,11 +37,11 @@ static func layout(seed_text: String) -> Dictionary:
 
 static func install(data: Dictionary) -> void:
 	var z: Dictionary = data.zones
-	z.regions.append({"id": "burnt", "name": "Сгоревший квартал", "sub": "ур. 3–5 · мародёры, тлеющие псы, тайна портрета",
+	z.regions.append({"id": "burnt", "name": "Сгоревший квартал", "sub": "ур. 3–6 · мародёры, тлеющие псы, тайна портрета",
 		"rect": [RECT.position.x, RECT.position.y, RECT.size.x, RECT.size.y]})
 	_town_gate(data)
 	z.exits.append({"id": "town_s", "region": "town", "rect": [TOWN_GATE.position.x, TOWN_GATE.position.y, TOWN_GATE.size.x, TOWN_GATE.size.y],
-		"side": "bottom", "to": [2100, 3075], "min_level": MIN_LEVEL, "label": "Сгоревший квартал · ур. 3–5"})
+		"side": "bottom", "to": [2100, 3075], "min_level": MIN_LEVEL, "label": "Сгоревший квартал · ур. 3–6"})
 	z.exits.append({"id": "burnt_n", "region": "burnt", "rect": [2055, 3000, 90, 40], "side": "top", "to": [TOWN_GATE.get_center().x, 1350], "label": "Пепельный Брод"})
 	z.labels.append(["Двор старосты", YARD.x, 3200])
 	for road in [[[2100, 3000], [2100, 3200], [2115, 3330], [2230, 3385], [2460, 3390], [2760, 3380], [2850, 3372]],

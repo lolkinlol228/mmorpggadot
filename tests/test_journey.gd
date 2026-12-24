@@ -32,9 +32,9 @@ func _run() -> void:
 	check(Journey.objective(p.quests).contains("(4/5)"), "Счётчик виден в цели")
 	check(Journey.progress(p, "slime")[0] > 0 and Journey.step(p.quests) == 2, "Пятый слизень закрывает шаг")
 	Journey.progress(p, "ore")
-	check(Journey.progress(p, "level").is_empty(), "Уровень 1 не закрывает шаг «3-й уровень»")
-	p.level = 3
-	check(not Journey.progress(p, "check").is_empty() and Journey.step(p.quests) == 4, "Достигнут 3-й уровень")
+	check(Journey.progress(p, "level").is_empty(), "Уровень 1 не закрывает шаг «5-й уровень»")
+	p.level = 5
+	check(not Journey.progress(p, "check").is_empty() and Journey.step(p.quests) == 4, "Достигнут 5-й уровень")
 	p.visited.east = true
 	check(not Journey.progress(p, "wolf").is_empty() and Journey.step(p.quests) == 5, "Уже бывал на Пристани — шаг закрыт сразу")
 	var saved := Quest.sanitize(JSON.parse_string(JSON.stringify(p.quests)))
@@ -63,6 +63,28 @@ func _run() -> void:
 	hero.level = 45
 	hero.quests = {"journey": 0}
 	check(Journey.now(world, hero)[1].contains("Тихие луга"), "Без дел ведёт путь героя")
+
+	# новичка не ведут к Голему, пока он слаб: сначала места по силам, у стрелки понятное слово
+	var young := {"level": 6, "cls": "mage", "firsts": ["stone:burnt"], "equip": {}, "inv": [], "quests": {"journey": 6}}
+	var grow: Array = Journey.now(world, young)
+	check(grow[1].contains("10-го") and grow[1].contains("Загляни") and world.region_at(grow[2]) not in ["arena", ""], "Слабого героя зовут расти, а не к Голему")
+	for k in Journey.STEPS.size():
+		young.quests = {"journey": k}
+		check(Journey.now(world, young).size() == 4 and str(Journey.now(world, young)[3]) != "", "У стрелки есть слово: шаг %d" % (k + 1))
+
+	# каждый выход стоит на своей земле, и от любого входа в местность до него можно дойти; стрелка не упирается в стену
+	var nav = load("res://scripts/host_nav.gd").new()
+	for e in world.exits:
+		var gate: Vector2 = e.rect.get_center()
+		check(world.region_at(gate) == e.region, "Выход %s стоит в своей местности" % e.id)
+		if e.locked:
+			continue
+		for other in world.exits:
+			if not other.locked and other.id != e.id and world.region_at(other.to) == e.region:
+				var way: PackedVector2Array = nav.path(other.to, gate)
+				check(not way.is_empty() and way[-1].distance_to(gate) < 60.0, "От %s до выхода %s есть дорога" % [other.id, e.id])
+				var turn := Journey.lead(world, nav, other.to, gate)
+				check(turn == gate or nav.clear(other.to, turn, 5.0), "Стрелка от %s к %s не упирается в стену" % [other.id, e.id])
 
 	# маршрут: из города к Голему — через восточный выход, из леса — через северный
 	var spawn: Vector2 = world.spawn

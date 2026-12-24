@@ -188,7 +188,9 @@ func _process(delta: float) -> void:
 		boss_timer = BOSS_RESPAWN
 		if not _boss_alive():
 			spawn_enemy("golem")
-			_all("c_announce", ["⚠ Каменный Голем пробудился в Круге Голема (тропа на северо-восток Волчьего леса). Из него падает лучший лут.", Color(1, 0.5, 0.3)])
+			for pid in players:
+				if int(players[pid].level) >= 9:                   # новичку к боссу рано
+					_to(pid, "c_announce", ["⚠ Каменный Голем пробудился в Круге Голема (тропа на северо-восток Волчьего леса). Из него падает лучший лут.", Color(1, 0.5, 0.3)])
 	host_enemies.camps_tick(delta)
 	net_acc += delta
 	if net_acc >= game.NET_TICK:

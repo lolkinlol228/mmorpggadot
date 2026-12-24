@@ -114,7 +114,7 @@ func c_levelup(pid: int, level: int) -> void:
 		if level == 4:
 			game.ui.add_feed("Пора охотиться на кабанов. За восточными воротами Брода — Волчий лес.", Color.GOLD)
 		elif level == 3:
-			game.ui.add_feed("Открыт Сгоревший квартал! Тропа на юг от восточной дороги Брода.", Color.GOLD)
+			game.ui.add_feed("Открыт Сгоревший квартал! Он за южными воротами Брода.", Color.GOLD)
 		elif level == 8:
 			game.ui.add_feed("Открыт Северный перевал! Иди на северо-восток Тихих лугов.", Color.GOLD)
 

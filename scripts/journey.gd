@@ -6,16 +6,16 @@ extends RefCounted
 const Sites := preload("res://scripts/adventure_sites.gd")
 
 ## event — что засчитывается; goal — сколько раз; at — куда вести (регион или точка);
-## coins/xp — награда за шаг. Шаг "level" засчитывается, когда герой достиг goal-го уровня.
+## coins/xp — награда за шаг, to — слово у стрелки. Шаг "level" засчитывается, когда герой достиг goal-го уровня.
 const STEPS := [
-	{"text": "Выйди через северные ворота на Тихие луга", "event": "enter_meadow", "goal": 1, "at": "meadow", "coins": 10, "xp": 30},
-	{"text": "Победи слизней на Слизневой топи", "event": "slime", "goal": 5, "at": "slime", "coins": 20, "xp": 90},
-	{"text": "Добудь руду у скал на лугах (E у жилы)", "event": "ore", "goal": 1, "at": "ore", "coins": 20, "xp": 90},
-	{"text": "Окрепни: достигни 3-го уровня", "event": "level", "goal": 3, "at": "slime", "coins": 30, "xp": 0},
-	{"text": "Через восточные ворота — в Волчий лес. Найди Пристань за мостом", "event": "camp", "goal": 1, "at": "camp", "coins": 30, "xp": 250},
-	{"text": "Победи волков в Волчьем лесу", "event": "wolf", "goal": 5, "at": "den", "coins": 50, "xp": 500},
-	{"text": "Найди Круг Голема — тропа на северо-восток леса", "event": "enter_arena", "goal": 1, "at": "arena", "coins": 30, "xp": 400},
-	{"text": "Победи Каменного Голема (лучше с друзьями)", "event": "golem", "goal": 1, "at": "golem", "coins": 100, "xp": 2500},
+	{"text": "Выйди на Тихие луга через северные ворота. Иди за золотой стрелкой: WASD", "event": "enter_meadow", "goal": 1, "at": "meadow", "to": "Тихие луга", "coins": 10, "xp": 30},
+	{"text": "Победи слизней. Бей левой кнопкой мыши, умение на клавише 1", "event": "slime", "goal": 5, "at": "slime", "to": "слизни", "coins": 20, "xp": 90},
+	{"text": "Добудь руду: подойди к жиле у скал и нажми E", "event": "ore", "goal": 1, "at": "ore", "to": "жила", "coins": 20, "xp": 90},
+	{"text": "Окрепни до 5-го уровня. Очки за уровень раздай в окне героя: C", "event": "level", "goal": 5, "at": "slime", "to": "слизни", "coins": 30, "xp": 0},
+	{"text": "Найди Пристань в Волчьем лесу, она сразу за мостом", "event": "camp", "goal": 1, "at": "camp", "to": "Пристань", "coins": 30, "xp": 250},
+	{"text": "Победи волков в Волчьем лесу", "event": "wolf", "goal": 5, "at": "den", "to": "логово волков", "coins": 50, "xp": 500},
+	{"text": "Голем силён. Окрепни до 10-го уровня", "event": "level", "goal": 10, "at": "den", "to": "логово волков", "coins": 30, "xp": 400},
+	{"text": "Победи Каменного Голема, лучше с друзьями. Если в круге пусто, подожди: он встаёт за две минуты", "event": "golem", "goal": 1, "at": "golem", "to": "Голем", "coins": 100, "xp": 2500},
 ]
 
 
@@ -62,7 +62,10 @@ static func progress(p: Dictionary, event: String) -> Array:
 const MINE_GOALS := [Vector2(2150, 2360), Vector2(691, 771), Vector2(2760, 785), Vector2(2955, 678), Vector2(3400, 300)]
 
 
-## Чего от героя ждут прямо сейчас: [заголовок, что делать, куда]. Одно и то же видят строка цели, стрелка и карта.
+const MINE_WORDS := ["Рыбак", "Горн", "панцирники", "звонарь", "Страж"]
+
+
+## Чего от героя ждут прямо сейчас: [заголовок, что делать, куда, слово у стрелки]. Одно и то же видят строка цели, стрелка и карта.
 ## Сначала короткие дела (решение, вещь, которую надо отнести), потом путь героя и шахта. Пустой список — дел нет.
 static func now(world, me: Dictionary) -> Array:
 	var firsts: Array = me.get("firsts", [])
@@ -86,8 +89,17 @@ static func now(world, me: Dictionary) -> Array:
 		kind = "Затопленная шахта"
 	if goal == "":
 		var next := next_land(me)                                # дел нет: зовём в самое дальнее место по силам, где героя ещё не было
-		return [] if next.is_empty() else ["Новые места · " + next.name, next.how, next.pos]
-	return ["%s · %s" % [kind, goal.get_slice(" · ", 0).replace("/", " из ")], goal.substr(goal.find(" · ") + 3), target(world, q)]
+		return [] if next.is_empty() else ["Новые места · " + next.name, next.how, next.pos, next.short]
+	var text := goal.substr(goal.find(" · ") + 3)
+	var at := target(world, q)
+	var word: String = MINE_WORDS[int(q.get("step", 0))] if done(q) else str(STEPS[step(q)].to)
+	if not done(q) and STEPS[step(q)].event == "level":          # расти лучше там, где ещё не был
+		var land := next_land(me)
+		if int(land.get("lv", 0)) >= 3:
+			text += ". Загляни в новое место: " + land.name
+			at = land.pos
+			word = land.short
+	return ["%s · %s" % [kind, goal.get_slice(" · ", 0).replace("/", " из ")], text, at, word]
 
 
 static func next_land(me: Dictionary) -> Dictionary:
@@ -123,6 +135,20 @@ static func target(world, q: Dictionary) -> Vector2:
 			return Vector2((w[0] + w[2]) / 2.0, (w[1] + w[3]) / 2.0)
 		"golem": return Vector2(world.zones.golem[0], world.zones.golem[1])
 	return Vector2.INF
+
+
+## Куда шагать прямо сейчас, чтобы прийти к to по проходимой земле: самый дальний видимый поворот пути.
+## nav — host_nav.gd; пока сетка местности не готова, ведёт напрямую.
+static func lead(world, nav, from: Vector2, to: Vector2) -> Vector2:
+	if not nav.grids.has(world.region_at(from)) or nav.clear(from, to, 7.0):
+		return to
+	var turn := to
+	for p in nav.path(from, to):
+		if from.distance_to(p) > 14.0:
+			if turn != to and not nav.clear(from, p, 7.0):
+				break
+			turn = p
+	return turn
 
 
 ## Куда идти из точки from к цели: сама цель, если она в этой же локации, иначе — выход,

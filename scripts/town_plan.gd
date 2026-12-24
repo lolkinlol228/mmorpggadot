@@ -114,10 +114,6 @@ static func install(data: Dictionary) -> void:
 	for e in z.exits:
 		if e.id == "town_n":
 			e.rect = [830, 10, 100, 40]
-		elif e.id == "town_e":
-			e.rect = [2370, 966, 40, 90]
-		elif e.id == "forest_w":
-			e.to = [2330, 1010]
 		elif e.id == "town_w":
 			e.rect = [10, 940, 40, 70]
 		elif e.id == "meadow_s":
@@ -142,6 +138,12 @@ static func install(data: Dictionary) -> void:
 
 ## Посад, река и лес: после scripts/atlas.gd, иначе они уехали бы вместе со старыми землями.
 static func posad(data: Dictionary) -> void:
+	for e in data.zones.exits:                               # восточные ворота: на их прежнем месте в layout.json раньше лежал перевал
+		if e.id == "town_e":
+			e.rect = [2370, 966, 40, 90]
+		elif e.id == "forest_w":
+			e.to = [2330, 1010]
+	data.zones.roads[1] = ROADS[1].duplicate(true)
 	for p in POSAD + _yards.filter(func(p): return p[1] >= 1480):
 		_put(data, p[0], Vector2(p[1], p[2]))
 	data.props.append({"k": "watermill", "x": MILL.x, "y": MILL.y})

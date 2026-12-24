@@ -246,7 +246,7 @@ func talk() -> void:
 					world.update_mine(me)
 					for s in world.zones.interact:
 						if s.kind == "talk":
-							check(not s.lines.is_empty() and s.lines.all(func(l): return str(l).length() > 5 and "1–3" not in l and "3–6" not in l), "%s знает, что сказать" % s.label)
+							check(not s.lines.is_empty() and s.lines.all(func(l): return str(l).length() > 5 and "1–4" not in l and "5–8" not in l), "%s знает, что сказать" % s.label)
 	me.quarter.stone = 1
 	world.update_mine(me)
 	var said := {}

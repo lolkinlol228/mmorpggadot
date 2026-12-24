@@ -82,7 +82,7 @@ static func _gates(data: Dictionary) -> void:
 	for n in z.nodes:
 		if near.call(n.x, n.y):
 			n.x -= 60
-	z.exits.append({"id": "meadow_e", "region": "meadow", "rect": [3312, 4740, 40, 80], "side": "right", "to": [1874, 1680], "label": "Волчий лес · ур. 5–8"})
+	z.exits.append({"id": "meadow_e", "region": "meadow", "rect": [3312, 4740, 40, 80], "side": "right", "to": [1874, 1680], "label": "Волчий лес · ур. 5–9"})
 	z.exits.append({"id": "forest_nw", "region": "forest", "rect": [1830, 1600, 80, 40], "side": "top", "to": [3280, 4780], "label": "Тихие луга · Межевые холмы"})
 	z.roads.append(FOREST_GATE.map(func(v): return [v.x, v.y]))
 	for e in z.exits:

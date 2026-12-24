@@ -23,6 +23,7 @@ const DECOR := [["toll_booth", 2140, 492], ["toll_bar", 2098, 566], ["signpost",
 	["lookout", 420, 196], ["campfire0", 480, 230], ["crate", 452, 178],                                                                                  # дозор на гряде
 	["wagon_wreck", 1078, 566], ["wagon_open", 830, 746], ["campfire0", 866, 806], ["sacks", 896, 776], ["crate", 780, 740], ["barrel", 914, 790],              # место засады и стан разбойников
 	["wagon", 176, 432], ["wagon", 452, 430], ["wagon_open", 318, 556], ["wagon_wreck", 360, 760], ["barrel", 420, 800], ["wagon_wreck", 200, 850], ["sacks", 300, 772]]  # перевал и ущелье под ним
+const JAM := Rect2(58, 912, 56, 110)
 const LABELS := [["Застава", 2140, 420], ["Постоялый двор «Колесо»", 1850, 250], ["Каменоломня", 1110, 180], ["Причал", 1440, 285], ["Дозорная вышка", 420, 90], ["Перевал Атамана", 310, 372]]
 const BODY := {"inn": [Rect2(-74, -25, 96, 22), Rect2(22, -20, 34, 12)], "toll_booth": [Rect2(-21, -18, 32, 14)], "toll_bar": [Rect2(-25, -8, 8, 5)], "lookout": [Rect2(-23, -20, 38, 15)],
 	"quarry_crane": [Rect2(-38, -12, 32, 9)], "wagon": [Rect2(-40, -16, 60, 13)], "wagon_open": [Rect2(-40, -16, 60, 13)], "wagon_wreck": [Rect2(-42, -16, 56, 12)], "cut_stones": [Rect2(-28, -15, 56, 12)]}
@@ -38,6 +39,9 @@ static func install(data: Dictionary) -> void:
 		if e.id == "town_w":
 			e.merge({"locked": false, "to": [7740, 3246], "min_level": MIN_LEVEL, "label": "Западный тракт · ур. 15–17", "need": BEATEN,
 				"why": "Стража не выпускает на тракт: там разбойники. Сначала победи Болотную Матку."}, true)
+	# завал «ещё строится» поперёк западной дороги: тракт давно открыт
+	data.props = data.props.filter(func(p): return p.k == "signpost" or not JAM.has_point(Vector2(p.x, p.y)))
+	data.rects = data.rects.filter(func(r): return r[2] > 60 or r[1] > 1000 and r[0] > 90 or not JAM.intersects(Rect2(r[0], r[1], r[2], r[3])))
 	z.exits.append({"id": "tract_e", "region": "tract", "rect": _a(TOWN_GATE), "side": "right", "to": [96, 976], "label": "Пепельный Брод"})
 	z.exits.append({"id": "tract_w", "region": "tract", "rect": _a(CROSS_GATE), "side": "left", "to": null, "locked": true, "label": "Перекрёсток · ур. 17+ · ещё строится"})
 	for c in CAMPS:

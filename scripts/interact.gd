@@ -29,6 +29,10 @@ var t := 0.0
 var gates: Array = []        # [выход, подпись]: пока путь закрыт для героя, подпись серая
 var _portal_at := 0          # не чаще раза в 1,5 с — после прибытия герой стоит у края
 var _fade: ColorRect
+var _nav                      # пути в обход: у хозяина мира те же, что у врагов
+var _lead := Vector2.INF     # ближайший поворот дороги к цели
+var _lead_to := Vector2.INF
+var _lead_at := 0
 
 
 func _ready() -> void:
@@ -213,15 +217,23 @@ func _draw() -> void:
 		Signs.draw(self, s, top, on)
 
 
-## Золотая стрелка у героя — в сторону текущей цели или выхода, ведущего к ней.
+## Золотая стрелка у героя — куда идти к текущей цели или к выходу, ведущему к ней: в обход скал и воды.
 func _draw_waypoint() -> void:
 	var me: Vector2 = game.my_pos
 	var goal: Array = Journey.now(World, game.me)
 	var wp: Vector2 = Journey.waypoint(World, me, goal[2]) if not goal.is_empty() else Vector2.INF
 	if wp == Vector2.INF or wp.distance_to(me) < 90.0:
 		return
-	var dir: Vector2 = me.direction_to(wp)
-	var tip: Vector2 = me + Vector2(0, -12) + dir * (34.0 + sin(t * 4.0) * 3.0)
+	if _nav == null:
+		_nav = game.host.nav if game.host != null else preload("res://scripts/host_nav.gd").new()
+	if game.host == null:                                      # гостю сетку местности никто не строит
+		_nav.warm([{"pos": me}])
+	if Time.get_ticks_msec() >= _lead_at or _lead_to != wp:
+		_lead = Journey.lead(World, _nav, me, wp)
+		_lead_to = wp
+		_lead_at = Time.get_ticks_msec() + 250
+	var dir: Vector2 = me.direction_to(_lead)
+	var tip: Vector2 = me + Vector2(0, -12) + dir * (34.0 + 26.0 * maxf(0.0, -dir.y) + sin(t * 4.0) * 3.0)     # вверх дальше: там имя героя
 	var here: bool = wp == goal[2]                                 # цель в этой же местности или дорога ведёт к выходу
 	var word: String = "сюда: " + ((goal[3] if goal.size() > 3 else str(goal[0]).get_slice(" · ", 0)) if here else str(World.regions.get(World.region_at(goal[2]), {}).get("name", "к выходу")))
 	var font: Font = prompt.get_theme_font("font")
