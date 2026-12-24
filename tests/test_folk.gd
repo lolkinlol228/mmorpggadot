@@ -1,6 +1,6 @@
 extends SceneTree
 ## Жители: у каждого свой рисунок и занятие, все стоят на земле, на виду и рядом со своим разговором.
-const Folk = preload("res://scripts/folk_view.gd")
+var Folk
 var fails := 0
 
 
@@ -16,6 +16,7 @@ func _initialize() -> void:
 
 func run() -> void:
 	await process_frame
+	Folk = load("res://scripts/folk_view.gd")
 	var game = load("res://scripts/game.gd").new()
 	root.add_child(game)
 	current_scene = game
@@ -59,6 +60,30 @@ func run() -> void:
 			v._process(0.05)
 			seen[v.frame] = true
 		check(seen.size() == frames, "Замер: " + id)
+	# речь дальних земель: коротко, и слышно только со стороны
+	var Far = load("res://scripts/far_talk.gd")
+	var ends := RegEx.create_from_string("[.!?…]+[»\\s]|[.!?…]+$")
+	for id in Far.WORDS:
+		check(Far.WORDS[id][-1][0] == "", "Без первых слов: " + id)
+		for row in Far.WORDS[id]:
+			check(row[1].length() <= 200 and ends.search_all(row[1] + ".").size() <= 4, "Длинно: %s %d %s" % [id, row[1].length(), row[1]])
+	for id in Far.ALOUD:
+		check(Folk.data.has(id), "Некому говорить: " + id)
+		for line in Far.ALOUD[id]:
+			check(line.length() <= 75, "Длинно вслух: " + line)
+	var one = shown["savva"]
+	game.set_process(false)
+	for id in shown:
+		shown[id].set_process(false)
+	Folk.hush = 0
+	game.my_pos = one.position + Vector2(100, 0)
+	one._aloud(100000)
+	check(one.bubble.visible and one.bubble.text in Far.ALOUD.savva, "Савва говорит вслух")
+	shown["marta"]._aloud(100001)
+	check(not shown["marta"].bubble.visible, "Хором не говорят")
+	game.my_pos = one.position + Vector2(20, 0)
+	one._aloud(100002)
+	check(not one.bubble.visible, "Подошли вплотную, замолчал")
 	# башни и прилавок не закрывают жителя
 	for p in root.get_node("World").props:
 		if str(p.k).begins_with("campfire"):

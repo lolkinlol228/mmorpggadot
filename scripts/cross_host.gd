@@ -1,6 +1,7 @@
 extends "res://scripts/riddle_base.gd"
 ## Хост: дела Перекрёстка. Напёрсточник, которого надо поймать за руку, следы трёх мастеров и кулачный круг (arena.gd).
 
+const FarTalk := preload("res://scripts/far_talk.gd")
 const Cross := preload("res://scripts/crossroads.gd")
 const BET := 20
 const FINE := 60
@@ -60,11 +61,11 @@ func handle(pid: int, what: String, i: int) -> void:
 				_grab(pid, p, i)
 		"ledger":
 			if near.call(Cross.O + Vector2(690, 490)):
-				talk(pid, "Агата", "Агата раскрывает весовую книгу: «Ночь после третьего удара. Три мастера сдали на вес по куску чертежа и забрали обратно: Аглая, знак ковш; Тихон, знак клещи; Остап, знак молот. Кто какой дорогой ушёл, не записано»")
+				talk(pid, "Агата", FarTalk.word("agata", p.get("firsts", [])))
 				_note(pid)
 		"tell":
 			if i >= 0 and i < 3 and near.call([Cross.O + Vector2(996, 400), Cross.O + Vector2(786, 672), Cross.O + Vector2(520, 392)][i]):
-				talk(pid, ["Савва", "Марта", "Бруно"][i], clue(i))
+				talk(pid, ["Савва", "Марта", "Бруно"][i], clue(i, p.get("firsts", [])))
 				_note(pid)
 		"mark":
 			if i >= 0 and i < 3 and near.call(Cross.SIGNS[i]):
@@ -86,13 +87,13 @@ func tick(t: int) -> void:
 
 func _play(pid: int, p: Dictionary) -> void:
 	if "secret:shells" in p.get("firsts", []):
-		tell(pid, "Лис: «С тобой больше не играю. У тебя глаз как у кошки».")
+		tell(pid, "Лис: «Не, с тобой не сяду. У тебя глаз как у кошки».")
 	elif not game.is_empty():
-		tell(pid, "Лис: «Не торопись, партия ещё идёт».")
+		tell(pid, "Лис: «Погоди, дай доиграть».")
 	elif last < sulk:
-		tell(pid, "Лис обиженно протирает стаканы. Подожди немного.")
+		tell(pid, "Лис протирает стаканы и на тебя не смотрит. Дай ему остыть.")
 	elif int(p.coins) < BET:
-		tell(pid, "Лис: «Без %d монет не играю»." % BET)
+		tell(pid, "Лис: «Без %d монет не сяду, мне тоже есть надо»." % BET)
 	else:
 		p.coins -= BET
 		host._send_self(pid)
@@ -140,12 +141,9 @@ func _grab(pid: int, p: Dictionary, i: int) -> void:
 
 # ---------- следы мастеров ----------
 
-func clue(i: int) -> String:
+func clue(i: int, firsts := []) -> String:
 	var who: Array = Cross.masters(world_seed())              # запад, север, юг
-	match i:
-		0: return "«Помню одного. Купил у меня четыре бурдюка: впереди, говорит, ни капли воды, одно стекло. На сумке был выжжен %s»." % Cross.MARKS[who[0]]
-		1: return "«Знак %s? Был такой. Глянул на дорогу к скалам, побелел и отвернулся: высоты боялся до дрожи»." % Cross.MARKS[who[2]]
-	return "«Они поссорились и разошлись по трём дорогам, каждый своей. Просили поставить их знаки на столбах, да я побоялся. Поставишь ты, скажу, зачем»."
+	return FarTalk.word(["savva", "marta", "bruno"][i], firsts).replace("%s", Cross.MARKS[who[[0, 2, 0][i]]])
 
 
 func _note(pid: int) -> void:

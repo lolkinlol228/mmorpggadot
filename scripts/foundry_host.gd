@@ -1,6 +1,7 @@
 extends "res://scripts/riddle_base.gd"
 ## Хост Литейной: струя металла по желобам, заслонки на цепях, решётка ямы, прессы в бою и голосование о колоколе.
 
+const FarTalk := preload("res://scripts/far_talk.gd")
 const F := preload("res://scripts/foundry.gd")
 const Burnt := preload("res://scripts/burnt_moves.gd")
 const Moves := preload("res://scripts/foundry_moves.gd")
@@ -339,7 +340,7 @@ func handle(pid: int, what: String, i: int) -> void:
 				_turn(i)
 		"til":
 			if near.call(F.BROTHER, 1.3):
-				talk(pid, "Тиль", "«%s»" % _til(firsts), "Тиль пишет мелом")
+				talk(pid, "Тиль", FarTalk.word("til", firsts), "Тиль пишет мелом")
 		"plans":
 			if near.call(F.PLANS, 1.3):
 				_share(pid, F.PLANS, "secret:foundry_plans", "Чертёжная Северина", 200, {"gem": 1}, "На столе чертежи всех, кто сторожил осколки: где стоят, как бьют. На полях: «Уши залил. Звон больше не уговорит».")
@@ -355,13 +356,3 @@ func handle(pid: int, what: String, i: int) -> void:
 		"ivbell":
 			if SEVERIN in firsts and World.bell == "" and near.call(F.IV, 1.3):
 				tell(pid, "Старый Ив: «Я и был тем звонарём. Мне двадцать шесть, остальные годы взял третий удар. Этот осколок держал тебя всё время. Решай, куда его»")
-
-
-func _til(firsts: Array) -> String:
-	if FATE in firsts:
-		return "Мира написала! Зовёт домой. Скажи ей, что я приду, как остынут печи"
-	if SEVERIN in firsts:
-		return "Не слышу, но чувствую: пол больше не дрожит. Идите к колоколу, решайте"
-	if WEIGHT in firsts:
-		return "Решётка вверху. Он калит пол и роняет прессы. Его машина под прессом сплющится, как все"
-	return "Мира думает, меня держат. А я сам остался: кто-то должен знать, как его остановить. Он в яме за решёткой, её поднимет груз. Отлей: первая заслонка прямо, вторая на главном жёлобе в отвод, дальше прямо"

@@ -1,6 +1,7 @@
 extends "res://scripts/riddle_base.gd"
 ## Хост Утонувшего города: уровень воды, воздух героев, пузырь для камня, склад, баржа и водолазный колокол.
 
+const FarTalk := preload("res://scripts/far_talk.gd")
 const S := preload("res://scripts/sunken.gd")
 const Cross := preload("res://scripts/crossroads.gd")
 const Stones := preload("res://scripts/way_stones.gd")
@@ -199,10 +200,10 @@ func handle(pid: int, what: String, i: int) -> void:
 	match what:
 		"fekla":
 			if p.pos.distance_to(S.FEKLA) <= REACH * 1.3:
-				talk(pid, "Фёкла", "«%s»" % _fekla(p))
+				talk(pid, "Фёкла", FarTalk.word("fekla", firsts))
 		"tim":
 			if PIN in firsts and p.pos.distance_to(S.TIM) <= REACH * 1.3:
-				talk(pid, "Тим", "«%s»" % ("Второй мастер учит меня отливать стекло для шлемов. Фёкла ворчит, но рада." if MASTER in firsts else "Три дня под крышей, и воздуха на локоть. Больше без верёвки не нырну. Ну, почти."))
+				talk(pid, "Тим", FarTalk.word("tim", firsts))
 		"balcony":
 			if p.pos.distance_to(S.TOWER) <= REACH * 1.2:
 				_balcony(pid, p)
@@ -232,7 +233,7 @@ func handle(pid: int, what: String, i: int) -> void:
 
 func _balcony(pid: int, p: Dictionary) -> void:
 	if CRANK in p.get("firsts", []):
-		tell(pid, "Рукоять ты уже снял. Неси её к вороту плотины.")
+		tell(pid, "Рукоять уже у тебя. Неси её к вороту плотины.")
 	elif not S.wet(p.pos, flow, hall):
 		tell(pid, "До балкона два роста, лестницу унесло. Высокая вода сама подняла бы наверх.")
 	else:
@@ -306,16 +307,3 @@ func _master(pid: int) -> void:
 		if MASTER in host.players[other].get("firsts", []):
 			Story.show(host, other, "story:second_master")
 			Story.show(host, other, "story:vera")
-
-
-func _fekla(p: Dictionary) -> String:
-	var firsts: Array = p.get("firsts", [])
-	if MASTER in firsts:
-		return "Двенадцать лет стучали снизу, а мы думали, это цепь бьётся. Спасибо тебе"
-	if CHOIR in firsts:
-		return "Ключ от Хора у тебя? На дне гавани водолазный колокол на цепи. Отцепи его и дай полную воду: сам всплывёт к нам, к стенке"
-	if PIN in firsts:
-		return "Тим жив! Со штифтом ворот пойдёт и на второй ряд. Спустишь воду с набережной, и откроется Певческий дом. Там поют. Когда один сбивается, бей его"
-	if CRANK in firsts:
-		return "Рукоять к вороту, он на востоке, у плотины. Опусти воду с улиц и послушай Счётный склад: там стучат"
-	return "Воздуха хватает на двадцать секунд. Пузыри бьют из старых труб, вставай на них и дыши. Рукоять от ворота висит на балконе Звонницы, при этой воде до него доплывёшь"

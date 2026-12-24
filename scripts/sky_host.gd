@@ -1,6 +1,7 @@
 extends "res://scripts/riddle_base.gd"
 ## Хост Парящих скал: ветер по часам, полёты по струям, падение со страховкой, парусина, вентили и третий мастер.
 
+const FarTalk := preload("res://scripts/far_talk.gd")
 const S := preload("res://scripts/sky.gd")
 const Cross := preload("res://scripts/crossroads.gd")
 const CLOTH := "secret:sky_cloth"
@@ -237,13 +238,13 @@ func handle(pid: int, what: String, i: int) -> void:
 	match what:
 		"yana":
 			if near.call(S.YANA, 1.3):
-				talk(pid, "Яна", "«%s»" % _yana(firsts))
+				talk(pid, "Яна", FarTalk.word("yana", firsts))
 		"mitya":
 			if near.call(S.MITYA, 1.3):
-				talk(pid, "Митя", "«%s»" % ("Козы на Верхнем доме уже пасутся. Как они туда попали, не спрашивай" if MASTER in firsts else "Грифоны коз не едят, они их стерегут. А вот чужих скидывают с края: встань к мачте и держись. Рыбу на столбе видел? Дед говорил, она ловит свой ветер, и зарубки на ней не зря"))
+				talk(pid, "Митя", FarTalk.word("mitya", firsts))
 		"master3":
 			if MASTER in firsts and near.call(S.MASTER, 1.3):
-				talk(pid, "Третий мастер", "«Три куска у тебя. Литейная ждёт на севере, и Северин тоже. Только не торопись: он чует спешку»", third())
+				talk(pid, "Третий мастер", FarTalk.word("master3", firsts), third())
 		"cloth":
 			if near.call(S.CLOTH):
 				_share(pid, S.CLOTH, CLOTH, "Парусина с чердака", 170, {"rich_hide": 2}, "Дом треснул пополам, а сундук на чердаке цел. В нём запасная парусина для ветродуя: мельник берёг её на чёрный день.")
@@ -322,17 +323,3 @@ func _master(pid: int) -> void:
 	for other in host.players:
 		if MASTER in host.players[other].get("firsts", []):
 			Story.show(host, other, "story:third_master")
-
-
-func _yana(firsts: Array) -> String:
-	if MASTER in firsts:
-		return "Долетел до Верхнего дома? Двенадцать лет туда никто не летал. Скажу внукам, что держала твой канат"
-	if STORM in firsts:
-		return "Буря стихла! С вышки теперь можно лететь к Верхнему дому. Третий ветродуй смотрит прямо на него"
-	if WINDS in firsts:
-		return "Вышку держит Буревестник. Когда сменит ветер, хватайся за мачту. И не стой под мачтой, когда она трещит"
-	if MILL in firsts:
-		return "На Мачтовом дворе три вентиля. Порядок вырезан на флюгерах: кот у мельницы, рыба на выпасе, петух у камнерезов"
-	if CLOTH in firsts:
-		return "Парусина у тебя? Неси к ветродую за мельницей, на западный остров, и натягивай"
-	return "Пристегнись! С моим канатом упадёшь, но не пропадёшь. К дальним островам летают на ветродуе, а парусину с него сорвало. Запасная была в деревне, в расколотом доме"

@@ -7,7 +7,7 @@ const Secrets := preload("res://scripts/secrets.gd")
 const PlayerView := preload("res://scripts/player_view.gd")
 const CharBaker := preload("res://scripts/char_baker.gd")
 const Kin := preload("res://scripts/kin_baker.gd")
-const Kit := preload("res://scripts/ui_kit.gd")
+const Folk := preload("res://scripts/folk_view.gd")
 const WALK := 46.0
 const RUN := 82.0                 # дети
 const FAR := -9999.0
@@ -71,16 +71,8 @@ func _arrive(who: Dictionary) -> void:
 	v.position = Day.PLACES[step[0]][0]
 	v.target = v.position
 	game.entities.add_child(v)
-	var bubble := Label.new()
-	bubble.add_theme_stylebox_override("normal", Kit.box("paper", 4))
-	bubble.add_theme_color_override("font_color", Kit.INK)
-	bubble.add_theme_font_override("font", load(Kit.FONT))
-	bubble.add_theme_font_size_override("font_size", Kit.SMALL)
-	bubble.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	bubble.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	bubble.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	var bubble := Folk.paper()
 	bubble.scale = Vector2.ONE / v.scale
-	bubble.hide()
 	v.overlay.add_child(bubble)
 	var spot := {"kind": "talk", "label": who.name, "x": FAR, "y": FAR, "h": 46, "lines": [], "folk": true}
 	game.interact.spots.append(spot)
@@ -152,13 +144,7 @@ func _chat(delta: float, near) -> void:
 		if line < 0 or line >= talk.size():
 			continue
 		var m: Dictionary = two.filter(func(p): return p.who.name == Day.VISITS[i][2][talk[line][0]])[0]
-		if m.bubble.text != talk[line][1]:
-			m.bubble.text = talk[line][1]
-			var one: float = m.bubble.get_theme_font("font").get_string_size(m.bubble.text, HORIZONTAL_ALIGNMENT_LEFT, -1, Kit.SMALL).x + 12.0
-			m.bubble.custom_minimum_size.x = minf(one, 150.0)
-		m.bubble.size = Vector2.ZERO                       # высоту надпись находит сама, когда ширина уже известна
-		m.bubble.position = Vector2(-m.bubble.size.x / 2.0, -46.0 - m.bubble.size.y) * m.bubble.scale
-		m.bubble.show()
+		Folk.say(m.bubble, talk[line][1], -46.0)
 
 
 func _walk(m: Dictionary, delta: float) -> void:

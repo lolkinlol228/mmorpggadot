@@ -1,6 +1,7 @@
 extends "res://scripts/riddle_base.gd"
 ## Хост Стеклянных песков: жар и тень, камень из отражения, два водоноса, дверь первого мастера.
 
+const FarTalk := preload("res://scripts/far_talk.gd")
 const Sands := preload("res://scripts/sands.gd")
 const Cross := preload("res://scripts/crossroads.gd")
 const Moves := preload("res://scripts/sands_moves.gd")
@@ -121,7 +122,7 @@ func _stand(pid: int, p: Dictionary, t: int) -> void:
 	elif t - int(stand[pid][1]) >= STAND:
 		stand.erase(pid)
 		Wake.wake(host, pid, "sands")
-		tell(pid, "Ты встал на его место, и камень поверил отражению.", GOLD)
+		tell(pid, "Ты на его месте, и камень поверил отражению.", GOLD)
 
 
 # ---------- кнопки ----------
@@ -134,7 +135,7 @@ func handle(pid: int, what: String, i: int) -> void:
 				_drink(pid)
 		"twin":
 			if _by_twin(p, i):
-				tell(pid, "Ильяс: «%s»" % ["Я тут двадцать лет воду ношу! А этот вылез из стекла и моим голосом говорит.", "Не верь ему! Слова у нас одни. Смотри не на рот, смотри под ноги."][i])
+				tell(pid, "Ильяс: «%s»" % ["Двадцать лет тут воду ношу! А этот из стекла вылез и моим голосом разговаривает.", "Не верь ему! Говорим мы одинаково, я сам уже путаюсь. Ты не на рот смотри, ты под ноги смотри."][i])
 		"trust":
 			if _by_twin(p, i):
 				_trust(pid, p, i)
@@ -143,7 +144,7 @@ func handle(pid: int, what: String, i: int) -> void:
 				_arch(pid, p, i)
 		"zahra":
 			if p.pos.distance_to(Sands.ZAHRA) <= REACH * 1.3:
-				talk(pid, "Захра", "«%s»" % _zahra(p))
+				talk(pid, "Захра", FarTalk.word("zahra", p.get("firsts", []) + (["stone:sands"] if Stones.awake(p, "sands") else [])))
 		"buried":
 			if p.pos.distance_to(Sands.BURIED) <= REACH:
 				_share(pid, Sands.BURIED, "secret:buried", "Стоянка под стеклом", 140, {"cobalt_ore": 2, "gem": 1}, "Под стеклом стоят повозки, и вода в колодце не шелохнётся. На борту нацарапано: «Звон шёл с востока. Песок запел и потёк».")
@@ -155,28 +156,17 @@ func _by_twin(p: Dictionary, i: int) -> bool:
 
 func _trust(pid: int, p: Dictionary, i: int) -> void:
 	if SKIN_KEY in p.get("firsts", []):
-		tell(pid, "Ильяс: «Бурдюк не течёт? Вот и носи. Двойник ещё ходит, да меня уже не спутаешь».")
+		tell(pid, "Ильяс: «Ну как бурдюк, не течёт? Носи на здоровье. А тот всё ходит, только ты нас теперь не спутаешь».")
 	elif last < liar_at:
-		tell(pid, "Второй ещё не вернулся. Подожди: в одиночку они оба честные.")
+		tell(pid, "Второй ещё не вернулся. Подожди: поодиночке они оба честные.")
 	elif i != liar:
-		_share(pid, Sands.TWINS[i], SKIN_KEY, "Настоящий Ильяс", 120, {"rich_hide": 2}, "Ильяс снял с плеча бурдюк: «Под ноги посмотрел? Молодец». Теперь жар копится вдвое медленнее, навсегда.")
+		_share(pid, Sands.TWINS[i], SKIN_KEY, "Настоящий Ильяс", 120, {"rich_hide": 2}, "Ильяс снял с плеча бурдюк: «Все на лицо смотрят, а надо под ноги. Держи». Теперь жар копится вдвое медленнее, навсегда.")
 	else:
 		liar_at = last + COPY_AGAIN
 		var e: Dictionary = host.enemies[host.host_enemies.spawn_at("glass_double", host.Sites.open_point(World, Sands.TWINS[i] + Vector2(0, 26)), maxi(17, int(p.level)), "warrior", true)]
 		host.combat.provoked(e, pid)
 		tell(pid, "Водонос пошёл трещинами и бросился на тебя! Стекло не отбрасывает тени.", Color.ORANGE)
 		_send_all()
-
-
-func _zahra(p: Dictionary) -> String:
-	var firsts: Array = p.get("firsts", [])
-	if DOOR_KEY in firsts:
-		return "Значит, мастер ещё жив и ушёл дальше. А я-то каждый день стучала в эту стену"
-	if BOSS_KEY in firsts:
-		return "Осколок от хозяина печи у тебя? Мастер запирал дверь таким. Дверь видно только в стекле, что лежит под стеной"
-	if not Stones.awake(p, "sands"):
-		return "Жар не терпи: тень и роса его снимают, а ночью солнца нет. И взгляни на стекло у дороги. В нём стоит камень, которого наверху нет"
-	return "Печь топили солнцем, девять зеркал было. Одно встало и пошло. Их в бою бывает четверо, а тень всегда одна"
 
 
 func _arch(pid: int, p: Dictionary, i: int) -> void:
