@@ -4,6 +4,7 @@ extends RefCounted
 const Gifts := preload("res://scripts/gifts.gd")
 const Sites := preload("res://scripts/adventure_sites.gd")
 const GatherTools := preload("res://scripts/gather_tools.gd")
+const Tiers := preload("res://scripts/craft_tiers.gd")
 const GearWork := preload("res://scripts/gear_work.gd")
 const Guard := preload("res://scripts/item_guard.gd")
 const Progress := preload("res://scripts/progress.gd")
@@ -11,7 +12,8 @@ const NAMES := {"ore": "Железная руда", "coal": "Уголь", "ingot
 	"rich_ore": "Серебряная руда", "oak": "Дубовая древесина", "rich_wood": "Сосновая древесина", "rich_cloth": "Тонкий шёлк", "rich_hide": "Крепкая шкура",
 	"moon_trout": "Лунная форель", "rich_fish": "Крупная рыба", "rich_herb": "Редкие травы", "gem": "Самоцвет", "ancient_wood": "Древняя древесина",
 	"moon_silk": "Лунный шёлк", "prime_hide": "Отборная шкура", "star_iron": "Звёздное железо",
-	"cobalt_ore":"Кобальтовая руда", "ironwood":"Железная древесина", "frostleaf":"Морозник", "moonflower":"Луноцвет", "bog_iron": "Болотное железо", "thick_hide":"Толстая медвежья шкура"}
+	"cobalt_ore":"Кобальтовая руда", "ironwood":"Железная древесина", "frostleaf":"Морозник", "moonflower":"Луноцвет", "bog_iron": "Болотное железо", "thick_hide":"Толстая медвежья шкура",
+	"guild_bronze": "Гильдейская бронза", "bog_oak": "Морёный дуб", "sailcloth": "Парусная ткань", "griffin_hide": "Шкура грифона"}
 const RECIPES := {
 	"keeper_soup": ["cook", "moon_trout", 1],
 	"frost_potion":["cook","frostleaf",3], "moon_potion":["cook","moonflower",3],
@@ -199,7 +201,19 @@ func add_carcass(eid: int, e: Dictionary) -> void:
 	elif e.get("elite", false) or e.kind == "bear":
 		tier = 2
 	carcasses[id] = {"pos": e.pos, "tier": tier, "until": host.gifts.now() + 35000}
-	host._all("c_adventure_mark", [id, e.pos, true])
+	if e.kind == "griffin":
+		carcasses[id].merge({"pos": ashore(e), "tier": 4, "yield_base": "griffin_hide"}, true)
+	host._all("c_adventure_mark", [id, carcasses[id].pos, true])
+
+
+## Грифон гибнет и над пустотой: туша ложится на ближний к его гнезду край острова.
+static func ashore(e: Dictionary) -> Vector2:
+	var Sky := preload("res://scripts/sky.gd")
+	var at: Vector2 = e.pos
+	var home: Vector2 = e.get("home", at)
+	while Sky.inside(at) and not Sky.solid(at) and at != home:
+		at = at.move_toward(home, 8.0)
+	return at
 
 
 ## Удаляет исчезнувшие туши и завершает принятые операции.
@@ -276,15 +290,21 @@ func start_gather(pid: int, kind: String, id: String, tier: int, pos: Vector2) -
 		return "%s изношен — почините его в мастерской. Остальные инструменты целы." % GatherTools.title(p, tool)
 	var tool_tier := GatherTools.tier(p, tool) + int(reinforced)
 	if tool_tier < tier:
-		if tier >= 4:
-			return "Нужен %s. Рецепт у Горна: кобальтовая руда, уголь и железная древесина." % GatherTools.COBALT[tool]
-		if tier == 3:
-			return "Нужен %s. Выкуй его у Горна из серебра и дуба или сосны." % GatherTools.SILVER[tool]
-		return "Нужен %s — выкуй его у Горна в мастерской Пепельного Брода." % GatherTools.TOOLS[tool].craft
+		return "Нужно: %s. Куётся у Горна, %s." % [GatherTools.name_of(tool, tier), GatherTools.FORGED_OF[clampi(tier, 2, GatherTools.MAX_TIER)]]
 	var speed: float = host.gifts.factor(pid, "gather_" + kind) * (1.0 + maxi(0, tool_tier - tier) * 0.15)
 	begin(pid, {"kind": kind, "id": id, "tier": tier, "source_pos": pos}, 2.2 / maxf(0.1, speed))
-	var source: Dictionary = World.nodes.get(id.trim_prefix("n:"), {})
-	return "Начата добыча: %s." % NAMES.get(source.get("yield_base", kind if tier == 1 else "rich_" + kind), NAMES[kind])
+	return "Начата добыча: %s." % NAMES.get(yield_of(id, kind, tier), NAMES[kind])
+
+
+## Что даёт источник: у туши и точки может быть свой ресурс, иначе решают вид и тир.
+func yield_of(id: String, kind: String, tier: int) -> String:
+	var item := kind if tier == 1 else "rich_" + kind
+	if tier == 3:
+		item = str({"wood":"ironwood", "ore":"cobalt_ore", "herb":"frostleaf", "hide":"thick_hide"}.get(kind, item))
+	elif tier >= 4:
+		item = str({"wood":"ancient_wood", "ore":"star_iron", "herb":"moonflower", "cloth":"moon_silk", "hide":"prime_hide"}.get(kind, item))
+	var source: Dictionary = carcasses.get(id, World.nodes.get(id.trim_prefix("n:"), {}))
+	return str(source.get("yield_base", item))
 
 
 ## Начисляет ресурсы и применяет срабатывания добычи до расхода источника.
@@ -295,12 +315,7 @@ func finish_gather(pid: int, job: Dictionary) -> String:
 	var context := {"resource": job.kind, "amount": 1, "bonus": {}, "deplete": true}
 	host.gifts.fire(pid, "gather", context)
 	host.gifts.fire(pid, "gather_" + str(job.kind), context)
-	var item := str(job.kind) if int(job.tier) == 1 else "rich_" + str(job.kind)
-	if int(job.tier) == 3:
-		item = str({"wood":"ironwood", "ore":"cobalt_ore", "herb":"frostleaf", "hide":"thick_hide"}.get(job.kind, item))
-	elif int(job.tier) >= 4:
-		item = str({"wood":"ancient_wood", "ore":"star_iron", "herb":"moonflower", "cloth":"moon_silk", "hide":"prime_hide"}.get(job.kind, item))
-	item = str(World.nodes.get(str(job.id).trim_prefix("n:"), {}).get("yield_base", item))
+	var item := yield_of(str(job.id), str(job.kind), int(job.tier))
 	if job.kind == "fish" and host.land.lake.trout(p, Vector2(job.get("source_pos", Vector2.INF))):
 		item = "moon_trout"
 	if job.kind == "herb" and int(job.tier) == 1 and randf() < 0.15:
@@ -309,8 +324,8 @@ func finish_gather(pid: int, job: Dictionary) -> String:
 	additions[item] = int(additions.get(item, 0)) + int(context.amount)
 	if job.kind == "ore" and randf() < 0.05 * proficiency(p, "mining"):
 		additions[item] += 1
-	if GatherTools.tier(p, str(GatherTools.FOR_KIND.get(job.kind, "pick"))) >= 3 and randf() < 0.2:
-		additions[item] += 1                                 # серебряный инструмент: шанс двойной добычи
+	if randf() < GatherTools.double_chance(GatherTools.tier(p, str(GatherTools.FOR_KIND.get(job.kind, "pick")))):
+		additions[item] += 1                                 # с серебряного инструмента: шанс двойной добычи
 	if job.kind == "ore" and int(job.tier) >= 2 and randf() < GEM_CHANCE:      # глубокие жилы и жилы перевала
 		additions["gem"] = int(additions.get("gem", 0)) + 1
 	if not add_materials(pid, additions):
@@ -331,7 +346,7 @@ func finish_gather(pid: int, job: Dictionary) -> String:
 	if job.kind == "ore":
 		gain_xp(pid, "mining", 10)
 		host.host_players.journey(pid, "ore")
-	var discovery := item if item == "moon_trout" else "%s%d" % [job.kind, int(job.tier)]
+	var discovery := item if item == "moon_trout" or item in Tiers.FAR else "%s%d" % [job.kind, int(job.tier)]
 	Progress.first_of(host, pid, "gather", discovery, str(NAMES[item]))
 	if job.kind == "fish":
 		host.land.lake.fished(pid, Vector2(job.get("source_pos", Vector2.INF)))
@@ -371,7 +386,7 @@ func craft(pid: int, requested: String) -> String:
 		if not GatherTools.TOOLS.has(tool) or not GatherTools.can_forge(p, tool):
 			return "Для ковки не хватает материалов или монет."
 		begin(pid, {"kind": "craft", "key": requested, "material": ""}, 3.0 / maxf(0.1, host.gifts.factor(pid, "craft_speed")))
-		return "Горн раздувает горн: %s." % GatherTools.TOOLS[tool].craft
+		return "Горн раздувает горн: %s." % GatherTools.forge_cost(p, tool).name
 	if requested.begins_with("smelt_silver:"):
 		if smelt_max(p, true) < 1:
 			return "Для серебряного слитка нужны 2 куска серебряной руды и 1 уголь."
@@ -386,20 +401,14 @@ func craft(pid: int, requested: String) -> String:
 		return "Горн плавит руду: слитков — %d." % want
 	if requested.begins_with("gem:"):
 		return infuse(pid, requested.trim_prefix("gem:"))
-	var key := requested.trim_suffix(":fine")
-	var recipe: Array = RECIPES.get(key, [])
-	if recipe.is_empty():
+	var order := Tiers.read(requested, RECIPES, p.materials)
+	if order.is_empty():
 		return ""
-	var material := str(recipe[1])
-	if requested.ends_with(":fine"):
-		if not recipe[1] in ["ingot", "wood", "cloth", "hide"]:
-			return "Этот рецепт использует обычные материалы."
-		material = str({"ingot": "star_iron", "wood": "ancient_wood", "cloth": "moon_silk", "hide": "prime_hide"}[material])
-		if int(p.materials.get(material, 0)) < int(recipe[2]):
-			material = "rich_ore" if recipe[1] == "ingot" else "rich_" + str(recipe[1])
-			var middle: String = {"ingot":"cobalt_ore", "wood":"ironwood", "hide":"thick_hide"}.get(recipe[1], "")
-			if middle != "" and int(p.materials.get(middle,0)) >= int(recipe[2]):
-				material = middle
+	var key: String = order[0]
+	var material: String = order[1]
+	var recipe: Array = RECIPES[key]
+	if material == "":
+		return "Этот рецепт использует обычные материалы."
 	if int(p.materials.get(material, 0)) < int(recipe[2]):
 		return "Не хватает: %s ×%d." % [NAMES[material], recipe[2]]
 	begin(pid, {"kind": "craft", "key": key, "material": material}, 3.0 / maxf(0.1, host.gifts.factor(pid, "craft_speed")))
@@ -512,14 +521,7 @@ func order_map(pid: int, region: String) -> String:
 ## Уровень будущей вещи: материал и мастерство. Для карточки рецепта и самой ковки.
 static func craft_level(p: Dictionary, key: String, material: String) -> int:
 	var recipe: Array = RECIPES[key]
-	var level := 12
-	if material == recipe[1]:
-		level = 3
-	elif material.begins_with("rich_"):
-		level = 6
-	elif material in ["cobalt_ore", "ironwood", "thick_hide"]:
-		level = 9
-	return level + proficiency(p, str(recipe[0]))
+	return Tiers.level_of(material, str(recipe[1])) + proficiency(p, str(recipe[0]))
 
 
 ## Что даст разбор вещи: [материал, количество]. Для подсказки в мастерской и самого разбора.

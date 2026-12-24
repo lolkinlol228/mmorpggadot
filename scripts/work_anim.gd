@@ -115,7 +115,7 @@ static func draw(v) -> void:
 	var raised:bool=key==1 and style in ["overhead","anvil"]
 	v.draw_set_transform(hand.round(),0,Vector2(side,1))
 	if raised:
-		v.draw_texture_rect_region(CONTACT,Rect2(-13,-16,28,20),Rect2(col*28,tier*20+80,28,20))
+		v.draw_texture_rect_region(CONTACT,Rect2(-13,-16,28,20),Rect2(col*28,(tier+GatherTools.MAX_TIER)*20,28,20))
 	elif contact:
 		v.draw_texture_rect_region(CONTACT,Rect2(-4,-9,28,20),Rect2(col*28,tier*20,28,20))
 	else:

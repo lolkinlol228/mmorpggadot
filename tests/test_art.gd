@@ -43,9 +43,12 @@ func run():
 		var contact=37 if action=="fish" else (33 if spec[4] in ["stab","sweep"] else 27)
 		check(work.frame(state)==contact,"Контакт "+action)
 		if action=="fish":continue
-		for tier in 4:
+		for tier in Tools.MAX_TIER:
 			var pos=Vector2i(Tools.COLUMN[spec[0]]*28,tier*20)
 			check(work.CONTACT.get_image().get_region(Rect2i(pos,Vector2i(28,20))).get_used_rect().has_area(),"Пустой инструмент "+action)
+			if spec[4] in ["overhead","anvil"]:
+				var up:=Rect2i(pos+Vector2i(0,Tools.MAX_TIER*20),Vector2i(28,20))
+				check(work.CONTACT.get_image().get_region(up).get_used_rect().has_area(),"Пустой замах "+action)
 	check(Motion.pose("bear",0,false,false,0,0.3,1.0,0,0)!=Motion.pose("wolf",0,false,false,0,0.3,1.0,0,0),"Вес замаха")
 	var config: Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://art/redesign/production/enemies.json"))
 	for kind in Motion.KINDS:
@@ -91,7 +94,7 @@ func run():
 			var icon:=Tools.icon(tool,tier)
 			check(icon.region.position.y==(tier-1)*20,"Неверный рисунок тира инструмента")
 			distinct[hash(icon.get_image().get_data())]=true
-		check(distinct.size()==4,"Тиры инструмента должны различаться: "+tool)
+		check(distinct.size()==Tools.MAX_TIER,"Тиры инструмента должны различаться: "+tool)
 	Baker._load_meta()
 	for base: String in items.BASES:
 		if not items.BASES[base].get("relic",false) or items.BASES[base].slot!="weapon": continue

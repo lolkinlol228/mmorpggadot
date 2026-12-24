@@ -105,6 +105,10 @@ const BASES := {
 	"moonflower":{"name":"Луноцвет","slot":"material","dmg":0,"armor":0,"icon":Vector2i(13,11),"stack":99},
 	"bog_iron": {"name": "Болотное железо", "slot": "material", "dmg": 0, "armor": 0, "icon": Vector2i(2, 17), "stack": 99},
 	"thick_hide":{"name":"Толстая медвежья шкура","slot":"material","dmg":0,"armor":0,"icon":Vector2i(8,17),"stack":99},
+	"guild_bronze": {"name": "Гильдейская бронза", "slot": "material", "dmg": 0, "armor": 0, "icon": Vector2i(2, 17), "stack": 99},
+	"bog_oak": {"name": "Морёный дуб", "slot": "material", "dmg": 0, "armor": 0, "icon": Vector2i(0, 17), "stack": 99},
+	"sailcloth": {"name": "Парусная ткань", "slot": "material", "dmg": 0, "armor": 0, "icon": Vector2i(6, 17), "stack": 99},
+	"griffin_hide": {"name": "Шкура грифона", "slot": "material", "dmg": 0, "armor": 0, "icon": Vector2i(8, 17), "stack": 99},
 	# трофеи — падают с врагов; из них в мастерской делают компоненты (relics.gd)
 	"slime_gel": {"name": "Сгусток слизи", "slot": "trophy", "dmg": 0, "armor": 0, "icon": Vector2i(2, 18), "stack": 99},
 	"wolf_fang": {"name": "Клык вожака", "slot": "trophy", "dmg": 0, "armor": 0, "icon": Vector2i(9, 17), "stack": 99},
@@ -248,7 +252,7 @@ const COIN_SHORT := ["пл.", "зол.", "сер.", "мед."]
 const COIN_SHEET := preload("res://assets/custom/coins.png")     # медь, серебро, золото, платина
 # цена предметов в медяках (до множителя редкости)
 const VALUE := {"map_foundry": 65, "founder_ladle": 2300, "machine_valve": 2300, "severin_chalk": 4200, "master_apron": 5200, "recipe_master_apron": 1600, "map_sky": 60, "griffin_quill": 2100, "stone_heart": 2100, "storm_crest": 3900, "storm_feather": 4900, "recipe_storm_feather": 1500, "map_sunken": 55, "drowned_watch": 1900, "jelly_lamp": 1900, "choir_candle": 3600, "choir_fork": 4600, "recipe_choir_fork": 1400, "map_sands": 50, "glass_sting": 1700, "blank_face": 1700, "mirror_shard": 3300, "mirror_visor": 4300, "recipe_mirror_visor": 1300, "map_tract": 45, "caravan_seal": 1500, "red_fletching": 1500, "ataman_coin": 3000, "ataman_cloak": 4000, "recipe_ataman_cloak": 1200, "map_swamp": 40, "bog_iron": 26, "blood_pearl": 1500, "bog_lantern": 1500, "crooked_shard": 3000, "bog_boots": 3800, "recipe_bog_boots": 1200, "map_meadow": 10, "map_burnt": 15, "family_locket": 1500, "live_ember": 1500, "map_forest": 20, "map_cave": 30, "map_highlands": 30, "map_mine": 30, "map_arena": 30,
-	"ore": 3, "coal": 2, "ingot": 10, "silver": 40, "wood": 2, "cloth": 2, "hide": 3, "fish": 2, "herb": 2, "rich_ore": 12, "oak": 10, "rich_wood": 8, "rich_cloth": 12, "rich_hide": 12, "rich_fish": 8, "rich_herb": 8, "cobalt_ore": 24, "ironwood": 20, "thick_hide": 24, "frostleaf": 12, "moonflower": 25, "frost_potion": 30, "moon_potion": 60, "gem": 60, "ancient_wood": 45, "moon_silk": 45, "prime_hide": 45, "star_iron": 60,
+	"ore": 3, "coal": 2, "ingot": 10, "silver": 40, "wood": 2, "cloth": 2, "hide": 3, "fish": 2, "herb": 2, "rich_ore": 12, "oak": 10, "rich_wood": 8, "rich_cloth": 12, "rich_hide": 12, "rich_fish": 8, "rich_herb": 8, "cobalt_ore": 24, "ironwood": 20, "thick_hide": 24, "frostleaf": 12, "moonflower": 25, "frost_potion": 30, "moon_potion": 60, "gem": 60, "ancient_wood": 45, "moon_silk": 45, "prime_hide": 45, "star_iron": 60, "guild_bronze": 90, "bog_oak": 90, "sailcloth": 90, "griffin_hide": 90,
 	"bell_tongue": 65, "recipe_bell_hammer": 1500, "bell_hammer": 4500, "recipe_scrap": 25, "recipe_acid_blade": 700, "recipe_moon_bow": 900, "recipe_mountain_hammer": 1500,
 	"recipe_soul_lantern": 1100, "recipe_shadow_fang": 1100, "recipe_dawn_scepter": 1200,
 	"tusk_axe": 3800, "recipe_tusk_axe": 1200, "silent_dagger": 3800, "recipe_silent_dagger": 1200, "weaver_cloak": 3500, "recipe_weaver_cloak": 1100, "hive_amulet": 3500, "spare_minute": 4200, "recipe_hive_amulet": 1100, "winter_plate": 4200, "recipe_winter_plate": 1400, "deep_shield": 4200, "recipe_deep_shield": 1400,

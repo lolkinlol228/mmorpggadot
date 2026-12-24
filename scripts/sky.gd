@@ -51,7 +51,8 @@ const BODY := {"sky_house": [Rect2(-38, -30, 76, 22)], "sky_house_cut": [Rect2(-
 	"wind_valves": [Rect2(-48, -24, 96, 16)], "wind_fan": [Rect2(-24, -24, 48, 16)], "bird_block": [Rect2(-26, -24, 52, 16)], "stone_stack": [Rect2(-28, -22, 56, 16)], "goat_shed": [Rect2(-44, -24, 60, 16), Rect2(22, -10, 22, 6)],
 	"griffin_nest": [Rect2(-26, -26, 52, 18)], "rope_slide": [Rect2(-8, -12, 18, 8)], "vane_cat": [Rect2(-7, -12, 14, 8)], "vane_fish": [Rect2(-7, -12, 14, 8)], "vane_cock": [Rect2(-7, -12, 14, 8)], "storm_mast": [Rect2(-6, -9, 12, 6)],
 	"windmill": [Rect2(-22, -30, 44, 26)], "well": [Rect2(-14, -12, 28, 12)], "bench": [Rect2(-12, -6, 24, 5)]}
-const NODES := [["herb", "herb", "moonflower", "Луноцвет", [[600, 1090], [2060, 1110]]], ["herb", "herb", "frostleaf", "Морозник", [[210, 480], [2150, 540], [1200, 1200]]]]
+const NODES := [["herb", "herb", "moonflower", "Луноцвет", [[600, 1090], [2060, 1110]]], ["herb", "herb", "frostleaf", "Морозник", [[210, 480], [2150, 540], [1200, 1200]]],
+	["torn_sail", "cloth", "sailcloth", "Старый парус", [[1090, 756], [1392, 742], [1786, 610]], 4]]      # два на дворе, где паруса чинили, третий ветер унёс на выпас
 const NPCS := [["Яна", "хозяйка подъёмника", 1306, 1146, "yana"], ["Митя", "козопас", 1950, 556, "mitya"]]
 
 static var map: Image
@@ -73,7 +74,7 @@ static func install(data: Dictionary) -> void:
 		z.npcs.append([n[0], n[1], O.x + n[2], O.y + n[3], n[4], "down"])
 	for n in NODES:
 		for at in n[4]:
-			z.nodes.append({"id": "sky_%d_%d" % [at[0], at[1]], "sprite": n[0], "res": n[1], "yield_base": n[2], "label": n[3], "tier": 3, "x": O.x + at[0], "y": O.y + at[1]})
+			z.nodes.append({"id": "sky_%d_%d" % [at[0], at[1]], "sprite": n[0], "res": n[1], "yield_base": n[2], "label": n[3], "tier": n[5] if n.size() > 5 else 3, "x": O.x + at[0], "y": O.y + at[1]})
 	for d in DECOR:
 		_put(data, d[0], O + Vector2(d[1], d[2]))
 	for at in MASTS:

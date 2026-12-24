@@ -35,11 +35,11 @@ const HINTS := {
 	"smith": "Сделай надетую вещь сильнее или поменяй её бонусы. Неудач не бывает.",
 	"supplies": "Еда, свитки и книги. Карты местности рисует картограф Лина у колодца.",
 	"smelt": "Руда и уголь превращаются в слитки — из них куются оружие и инструменты.",
-	"tools": "Простой → железный → серебряный → кобальтовый. Чем лучше инструмент, тем ценнее добыча.",
+	"tools": "Простой → железный → серебряный → кобальтовый → бронзовый. Чем лучше инструмент, тем ценнее добыча.",
 	"relics": "Трофеи с врагов → часть → реликвия. «Путь» покажет, что собрать и где это взять.",
 	"misc": "Разобрать ненужные вещи на материалы, вставить самоцвет, перековать оружие.",
 }
-const FINE := {"ingot": "star_iron", "wood": "ancient_wood", "cloth": "moon_silk", "hide": "prime_hide"}
+const Tiers := preload("res://scripts/craft_tiers.gd")
 const RED := Color(1.0, 0.5, 0.45)
 
 var owner          # adventure_panel.gd: game, rows
@@ -184,22 +184,19 @@ func _gear(p: Dictionary, supplies: bool) -> void:
 		var pairs: Array = [mat(p, str(r[1]), need)]
 		var level := Professions.craft_level(p, base, str(r[1]))
 		var facts: Array = [["Уровень готовой вещи: зависит от материала и мастерства", Items.icon_at(Vector2i(5, 0)), "Уровень %d" % level]] if is_gear else []
-		if is_gear and FINE.has(r[1]):                   # из лучшего материала — выше уровень и редкость
-			var top: String = FINE[r[1]]
-			var rich := "rich_" + str(r[1]) if r[1] != "ingot" else "rich_ore"
-			var best := top if int(stock.get(top, 0)) >= need else rich
-			var middle: String = {"ingot":"cobalt_ore", "wood":"ironwood", "hide":"thick_hide"}.get(r[1], "")
-			if int(stock.get(top,0)) < need and middle != "" and int(stock.get(middle,0)) >= need:
-				best = middle
-			if int(stock.get(best, 0)) >= need:
+		if is_gear and Tiers.BETTER.has(r[1]):                   # из лучшего материала — выше уровень и редкость
+			var best := Tiers.best(stock, str(r[1]), need)
+			if ask.size() == 2 and ask[0] == base and int(stock.get(ask[1], 0)) >= need:
+				best = ask[1]                            # уже спросили про этот материал — он и останется
+			if best != "":
 				var high := Professions.craft_level(p, base, best)
 				var spend := "%s ×%d" % [Professions.NAMES[best], need]
 				pairs.append(mat(p, best, need))
 				facts.append(["Если нажать «Сделать лучше»: уровень выше и редкость не ниже необычной", Items.icon_at(Icons.UP), "Лучше: уровень %d" % high])
 				if ask == [base, best]:
-					facts = [["Ценный материал спишется вместо обычного." + luck, Items.icon_at(Icons.UP), "Потратить %s? Выйдет уровень %d%s" % [spend, high, "" if luck == "" else ", но 1 из 10 срывается"]]]
+					facts = [["Ценный материал спишется вместо обычного." + luck, Items.icon_at(Icons.UP), "%s: потратить? Выйдет уровень %d%s" % [spend, high, "" if luck == "" else ", но 1 из 10 срывается"]]]
 					pairs = [mat(p, best, need)]
-					buttons = [["Да, сделать", _spend.bind(base), "", true, "Да, сделать\nСпишется %s, вещь появится в сумке.%s" % [spend, luck]],
+					buttons = [["Да, сделать", _spend.bind(base, best), "", true, "Да, сделать\nСпишется %s, вещь появится в сумке.%s" % [spend, luck]],
 						["Нет", _ask.bind([]), "", true, "Нет\nНичего не потратится."]]
 				else:
 					buttons.append(["Сделать лучше", _ask.bind([base, best]), "", true,
@@ -217,10 +214,10 @@ func _ask(what: Array) -> void:
 	owner.refresh()
 
 
-func _spend(base: String) -> void:
+func _spend(base: String, material: String) -> void:
 	if Time.get_ticks_msec() - asked_at < 300:       # двойной щелчок по «Сделать лучше» — не согласие
 		return
-	owner.game.adventure("make", base + ":fine")
+	owner.game.adventure("make", base + ":fine:" + material)
 	_ask([])
 
 
@@ -248,12 +245,12 @@ func _tools(p: Dictionary) -> void:
 		var state := "износ %.0f / %d%s" % [w, int(Professions.MAX_WEAR), " — сломан, почини" if w >= Professions.MAX_WEAR else ""]
 		var worn: Array = [[state, Items.icon_at(Vector2i(15, 10)), "Износ %.0f/%d" % [w, int(Professions.MAX_WEAR)]]]
 		if cost.is_empty():
-			card(GatherTools.icon(tool, 2), GatherTools.title(p, tool), state + " · лучший тир", [], [], Kit.GOLD, worn)
+			card(GatherTools.icon(tool, GatherTools.tier(p, tool)), GatherTools.title(p, tool), state + " · лучший тир", [], [], Kit.GOLD, worn)
 			continue
 		var pairs: Array = [["медяки", Items.coin_icon(3), coins, int(cost.coins)]]
 		for m in cost.mats:
 			pairs.append(mat(p, m, int(cost.mats[m])))
-		var extra := " · " + str({1:GatherTools.TOOLS[tool].unlocks,2:"дуб или сосна для рукояти; откроет кобальт, железное дерево, морозник и толстые шкуры",3:"откроет звёздную жилу, древнее дерево, луноцвет и шкуры вожака"}.get(GatherTools.tier(p,tool),""))
+		var extra := " · " + str({1:GatherTools.TOOLS[tool].unlocks,2:"дуб или сосна для рукояти; откроет кобальт, железное дерево, морозник и толстые шкуры",3:"откроет звёздную жилу, древнее дерево, луноцвет, шкуры вожаков и грифонов, бронзу Литейной, морёный дуб и парусную ткань",4:"добыча быстрее, двойная выходит чаще: 35% вместо 20%"}.get(GatherTools.tier(p,tool),""))
 		card(GatherTools.icon(tool, GatherTools.tier(p, tool)), "%s → %s" % [GatherTools.title(p, tool), cost.name],
 			state + extra, pairs, [["Выковать", "make", "tool:" + tool, GatherTools.can_forge(p, tool)]], Kit.TEXT, worn)
 

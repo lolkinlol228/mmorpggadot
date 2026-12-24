@@ -281,7 +281,7 @@ func _kill(eid: int, killer: int) -> void:
 	host.drop(Items.make_coins(maxi(1, int(ctx.coins * minf(1.0 + Rules.Gifts.CAPS.coin, ctx.coin_mult)))), e.pos + Vector2(randf_range(-12, 12), randf_range(-8, 8)))
 	var drops := Items.BOSS_DROPS if boss else (1 if randf() < Items.MOB_DROP_CHANCE * loot_mult else 0)
 	drops += int(ctx.get("extra_drops", 0)) + int(e.get("elite", false) and not boss)
-	if e.kind in ["wolf", "boar", "bear"]:                 # туша для разделки (шкура; с медведя — лучшая)
+	if e.kind in ["wolf", "boar", "bear", "griffin"]:      # туша для разделки (шкура; с медведя и грифона — лучшая)
 		host.professions.add_carcass(eid, e)
 	var owner: Dictionary = host.players.get(killer, {})
 	for i in drops:

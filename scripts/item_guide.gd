@@ -6,6 +6,7 @@ const Professions := preload("res://scripts/host_professions.gd")
 const Relics := preload("res://scripts/relics.gd")
 const GatherTools := preload("res://scripts/gather_tools.gd")
 const GearWork := preload("res://scripts/gear_work.gd")
+const Tiers := preload("res://scripts/craft_tiers.gd")
 
 const FROM := {
 	"ore": "железные жилы, кирка", "coal": "угольные жилы, кирка",
@@ -20,6 +21,8 @@ const FROM := {
 	"bog_iron": "жилы Гнилых топей, серебряная кирка",
 	"hide": "туши зверей, нож", "rich_hide": "туши медведей и элитных зверей, нож свежевальщика",
 	"thick_hide": "туши медведей от 10 уровня, серебряный нож", "prime_hide": "туша Северного Шатуна, кобальтовый нож",
+	"guild_bronze": "бракованные отливки в Литейной, кобальтовая кирка", "bog_oak": "затонувшие балки в Утонувшем городе, кобальтовый топор",
+	"sailcloth": "старые паруса на Парящих скалах, кобальтовый серп", "griffin_hide": "туши грифонов на Парящих скалах, кобальтовый нож",
 	"moon_trout": "ночью на западе Туманного острова, пока светит луч маяка. Нужна удочка рыбака",
 	"keeper_soup": "мастерская Горна, одна лунная форель",
 	"fish": "рыбалка, удочка", "rich_fish": "рыбалка у Пристани, удочка рыбака",
@@ -92,6 +95,9 @@ static func uses(base: String) -> String:
 	for item in Professions.RECIPES:
 		if Professions.RECIPES[item][1] == base:
 			out.append(str(Items.BASES[item].name))
+	for key in Tiers.BETTER:
+		if base in Tiers.BETTER[key]:
+			out.append("оружие и броня от %d уровня" % Tiers.level_of(base, key))
 	if Professions.SMELT.has(base):
 		out.append("Железный слиток")
 	if Professions.SMELT_SILVER.has(base):
@@ -104,7 +110,8 @@ static func uses(base: String) -> String:
 	if base == "gem":
 		out.append_array(["вставка в оружие", "замена бонуса вещи"])
 	var tools := {"silver": "серебряные инструменты", "oak": "серебряные инструменты", "rich_wood": "серебряные инструменты",
-		"cobalt_ore": "кобальтовые инструменты", "ironwood": "кобальтовые инструменты"}
+		"cobalt_ore": "кобальтовые инструменты", "ironwood": "кобальтовые инструменты",
+		"guild_bronze": "бронзовые инструменты", "star_iron": "бронзовые инструменты", "ancient_wood": "бронзовые инструменты", "sailcloth": "бронзовая удочка"}
 	if tools.has(base):
 		out.append(tools[base])
 	for tool in GatherTools.TOOLS:

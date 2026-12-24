@@ -43,7 +43,8 @@ const LABELS := [["Лагерь водолазов", 1120, 70], ["Ворот п�
 const BODY := {"guild_house": [Rect2(-38, -28, 78, 20)], "guild_ruin": [Rect2(-34, -30, 70, 20)], "guild_store": [Rect2(-52, -36, 108, 22)], "guild_tower": [Rect2(-24, -36, 54, 20)], "sluice_wheel": [Rect2(-42, -30, 86, 20)],
 	"air_pump": [Rect2(-54, -16, 84, 11)], "diver_tent": [Rect2(-42, -24, 82, 15)], "port_crane": [Rect2(-36, -20, 40, 14)], "cast_bells": [Rect2(-42, -17, 82, 13)], "sunk_barge": [Rect2(-76, -36, 152, 20)],
 	"lock_gate": [], "drowned_stall": [Rect2(-30, -20, 62, 12)], "kelp": [], "well": [Rect2(-14, -12, 28, 12)], "bench": [Rect2(-12, -6, 24, 5)]}
-const NODES := [["herb", "herb", "moonflower", "Луноцвет", [[140, 110], [1480, 90], [760, 100]]], ["herb", "herb", "frostleaf", "Морозник", [[2010, 230], [420, 230]]]]
+const NODES := [["herb", "herb", "moonflower", "Луноцвет", [[140, 110], [1480, 90], [760, 100]]], ["herb", "herb", "frostleaf", "Морозник", [[2010, 230], [420, 230]]],
+	["sunk_beam", "wood", "bog_oak", "Затонувшие балки", [[694, 442], [1742, 458], [1462, 756]], 4]]      # только у рухнувших домов: это их крыши
 const NPCS := [["Фёкла", "старшая водолазов", 1166, 172, "fekla"]]
 
 static var map: Image
@@ -65,7 +66,7 @@ static func install(data: Dictionary) -> void:
 		z.npcs.append([n[0], n[1], O.x + n[2], O.y + n[3], n[4], "down"])
 	for n in NODES:
 		for at in n[4]:
-			z.nodes.append({"id": "sunken_%d_%d" % [at[0], at[1]], "sprite": n[0], "res": n[1], "yield_base": n[2], "label": n[3], "tier": 3, "x": O.x + at[0], "y": O.y + at[1]})
+			z.nodes.append({"id": "sunken_%d_%d" % [at[0], at[1]], "sprite": n[0], "res": n[1], "yield_base": n[2], "label": n[3], "tier": n[5] if n.size() > 5 else 3, "x": O.x + at[0], "y": O.y + at[1]})
 	for d in DECOR:
 		if d[0] == "kelp":                                     # колышется, рисует её sunken_view.gd
 			continue

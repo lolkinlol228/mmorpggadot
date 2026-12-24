@@ -148,7 +148,8 @@ func places() -> void:
 		check(near(sets[S.isle(at)], at, 30.0), "лагерь достижим: " + str(c))
 	for k in S.NODES:
 		for at in k[4]:
-			check(near(low, S.O + Vector2(at[0], at[1])), "жила достижима: " + str(at))
+			var spot: Vector2 = S.O + Vector2(at[0], at[1])
+			check(near(sets[S.isle(spot)], spot), "жила достижима: " + str(at))
 	for s in S.spots():
 		check(near(sets[S.isle(Vector2(s.x, s.y))], Vector2(s.x, s.y), 34.0), "место достижимо: " + str(s.id))
 	for i in S.FLIGHTS.size():

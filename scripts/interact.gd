@@ -9,10 +9,12 @@ const Swamp := preload("res://scripts/swamp.gd")
 const Journey := preload("res://scripts/journey.gd")
 const GatherTools := preload("res://scripts/gather_tools.gd")
 const NODE_NAMES := {"vein_iron": "Железная жила", "vein_coal": "Угольная жила", "vein_rich": "Глубокая жила",
-	"birch": "Берёза", "old_pine": "Старая сосна", "flax": "Лён", "herb": "Лечебные травы", "cocoon": "Кокон шёлка"}
+	"birch": "Берёза", "old_pine": "Старая сосна", "flax": "Лён", "herb": "Лечебные травы", "cocoon": "Кокон шёлка",
+	"bronze_waste": "Бракованная отливка", "sunk_beam": "Затонувшие балки", "torn_sail": "Старый парус"}
 const Kit := preload("res://scripts/ui_kit.gd")
 const MINE_GATE := preload("res://assets/custom/world/mine_gate.png")
 const EnemyView := preload("res://scripts/enemy_view.gd")
+const Pose := preload("res://scripts/sheet_pose.gd")
 const SKIN_RANGE := 60.0                                 # host_professions.field разделывает в 64 px
 const RANGE := 40.0
 const Questions := preload("res://scripts/town_questions.gd")
@@ -121,8 +123,8 @@ func _process(delta: float) -> void:
 			prompt.text += " · есть о чём спросить"
 		if s.kind == "node":                                      # редкое без выкованного инструмента — сразу видно, что нужно
 			var tool: String = GatherTools.FOR_KIND.get(s.res, "pick")
-			if GatherTools.tier(game.me, tool) < int(s.tier):
-				prompt.text += " · нужен " + str(GatherTools.TOOLS[tool].craft)
+			if GatherTools.tier(game.me, tool) + int(Rules.Gifts.has_flag(game.me, "tool_tier_up")) < int(s.tier):
+				prompt.text += " · нужно: " + GatherTools.name_of(tool, int(s.tier))
 		prompt.position = Vector2(s.x - 70, s.y - float(s.h) - 38)
 		if Vector2(s.x, s.y).distance_to(game.my_pos) < 40.0:
 			prompt.position = game.my_pos + Vector2(-70, 8)          # стоишь у самой точки — подсказка под ногами, не на имени
@@ -173,7 +175,13 @@ func _draw() -> void:
 		draw_set_transform(p + Vector2(0, -6), 0, Vector2(1, -1))
 		var beast: String = str(id).get_slice("_", 1)          # hide_<вид>_<id>: туша нужного зверя
 		var sp: Dictionary = EnemyView.SPRITES.get(beast, EnemyView.SPRITES.wolf)
-		draw_texture_rect_region(sp.tex, Rect2(-sp.w / 2.0, -sp.h / 2.0, sp.w, sp.h), Rect2(0, 0, sp.w, sp.h), Color(0.62, 0.55, 0.55))
+		var rows: int = Pose.rows_of(sp.tex, int(sp.h))
+		if Pose.known(rows):                                  # в листе есть свой кадр «лежит» — рисуем его, не переворачивая
+			var down := Pose.pose({"rows": rows, "dying": true, "death": 9.0, "kind": beast})
+			draw_set_transform(p, 0, Vector2.ONE)
+			draw_texture_rect_region(sp.tex, Rect2(-sp.w / 2.0, 6.0 - sp.h, sp.w, sp.h), Rect2(down.x * sp.w, down.y * sp.h, sp.w, sp.h), Color(0.72, 0.65, 0.65))
+		else:
+			draw_texture_rect_region(sp.tex, Rect2(-sp.w / 2.0, -sp.h / 2.0, sp.w, sp.h), Rect2(0, 0, sp.w, sp.h), Color(0.62, 0.55, 0.55))
 		draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
 	_draw_waypoint()
 	if Rules.Gifts.has_flag(game.me, "see_traps"):

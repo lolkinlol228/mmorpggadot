@@ -1,5 +1,5 @@
 extends RefCounted
-## Инструменты добычи. У героя пять своих инструментов (tools.axe/pick/knife/rod/sickle, тир 1–3)
+## Инструменты добычи. У героя пять своих инструментов (tools.axe/pick/knife/rod/sickle, тир 1–5)
 ## и износ у каждого свой (tools.wear_<инструмент>): сломанный нож не мешает рубить и косить. Тир 2 выковывается у Горна и открывает редкие источники.
 ## Спрайты — assets/custom/tools.png (art/redesign/production): столбец = COLUMN, строка = тир - 1.
 
@@ -34,12 +34,16 @@ static func worn_any(p: Dictionary) -> bool:
 	return false
 
 
-const MAX_TIER := 4
+const MAX_TIER := 5
+const BRONZE := {"axe": "Бронзовый топор", "pick": "Бронзовая кирка", "knife": "Бронзовый нож", "rod": "Бронзовая удочка", "sickle": "Бронзовый серп"}
 const COBALT := {"axe":"Кобальтовый топор", "pick":"Кобальтовая кирка", "knife":"Кобальтовый нож", "rod":"Кобальтовая удочка", "sickle":"Кобальтовый серп"}
 # тир 3 — серебряный: серебряный слиток + сосна или дуб. Быстрее и с шансом двойной добычи.
 const SILVER := {"axe": "Серебряный топор", "pick": "Серебряная кирка", "knife": "Серебряный нож",
 	"rod": "Серебряная удочка", "sickle": "Серебряный серп"}
 const SILVER_COINS := 80
+## Из чего куётся инструмент нужного тира — для отказа у точки добычи.
+const FORGED_OF := {2: "в мастерской Пепельного Брода", 3: "из серебра и дуба или сосны", 4: "из кобальтовой руды, угля и железной древесины",
+	5: "из гильдейской бронзы с дальних земель"}
 
 
 static func tier(p: Dictionary, tool: String) -> int:
@@ -48,16 +52,30 @@ static func tier(p: Dictionary, tool: String) -> int:
 
 ## Название инструмента героя с учётом тира.
 static func title(p: Dictionary, tool: String) -> String:
-	match tier(p, tool):
+	return name_of(tool, tier(p, tool))
+
+
+## Как называется инструмент этого тира.
+static func name_of(tool: String, t: int) -> String:
+	match clampi(t, 1, MAX_TIER):
+		5: return str(BRONZE[tool])
 		4: return str(COBALT[tool])
 		3: return str(SILVER[tool])
 		2: return str(TOOLS[tool].craft)
 	return str(TOOLS[tool].basic)
 
 
+## Шанс двойной добычи.
+static func double_chance(t: int) -> float:
+	return 0.35 if t >= 5 else (0.2 if t >= 3 else 0.0)
+
+
 ## Что нужно, чтобы выковать следующий тир: {mats, coins, name}. Пусто — уже максимум.
 static func forge_cost(p: Dictionary, tool: String) -> Dictionary:
 	match tier(p, tool):
+		4:
+			var second := "sailcloth" if tool == "rod" else "star_iron"
+			return {"mats": {"guild_bronze": 4, second: 2, "ancient_wood": 2}, "coins": 320, "name": str(BRONZE[tool])}
 		3: return {"mats":{"cobalt_ore":4,"coal":2,"ironwood":3},"coins":180,"name":str(COBALT[tool])}
 		1: return {"mats": TOOLS[tool].cost, "coins": int(TOOLS[tool].coins), "name": str(TOOLS[tool].craft)}
 		2:
@@ -71,7 +89,7 @@ static func forge_cost(p: Dictionary, tool: String) -> Dictionary:
 	return {}
 
 
-## У каждого из четырёх тиров собственный материал и рисунок.
+## У каждого тира собственный материал и рисунок.
 static func icon(tool: String, t: int) -> AtlasTexture:
 	var a := AtlasTexture.new()
 	a.atlas = SHEET
