@@ -18,11 +18,14 @@ const PLACE := [
 	["forge", 640, 730], ["anvil", 690, 753], ["barrel", 572, 738], ["barrel", 582, 746],                        # двор кузницы
 	["haybale", 566, 902], ["haybale", 580, 892],                                                               # лён у станка
 	["tavern", 640, 1120], ["barrel", 702, 1118], ["planter", 580, 1120], ["campfire0", 740, 1086], ["bench", 712, 1068], ["bench", 768, 1068],
+	["home_slate", 640, 380], ["gable_red", 736, 384], ["home_straw", 824, 380], ["gable_slate", 968, 382], ["home_red", 1062, 378],     # Подстенная
+	["home_red", 712, 480], ["gable_red", 1040, 474], ["gable_red", 728, 612], ["home_moss", 800, 708], ["gable_red", 1180, 838],
+	["gable_slate", 1262, 1108], ["gable_moss", 372, 944], ["gable_red", 454, 1070],
 	["well", 880, 970], ["bench", 826, 974], ["bench", 934, 974], ["board", 960, 866], ["chest", 990, 906],        # площадь
 	["stall", 1120, 926], ["sacks", 1086, 936], ["cart", 1146, 900], ["crate", 1152, 926], ["crate", 1162, 936],    # торговый двор
-	["home_moss", 628, 494], ["bakery", 804, 494], ["fence_long", 624, 392], ["fence_long", 664, 392], ["fence_long", 748, 392],    # Верхняя, запад
+	["home_moss", 628, 494], ["bakery", 804, 494],       # Верхняя, запад
 	["tall_slate", 806, 632], ["home_straw", 648, 626], ["shed", 594, 640], ["log", 768, 628],
-	["home_slate", 962, 468], ["tall_red", 1120, 484], ["fence_long", 984, 392], ["fence_long", 1024, 392], ["fence_long", 1108, 392],    # Верхняя, восток
+	["home_slate", 962, 468], ["tall_red", 1120, 484],       # Верхняя, восток
 	["barracks", 1262, 404], ["dummy", 1214, 462], ["dummy", 1262, 474], ["dummy", 1310, 462], ["barrel", 1336, 408],            # двор стражи
 	["gable_moss", 1382, 488], ["shed", 1428, 462], ["haybale", 1454, 480],
 	["home_wash", 962, 638], ["laundry", 1036, 646], ["barrel", 1006, 640], ["home_red", 1172, 632],    # за Верхней
@@ -43,6 +46,8 @@ const PLACE := [
 	["pine", 400, 1330], ["pine_small", 424, 1342], ["pine", 850, 1296], ["pine_small", 1230, 1300]]
 # за рекой: ставится, когда старые земли уже разъехались по новым местам (scripts/atlas.gd)
 const POSAD := [
+	["home_slate", 1716, 366], ["gable_moss", 1816, 370], ["home_red", 1910, 364], ["gable_straw", 2004, 370], ["home_straw", 2090, 366],     # Подстенная
+	["gable_slate", 1766, 474], ["gable_red", 1930, 478], ["gable_moss", 1910, 632], ["tall_red", 1900, 812], ["gable_straw", 1890, 958],
 	["home_red", 1690, 478], ["home_moss", 1846, 456], ["tall_slate", 2014, 496],    # Мостовая
 	["gable_straw", 1660, 606], ["home_slate", 1828, 616], ["home_straw", 1990, 636],
 	["shed", 1660, 716], ["gable_moss", 1652, 826], ["home_wash", 1684, 946], ["laundry", 1676, 896], ["barrel", 1726, 944],    # Рыбацкая
@@ -54,7 +59,7 @@ const POSAD := [
 	["boat", 1614, 800], ["boat", 1660, 890], ["boat", 1494, 872], ["crate", 1636, 736], ["barrel", 1650, 744], ["crate", 1452, 830],
 	["lamp", 1612, 470], ["lamp", 1786, 548], ["lamp", 1948, 548], ["lamp", 1778, 718], ["lamp", 1700, 1034], ["lamp", 1840, 1036], ["lamp", 1980, 1040], ["lamp", 2090, 1036], ["lamp", 2084, 860], ["lamp", 1880, 714], ["lamp", 1722, 970], ["lamp", 1910, 1160],
 	["bench", 1738, 1060], ["bench", 1790, 1056], ["campfire0", 1764, 1070],
-	["pine", 1760, 390], ["pine_small", 1784, 400], ["pine", 1960, 400], ["pine", 2100, 1130], ["pine_small", 2124, 1140], ["pine", 1950, 1230]]
+	["pine", 2100, 1130], ["pine_small", 2124, 1140], ["pine", 1950, 1230]]
 # дворы: чей дом, что во дворе и где калитка — считает art/terrain/town_yards.py
 static var _yards: Array = JSON.parse_string(FileAccess.get_file_as_string("res://assets/custom/world/town_yards.json")).props
 const MILL := Vector2(1448, 712)                          # колесо в реке, зерно везут через мост

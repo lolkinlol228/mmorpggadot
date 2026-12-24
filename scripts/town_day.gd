@@ -38,7 +38,7 @@ const WAYS := [
 	[Vector2(1240, 440), Vector2(1292, 450)]]
 # место: где встать и куда смотреть
 const PLACES := {
-	"home_moss": [Vector2(636, 504)], "garden1": [Vector2(790, 350), Vector2(766, 340)], "garden1b": [Vector2(790, 322), Vector2(766, 316)], "garden2": [Vector2(946, 330), Vector2(972, 324)], "home_red": [Vector2(1142, 646)], "bakery": [Vector2(767, 506)], "home_straw": [Vector2(991, 1136)], "repair": [Vector2(1478, 526), Vector2(1492, 540)], "barracks": [Vector2(1216, 416)], "barracks2": [Vector2(1287, 416)],
+	"home_moss": [Vector2(636, 504)], "garden1": [Vector2(188, 850), Vector2(210, 846)], "garden1b": [Vector2(188, 824), Vector2(210, 820)], "garden2": [Vector2(150, 998), Vector2(150, 1020)], "home_red": [Vector2(1142, 646)], "bakery": [Vector2(767, 506)], "home_straw": [Vector2(991, 1136)], "repair": [Vector2(1478, 526), Vector2(1492, 540)], "barracks": [Vector2(1216, 416)], "barracks2": [Vector2(1287, 416)],
 	"farm": [Vector2(147, 772)], "carpenter": [Vector2(378, 662)], "home_red2": [Vector2(429, 950)], "gable_straw": [Vector2(562, 872)], "wash": [Vector2(936, 650)], "tavern": [Vector2(640, 1132)], "counter": [Vector2(817, 508), Vector2(0, -1)], "counter2": [Vector2(792, 512), Vector2(1, 0)], "log": [Vector2(446, 714), Vector2(466, 700)], "stump": [Vector2(414, 710), Vector2(396, 700)],
 	"well_l": [Vector2(858, 984), Vector2(880, 970)], "well_r": [Vector2(904, 1000), Vector2(880, 970)], "bench_l": [Vector2(826, 986), Vector2(0, 1)], "board": [Vector2(960, 882), Vector2(960, 860)], "mira": [Vector2(1122, 944), Vector2(1120, 920)], "market": [Vector2(1090, 1108), Vector2(1090, 1090)], "sacks": [Vector2(1070, 944), Vector2(1086, 934)],
 	"dummy1": [Vector2(1196, 466), Vector2(1214, 462)], "dummy3": [Vector2(1292, 466), Vector2(1310, 462)], "stall1": [Vector2(420, 1222), Vector2(420, 1200)], "stall2": [Vector2(448, 1224), Vector2(-1, 0)], "hay": [Vector2(484, 1208), Vector2(500, 1194)], "flax1": [Vector2(190, 936), Vector2(182, 930)], "flax2": [Vector2(150, 936), Vector2(146, 930)],
@@ -60,7 +60,7 @@ const PEOPLE := [
 		[0.54, [["fire2", 90, ""]], ["Спина гудит. Зато у Улиты крыша больше не течёт, можешь сходить проверить."]],
 		[0.66, [["carpenter", 90, "sleep"]], []]]},
 	{"name": "Улита", "role": "огородница", "look": {"race": "goblin", "sex": "f", "hair_color": "black"}, "wear": "", "day": [
-		[0.93, [["garden1", 40, "herb"], ["garden1b", 35, "herb"], ["well_r", 45, ""], ["garden2", 40, "herb"], ["market", 50, ""]], ["Капуста нынче крепкая. А на той неделе слизень через стену перелез и полгрядки сжевал, представляешь?", "Соседские куры опять всю рассаду вытоптали. Соседка клянётся, что это были мои. У меня нет кур."]],
+		[0.93, [["garden1", 40, "herb"], ["garden1b", 35, "herb"], ["well_r", 45, ""], ["garden2", 40, "herb"], ["market", 50, ""]], ["Капуста нынче крепкая. А на той неделе слизень через забор перелез и полгрядки сжевал, представляешь?", "Соседские куры опять всю рассаду вытоптали. Соседка клянётся, что это были мои. У меня нет кур."]],
 		[0.5, [["well_r", 30, ""], ["fire3", 60, ""]], ["Воды натаскала, теперь ноги не идут. Посижу у костра, там Ив небылицы рассказывает."]],
 		[0.65, [["home_moss", 90, "sleep"]], []]]},
 	{"name": "Пахом", "role": "пахарь", "look": {"race": "orc", "sex": "m", "hair_color": "black"}, "wear": "", "day": [

@@ -91,20 +91,6 @@ def stable():
     return s
 
 
-def stands():
-    """Скамьи для зрителей у кулачного круга: три ряда, сзади навес от солнца."""
-    s = Scene(59); w = 118
-    for k in range(3):
-        for i in range(10): s.box((6 + i * 11.8, 4 + k * 10, 8 + k * 8), (11.4, 9, 2.4), "plank", lift=i % 2)
-        for x in (1, 40, 79, w - 1): s.box((x, 4 + k * 10, 4 + k * 4), (3, 3, 8 + k * 8), "wood")
-        s.box((w/2, k * 10, 5 + k * 8), (w, 1.6, 2), "wood")
-    for x in (1, 40, 79, w - 1): s.box((x, 31, 24), (3.4, 3.4, 48), "wood"); s.box((x, 12, 27), (2.6, 2.6, 42), "wood")
-    n = 12
-    for i in range(n): s.box((-1 + (i + .5) * (w + 4) / n, 20, 49), ((w + 4) / n + .2, 28, 1.8), "wine" if i % 2 else "sail", rx(.12))
-    for i in range(n): s.box((-1 + (i + .5) * (w + 4) / n, 6, 45), ((w + 4) / n - .6, 1.4, 4), "wine" if i % 2 else "sail")
-    return s
-
-
 def gong():
     """Гонг у входа в круг: бронзовый диск в деревянной раме."""
     s = Scene(61)
@@ -129,7 +115,7 @@ def table():
 
 # имя: модель, ширина, высота, ноль модели (x, y), мох
 SPEC = {"exchange": (exchange, 116, 142, 10, 134, .12), "arcade": (arcade, 136, 98, 14, 90, 0), "city_scales": (scales, 86, 96, 40, 88, .1), "stable": (stable, 152, 108, 12, 100, .1),
-        "stands": (stands, 140, 84, 8, 76, 0), "gong": (gong, 48, 50, 22, 42, 0), "shell_table": (table, 78, 42, 36, 34, 0)}
+        "gong": (gong, 48, 50, 22, 42, 0), "shell_table": (table, 78, 42, 36, 34, 0)}
 
 
 def one(name):

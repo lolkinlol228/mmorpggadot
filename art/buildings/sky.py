@@ -82,20 +82,6 @@ def house(cut):
     return s
 
 
-def loft():
-    """Парусная мастерская: длинный навес, на жердях сохнут полотнища, под крышей стол для кройки."""
-    s = Scene(211); w = 104; dp = 34; top = 38
-    for x in (3, 36, 69, w - 3):
-        for y in (2, dp - 2): s.box((x, y, top / 2), (4.4, 4.4, top), "wood"); s.box((x, y, 2), (8, 8, 4), "granite")
-    s.box((w / 2, dp, top / 2), (w, 2, top), "plank", lift=1); s.box((w / 2, 2, top), (w + 2, 4.4, 4.4), "wood")
-    s.box((52, 17, 13), (58, 15, 3), "plank"); s.box((52, 17, 15), (44, 13, 1.4), "sail"); s.box((36, 15, 16.6), (12, 9, 1.4), "red")
-    for x in (28, 76): s.box((x, 17, 6), (4, 12, 12), "wood")
-    for i, (x, l, c) in enumerate(((12, 27, "sail"), (23, 24, "red"), (82, 28, "sail"), (93, 23, "ink"))): s.box((x, .6, top - 2 - l / 2), (9.6, 1.4, l), c, rx(.06)); s.box((x + 2.6, -.4, top - 2 - l / 2), (1.4, 1.4, l), c, lift=1)
-    for i in range(3): s.frustum((88 + i * 1, 22, i * 6), 9 - i, 9 - i, 5.4, "sail" if i % 2 else "rope", 12)
-    roof(s, -6, w + 7, -7, dp + 7, top + 1, 22, miss=.02, mats=("shingle", "shingle2", "shingle", "shingle", "shingle2")); gable(s, w, -2, dp + 2, top + 2, 19, "plank")
-    return s
-
-
 def mast():
     """Мачта с громоотводом: железный штырь, от него цепь в землю. За неё держатся, когда дует."""
     s = Scene(213)
@@ -157,18 +143,6 @@ def slide():
     return s
 
 
-def perch():
-    """Двор камнерезов: глыба на катках, наполовину вырублена птица. Такими держали канаты."""
-    s = Scene(229)
-    for x in (-18, 0, 18): s.box((x, 8, 2.4), (5, 28, 5), "wood")
-    s.box((0, 8, 14), (48, 24, 19), "granite"); s.box((-3, 7, 26), (36, 20, 7), "granite2")
-    s.box((9, 5, 34), (18, 15, 14), "granite2"); s.box((2, 5, 42), (12, 12, 12), "granite2"); s.box((-6, 4, 41), (7, 6, 4), "granite"); s.box((21, 6, 33), (12, 12, 4), "granite", ry(-.35))
-    s.box((3.4, -1.6, 44), (3, 1.6, 3), "dark"); s.box((12, -3.2, 33), (12, 1.6, 8), "granite", ry(.2))
-    s.box((-22, -8, 1.6), (15, 3, 3), "wood", rz(.4)); s.box((-15, -5, 2), (6, 5, 4), "iron", rz(.4))
-    for x, y, q in ((26, -8, 6), (31, -3, 5), (20, -11, 4), (-30, 2, 7)): s.box((x, y, q / 2), (q * 1.3, q, q), "granite", rz(x))
-    return s
-
-
 def blocks():
     """Тёсаные плиты в штабеле."""
     s = Scene(231)
@@ -220,8 +194,8 @@ def tower():
 
 # имя: модель, ширина, высота, ноль модели (x, y), мох
 SPEC = {"wind_fan": (fan, 84, 88, 36, 76, 0), "sky_lift": (lift, 108, 118, 52, 104, 0), "sky_house": (lambda: house(0), 106, 124, 12, 112, .10), "sky_house_cut": (lambda: house(1), 100, 104, 12, 92, .14),
-        "sail_loft": (loft, 138, 98, 14, 84, .06), "storm_mast": (mast, 40, 112, 18, 100, .05), "vane_cat": (lambda: vane(0), 44, 104, 20, 92, .14), "vane_fish": (lambda: vane(1), 44, 104, 20, 92, .14), "vane_cock": (lambda: vane(2), 44, 104, 20, 92, .14),
-        "wind_valves": (valves, 118, 88, 52, 74, .05), "rope_slide": (slide, 50, 78, 22, 64, 0), "bird_block": (perch, 84, 76, 38, 58, .06), "stone_stack": (blocks, 76, 54, 34, 42, .08), "goat_shed": (shed, 104, 66, 10, 54, .10),
+        "storm_mast": (mast, 40, 112, 18, 100, .05), "vane_cat": (lambda: vane(0), 44, 104, 20, 92, .14), "vane_fish": (lambda: vane(1), 44, 104, 20, 92, .14), "vane_cock": (lambda: vane(2), 44, 104, 20, 92, .14),
+        "wind_valves": (valves, 118, 88, 52, 74, .05), "rope_slide": (slide, 50, 78, 22, 64, 0), "stone_stack": (blocks, 76, 54, 34, 42, .08), "goat_shed": (shed, 104, 66, 10, 54, .10),
         "griffin_nest": (nest, 78, 58, 34, 38, 0), "sky_tower": (tower, 104, 130, 44, 112, .08)}
 
 

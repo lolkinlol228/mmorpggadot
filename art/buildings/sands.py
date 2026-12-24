@@ -96,18 +96,6 @@ def glassworks():
     return s
 
 
-def shade():
-    """Навес каравана: под ним пережидают полдень. Жерди врыты и растянуты верёвками, внутри скамья и ковёр."""
-    s = Scene(75); w = 84; dp = 34
-    s.box((w/2, dp/2, .6), (w - 22, dp - 10, 1.2), "cloth"); s.box((w/2, dp/2, 1.3), (w - 32, dp - 18, 1), "amber")
-    for x in (2, w/2, w - 2):
-        s.box((x, 0, 15), (2.8, 2.8, 30), "bark"); s.box((x, dp, 18), (2.8, 2.8, 36), "bark")
-    cloth(s, -3, w/2, -3, dp + 3, 31, ("cloth", "sail"), 3.2, 6, 8); cloth(s, w/2, w + 3, -3, dp + 3, 31, ("cloth", "sail"), 3.2, 6, 8)
-    for x, q in ((-9, .45), (w + 9, -.45)): s.box((x, 0, 13), (.9, .9, 30), "rope", ry(q)); s.box((x + (-6 if x < 0 else 6), 0, 1.5), (3, 3, 4), "bark")
-    s.box((22, dp - 8, 5), (26, 7, 2.4), "plank"); [s.box((x, dp - 8, 2), (2.4, 6, 4), "wood") for x in (12, 32)]
-    return s
-
-
 def dew_trap():
     """Рососборник: наклонные листы стекла на раме, ночью по ним стекает роса, внизу каменное корыто."""
     s = Scene(77)
@@ -173,24 +161,6 @@ def panes():
     return s
 
 
-def shaft():
-    """Верблюжий воз, вмёрзший в стекло: борт торчит углом, колесо и дуга над тентом."""
-    s = Scene(87); M = ry(.30) @ rx(.10); c = np.array([0, 10, 5.0])
-    at = lambda x, y, z: c + M @ np.array([x, y, z], float)
-    s.box(at(0, 0, 0), (62, 26, 4), "plank", M)
-    for i in range(7): s.box(at(-27 + i * 9, -13, 7), (8.4, 2, 12), "plank", M, i % 2); s.box(at(-27 + i * 9, 13, 7), (8.4, 2, 12), "wood", M)
-    for x in (-24, -6, 12):
-        for k in range(7):
-            a = math.pi * (k + .5) / 7
-            s.box(at(x, math.cos(a) * 13, 12 + math.sin(a) * 15), (1.8, 1.8, 7), "bark", M @ rx(a))
-    for k in range(4):
-        a = math.pi * (k + .5) / 7
-        s.box(at(-15, -math.cos(a) * 13.6, 12 + math.sin(a) * 15.6), (19, 1.2, 6.8), "sail", M @ rx(-a + math.pi) if False else M @ rx(math.pi - a), k % 2)
-    rim(s, at(-20, -17, 2), 11, 3, 12, .3, M); rim(s, at(20, -17, 2), 11, 3, 12, .3, M)
-    for x, z, q in ((-40, 13, .5), (-35, 8, -.4), (38, 10, .5), (44, 7, -.3), (4, 7, .3)): s.frustum((x, -8, 0), 3.4, .4, z, "glass", 5)
-    return cut(s)
-
-
 def limb(s, p, a, b, n, th):
     """Кривая ветка саксаула: короткие звенья, на концах пучки серо-зелёных прутьев."""
     r = s.rng
@@ -245,9 +215,9 @@ def arch(state):
 
 
 # имя: модель, ширина, высота, ноль модели (x, y)
-SPEC = {"dune_house": (dune_house, 96, 104, 10, 94), "glassworks": (glassworks, 132, 104, 34, 92), "sand_shade": (shade, 126, 76, 20, 68), "dew_trap": (dew_trap, 98, 60, 10, 48),
+SPEC = {"dune_house": (dune_house, 96, 104, 10, 94), "glassworks": (glassworks, 132, 104, 34, 92), "dew_trap": (dew_trap, 98, 60, 10, 48),
         "way_pole": (way_pole, 34, 52, 10, 46), "sun_mirror_l": (lambda: mirror(1), 60, 64, 30, 56), "sun_mirror_r": (lambda: mirror(-1), 60, 64, 30, 56), "crucible": (crucible, 56, 50, 28, 44),
-        "glass_panes": (panes, 60, 38, 8, 32), "sunk_wagon": (shaft, 116, 62, 58, 52), "saxaul": (saxaul, 100, 62, 56, 57), "glass_spikes": (spikes, 54, 44, 27, 38)}
+        "glass_panes": (panes, 60, 38, 8, 32), "saxaul": (saxaul, 100, 62, 56, 57), "glass_spikes": (spikes, 54, 44, 27, 38)}
 
 
 def one(name):

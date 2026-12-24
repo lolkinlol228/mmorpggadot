@@ -101,52 +101,6 @@ def crane():
     return s
 
 
-def wagon(cover=True, load=False, left=False):
-    """Повозка обоза боком: кузов из досок, четыре колеса, дуги с парусиной."""
-    s = Scene(41); w = 54; dp = 22
-    for x in (9, 45): s.box((x, dp/2, 9), (3, dp+6, 3), "wood")
-    for x in (9, 45): rim(s, (x, dp+2, 9), 9)
-    s.box((w/2, dp/2, 13), (w, dp, 4), "wood")
-    for i, z in enumerate((17, 21.4, 25.8)): s.box((w/2, 0, z), (w+2, 2, 4), "plank", lift=i % 2); s.box((w, dp/2, z), (2, dp, 4), "plank", lift=1 - i % 2); s.box((0, dp/2, z), (2, dp, 4), "plank"); s.box((w/2, dp, z), (w, 2, 4), "plank")
-    for x in (2, 18, 36, 52): s.box((x, -1.6, 21), (2.6, 2, 16), "wood")
-    if cover:
-        n = 9
-        for i in range(n):
-            a = math.pi * (i + .5) / n
-            s.box((w/2, dp/2 - math.cos(a) * (dp/2+1), 27 + math.sin(a) * 19), (w+5, 7.0, 2), "sail", rx(math.pi/2 - a))
-        for x in (0, 18, 36, w):
-            for i in range(n):
-                a = math.pi * (i + .5) / n
-                s.box((x, dp/2 - math.cos(a) * (dp/2+2.2), 27 + math.sin(a) * 20.4), (2.2, 7.4, 1.4), "rope", rx(math.pi/2 - a))
-        s.box((w-1, dp/2, 34), (1, dp-3, 14), "dark")
-    if load:
-        for x, y, q in ((12, 8, 12), (27, 12, 14), (42, 8, 11)): s.box((x, y, 28+q/2), (q, q-2, q), "plank", rz(.1)); s.box((x, y, 28+q/2), (q+.8, 2, q+.8), "iron", rz(.1))
-        s.frustum((33, 3, 28), 4.5, 4.5, 11, "wood", 10)
-    for x in (9, 45): rim(s, (x, -4.4, 9), 9)
-    if left:                                                      # запряжена: оглобли идут к лошади слева
-        for y in (2, 16): s.box((-16, y, 14), (32, 2, 2.2), "wood", ry(.08))
-        return s
-    s.box((63, dp/2, 8), (20, 2.4, 2.4), "wood", ry(.32)); s.box((71, dp/2, 5), (2.4, 16, 2.4), "wood")
-    return s
-
-
-def wreck():
-    """Разбитая повозка: осела на угол, колесо отлетело, парусина порвана."""
-    s = Scene(43); w = 50; dp = 22; M = ry(.24) @ rx(-.05); r = s.rng
-    at = lambda x, y, z: tuple(M @ __import__("numpy").array([x - w/2, y, z]) + [w/2, 0, 9])
-    s.box(at(w/2, dp/2, 0), (w, dp, 4), "wood", M)
-    for i, z in enumerate((4, 8.4, 12.8)):
-        l = (w, w-9, w-24)[i]
-        s.box(at(l/2, 0, z), (l, 2, 4), "plank", M, lift=i % 2); s.box(at(w/2, dp, z), (w, 2, 4), "plank", M)
-        s.box(at(0, dp/2, z), (2, dp, 4), "plank", M)
-    for x, h in ((2, 34), (17, 27), (33, 12)): s.box(at(x, 0, h/2), (2, 2, h), "wood", M); s.box(at(x, dp, h/2), (2, 2, h), "wood", M)
-    s.box(at(10, 5, 29), (21, 15, 1.4), "sail", M @ rx(.5)); s.box(at(8, -1.6, 20), (13, 1.2, 14), "sail", M @ ry(.1)); s.box(at(20, 15, 27), (12, 11, 1.2), "sail", M @ rx(-.5))
-    rim(s, (8, -4, 9), 9); rim(s, (66, 2, 2), 9, 3, 12, .5, rx(math.pi/2 - .12))
-    for x, y, a in ((58, -8, .4), (44, -9, -.3), (28, -10, .1), (74, 14, 1.1)): s.box((x, y, 1), (13 + r.random()*5, 3, 1.8), "plank", rz(a))
-    s.box((34, -8, 5), (10, 9, 10), "plank", rz(.4)); s.box((34, -8, 5), (10.6, 2, 10.6), "iron", rz(.4))
-    return s
-
-
 def stones():
     """Тёсаные глыбы, приготовленные к вывозу, на катках."""
     s = Scene(45)
@@ -157,8 +111,8 @@ def stones():
 
 # имя: модель, ширина, высота, ноль модели (x, y), мох
 SPEC = {"inn": (inn, 168, 130, 10, 122, .2), "toll_booth": (toll, 56, 70, 8, 62, .18), "toll_bar": (bar, 70, 64, 14, 56, 0), "lookout": (lookout, 62, 105, 10, 96, .1),
-        "quarry_crane": (crane, 84, 87, 20, 78, 0), "wagon": (lambda: wagon(), 88, 66, 6, 58, 0), "wagon_open": (lambda: wagon(False, True), 88, 60, 6, 52, 0),
-        "wagon_left": (lambda: wagon(left=True), 104, 66, 34, 58, 0), "wagon_wreck": (wreck, 92, 61, 6, 52, 0), "cut_stones": (stones, 64, 48, 4, 40, .12)}
+        "quarry_crane": (crane, 84, 87, 20, 78, 0),
+        "cut_stones": (stones, 64, 48, 4, 40, .12)}
 
 
 def one(name):

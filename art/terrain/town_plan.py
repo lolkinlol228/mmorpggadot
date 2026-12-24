@@ -120,7 +120,6 @@ def greens(shape):
     """Огороды, ягодники, клумбы под деревьями: ровные участки с бордюром посреди мостовой."""
     im = Image.new("L", (shape[1], shape[0])); d = ImageDraw.Draw(im)
     box = lambda x, y, w, h: d.rounded_rectangle((x - O, y - O, x - O + w, y - O + h), 5, fill=255)
-    for x, y, w, h in [(594, 288, 192, 106), (960, 288, 192, 106), (400, 522, 134, 46), (338, 494, 62, 42)]: box(x, y, w, h)     # общие огороды у северной стены, сад
     if YARDS.exists():
         for x, y, w, h, crop in json.loads(YARDS.read_text()).get("beds", []): box(x - 5, y - 3, w + 10, h + 8) if crop == "bare" else box(x - 9, y - 8, w + 18, h + 18)
     text = (ROOT / "scripts/town_plan.gd").read_text(encoding="utf8")

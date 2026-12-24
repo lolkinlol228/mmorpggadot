@@ -158,18 +158,6 @@ def pump():
     return s
 
 
-def tent():
-    """Палатка водолазов из парусины, рядом бочка с пресной водой."""
-    s = Scene(79)
-    for side in (-1, 1):
-        for i in range(6): s.box((-26 + i * 10.4, 14 + side * 9, 17), (10.2, 2, 38), "sail" if i % 3 else "blue", rx(side * .52))
-    s.box((0, 14, 34), (68, 2.4, 2.4), "wood")
-    for x in (-31, 31): s.box((x, 14, 17), (2.4, 2.4, 36), "wood")
-    s.box((8, -5, 6), (15, 2, 13), "dark", rx(-.5)); s.box((3, -7, 9), (6, 1.6, 17), "sail", rx(-.5) @ rz(.3))
-    s.frustum((43, 4, 0), 6.4, 7.4, 8, "wood", 12); s.frustum((43, 4, 8), 7.4, 6.4, 8, "wood", 12); s.frustum((43, 4, 7), 8, 8, 2, "iron", 12)
-    return s
-
-
 def crane():
     """Портовый кран: поворотный столб, стрела над водой, на крюке ещё висит литой колокол."""
     s = Scene(83)
@@ -252,7 +240,7 @@ def kelp():
 # имя: модель, ширина, высота, ноль модели (x, y), тина на камне
 SPEC = {"guild_house": (lambda: house(0), 100, 124, 12, 112, .30), "guild_ruin": (lambda: house(1), 92, 104, 12, 90, .38), "guild_store": (lambda: store(0), 128, 124, 12, 106, .26), "guild_store_open": (lambda: store(1), 128, 124, 12, 106, .26),
         "guild_tower": (tower, 82, 206, 18, 186, .20), "basin": (lambda: basin(0), 88, 60, 44, 36, .25), "basin_rim": (lambda: basin(1), 88, 60, 44, 36, .25), "sluice_wheel": (sluice, 104, 104, 12, 92, .05),
-        "air_pump": (pump, 116, 56, 52, 46, 0), "diver_tent": (tent, 96, 62, 38, 50, 0), "port_crane": (crane, 104, 124, 34, 110, .15), "cast_bells": (bells, 92, 54, 44, 42, 0), "sunk_barge": (barge, 164, 78, 80, 56, 0),
+        "air_pump": (pump, 116, 56, 52, 46, 0), "port_crane": (crane, 104, 124, 34, 110, .15), "cast_bells": (bells, 92, 54, 44, 42, 0), "sunk_barge": (barge, 164, 78, 80, 56, 0),
         "dive_bell": (lambda: dive(0), 66, 74, 30, 58, 0), "dive_bell_open": (lambda: dive(1), 66, 74, 30, 58, 0), "lock_gate": (locks, 116, 66, 56, 56, .3), "drowned_stall": (stall, 74, 60, 34, 46, 0),
         "kelp": (kelp, 48, 66, 24, 60, 0)}
 
