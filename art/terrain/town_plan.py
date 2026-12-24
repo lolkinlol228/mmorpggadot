@@ -52,6 +52,9 @@ POND = (1043, 1304, 124, 50)        # старица: здесь река шла
 HOMES = {k: (v["w"], v["door"]) for k, v in json.loads((ROOT / "assets/custom/town_homes.json").read_text()).items() if k not in ("forge", "house")}
 
 
+YARDS = ROOT / "assets/custom/world/town_yards.json"
+
+
 def rounded(rects, shape, sigma):
     """Прямоугольники сливаются в одну дорогу, углы скругляются и снаружи, и внутри."""
     pad = 24
@@ -98,6 +101,7 @@ def trails(paved, dirt):
     shape = paved.shape
     road = paved | dirt
     near = nd.distance_transform_edt(~road, return_distances=False, return_indices=True)
+    extra = json.loads(YARDS.read_text()) if YARDS.exists() else {"trails": []}
     yards, paths = [(x + w / 2, y + h / 2, w * 0.56, h * 0.6) for x, y, w, h in WORK], []
     for k, x, y in homes():                                       # вытоптано у двери, оттуда тропа к ближней улице
         w, door = HOMES[k]
@@ -106,7 +110,7 @@ def trails(paved, dirt):
         j, i = (int(v) for v in near[:, min(a[1] - O + 14, shape[0] - 1), a[0] - O])
         if 12 < np.hypot(i + O - a[0], j + O - a[1]) < 110:
             paths.append(([a, (a[0] + (i + O - a[0]) * 0.4, a[1] + (j + O - a[1]) * 0.65), (i + O, j + O)], 12))
-    return yards, paths
+    return yards, paths + [([tuple(p) for p in t], 9) for t in extra["trails"]]
 
 
 def masks(shape):
@@ -154,16 +158,19 @@ def planks(img, x, y, w, h, along):
     img[y + h:y + h + 7, x + 3:x + w] = (img[y + h:y + h + 7, x + 3:x + w] * 0.6).astype(np.uint8)
     rng = np.random.default_rng(x)
     for q in range(0, w if along else h, 7):
-        tone = np.array([(128, 96, 64), (118, 88, 58), (136, 103, 70)][rng.integers(3)])
+        tone = np.array([(98, 75, 54), (108, 82, 59), (88, 68, 51), (102, 80, 62)][rng.integers(4)])
         a = img[y:y + h, x + q:min(x + q + 7, x + w)] if along else img[y + q:min(y + q + 7, y + h), x:x + w]
         a[:] = tone
-        if along: a[:, 0] = (78, 56, 40); a[:, 1:2] = tone + 14
-        else: a[0] = (78, 56, 40); a[1:2] = tone + 14
+        b = a if along else a.transpose(1, 0, 2)                    # доска стоймя: щель, светлая кромка, волокна и сучки
+        b[:, 0] = (52, 40, 32); b[:, 1:2] = tone + 13
+        for _ in range(b.shape[0] // 9):
+            t = rng.integers(b.shape[0]); b[t:t + rng.integers(2, 7), min(3 + rng.integers(3), b.shape[1] - 1)] = tone - 14
+        if rng.random() < .3: b[:, 1:] = (b[:, 1:] * .88).astype(np.uint8)
     for e in (y, y + h - 4):
-        img[e:e + 4, x:x + w] = (96, 70, 48); img[e, x:x + w] = (161, 123, 80); img[e + 3, x:x + w] = (60, 44, 34)
+        img[e:e + 4, x:x + w] = (84, 63, 45); img[e, x:x + w] = (128, 98, 68); img[e + 3, x:x + w] = (60, 44, 34)
     for q in range(4, w, 24):                                     # сваи
         for e in ([y - 5, y + h - 9] if along else [y + h - 4]):
-            img[e:e + 12, x + q:x + q + 5] = (90, 66, 46); img[e:e + 12, x + q] = (161, 123, 80); img[e:e + 2, x + q:x + q + 5] = (161, 123, 80); img[e + 11, x + q:x + q + 5] = (52, 40, 32)
+            img[e:e + 12, x + q:x + q + 5] = (82, 62, 45); img[e:e + 12, x + q] = (128, 98, 68); img[e:e + 2, x + q:x + q + 5] = (128, 98, 68); img[e + 11, x + q:x + q + 5] = (52, 40, 32)
 
 
 def crossings(img, mask):

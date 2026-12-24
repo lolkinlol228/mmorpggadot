@@ -31,7 +31,7 @@ func _ready() -> void:
 	over.draw.connect(_draw_over)
 	add_child(over)
 	for i in E.ART.size():
-		houses.append(_stand(E.ART[i], E.house(i), Vector2(-47, 4)))
+		houses.append(_stand(E.ART[i], E.house(i), Vector2(-43, 4)))
 	_stand("well", E.WELL, Vector2(-21, 2))
 	_stand("eve_table", E.TABLE, Vector2(-54, 12))
 	_stand("eve_door", E.EXIT, Vector2(-22, 8))
