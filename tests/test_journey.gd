@@ -55,7 +55,11 @@ func _run() -> void:
 	check(Journey.now(world, hero)[1].contains("Яна"), "Просьба ведёт к тому, кто подарил")
 	hero.firsts = []
 	hero.equip = {}
+	check(Journey.now(world, hero)[0].contains("Литейная") and Journey.now(world, hero)[1].contains("Страж"), "Дорога заперта: сказано, кого победить")
+	hero.firsts = ["kill:warden", "kill:boss_bog_mother", "kill:boss_ataman", "secret:masters", "secret:first_master", "secret:second_master", "secret:third_master"]
 	check(Journey.now(world, hero)[0].contains("Литейная") and world.region_at(Journey.now(world, hero)[2]) == "foundry", "Дел нет: зовёт в дальнее место, где ещё не был")
+	var last: Dictionary = Journey.next_boss(world, {"level": 45, "firsts": []})
+	check(last.level == 26 and Journey.next_boss(world, {"level": 45, "firsts": ["kill:boss_severin"]}).level < 26, "Земли открыты: напоминает о непобеждённом боссе")
 	hero.level = 1
 	hero.firsts = ["stone:meadow"]
 	check(Journey.now(world, hero).is_empty(), "Дел нет и всё по силам пройдено: строки нет")
@@ -85,6 +89,23 @@ func _run() -> void:
 				check(not way.is_empty() and way[-1].distance_to(gate) < 60.0, "От %s до выхода %s есть дорога" % [other.id, e.id])
 				var turn := Journey.lead(world, nav, other.to, gate)
 				check(turn == gate or nav.clear(other.to, turn, 5.0), "Стрелка от %s к %s не упирается в стену" % [other.id, e.id])
+
+	# дальние земли открываются по очереди: герою говорят, что мешает, и ведут туда, куда он уже может дойти
+	var opened: bool = world.mine_open
+	world.mine_open = true
+	var keys := ["kill:warden", "kill:boss_bog_mother", "kill:boss_ataman", "secret:masters", "secret:first_master", "secret:second_master", "secret:third_master"]
+	for k in keys.size() + 1:
+		var elder := {"level": 24, "firsts": keys.slice(0, k)}
+		var foundry: Vector2 = load("res://scripts/foundry.gd").STONE
+		var shut: Dictionary = Journey.barrier(world, elder, foundry)
+		check(shut.is_empty() == (k == keys.size()), "Дорога в Литейную: ключей %d" % k)
+		if not shut.is_empty():
+			var there: String = world.region_at(shut.pos)
+			var way: Array = Journey.route(world, "town", "forest" if there == "mine" else there)
+			check(way.all(func(e): return e.need in [""] + elder.firsts) and shut.why != "" and Journey._key(world, keys[k])[0] == shut.pos, "Ведут за ключом %s" % keys[k])
+	world.mine_open = opened
+	for id in load("res://scripts/way_stones.gd").STONES:
+		check(Journey.waypoint(world, world.spawn, load("res://scripts/way_stones.gd").STONES[id].pos) != Vector2.INF, "Из Брода есть стрелка: %s" % id)
 
 	# маршрут: из города к Голему — через восточный выход, из леса — через северный
 	var spawn: Vector2 = world.spawn

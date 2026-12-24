@@ -4,6 +4,7 @@ extends RefCounted
 ## Цель на экране — строка под мини-картой и стрелка у героя (точка или выход в нужную локацию).
 
 const Sites := preload("res://scripts/adventure_sites.gd")
+const Swamp := preload("res://scripts/swamp.gd")
 
 ## event — что засчитывается; goal — сколько раз; at — куда вести (регион или точка);
 ## coins/xp — награда за шаг, to — слово у стрелки. Шаг "level" засчитывается, когда герой достиг goal-го уровня.
@@ -89,7 +90,13 @@ static func now(world, me: Dictionary) -> Array:
 		kind = "Затопленная шахта"
 	if goal == "":
 		var next := next_land(me)                                # дел нет: зовём в самое дальнее место по силам, где героя ещё не было
-		return [] if next.is_empty() else ["Новые места · " + next.name, next.how, next.pos, next.short]
+		if next.is_empty():
+			var boss := next_boss(world, me)
+			return [] if boss.is_empty() else ["Незаконченное дело", "Остался непобеждённый: %s, ур. %d" % [boss.name, boss.level], boss.pos, boss.name]
+		var shut := barrier(world, me, next.pos)
+		if not shut.is_empty():
+			return ["Путь закрыт · " + next.name, shut.why, shut.pos, shut.word]
+		return ["Новые места · " + next.name, next.how, next.pos, next.short]
 	var text := goal.substr(goal.find(" · ") + 3)
 	var at := target(world, q)
 	var word: String = MINE_WORDS[int(q.get("step", 0))] if done(q) else str(STEPS[step(q)].to)
@@ -100,6 +107,15 @@ static func now(world, me: Dictionary) -> Array:
 			at = land.pos
 			word = land.short
 	return ["%s · %s" % [kind, goal.get_slice(" · ", 0).replace("/", " из ")], text, at, word]
+
+
+## Самый сильный из ещё не побеждённых боссов, который герою по плечу.
+static func next_boss(world, me: Dictionary) -> Dictionary:
+	var best := {}
+	for c in world.zones.camps:
+		if str(c.kind).begins_with("boss_") and int(c.level) <= int(me.get("level", 1)) and int(c.level) > int(best.get("level", 0)) and "kill:" + str(c.kind) not in me.get("firsts", []):
+			best = {"name": world.get_node("/root/Items").ENEMIES[c.kind].name, "level": int(c.level), "pos": Vector2(c.x, c.y)}
+	return best
 
 
 static func next_land(me: Dictionary) -> Dictionary:
@@ -162,24 +178,69 @@ static func waypoint(world, from: Vector2, goal: Vector2) -> Vector2:
 		return goal
 	if there == "mine":                                        # в шахту ведёт не край локации, а ворота у Пристани
 		return waypoint(world, from, Sites.MINE_GATE)
-	var first := {}                                            # регион -> первый выход на пути к нему
+	if there == "cave":                                        # в пещеру спускаются через вход в лесу
+		return waypoint(world, from, _source("cave"))
+	var way := route(world, here, there)
+	if not way.is_empty():
+		return way[0].rect.get_center()
+	match here:                                                # из пещеры и шахты выходят через точку, а не край
+		"cave":
+			return _source("exit")
+		"mine": return Sites.MINE_EXIT
+	return Vector2.INF
+
+
+static func _source(action: String) -> Vector2:
+	for s in Sites.SOURCES:
+		if s[0] == action:
+			return s[2]
+	return Vector2.INF
+
+
+## Выходы по порядку на кратчайшем пути между местностями; пусто — краем туда не пройти.
+static func route(world, here: String, there: String) -> Array:
+	var ways := {here: []}
 	var queue := [here]
 	while not queue.is_empty():
 		var r: String = queue.pop_front()
+		if r == there:
+			return ways[r]
 		for e in world.exits:
 			if e.locked or e.region != r or e.get("need", "") == "secret:brother":    # короткая тропа открыта не каждому
 				continue
 			var nxt: String = world.region_at(e.to)
-			if nxt == here or first.has(nxt):
-				continue
-			first[nxt] = first.get(r, e)
-			if nxt == there:
-				return first[nxt].rect.get_center()
-			queue.append(nxt)
-	match here:                                                # из пещеры и шахты выходят через точку, а не край
-		"cave":
-			for s in Sites.SOURCES:
-				if s[0] == "exit":
-					return s[2]
-		"mine": return Sites.MINE_EXIT
-	return Vector2.INF
+			if not ways.has(nxt):
+				ways[nxt] = ways[r] + [e]
+				queue.append(nxt)
+	return []
+
+
+## Что мешает дойти до goal: первая запертая для героя дорога, а если и к её ключу путь закрыт, то та, что раньше.
+## {"why": что сделать, "pos": где, "word": слово у стрелки} или пустой словарь.
+static func barrier(world, me: Dictionary, goal: Vector2) -> Dictionary:
+	var out := {}
+	for i in 8:
+		var there: String = world.region_at(goal)
+		var shut: Array = route(world, "town", "forest" if there in ["mine", "cave"] else there).filter(func(e): return not Swamp.allowed(me, e))
+		if shut.is_empty():
+			break
+		var key := _key(world, shut[0].need)
+		if key.is_empty():
+			break
+		out = {"why": shut[0].why, "pos": key[0], "word": key[1]}
+		goal = key[0]
+	return out
+
+
+## Где добывают право пройти: [место, слово у стрелки].
+static func _key(world, need: String) -> Array:
+	match need:
+		"kill:warden": return [MINE_GOALS[4], "Страж"] if world.mine_open else [Vector2(world.zones.golem[0], world.zones.golem[1]), "Голем"]
+		"secret:masters": return [load("res://scripts/crossroads.gd").SIGNS[0], "знаки мастеров"]
+		"secret:first_master": return [load("res://scripts/sands.gd").STONE, "первый мастер"]
+		"secret:second_master": return [load("res://scripts/sunken.gd").BELL, "второй мастер"]
+		"secret:third_master": return [load("res://scripts/sky.gd").MASTER, "третий мастер"]
+	for c in world.zones.camps:
+		if need == "kill:" + str(c.kind):
+			return [Vector2(c.x, c.y), {"boss_bog_mother": "Болотная Матка", "boss_ataman": "Атаман"}.get(c.kind, "босс")]
+	return []
