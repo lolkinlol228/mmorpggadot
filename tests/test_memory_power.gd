@@ -308,7 +308,7 @@ func windows() -> void:
 		for state in ["", "seen", "keep", "clean"]:
 			var it := wear(id, state)
 			var text: String = items.tooltip(it)
-			var line: String = {"": "Просится: " + M.LIST[id].where, "seen": "решать у Горна"}.get(state, M.WAYS.get(state, {"title": ""}).title + " · " + M.brief(it))
+			var line: String = {"": "Отнеси на место: " + M.LIST[id].where, "seen": "решать у Горна"}.get(state, M.WAYS.get(state, {"title": ""}).title + " · " + M.brief(it))
 			check(line in text and M.lines(it).size() == 1, "строка в подсказке: %s %s" % [id, state])
 			game.me = h._private(1)
 			var tip: Control = Slot.make_item_tooltip(it)
@@ -335,7 +335,7 @@ func windows() -> void:
 			shop.deed._choose(0)
 			check(shop.deed.ok.disabled == (not rich), "подтвердить без материалов нельзя: " + id)
 			shop.deed.hide()
-	check(items.tooltip(items.make("moon_bow", 4, "", false)).count("Просится") == 0, "спящая вещь никуда не просится")
+	check(items.tooltip(items.make("moon_bow", 4, "", false)).count("Отнеси на место") == 0, "спящая вещь никуда не просится")
 	# страница Горна: карточки по порядку, «Решить» открывает окно, подтверждение решает
 	var it := wear("bog_boots", "seen")
 	for extra in ["moon_bow", "weaver_cloak", "hive_amulet"]:
@@ -383,7 +383,7 @@ func map() -> void:
 		m.queue_redraw()
 	await process_frame
 	await process_frame
-	check(maps.any(func(m): return m._asks.size() == 1 and "Сапоги Дозорного просится: " + M.LIST.bog_boots.where == m._asks[0][1]), "место отмечено на карте")
+	check(maps.any(func(m): return m._asks.size() == 1 and "Сапоги Дозорного: отнеси на место. " + M.LIST.bog_boots.where == m._asks[0][1]), "место отмечено на карте")
 	# картинки другого файла: есть — годятся, нет — игра обходится без них
 	for sign in ["seen", "keep", "clean"]:
 		var t: Texture2D = M.mark(sign)

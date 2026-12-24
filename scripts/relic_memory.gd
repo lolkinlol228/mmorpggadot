@@ -15,7 +15,7 @@ const WHO := "Горн, кузнец"
 ## Чем платят за работу. Помнящую вещь только обматывают, забывшую переплавляют заново.
 const COST := {"keep": {"sailcloth": 4, "gem": 2}, "clean": {"guild_bronze": 4, "star_iron": 4}}
 
-const ASK := "Я её грел, а она из клещей к двери поползла. Помнит кого-то. Могу обмотать и не трогать, пускай помнит. Могу прокалить добела, тогда забудет. Обратно я не умею, честно говорю."
+const ASK := "Вещь помнит прежнего хозяина. Могу оставить ей память: силы прибавится, но она и из тебя потянет. Могу прокалить, тогда всё забудет и будет слушаться. Обратно я не умею, честно говорю."
 
 ## вещь -> куда тянет (для подсказки), точка, чья память (зверь или человек), что меняется: [слова, сколько сейчас, единица]
 const LIST := {
@@ -150,6 +150,18 @@ static func wants(p: Dictionary) -> Array:
 	return LIST.keys().filter(func(id): return not restless(p, id).is_empty()) if int(p.get("level", 1)) >= LEVEL else []
 
 
+## Что делать с вещью сейчас: {text, at}. at = INF — в мастерскую к Горну. Пусто — дел нет.
+static func errand(p: Dictionary) -> Dictionary:
+	if int(p.get("level", 1)) < LEVEL:
+		return {}
+	for it in p.get("equip", {}).values() + p.get("inv", []):
+		if it is Dictionary and LIST.has(it.get("base", "")) and state(it) == "seen":
+			return {"text": "%s: реши у Горна в мастерской, помнить или забыть" % Items.BASES[it.base].name, "at": Vector2.INF}
+	for id in wants(p):
+		return {"text": "%s: отнеси на место. %s" % [Items.BASES[id].name, LIST[id].where], "at": LIST[id].at}
+	return {}
+
+
 static func spots() -> Array:
 	return range(LIST.size()).map(func(i): return {"kind": "land", "action": "memory", "id": "riddle:recall:%d" % i, "relic": LIST.keys()[i],
 		"label": "Показать место", "x": LIST.values()[i].at.x, "y": LIST.values()[i].at.y, "h": 26})
@@ -166,7 +178,7 @@ static func lines(it: Dictionary) -> PackedStringArray:
 	if not open(it, int(it.get("lvl", 1))) and way(it) == "":
 		return []
 	match state(it):
-		"": return ["Просится: " + str(LIST[it.base].where)]
+		"": return ["Отнеси на место: " + str(LIST[it.base].where)]
 		"seen": return ["Память: побывала на месте, решать у Горна"]
 	return ["%s · %s" % [WAYS[way(it)].title, brief(it)]]
 

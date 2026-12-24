@@ -42,7 +42,7 @@ static func decide(host, pid: int, arg: String) -> String:
 	if not Memory.open(it, int(p.level)) or Memory.way(it) != "":
 		return ""
 	if Memory.state(it) != "seen":
-		return "Сначала сходи с ней туда, куда просится: %s." % Memory.LIST[it.base].where
+		return "Сначала отнеси её на место: %s." % Memory.LIST[it.base].where
 	var cost: Dictionary = Memory.COST[way]
 	var need := {}
 	for m in cost:

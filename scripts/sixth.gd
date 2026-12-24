@@ -81,7 +81,7 @@ static func missing(p: Dictionary) -> Array:
 
 
 static func row(cls: String) -> Dictionary:
-	return {"who": TEACHER, "title": "Чужой приём", "text": "Ты дремлешь на лавке, а руки дерутся. И удары не твои! Я такое видел у тех, кому крепко досталось. Руки помнят, чем их били. Выбери что-то одно и доучи, а то зашибёшь кого.",
+	return {"who": TEACHER, "title": "Чужой приём", "text": "Ты дремлешь на лавке, а руки дерутся. И удары не твои! Так били те двое, кого тебе удалось одолеть. Руки запомнили. Выбери один удар и доучи, а то зашибёшь кого.",
 		"icons": FOR[cls].map(skill),
 		"ways": FOR[cls].map(func(id): return ["feat:sixth:" + id, "%s: %s" % [LIST[id].from, str(SKILLS[skill(id)].name).to_lower()], LIST[id].gain, LIST[id].price])}
 

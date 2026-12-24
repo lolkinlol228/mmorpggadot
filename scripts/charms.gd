@@ -68,7 +68,7 @@ static func gain(id: String, times := 1.0) -> String:
 
 ## Окно у Горна: три свёртка.
 static func row(p: Dictionary) -> Dictionary:
-	return {"who": "Горн, кузнец", "title": "Подарок соседа", "text": "Тут тебе соседи оставили. Каждый просил, чтобы именно его надеть, а цепочка у меня одна. Бери какой хочешь, остальные я верну и сам объяснюсь.",
+	return {"who": "Горн, кузнец", "title": "Подарок соседа", "text": "Соседи передали тебе обереги, за твою помощь. Носить можно только один: цепочка у меня одна. Выбирай, чей возьмёшь. Остальные я верну и сам перед всеми объяснюсь.",
 		"codes": offers(p).map(func(id): return LIST.keys().find(id)),   # хосту уходит сам оберег, а не место в ряду: ряд мог смениться
 		"icons": offers(p).map(func(id): return base(id)),
 		"ways": offers(p).map(func(id): return ["feat:charm:" + id, "%s: %s" % [LIST[id].who, str(LIST[id].name).to_lower()], gain(id), LIST[id].price])}

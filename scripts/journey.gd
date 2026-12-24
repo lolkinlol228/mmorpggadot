@@ -62,7 +62,34 @@ static func progress(p: Dictionary, event: String) -> Array:
 const MINE_GOALS := [Vector2(2150, 2360), Vector2(931, 976), Vector2(2760, 785), Vector2(2955, 678), Vector2(3400, 300)]
 
 
-## Точка, куда вести героя сейчас (Vector2.INF — некуда).
+## Чего от героя ждут прямо сейчас: [заголовок, что делать, куда]. Одно и то же видят строка цели, стрелка и карта.
+## Сначала короткие дела (решение, вещь, которую надо отнести), потом путь героя и шахта. Пустой список — дел нет.
+static func now(world, me: Dictionary) -> Array:
+	var firsts: Array = me.get("firsts", [])
+	var feats = load("res://scripts/feats.gd")                # не preload: вехи сами тянут за собой полмира
+	var talk := {"habit": "Поговори в Броде со Стражницей и выбери привычку", "wake": "Поговори в Броде со Старым Ивом о новом даре",
+		"path": "Поговори в Броде с Линой и выбери прозвище", "charm": "Поговори в Броде с Горном и выбери подарок",
+		"sixth": "Поговори в Броде со Стражником и выбери чужой удар"}
+	var giver: String = feats.Charms.asks(firsts)
+	for who in feats.WHO.values() + ([feats.Charms.LIST[giver].who] if giver != "" else []):
+		var what: String = feats.due(who, firsts)
+		if what != "":
+			return ["Тебя ждут", talk.get(what, "Просят о помощи: %s" % who), load("res://scripts/town_questions.gd").places(who)[0]]
+	var pull: Dictionary = feats.Memory.errand(me)
+	if not pull.is_empty():
+		return ["Память вещи", pull.text, pull.at if pull.at != Vector2.INF else Sites.SOURCES.filter(func(s): return s[0] == "workshop")[0][2]]
+	var q: Dictionary = me.get("quests", {})
+	var goal := objective(q)
+	var kind := "Путь героя"
+	if goal == "" and me.get("mine_open", false) and int(q.get("step", 0)) < MINE_GOALS.size():
+		goal = preload("res://scripts/mine_quest.gd").objective(q)
+		kind = "Затопленная шахта"
+	if goal == "":
+		return []
+	return ["%s · %s" % [kind, goal.get_slice(" · ", 0).replace("/", " из ")], goal.substr(goal.find(" · ") + 3), target(world, q)]
+
+
+## Точка, куда вести героя по пути и шахте (Vector2.INF — некуда).
 static func target(world, q: Dictionary) -> Vector2:
 	if done(q):
 		var k := int(q.get("step", 0))

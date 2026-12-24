@@ -4,5 +4,6 @@
 
 [resource]
 base_font = ExtResource("1")
+spacing_space = 1
 spacing_top = 1
 spacing_bottom = -2

@@ -127,8 +127,9 @@ func _build_quest() -> void:
 	quest_step = _ink("", Kit.INK_DIM)
 	v.add_child(quest_step)
 	quest_label = _ink("", Kit.INK)
+	quest_label.add_theme_font_size_override("font_size", 11)   # главная подсказка «что делать»: читается на бегу
 	quest_label.autowrap_mode = TextServer.AUTOWRAP_WORD
-	quest_label.custom_minimum_size = Vector2(136, 0)
+	quest_label.custom_minimum_size = Vector2(160, 0)
 	v.add_child(quest_label)
 
 
@@ -341,14 +342,9 @@ func refresh(me: Dictionary) -> void:
 	dock.face_tex.atlas = CharBaker.bake(me.equip, me.get("look", {}))
 	dock.face_tex.region = preload("res://scripts/native_pose.gd").portrait_region(dock.face_tex.atlas)
 	death.visible = int(me.hp) <= 0
-	var q: Dictionary = me.get("quests", {})
-	var goal := preload("res://scripts/journey.gd").objective(q)
-	var kind := "Путь героя"
-	if goal == "" and me.get("mine_open", false) and int(q.get("step", 0)) < 5:
-		goal = preload("res://scripts/mine_quest.gd").objective(q)
-		kind = "Затопленная шахта"
-	quest_step.text = "%s · %s" % [kind, goal.get_slice(" · ", 0).replace("/", " из ")]
-	quest_label.text = goal.substr(goal.find(" · ") + 3) if " · " in goal else goal
+	var goal: Array = preload("res://scripts/journey.gd").now(World, me)
+	quest_step.text = "" if goal.is_empty() else goal[0]
+	quest_label.text = "" if goal.is_empty() else goal[1]
 	quest_box.reset_size()
 	set_page(ui.pages != null and (ui.pages.current != "" or ui.pages.town))
 	var lvl := int(me.get("level", 1))

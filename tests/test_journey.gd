@@ -42,6 +42,23 @@ func _run() -> void:
 	check(Quest.sanitize({"golem": true}).journey == Journey.STEPS.size(), "Ветеран, победивший Голема, путь не проходит")
 	check(Journey.objective({"journey": Journey.STEPS.size()}) == "", "Пройденный путь не показывает цель")
 
+	# что делать сейчас: сначала решение, потом вещь, потом путь; слова и точка всегда есть вместе
+	var hero := {"level": 45, "cls": "ranger", "firsts": [], "quests": {"journey": Journey.STEPS.size()}, "equip": {"weapon": {"base": "moon_bow", "awake": true}}, "inv": []}
+	check(Journey.now(world, hero)[1].contains("Волчий лес") and world.region_at(Journey.now(world, hero)[2]) == "forest", "Лук ведёт на своё место")
+	hero.equip.weapon.memory = "seen"
+	check(Journey.now(world, hero)[1].contains("Горна") and world.region_at(Journey.now(world, hero)[2]) == "town", "Потом к Горну")
+	for mark in ["feat:10", "feat:25", "feat:30", "feat:35", "feat:40"]:
+		hero.firsts = [mark]
+		var row: Array = Journey.now(world, hero)
+		check(row[0] == "Тебя ждут" and world.region_at(row[2]) == "town", "Решение ведёт в город: " + mark)
+	hero.firsts = ["feat:charm:yana", "feat:charm:yana:later"]
+	check(Journey.now(world, hero)[1].contains("Яна"), "Просьба ведёт к тому, кто подарил")
+	hero.firsts = []
+	hero.equip = {}
+	check(Journey.now(world, hero).is_empty(), "Дел нет: строки нет")
+	hero.quests = {"journey": 0}
+	check(Journey.now(world, hero)[1].contains("Тихие луга"), "Без дел ведёт путь героя")
+
 	# маршрут: из города к Голему — через восточный выход, из леса — через северный
 	var spawn: Vector2 = world.spawn
 	var golem := Journey.target(world, {"journey": 7})

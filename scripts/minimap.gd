@@ -287,8 +287,9 @@ func _draw_places(id: String) -> void:
 
 ## Цель «Пути героя»: пульсирующее кольцо или стрелка к нему у края.
 func _draw_goal() -> void:
-	var wp: Vector2 = Journey.waypoint(World, game.my_pos, Journey.target(World, game.me.get("quests", {})))
-	if wp != Vector2.INF:
+	var goal: Array = Journey.now(World, game.me)
+	var wp: Vector2 = Journey.waypoint(World, game.my_pos, goal[2]) if not goal.is_empty() else Vector2.INF
+	if wp != Vector2.INF and not Memory.wants(game.me).any(func(id): return Memory.LIST[id].at == goal[2]):   # у места вещи свой знак
 		_label(_mark(wp, "ring", GOLD), "Цель", GOLD)
 
 
@@ -308,7 +309,7 @@ func _draw_memory() -> void:
 			continue                                             # двум вещам в одну сторону: хватит одного знака
 		if sign != null and src.has_point(wp):
 			draw_texture(sign, (at - sign.get_size() * 0.5).round())
-		_asks.append([at, "%s просится: %s" % [Items.BASES[id].name, Memory.LIST[id].where]])
+		_asks.append([at, "%s: отнеси на место. %s" % [Items.BASES[id].name, Memory.LIST[id].where]])
 		_label(at, "Память вещи", MEMORY)
 
 

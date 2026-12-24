@@ -213,8 +213,8 @@ func _draw() -> void:
 ## Золотая стрелка у героя — в сторону текущей цели или выхода, ведущего к ней.
 func _draw_waypoint() -> void:
 	var me: Vector2 = game.my_pos
-	var goal: Vector2 = Journey.target(World, game.me.get("quests", {}))
-	var wp: Vector2 = Journey.waypoint(World, me, goal)
+	var goal: Array = Journey.now(World, game.me)
+	var wp: Vector2 = Journey.waypoint(World, me, goal[2]) if not goal.is_empty() else Vector2.INF
 	if wp == Vector2.INF or wp.distance_to(me) < 90.0:
 		return
 	var dir: Vector2 = me.direction_to(wp)

@@ -198,7 +198,7 @@ def paper():
             put(im, x, y, INK if e == 0 else PAPER[0] if e == 1 else PAPER[1] if e == 2 else PAPER[2] if e == 3 else PAPER[3])
     for _ in range(26):
         x, y = rng.randrange(8, 38), rng.randrange(8, 39)
-        box(im, x, y, rng.randrange(1, 4), 1, PAPER[4] if rng.random() < 0.5 else PAPER[2])
+        box(im, x, y, rng.randrange(1, 4), 1, (231, 208, 161) if rng.random() < 0.5 else (220, 195, 146))    # чуть заметно: поверх лежит текст
     for x, y in ((0, 0), (1, 0), (0, 1), (47, 0), (46, 0), (47, 1), (0, 47), (1, 47), (0, 46), (47, 47), (46, 47), (47, 46)):
         put(im, x, y, (0, 0, 0, 0))
     for x, y in ((1, 1), (46, 1), (1, 46), (46, 46)):
