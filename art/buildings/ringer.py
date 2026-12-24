@@ -6,7 +6,7 @@ import sys
 
 from PIL import Image
 
-from blocks import R, Scene, gable, render, roof, rx, ry, rz, shadow
+from blocks import R, Scene, render, rx, ry, rz, shadow
 from build import OUT
 import foundry  # noqa: F401  — палитра литейщиков
 from sunken import bell
@@ -83,24 +83,8 @@ def ladder():
     return s
 
 
-def frame():
-    """Звонница без колокола: под балкой висит один язык. Кто звонил, унёс звон с собой."""
-    s = Scene(373)
-    for i in range(3): s.box((0, 14, 2 + i * 3), (74 - i * 9, 46 - i * 7, 3.4), "granite" if i % 2 else "granite2")
-    for x in (-24, 24):
-        for y in (4, 24): s.box((x, y, 40), (6, 6, 62), "wood"); s.box((x, y, 12), (9, 9, 6), "granite2")
-        s.box((x, 14, 22), (4, 20, 3), "plank", rx(.7)); s.box((x, 14, 66), (6, 28, 5), "wood")
-    s.box((0, 4, 69), (62, 6, 6), "wood"); s.box((0, 24, 69), (62, 6, 6), "wood"); s.box((0, 14, 66), (50, 7, 7), "wood")
-    for i in range(3): s.box((0, 14, 61 - i * 3), (4 if i % 2 else 2, 2 if i % 2 else 4, 2.6), "iron")
-    s.frustum((0, 14, 36), 3, 2.2, 18, "iron", 12); s.frustum((0, 14, 22), 4.4, 8, 8, "iron", 14); s.frustum((0, 14, 30), 8, 3.4, 7, "iron", 14); s.frustum((0, 14, 28.6), 8.6, 8.6, 2.2, "brass", 14)
-    for i, (x, y, q) in enumerate(((-15, 6, 4), (12, 4, 5), (-4, 1, 3.4), (18, 14, 4), (-18, 18, 3.6))): s.frustum((x, y, 9.6), q, .6, 2.4, "castbell" if i % 2 else "brass", 9)      # кучки бронзового песка
-    roof(s, -38, 39, -6, 34, 71, 20, mats=("tile", "tile", "tile", "roof2", "tile")); gable(s, 34, -2, 30, 71, 17, "plank")
-    s.frustum((0, 14, 92), 2.4, 2.4, 4, "brass", 10); s.frustum((0, 14, 96), 1, .3, 8, "brass", 8)
-    return s
-
-
 SPEC = {"ringer_tongue": (tongue, 88, 84, 40, 70), "ringer_bed": (bed, 60, 46, 28, 36), "ringer_desk": (desk, 64, 56, 28, 40), "ringer_bells": (plates, 116, 62, 54, 52),
-        "ringer_ladder": (ladder, 58, 96, 20, 84), "town_tongue": (frame, 108, 132, 48, 112)}
+        "ringer_ladder": (ladder, 58, 96, 20, 84)}
 
 
 def one(name):

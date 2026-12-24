@@ -6,7 +6,7 @@ from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 from PIL import Image
 
-from blocks import R, Scene, render, rx, ry, rz, shadow, wall
+from blocks import R, Scene, render, ry, rz, shadow
 from build import OUT
 
 R.update(clay=["ecd3a0", "cda873", "a98255", "7c5b40", "4d382d"], clay2=["dcbd88", "bd9663", "96714b", "6e5039", "46332a"], glass=["f2f8dc", "b9dcbc", "82b39c", "4f857a", "2d5552"],
@@ -43,23 +43,6 @@ def disc(s, c, M, r, th, mat, lift=0, n=22):
     """Ровный круг без швов: призма, повёрнутая как рама."""
     N = [M @ np.array([math.cos(math.tau * k / n), 0, math.sin(math.tau * k / n)]) for k in range(n)] + [M[:, 1], -M[:, 1]]
     s.add(N, [r + q @ c for q in N[:n]] + [th / 2 + q @ c for q in N[n:]], mat, lift)
-
-
-def mirror(side):
-    """Зеркало солнечной печи: лист стекла в медной раме на поворотной станине."""
-    s = Scene(81)
-    s.box((0, 0, 1.6), (34, 16, 3.2), "wood"); s.box((0, 0, 4), (12, 12, 4), "stone")
-    for x in (-19, 19): s.box((x, 2, 17), (3, 4, 32), "wood")
-    M = rz(side * .5) @ rx(-.32)
-    c = np.array([0, 0, 27.0])
-    n = 20
-    for k in range(n):
-        a = math.tau * (k + .5) / n
-        s.box(c + M @ np.array([math.cos(a) * 18.6, 0, math.sin(a) * 18.6]), (3, 4.4, 2 * 18.6 * math.sin(math.pi/n) + .8), "amber", M @ ry(-a))
-    disc(s, c, M, 17.6, 1.6, "glass"); disc(s, c + M @ np.array([1.5, -.3, -1.5]), M, 13.6, 1.6, "glass", 1); disc(s, c + M @ np.array([-1, -.6, 1]), M, 10.5, 1.6, "glass")
-    for a, l in ((-5, 20), (0, 25)): s.box(c + M @ np.array([a, -1.7, a * .6]), (2.6 if a else 1.2, .8, l), "sun", M @ ry(.7))
-    s.box((-19, 0, 27), (5, 5, 5), "amber"); s.box((19, 0, 27), (5, 5, 5), "amber")
-    return s
 
 
 def panes():
@@ -126,7 +109,7 @@ def arch(state):
 
 
 # имя: модель, ширина, высота, ноль модели (x, y)
-SPEC = {"way_pole": (way_pole, 34, 52, 10, 46), "sun_mirror_l": (lambda: mirror(1), 60, 64, 30, 56), "sun_mirror_r": (lambda: mirror(-1), 60, 64, 30, 56), "glass_panes": (panes, 60, 38, 8, 32), "saxaul": (saxaul, 100, 62, 56, 57), "glass_spikes": (spikes, 54, 44, 27, 38)}
+SPEC = {"way_pole": (way_pole, 34, 52, 10, 46), "glass_panes": (panes, 60, 38, 8, 32), "saxaul": (saxaul, 100, 62, 56, 57), "glass_spikes": (spikes, 54, 44, 27, 38)}
 
 
 def one(name):

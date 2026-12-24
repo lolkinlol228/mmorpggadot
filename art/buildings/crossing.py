@@ -1,26 +1,12 @@
 """Постройки Перекрёстка из трёхмерных блоков: python art/buildings/crossing.py [имя ...]. Кадры и тени в assets/custom/props."""
-import math
 import sys
 from concurrent.futures import ProcessPoolExecutor
 
-from blocks import R, Scene, render, rx, ry, shadow
+from blocks import R, Scene, render, ry, shadow
 from build import OUT
 import road   # noqa: F401  цвета red, iron, rope
 
 R.update(gold=["ffe6a0", "e0ac50", "b47c3a", "7a522e", "442c1c"], teal=["7fb0a8", "568a88", "3f6a70", "2f4c56", "22343e"], wine=["b8685c", "8e4450", "68303e", "482434", "2a1622"])
-
-
-def gong():
-    """Гонг у входа в круг: бронзовый диск в деревянной раме."""
-    s = Scene(61)
-    for x in (-13, 13): s.box((x, 0, 16), (3.4, 3.4, 32), "wood"); s.box((x, 0, 1.6), (4, 14, 3), "wood")
-    s.box((0, 0, 32), (36, 4, 3.6), "wood")
-    for x in (-6, 6): s.box((x, 0, 28), (1, 1, 7), "rope")
-    for k, (q, c) in enumerate(((9.6, "gold"), (7, "gold"), (3, "gold"))):
-        for i in range(14):
-            a = math.tau * (i + .5) / 14
-            s.box((math.cos(a) * q / 2, -k * .9, 17 + math.sin(a) * q / 2), (q, 2, 2 * q * math.sin(math.pi / 14) + .4), c, ry(-a), lift=k % 2)
-    return s
 
 
 def table():
@@ -33,7 +19,7 @@ def table():
 
 
 # имя: модель, ширина, высота, ноль модели (x, y), мох
-SPEC = {"gong": (gong, 48, 50, 22, 42, 0), "shell_table": (table, 78, 42, 36, 34, 0)}
+SPEC = {"shell_table": (table, 78, 42, 36, 34, 0)}
 
 
 def one(name):

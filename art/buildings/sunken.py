@@ -6,9 +6,9 @@ import sys
 from concurrent.futures import ProcessPoolExecutor
 
 
-from blocks import R, Scene, render, ry, rz, shadow
+from blocks import R, Scene, render, ry, shadow
 from build import OUT
-from road import rim
+import road  # noqa: F401  (красный, железо, верёвка)
 import sands  # noqa: F401  (цвета полотна и янтаря)
 
 R.update(lime=["b9c0ab", "98a392", "79867b", "596764", "3c484c"], slate=["7ea39c", "5b827f", "446668", "324d53", "22353e"], slate2=["91b0a2", "6d9088", "517471", "3b585b", "284046"],
@@ -21,18 +21,6 @@ def weed(s, x, y, z, n=5, tall=9):
     for k in range(n):
         q = tall * (0.5 + s.rng.random() * .7)
         s.box((x + k * 2.6 + s.rng.random(), y, z - q / 2), (1.7, 1.2, q), "weed", lift=k % 2)
-
-
-def basin(front):
-    """Фонтан на площади: восьмигранная чаша, вода в ней стоит всегда. Передний борт отдельно, он закрывает ноги камня."""
-    s = Scene(67); n = 16
-    if not front: s.frustum((0, 0, 0), 33, 33, 6.6, "pool", 24)
-    for k in range(n):
-        a = 2 * math.pi * (k + .5) / n; near = math.sin(a) < -.05
-        if near != front: continue
-        s.box((36 * math.cos(a), 36 * math.sin(a), 5), (6, 14.6, 10), "stone" if k % 2 else "stone2", rz(a)); s.box((36.4 * math.cos(a), 36.4 * math.sin(a), 11), (9, 15.4, 2.6), "lime", rz(a))
-        if k % 3 == 1: s.box((39.4 * math.cos(a), 39.4 * math.sin(a), 6), (1.4, 5, 5), "copper", rz(a))
-    return s
 
 
 def bell(s, x, y, z, r, mat="copper"):
@@ -51,15 +39,14 @@ def kelp():
 
 
 # имя: модель, ширина, высота, ноль модели (x, y), тина на камне
-SPEC = {"basin": (lambda: basin(0), 88, 60, 44, 36, .25), "basin_rim": (lambda: basin(1), 88, 60, 44, 36, .25),
-        "kelp": (kelp, 48, 66, 24, 60, 0)}
+SPEC = {"kelp": (kelp, 48, 66, 24, 60, 0)}
 
 
 def one(name):
     make, w, h, ox, oy, moss = SPEC[name]
     s = make()
     render(s, w, h, ox, oy, moss).save(OUT / f"{name}.png", optimize=True)
-    if name not in ("basin_rim",): shadow(s, w + 48, h, ox, oy).save(OUT / f"{name}_shadow.png", optimize=True)
+    shadow(s, w + 48, h, ox, oy).save(OUT / f"{name}_shadow.png", optimize=True)
 
 
 if __name__ == "__main__":
