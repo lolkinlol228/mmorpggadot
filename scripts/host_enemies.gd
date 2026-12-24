@@ -137,6 +137,9 @@ func _enemy_ai(delta: float) -> void:
 		if not host.enemies.has(eid):
 			continue
 		var e: Dictionary = host.enemies[eid]
+		if float(e.get("nap", NAP)) + delta < NAP:             # спит: ничего больше для него не считаем
+			e.nap += delta
+			continue
 		var k: Dictionary = Items.ENEMIES[e.kind]
 		e.cd = maxf(0.0, e.cd - delta)
 		if e.get("gold", false):
@@ -150,8 +153,11 @@ func _enemy_ai(delta: float) -> void:
 			e.nap = float(e.get("nap", randf() * NAP)) + delta
 			if e.nap < NAP:
 				continue
+			e.cd = maxf(0.0, e.cd - e.nap + delta)
 			step = e.nap
 			e.nap = 0.0
+		else:
+			e.erase("nap")
 		if e.kind in ["shell", "ringer", "warden"]:
 			host.mine.brain(e, host.enemy_gift_ai.target(e, k), k, step, Time.get_ticks_msec())
 			continue

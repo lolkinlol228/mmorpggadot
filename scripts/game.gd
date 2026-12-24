@@ -11,6 +11,7 @@ var client_adventure
 var client_session
 var client_world
 var client_market
+var chunks                   # world_chunks.gd — неподвижные предметы, показаны только у экрана
 var nodes_layer             # nodes_layer.gd — жилы, деревья, ростки и их выработка
 var interact
 var open_spot := -1

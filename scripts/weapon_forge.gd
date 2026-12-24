@@ -62,6 +62,8 @@ static func third_hit(p: Dictionary, w: Dictionary) -> bool:
 static func bleed(host, now: int) -> void:
 	for eid in host.enemies.keys():
 		var e: Dictionary = host.enemies.get(eid, {})
+		if not e.has("wounds"):
+			continue
 		for wound in e.get("wounds", []).duplicate():
 			var ticks := int(wound.get("ticks", 3))
 			while wound.tick < ticks and now >= wound.start + (wound.tick + 1) * 1000:

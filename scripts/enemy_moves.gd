@@ -463,6 +463,8 @@ func update() -> void:
 		if t >= int(z.end):
 			zones.erase(id)
 	for e in host.enemies.values():
+		if float(e.get("nap", 0.0)) > 0.0:                      # спит вдали от героев (host_enemies.gd)
+			continue
 		for a in AREAS:
 			a.tick(host, e)
 		if e.has("expires") and t >= int(e.expires) and int(e.get("alert_until", 0)) < t:

@@ -6,7 +6,7 @@ static func install(data: Dictionary) -> void:
 	for r in z.regions:
 		r.sub = str(r.sub).replace("1–3", "1–4").replace("3–6", "5–8")
 	for e in z.exits:
-		e.label = str(e.label).replace("1–3", "1–4").replace("3–6", "5–8")
+		e.label = str(e.label).replace("1–3", "1–6").replace("3–6", "5–9")
 		if e.id == "meadow_n":
 			e.merge({"locked":false, "to":[2050,1340], "min_level":8, "label":"Северный перевал · вход с 8 ур."}, true)
 		elif e.get("locked", false):

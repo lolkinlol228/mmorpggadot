@@ -120,6 +120,7 @@ var death_t := 0.0
 ## Смерть: проиграть падение, полежать и раствориться (узел удаляет себя сам).
 func die() -> void:
 	dying = true
+	set_process(true)                                         # вдали от героя вид спит
 	if Sheet.known(sheet_rows):
 		hit_t = 0.0
 		knock_t = 0.0
@@ -277,6 +278,8 @@ func _process(delta: float) -> void:
 	var cam := get_viewport().get_camera_2d()                  # за экраном не рисуем и не считаем походку
 	if cam != null and position.distance_squared_to(cam.global_position) > FAR * FAR and target.distance_squared_to(cam.global_position) > FAR * FAR:
 		position = target
+		hide()
+		set_process(false)                                     # разбудит client_session.c_state, когда подойдёт
 		return
 	hit_t = maxf(0.0, hit_t - delta)
 	after_t += delta

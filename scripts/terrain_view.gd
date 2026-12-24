@@ -38,6 +38,9 @@ func _ready() -> void:
 	add_child(grove)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 77
+	var grass := Node2D.new()
+	grass.y_sort_enabled = true
+	game.entities.add_child(grass)
 	for t in Land.thickets:
 		var region: String = str(t.id).get_slice(":", 0)
 		var y: float = -t.size.y
@@ -55,9 +58,10 @@ func _ready() -> void:
 					s.position = at.round()
 					s.modulate = Color(SHADE.get(region, Color.WHITE)) * rng.randf_range(0.9, 1.08)
 					s.modulate.a = 1.0
-					game.entities.add_child(s)
+					grass.add_child(s)
 				x += 8.0
 			y += 7.0
+	game.chunks.take(grass)
 	for b in Land.boulders:
 		var s := Sprite2D.new()
 		s.texture = BOULDER

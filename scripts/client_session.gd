@@ -88,6 +88,10 @@ func c_state(ps: Array, es: Array) -> void:
 		var ev = game.enemy_views.get(e[0])
 		if ev:
 			ev.target = e[1]
+			if not ev.visible and ev.target.distance_squared_to(game.camera.global_position) < ev.FAR * ev.FAR:
+				ev.position = ev.target
+				ev.show()
+				ev.set_process(true)
 			if e.size() >= 5:
 				ev.heading = e[3]
 				ev.phase = e[4]

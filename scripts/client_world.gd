@@ -48,6 +48,11 @@ func start() -> void:
 	game.nodes_layer.game = game
 	game.add_child(game.nodes_layer)
 	game.nodes_layer.populate(game.entities, shadows)
+	game.chunks = preload("res://scripts/world_chunks.gd").new()
+	game.chunks.process_priority = 100                                # после камеры
+	game.add_child(game.chunks)
+	game.chunks.take(game.entities)
+	game.chunks.take(shadows)
 	var amb = Ambience.new()
 	amb.game = game
 	game.add_child(amb)

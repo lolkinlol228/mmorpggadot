@@ -22,6 +22,7 @@ var nodes := {}        # точки добычи: id -> {"id", "sprite", "res", 
 var props: Array = []
 var bell := ""        # судьба колокола в этом мире: пусто, recast, smash или ring (foundry_host.gd)
 var night := 0.0     # 0 — день, 1 — ночь (ставит ambience.gd)
+var _last := ""         # местность из прошлого ответа region_at
 var _grid := {}      # Vector2i -> Array of [type, data]
 
 
@@ -71,7 +72,6 @@ func _ready() -> void:
 			"to": Vector2.ZERO if locked else Vector2(e.to[0], e.to[1]), "label": e.label, "side": e.side, "min_level": int(e.get("min_level", 1)), "locked": locked,
 			"need": str(e.get("need", "")), "why": str(e.get("why", ""))})   # need — что герой должен был сделать, why — что ему сказать
 	var flax := 0
-	veins.clear()
 	for n in zones.get("nodes", []):
 		if str(n.get("sprite", "")) == "flax":                 # льна было 71 куст — поле обесценивалось; оставляем каждый третий
 			flax += 1
@@ -79,7 +79,7 @@ func _ready() -> void:
 				continue
 		nodes[n.id] = n
 		if str(n.get("sprite", "")).begins_with("vein_"):
-			veins.append(Vector2(n.x, n.y))
+			_add(Rect2(n.x, n.y, 0, 0).grow(33.0), ["c", Vector3(n.x, n.y, 9.0)])   # жила твёрдая; запас 24 px — чтобы её замечали и крупные тела из соседней клетки
 	var sites := preload("res://scripts/adventure_sites.gd")
 	for m: Vector2 in [Vector2(1090, 1092), sites.CAMPS.east + Vector2(30, -6)]:
 		zones.interact.append({"kind": "market", "x": m.x, "y": m.y + 8, "h": 58, "label": "Рынок"})
@@ -132,9 +132,6 @@ func add_circle(p: Vector2, r: float) -> void:
 	_add(Rect2(p.x - r, p.y - r, r * 2, r * 2), ["c", Vector3(p.x, p.y, r)])
 
 
-var veins: Array = []          # позиции рудных жил — для столкновений (жилы стоят на своих местах)
-
-
 var shut := {}                 # закрытые сейчас ворота: имя -> прямоугольник
 
 
@@ -154,16 +151,16 @@ func blocked(p: Vector2, r: float) -> bool:
 	var region := region_at(p)
 	if region == "" or not regions[region].rect.grow(-maxf(8.0, r)).has_point(p):
 		return true                                     # за краем локации — пустота
-	for v in veins:                                     # рудные жилы твёрдые: сквозь камень не пройти
-		if p.distance_to(v) < 9.0 + r:
-			return true
 	return _hits_grid(p, r)
 
 
 ## Локация, в которой точка ("" — вне всех).
 func region_at(p: Vector2) -> String:
+	if _last != "" and regions[_last].rect.has_point(p):    # спрашивают тысячи раз за кадр и почти всегда о том же месте
+		return _last
 	for id in regions:
 		if regions[id].rect.has_point(p):
+			_last = id
 			return id
 	return ""
 

@@ -18,6 +18,7 @@ const EnemyView := preload("res://scripts/enemy_view.gd")
 const Pose := preload("res://scripts/sheet_pose.gd")
 const SKIN_RANGE := 60.0                                 # host_professions.field разделывает в 64 px
 const RANGE := 40.0
+const NEAR := 1000.0
 const Questions := preload("res://scripts/town_questions.gd")
 const Signs := preload("res://scripts/signs.gd")
 
@@ -27,11 +28,14 @@ var focused := -1
 var prompt: Label
 var t := 0.0
 var gates: Array = []        # [выход, подпись]: пока путь закрыт для героя, подпись серая
+var _near: Array[int] = []   # значки не дальше NEAR от героя: остальных на экране нет
+var _near_at := 0
+var _goal: Array = []
+var _way := Vector2.INF
 var _portal_at := 0          # не чаще раза в 1,5 с — после прибытия герой стоит у края
 var _fade: ColorRect
 var _nav                      # пути в обход: у хозяина мира те же, что у врагов
 var _lead := Vector2.INF     # ближайший поворот дороги к цели
-var _lead_to := Vector2.INF
 var _lead_at := 0
 
 
@@ -103,7 +107,10 @@ func _process(delta: float) -> void:
 	var best := -1
 	var best_d := RANGE
 	var mouse := get_global_mouse_position()
-	for i in spots.size():
+	if Time.get_ticks_msec() >= _near_at:
+		_near_at = Time.get_ticks_msec() + 250
+		_near.assign(range(spots.size()).filter(func(i): return Vector2(spots[i].x, spots[i].y).distance_to(game.my_pos) < NEAR))
+	for i in _near:
 		var p := Vector2(spots[i].x, spots[i].y)
 		var d := p.distance_to(game.my_pos)
 		if d >= maxf(RANGE, 140.0) or not spot_visible(spots[i]):
@@ -158,7 +165,7 @@ func _draw() -> void:
 	var gate := Rect2(Sites.MINE_GATE - Vector2(22, 26), Vector2(44, 34))   # tools/art/mine.py: затоплен | открыт
 	draw_texture_rect_region(MINE_GATE, gate, Rect2(44 if World.mine_open else 0, 0, 44, 34))
 	for e in World.exits:                                      # выход: светлая полоса и бегущие стрелки
-		if e.locked or not Swamp.allowed(game.me, e):
+		if e.locked or e.rect.get_center().distance_to(game.my_pos) > NEAR or not Swamp.allowed(game.me, e):
 			continue
 		var m := _exit_mark(e)
 		var dir: Vector2 = {"top": Vector2.UP, "bottom": Vector2.DOWN, "left": Vector2.LEFT}.get(e.side, Vector2.RIGHT)
@@ -193,11 +200,11 @@ func _draw() -> void:
 		for hazard in Sites.HAZARDS:
 			if hazard[0] == "trap":
 				preload("res://scripts/danger.gd").ticks(self, hazard[1], 38.0, Color.TOMATO)
-	for i in spots.size():
+	for i in _near:
 		var s: Dictionary = spots[i]
 		var base := Vector2(s.x, s.y)
-		if base.distance_squared_to(game.my_pos) > 1500.0 * 1500.0 or not spot_visible(s):
-			continue                                              # за экраном
+		if not spot_visible(s):
+			continue
 		if base.distance_to(game.my_pos) < 24.0:
 			continue                                              # стоишь на точке — значок не закрывает героя
 		var top := base - Vector2(0, float(s.h) + 3 + sin(t * 3.0 + i) * 2.0)
@@ -220,18 +227,19 @@ func _draw() -> void:
 ## Золотая стрелка у героя — куда идти к текущей цели или к выходу, ведущему к ней: в обход скал и воды.
 func _draw_waypoint() -> void:
 	var me: Vector2 = game.my_pos
-	var goal: Array = Journey.now(World, game.me)
-	var wp: Vector2 = Journey.waypoint(World, me, goal[2]) if not goal.is_empty() else Vector2.INF
-	if wp == Vector2.INF or wp.distance_to(me) < 90.0:
-		return
 	if _nav == null:
 		_nav = game.host.nav if game.host != null else preload("res://scripts/host_nav.gd").new()
 	if game.host == null:                                      # гостю сетку местности никто не строит
 		_nav.warm([{"pos": me}])
-	if Time.get_ticks_msec() >= _lead_at or _lead_to != wp:
-		_lead = Journey.lead(World, _nav, me, wp)
-		_lead_to = wp
+	if Time.get_ticks_msec() >= _lead_at:
 		_lead_at = Time.get_ticks_msec() + 250
+		_goal = Journey.now(World, game.me)
+		_way = Journey.waypoint(World, me, _goal[2]) if not _goal.is_empty() else Vector2.INF
+		_lead = Journey.lead(World, _nav, me, _way) if _way != Vector2.INF else _way
+	var goal := _goal
+	var wp := _way
+	if wp == Vector2.INF or wp.distance_to(me) < 90.0:
+		return
 	var dir: Vector2 = me.direction_to(_lead)
 	var tip: Vector2 = me + Vector2(0, -12) + dir * (34.0 + 26.0 * maxf(0.0, -dir.y) + sin(t * 4.0) * 3.0)     # вверх дальше: там имя героя
 	var here: bool = wp == goal[2]                                 # цель в этой же местности или дорога ведёт к выходу

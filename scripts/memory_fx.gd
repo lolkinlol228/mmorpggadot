@@ -84,7 +84,10 @@ static func tones(id: String) -> Dictionary:
 func _place(at: Vector2) -> void:
 	var hero: Vector2 = game.my_pos if game.my_pos.distance_to(at) < 90.0 else at
 	var near: Array = []
-	for n in game.entities.get_children():
+	var things: Array = []
+	for n in game.entities.get_children():                      # квадраты с деревьями и домами — world_chunks.gd
+		things.append_array(n.get_children() if n.y_sort_enabled else [n])
+	for n in things:
 		if n is Node2D and n.visible and n.position.distance_to(hero) < 180.0 and n.position.distance_to(hero) > 6.0:
 			near.append(n.position)
 	var best := INF

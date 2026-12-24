@@ -22,6 +22,12 @@ func run() -> void:
 	current_scene = game
 	for i in 5:
 		await process_frame
+	# мир рисуется только у экрана, но всё, что рядом с героем, на месте
+	var here := Vector2i((game.camera.global_position / game.chunks.SIDE).floor())
+	check(game.chunks.shown.has(here) and game.chunks.shown.size() < 30 and game.chunks.chunks.size() > 100, "Показаны только квадраты у экрана: %d из %d" % [game.chunks.shown.size(), game.chunks.chunks.size()])
+	for at in game.chunks.chunks:
+		for box in game.chunks.chunks[at]:
+			check(box.visible == game.chunks.shown.has(at), "Квадрат %s показан вовремя" % at)
 	var shown := {}
 	for e in game.entities.get_children():
 		if e.get_script() == Folk:
