@@ -226,9 +226,10 @@ def side(length):
     return length + H + 18
 
 
-SPEC = {"town_wall_n0": (lambda: across(224, 6), 224, 54, 0, 49, 0.24), "town_wall_nw": (lambda: across(268, 3), 268, 54, 0, 49, 0.2), "town_wall_ne": (lambda: across(562, 8), 562, 54, 0, 49, 0.2),
+SPEC = {"town_wall_n0": (lambda: across(224, 6), 224, 54, 0, 49, 0.24), "town_wall_nw": (lambda: across(268, 3), 268, 54, 0, 49, 0.2), "town_wall_ne": (lambda: across(606, 8), 606, 54, 0, 49, 0.2),
         "town_wall_sw": (lambda: across(424, 5, LOW, 14), 424, 40, 0, 35, 0.24), "town_wall_s": (lambda: across(544, 7, LOW, 14), 544, 40, 0, 35, 0.24), "town_wall_se": (lambda: across(116, 12, LOW, 14), 116, 40, 0, 35, 0.24),
         "town_wall_w1": (458, 4), "town_wall_w2": (230, 9), "town_wall_w3": (198, 14), "town_wall_e1": (70, 6),
+        "town_wall_far_n": (lambda: across(478, 21), 478, 54, 0, 49, 0.2), "town_wall_far_s": (lambda: across(478, 25, LOW, 14), 478, 40, 0, 35, 0.24), "town_wall_far_e1": (684, 11), "town_wall_far_e2": (208, 13),     # за рекой
         "tower": (tower, 48, 118, 24, 114, 0.2), "town_tower_flag": (lambda: tower(29, True), 48, 118, 24, 114, 0.14),
         "town_bastion": (bastion, 48, 84, 24, 80, 0.24), "town_gate": (gate, 78, 90, 39, 86, 0.2)}
 

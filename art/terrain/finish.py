@@ -235,7 +235,7 @@ def finish(rid, img, water, protect, solid=None):
     out = img.astype(np.float32).copy()
     rng = np.random.default_rng(sum(map(ord, rid)) * 31)
     style = STYLE.get(rid, "sand")
-    water = whole(water)
+    water = town_plan.water() if rid == "town" else whole(water)      # река целиком: мосты лягут поверх
     solid = np.zeros_like(water) if solid is None else solid
     plaza = np.zeros_like(water)
     for e in PLAZAS.get(rid, []):

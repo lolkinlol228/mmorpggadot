@@ -33,7 +33,7 @@ def busy():
     paved, dirt = T.streets(shape)
     road = paved | dirt
     out = nd.binary_dilation(road, iterations=3) | nd.binary_dilation(T.water(), iterations=8)
-    yards, paths = T.trails(paved, dirt)
+    yards, paths, doors = T.trails(paved, dirt); paths += doors
     out |= nd.binary_dilation(T._draw(shape, paths), iterations=2) | T._draw(shape, [(l, 16) for l in ways()])
 
     def box(x0, y0, x1, y1): out[max(0, int(y0) - O):max(0, int(y1) - O), max(0, int(x0) - O):max(0, int(x1) - O)] = True
@@ -58,19 +58,17 @@ YARDS = [
     [("home_wash", 962, 638), "wash", 1048, 572],                                     # вторая верёвка прачки
     [("home_moss", 1086, 856), "garden", 1146, 770, 2, 3, "s0", "pumpkin"],
     [("home_straw", 1290, 852), "garden", 1336, 786, 2, 3, "s0", "cabbage"],
-    [("tall_red", 1330, 972), "garden", 1227, 878, 2, 3, "s1", "sprout"],
-    [("home_red", 1690, 474), "garden", 1743, 408, 2, 3, "s0", "pumpkin"],            # посад
+    [("home_red", 1690, 478), "garden", 1743, 408, 2, 3, "s0", "pumpkin"],            # посад
     [("home_moss", 1846, 456), "garden", 1898, 416, 2, 3, "s0", "cabbage"],
-    [("tall_slate", 2014, 510), "rest", 2056, 446],
     [("home_slate", 1828, 616), "garden", 1884, 566, 2, 2, "s0", "sprout"],
-    [("home_straw", 1990, 636), "garden", 2044, 638, 3, 2, "s0", "pumpkin"],
+    [("home_straw", 1990, 636), "garden", 2040, 618, 2, 2, "s0", "pumpkin"],
     [("gable_red", 1822, 822), "garden", 1876, 724, 2, 3, "s0", "cabbage"],
     [("home_red", 1986, 796), "berries", 1890, 820],
     [("home_moss", 1958, 962), "rest", 1862, 874],
     [("home_slate", 2040, 1096), "garden", 1994, 1126, 3, 2, "n1", "pumpkin"]]
 # общее: дуб с лавкой у кузницы, где ждут заказ; яблони у стены; проходы к огородам за Верхней улицей
 SHARED = [["oak", 800, 852], ["bench", 800, 868], ["oak", 1262, 1100], ["bench", 1262, 1116], ["apple", 424, 548], ["apple", 470, 536], ["apple", 512, 552]]
-TRAILS = [[(712, 520), (704, 450), (706, 386)], [(1050, 514), (1058, 450), (1066, 386)]]
+TRAILS = [[(712, 510), (704, 450), (706, 386)], [(1050, 508), (1058, 450), (1066, 386)]]
 
 
 def plot(kind, x, y, cols=0, rows=0, gate="s0", crop=""):

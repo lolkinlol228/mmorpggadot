@@ -250,12 +250,14 @@ func trout() -> void:
 		return
 	lake.aims = [1, 2, 0, 0]
 	p.work.done = 0
+	seed(3)                                                  # без случайного двойного улова
 	prof.update()
 	check(p.materials.get("rich_fish", 0) == 1 and not p.materials.has("moon_trout"), "луч ушёл во время ловли")
 	prof.ready_at.erase(bank.id)
 	lake.aims = [1, 2, 2, 0]
 	prof.handle(1, "spot", bank.id)
 	p.work.done = 0
+	seed(3)                                                  # без случайного двойного улова
 	prof.update()
 	check(p.materials.get("moon_trout", 0) == 1 and "gather:moon_trout" in p.firsts, "первая форель и опыт")
 	var kept: Dictionary = root.get_node("Save").sanitize_char({"materials": p.materials, "firsts": p.firsts})
@@ -267,6 +269,7 @@ func trout() -> void:
 	if not p.has("work"):
 		return
 	p.work.done = 0
+	seed(3)                                                  # без случайного двойного улова
 	prof.update()
 	check(p.materials.get("moon_trout", -1) == 0 and p.inv.size() == 1 and p.inv[0].base == "keeper_soup", "одна форель на уху")
 	if p.inv.is_empty():

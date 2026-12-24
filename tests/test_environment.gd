@@ -36,10 +36,10 @@ func run() -> void:
 	for piece in Walls.PIECES + Walls.SIDES:
 		for tail in [".png", "_shadow.png"]:
 			check(ResourceLoader.exists(Walls.DIR + piece[0] + tail), piece[0] + tail)
-	for way in [[Vector2(880, 240), Vector2(880, 300)], [Vector2(1470, 1003), Vector2(1650, 1003)], [Vector2(1460, 500), Vector2(1600, 500)], [Vector2(1344, 1150), Vector2(1344, 1230)], [Vector2(300, 980), Vector2(350, 980)]]:
+	for way in [[Vector2(880, 240), Vector2(880, 300)], [Vector2(1470, 1003), Vector2(1650, 1003)], [Vector2(1460, 520), Vector2(1600, 520)], [Vector2(2100, 1004), Vector2(2200, 1004)], [Vector2(1344, 1150), Vector2(1344, 1230)], [Vector2(300, 980), Vector2(350, 980)]]:
 		for i in 11:
 			check(not world.blocked(way[0].lerp(way[1], i / 10.0), 5.0), "проход свободен " + str(way[0].lerp(way[1], i / 10.0)))
-	for shut in [Vector2(700, 264), Vector2(1556, 700), Vector2(324, 800), Vector2(880, 1177)]:
+	for shut in [Vector2(700, 264), Vector2(1556, 700), Vector2(324, 800), Vector2(880, 1177), Vector2(1535, 268), Vector2(1900, 264), Vector2(1900, 1256), Vector2(2150, 600), Vector2(2150, 1150), Vector2(1580, 970)]:
 		check(world.blocked(shut, 5.0), "стена держит " + str(shut))
 	print("[test_environment] ok=%d bad=%d" % [ok, bad])
 	quit(1 if bad else 0)

@@ -393,14 +393,14 @@ func looks() -> void:
 	check(v.visible and v.air.visible and not v.bell.visible and not v.town.visible, "цех виден, колокола ещё нет")
 	check("прямо" in v.label("riddle:gate:0", "?"), "колесо говорит, куда пойдёт металл")
 	v.streams = []
-	v.c_flow([S.SPOUT, S.GATES[0], 0.1, 0.3])
+	v.c_flow([S.SPOUT, S.GATES[0], 0.1, 1.0])
 	v.c_lanes([[0, 2], 0.1, 0.2])
 	v.c_press([0, 0.1])
 	v.air.c_toll([1, 0.4])
 	v.air.c_mold([p.pos, 0.1, 0.3])
 	await create_timer(0.3).timeout
 	check(v.streams.size() == 1, "струя видна")
-	await create_timer(0.7).timeout
+	await create_timer(1.5).timeout
 	check(v.streams.is_empty(), "струя остыла")
 	game.me.firsts = [v.SEVERIN]
 	await create_timer(0.1).timeout

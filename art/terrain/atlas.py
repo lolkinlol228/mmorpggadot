@@ -341,7 +341,7 @@ def water_mask(lands, only=()):
             continue
         if spec["in"] == "town":                                 # река проходит через обе половины города
             import town_plan
-            town = town_plan.water() & ~town_plan.crossing((town_plan.SIZE[1], town_plan.SIZE[0]))
+            town = town_plan.water() & ~town_plan.crossing((town_plan.SIZE[1], town_plan.SIZE[0]), True)
             town_plan.save_banks(town_plan.water())
             out[y:y + h, x:x + w] = town[:h, x - town_plan.O:x - town_plan.O + w] * 255
             continue
