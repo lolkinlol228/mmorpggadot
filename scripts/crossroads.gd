@@ -1,7 +1,7 @@
 extends RefCounted
 ## Перекрёсток: второй безопасный город. Стен нет: он вырос там, где сошлись четыре дороги, и живёт с проезжих.
 ## У восточной дороги двор обозов с водопоем, посередине весы и рынок, у дороги кулачный круг, в тихом углу дома с огородами.
-## Земля — art/terrain/layouts.py (cross), постройки — art/buildings/crossing.py, правила дел — cross_host.gd.
+## Земля — art/terrain/layouts.py (cross), постройки — art/buildings/lands.py, works.py, gear.py, edge.py и relics.py, правила дел — cross_host.gd.
 
 const O := Vector2(5520, 3800)
 const RECT := Rect2(5520, 3800, 1280, 960)

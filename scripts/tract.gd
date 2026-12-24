@@ -1,6 +1,6 @@
 extends RefCounted
 ## Западный тракт (ур. 15–17): застава, постоялый двор с полем, мост, каменоломня с причалом и дорога по полке над ущельем.
-## Земля — art/terrain/layouts.py (tract), постройки — art/buildings/road.py.
+## Земля — art/terrain/layouts.py (tract), постройки — art/buildings/lands.py и edge.py.
 ## Правило места: засады. Разбойники сидят в кустах у дороги; кто заметил куст первым и ткнул в него, застанет их врасплох (tract_host.gd).
 
 const ORIGIN := Vector2(5520, 2720)

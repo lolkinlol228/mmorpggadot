@@ -1,6 +1,6 @@
 extends RefCounted
 ## Изнанка: Сгоревший квартал за час до третьего удара, каким его помнят. Каждое воскрешение отнимает память, и вся она здесь.
-## Дома и улицы стоят там же, где в настоящем квартале (burnt_quarter.gd): чья дверь, подскажут руины. Рисунки — art/terrain/eve.py, art/buildings/eve.py.
+## Дома и улицы стоят там же, где в настоящем квартале (burnt_quarter.gd): чья дверь, подскажут руины. Рисунки — art/terrain/eve.py, art/buildings/relics.py.
 
 const Quarter := preload("res://scripts/burnt_quarter.gd")
 const O := Vector2(100, 5240)
