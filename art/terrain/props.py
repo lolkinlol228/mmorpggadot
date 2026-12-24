@@ -1,4 +1,4 @@
-"""Рисует высокую траву (4 кадра 16×24) и валун (28×26): python art/terrain/props.py"""
+"""Рисует высокую траву (4 кадра 16×24): python art/terrain/props.py"""
 from pathlib import Path
 
 import numpy as np
@@ -28,26 +28,4 @@ def grass():
     Image.fromarray(sheet).save(OUT / "tall_grass.png")
 
 
-def boulder():
-    h, w = 26, 28
-    Y, X = np.mgrid[0:h, 0:w]
-    ang = np.arctan2(Y - 13, X - 14)
-    r = np.hypot((X - 14) / 12.6, (Y - 13) / 11.6) + np.sin(ang * 5 + 1) * 0.035 + np.sin(ang * 3) * 0.04
-    body = r < 1
-    light = -(X - 14) / 13 * 0.55 - (Y - 13) / 12
-    tones = np.array([c("25252a"), c("46474d"), c("62646a"), c("80837f"), c("a6a798")])
-    t = np.digitize(light + np.sin(X * 0.9 + Y * 0.6) * 0.12, [-0.55, -0.1, 0.35, 0.8])
-    img = np.zeros((h, w, 4), np.uint8)
-    img[body] = tones[t.clip(1, 4)][body]
-    edge = body & ~(np.roll(body, 1, 0) & np.roll(body, -1, 0) & np.roll(body, 1, 1) & np.roll(body, -1, 1))
-    img[edge] = tones[0]
-    for x, y in [(9, 8), (10, 9), (11, 9), (12, 10), (12, 11), (17, 14), (18, 15), (19, 15), (19, 16), (20, 17), (8, 17), (9, 18), (10, 18)]:
-        img[y, x] = tones[0]                       # трещины
-        img[y + 1, x] = tones[3]
-    for x, y in [(13, 3), (14, 3), (15, 4), (16, 3), (12, 4), (17, 4), (14, 4), (11, 4)]:
-        img[y, x] = c("5c8843")                    # мох сверху
-    Image.fromarray(img).save(OUT / "boulder.png")
-
-
 grass()
-boulder()

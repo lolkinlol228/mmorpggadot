@@ -48,7 +48,7 @@ const BODY := {"wind_duct": [Rect2(-40, -30, 26, 24), Rect2(14, -30, 26, 24), Re
 	"furnace_dead": [Rect2(-30, -40, 60, 24)], "furnace_lit": [Rect2(-30, -40, 60, 24)], "tap_bell": [Rect2(-10, -8, 20, 6)], "pig_stack": [Rect2(-18, -20, 36, 16)],
 	"bell_scrap": [Rect2(-34, -18, 68, 12)], "flawed_bell": [Rect2(-26, -28, 52, 18)], "mold_kiln": [Rect2(-48, -34, 96, 24)], "mold_bench": [Rect2(-22, -18, 44, 14)],
 	"press": [Rect2(-38, -36, 14, 24), Rect2(24, -36, 14, 24)], "cast_anvil": [Rect2(-12, -12, 24, 8)], "machine_shell": [Rect2(-24, -22, 48, 14)], "machine_shell2": [Rect2(-24, -22, 48, 14)]}
-const NODES := [["vein_rich", "ore", "cobalt_ore", "Кобальтовая руда", [[1330, 150], [1430, 190], [960, 140]]],
+const NODES := [["vein_cobalt", "ore", "cobalt_ore", "Кобальтовая руда", [[1330, 150], [1430, 190], [960, 140]]],
 	["bronze_waste", "ore", "guild_bronze", "Бракованная отливка", [[262, 716], [92, 1096], [984, 868]], 4]]      # у битых колоколов, на свалке старых форм у карьера, под сливом
 const NPCS := [["Тиль", "глухой литейщик", 118, 716, "til"]]
 

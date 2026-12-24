@@ -37,7 +37,7 @@ func _ready() -> void:
 	for id in World.nodes:                                       # жилы, деревья, ростки — без значка, только кольцо и подсказка
 		var n: Dictionary = World.nodes[id]
 		spots.append({"kind": "node", "id": id, "label": n.get("label", NODE_NAMES.get(n.sprite, "Добыча")), "x": n.x, "y": n.y,
-			"h": 10, "res": n.res, "tier": int(n.tier)})
+			"h": 30 if str(n.sprite).begins_with("vein_") else 10, "res": n.res, "tier": int(n.tier)})
 	prompt = Kit.label("", 9, Color(1, 0.92, 0.6))
 	prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	prompt.size = Vector2(140, 12)
