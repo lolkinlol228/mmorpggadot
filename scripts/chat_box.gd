@@ -57,6 +57,16 @@ func build() -> void:
 	v.add_child(input)
 
 
+## Поднимает строки над широкой нижней панелью. Открытый чат и так стоит выше неё и остаётся на месте.
+func lift(up: float) -> void:
+	if is_equal_approx(offset_bottom, -23 - up):
+		return
+	offset_top = -160 - up
+	offset_bottom = -23 - up
+	panel.offset_top = -40 + up
+	panel.offset_bottom = -48 + up
+
+
 func _text() -> RichTextLabel:
 	var t := RichTextLabel.new()
 	t.bbcode_enabled = true

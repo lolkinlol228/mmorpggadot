@@ -35,14 +35,27 @@ func c_dash(pid: int) -> void:
 		v.dash()
 
 
-func c_skill_fx(pid: int, id: String, dir: Vector2, form := "") -> void:
+## Двойник героя для картинки умения: стоит на своём месте, настоящего героя не трогает.
+class Double:
+	var position := Vector2.ZERO
+	var pid := -1
+	var act := {}
+
+
+## at — место двойника, если умение повторил он, а не сам герой.
+func c_skill_fx(pid: int, id: String, dir: Vector2, form := "", at := Vector2.INF) -> void:
 	var v = game.player_views.get(pid)
 	if v:
 		skill_fx.game = game
 		if form == "wave":                           # второй удар или волна: dir — точка на земле
 			skill_fx.wave(id, dir, pid == game.my_id)
 			return
-		v.skill(id, dir.normalized() if dir.length() > 0.01 else Vector2.RIGHT)
+		if at.is_finite():
+			v = Double.new()
+			v.position = at
+			v.pid = pid
+		else:
+			v.skill(id, dir.normalized() if dir.length() > 0.01 else Vector2.RIGHT)
 		skill_fx.skill(v, id, dir, form)                    # dir — вектор прицела от хоста
 		Sfx.play_at({"heal": "shimmer", "buff": "bell", "blink": "swing", "bolt": "swing", "multi": "swing"}.get(str(Rules.SKILLS[id].kind), "swing"), v.position, game.my_pos)
 
@@ -95,8 +108,9 @@ func c_levelup(pid: int, level: int) -> void:
 		game.ui.add_feed("%s достиг %d уровня!" % [v.pname, level], Color(1, 0.85, 0.4))
 	if pid == game.my_id:
 		Sfx.fanfare(2)
-		if Rules.Feats.NEWS.has(level) and Rules.Feats.ready(level, game.me.merged({"level": level}, true)):
-			game.ui.add_feed(Rules.Feats.NEWS[level], Color.GOLD)
+		var news: String = Rules.Feats.news(level, game.me.merged({"level": level}, true))
+		if news != "":
+			game.ui.add_feed(news, Color.GOLD)
 		if level == 4:
 			game.ui.add_feed("Пора охотиться на кабанов. За восточными воротами Брода — Волчий лес.", Color.GOLD)
 		elif level == 3:

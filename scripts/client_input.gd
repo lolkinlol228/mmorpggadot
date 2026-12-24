@@ -26,7 +26,7 @@ var sprinting := false
 var send_acc := 0.0
 var aiming := ""                 # умение, которое сейчас прицеливается (клавиша зажата)
 var aiming_key := 0
-const SKILL_KEYS := {KEY_1: 0, KEY_2: 1, KEY_3: 2, KEY_4: 3, KEY_5: 4, KEY_6: 5}
+const SKILL_KEYS := {KEY_1: 0, KEY_2: 1, KEY_3: 2, KEY_4: 3, KEY_5: 4, KEY_6: 5, KEY_7: 6}
 
 
 func _move_local(delta: float) -> void:
@@ -52,6 +52,9 @@ func _move_local(delta: float) -> void:
 		dir.y += 1
 	if Time.get_ticks_msec() < root_until:
 		dir = Vector2.ZERO
+	if stone_feet():
+		dir = Vector2.ZERO
+		game.dash_left = 0.0
 	var sprint: bool = Input.is_physical_key_pressed(KEY_SHIFT) and dir != Vector2.ZERO and (game.stamina > 1.0 or GiftMotion.sprint_cost(game.me) == 0.0)
 	sprinting = sprint
 	if game.land_view.flying():
@@ -92,10 +95,15 @@ func _move_local(delta: float) -> void:
 		game.rpc_id(1, "h_pos", game.my_pos, game.my_facing, sprint)
 
 
-## Нужно ли умению прицеливание: снаряды, удары по точке и лечение союзника.
+## Цена «Каменного замка»: ноги в камне, и рывок не поможет. Срок считает хост (sixth_host.gd).
+func stone_feet() -> bool:
+	return game.ui.hud.skills.has_buff("own_golem")
+
+
+## Нужно ли умению прицеливание: снаряды, удары по точке, лечение союзника и приёмы, у которых есть направление.
 func needs_aim(id: String) -> bool:
 	var sk: Dictionary = Rules.SKILLS.get(id, {})
-	return str(sk.get("kind", "")) in ["bolt", "multi"] or sk.has("ground") or str(sk.get("target", "")) == "lowest"
+	return str(sk.get("kind", "")) in ["bolt", "multi"] or sk.has("ground") or str(sk.get("own", "")) in ["ataman", "storm", "severin"] or str(sk.get("target", "")) == "lowest"
 
 
 ## Вектор от героя к курсору — куда целится игрок.
@@ -158,10 +166,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_X:
 				if int(game.me.get("level", 1)) >= Rules.Feats.SETS:
 					game.adventure("land", "riddle:skillset:0")
-			KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6:
+			KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7:
 				var ids: Array = game.ui.hud.skills.ids
 				var i: int = SKILL_KEYS[event.physical_keycode]
-				if i < 5 and game.ui.skillwin.panel.visible:
+				if i < 6 and game.ui.skillwin.panel.visible:
 					game.ui.skillwin.select_slot(i)
 					return
 				if i < ids.size():
@@ -205,6 +213,9 @@ func wish() -> Vector2:
 func dash() -> void:
 	var free: bool = not game.me.is_empty() and game.ui.hud.skills.has_buff("pounce")     # кошачья прыть: рывки бесплатно
 	if game.me.is_empty() or int(game.me.hp) <= 0 or game.dash_left > 0.0 or game.land_view.flying() or (game.stamina < DASH_COST and not free):
+		return
+	if stone_feet():
+		game.ui.add_feed("Ноги ещё в камне.", game.GREY)
 		return
 	if not dash_charges.consume(game.me, free):
 		return

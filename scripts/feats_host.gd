@@ -12,7 +12,7 @@ var look_at := {}                    # герой -> когда снова пр�
 
 func handle(pid: int, what: String, i: int) -> void:
 	match what:
-		"habit", "wake", "path": _choose(pid, what, i)
+		"habit", "wake", "path", "sixth": _choose(pid, what, i)
 		"charm": _charm(pid, i)
 		"favour": _favour(pid, i)
 		"skillset": _swap(pid)
@@ -26,7 +26,7 @@ func _asked(p: Dictionary, what: String, who: String) -> bool:
 func _choose(pid: int, what: String, i: int) -> void:
 	var p: Dictionary = host.players[pid]
 	var firsts: Array = p.get_or_add("firsts", [])
-	if not _asked(p, what, Feats.WHO[what]):
+	if not _asked(p, what, Feats.WHO[what]) or (what == "sixth" and not Feats.ready(Feats.SIXTH, p)):
 		return
 	var ways: Array = Feats.row(what, p).ways
 	if i < 0 or i >= ways.size():

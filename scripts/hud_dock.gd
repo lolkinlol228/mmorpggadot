@@ -14,7 +14,7 @@ const INNER := 200.0
 const ROW := 26.0                    # верх ряда ячеек
 
 var back: Control
-var more := 0.0                      # на сколько панель стала шире: пятое умение с 20 уровня
+var more := 0.0                      # на сколько панель стала шире: пятое умение с 20 уровня, шестое с 40, седьмое от дара
 var game
 var ui
 var bars := {}                       # hp, res, stam, xp -> {frame, fill, full, text, icon, title}
@@ -185,6 +185,7 @@ func _widen(add: float) -> void:
 		var b: Dictionary = bars[id]
 		b.frame.position.x += grow * k
 		b.frame.size.x += grow
+		b.fill.size.x *= (b.full + grow) / b.full              # иначе заливка ждала бы следующей перемены числа
 		b.full += grow
 		b.text.size.x += grow
 		k += 0 if id == "hp" else 1

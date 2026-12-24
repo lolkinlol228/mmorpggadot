@@ -161,7 +161,7 @@ func tick(e: Dictionary) -> bool:
 		return false
 	var mv: Dictionary = e.move
 	var t := now()
-	if mv.has("dash"):
+	if mv.has("dash") and t >= int(e.get("held_until", 0)):
 		var d: Dictionary = mv.dash
 		e.pos = Vector2(d.from).lerp(d.to, clampf(float(t - int(d.at)) / maxf(1.0, float(d.ms)), 0.0, 1.0))
 	if t < int(mv.until):
@@ -349,6 +349,8 @@ func _dash(e: Dictionary, to: Vector2, seconds: float, after: float) -> void:
 ## Последняя точка на прямой, куда враг может дойти, не застряв и не покинув свою локацию.
 func path(e: Dictionary, to: Vector2) -> Vector2:
 	var out: Vector2 = e.pos
+	if now() < int(e.get("held_until", 0)):
+		return out                                          # из каменного кольца не выпрыгнуть
 	var fly: bool = e.get("fly", false)
 	var r := float(Items.ENEMIES[e.kind].radius) * 0.5
 	var steps := ceili(out.distance_to(to) / 5.0)

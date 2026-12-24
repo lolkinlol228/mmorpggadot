@@ -360,6 +360,7 @@ func refresh(me: Dictionary) -> void:
 	dock.bars.xp.frame.tooltip_text = "Опыт %d / %d до %d уровня\nНовый уровень даёт очки характеристик (C) и новые умения (K)." % [
 		int(me.get("xp", 0)), Rules.xp_to_next(lvl), lvl + 1]
 	dock.refresh(me)
+	chat.lift(33.0 if dock.more > 0.0 else 0.0)                  # широкая панель заходит под сообщения
 	set_res(me)
 
 

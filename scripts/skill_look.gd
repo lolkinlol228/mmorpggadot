@@ -35,7 +35,8 @@ const MOVE := {
 	"dirty_trick": "hide", "hamstring_cut": "back", "pounce": "roar", "vanish": "hide", "blade_fan": "spin", "blade_whirl": "spin",
 	"assassinate": "thrust", "backstab": "thrust",
 	"holy_strike": "slash", "judgement": "slam", "lay_hands": "bless", "light_for_all": "bless", "valor_aura": "roar", "divine_shield": "roar",
-	"consecration": "slam", "wrath_of_gods": "call"}
+	"consecration": "slam", "wrath_of_gods": "call",
+	"own_golem": "slam", "own_ataman": "slash", "own_mirror": "cast", "own_choir": "bless", "own_storm": "roar", "own_severin": "crush"}
 const FOR_BOW := {"cast": "shot", "call": "sky", "bless": "roar", "slash": "shot", "back": "shot", "thrust": "shot", "crush": "shot", "slam": "shot"}
 const NO_BOW := {"shot": "cast", "sky": "call"}
 # по часовой стрелке, если смотреть сверху: вниз, влево, вверх, вправо -> [строка листа, отражение]

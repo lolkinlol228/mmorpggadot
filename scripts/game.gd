@@ -214,8 +214,8 @@ func h_stat(s: String) -> void:
 	if host: host.skills.add_stat(s)
 
 @rpc("authority", "call_remote", "reliable")
-func c_skill_fx(pid: int, id: String, dir: Vector2, form := "") -> void:
-	client_combat.c_skill_fx(pid, id, dir, form)
+func c_skill_fx(pid: int, id: String, dir: Vector2, form := "", at := Vector2.INF) -> void:
+	client_combat.c_skill_fx(pid, id, dir, form, at)
 
 @rpc("authority", "call_remote", "unreliable_ordered")
 func c_res(value: int, max_value: int) -> void:
@@ -421,6 +421,10 @@ func c_secret(what: String, data) -> void:
 @rpc("authority", "call_remote", "reliable")
 func c_path(pid: int, what: String, value: int, at: Vector2) -> void:
 	preload("res://scripts/path_view.gd").play(self, pid, what, value, at)
+
+@rpc("authority", "call_remote", "reliable")
+func c_sixth(pid: int, id: String, at: Vector2, to: Vector2, ids: Array) -> void:
+	preload("res://scripts/sixth_fx.gd").play(self, player_views.get(pid), id, at, to, ids)
 
 @rpc("authority", "call_remote", "reliable")
 func c_title(pid: int, title: String) -> void:

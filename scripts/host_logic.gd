@@ -205,7 +205,7 @@ const SpareMinute := preload("res://scripts/spare_minute.gd")
 func dash(dir: Vector2) -> void:
 	var id := _sender()
 	var p = players.get(id)
-	if not can_act(p) or not dir.is_finite() or dir.is_zero_approx():
+	if not can_act(p) or not dir.is_finite() or dir.is_zero_approx() or skills.sixth.held(p):
 		return
 	if not p.gift_dash.consume(p, skills.has_buff(p, "pounce")):
 		return
@@ -269,7 +269,7 @@ func _hurt_player(pid: int, dmg: int, eid: int = -1, kind: String = "melee") -> 
 		if p.parry_ready == 0:
 			_to(pid, "c_parry_reset")
 		return
-	var mult: float = skills.damage_taken_mult(p)
+	var mult: float = skills.damage_taken_mult(p) * skills.sixth.hurt(p, eid)
 	if mult <= 0.0:
 		return                                              # божественный щит
 	var ctx := {"eid": eid, "enemy": enemies.get(eid, {}), "damage": dmg}

@@ -78,12 +78,36 @@ func _draw_skill_aim(id: String, pos: Vector2, dir: Vector2, aim: Vector2) -> vo
 			var pulse := 1.0 + sin(t * 7.0) * 0.06
 			_ellipse_fill(at, float(sk.r) * pulse, Color(col, 0.16))
 			_ellipse(at, float(sk.r) * pulse, col, 1.5)
+		"sixth":
+			_draw_sixth(sk, pos, dir, aim, col)
 		"heal":
 			var radius := float(sk.get("radius", 120.0))
 			_ellipse(pos, radius, Color(GREEN, 0.3), 1.0, true)
 			var ally = _ally_under(pos + aim, pos, radius)
 			if ally:
 				_ellipse(ally.position, 12.0 + sin(t * 8.0), Color(GREEN, 0.95), 1.5)
+
+
+## Зона чужого приёма: круг камней, длина кнута, веер ветра или полоса металла.
+func _draw_sixth(sk: Dictionary, pos: Vector2, dir: Vector2, aim: Vector2, col: Color) -> void:
+	match str(sk.own):
+		"golem":
+			_ellipse(pos, float(sk.ground), Color(col, 0.25), 1.0, true)
+			var at := Rules.skill_point(sk, pos, dir, aim)
+			_ellipse_fill(at, float(sk.r), Color(col, 0.16))
+			_ellipse(at, float(sk.r), col, 1.5)
+		"ataman", "severin":
+			var side := dir.orthogonal() * float(sk.wide) * (0.5 if sk.own == "severin" else 1.0)
+			var end := pos + dir * float(sk.range)
+			draw_colored_polygon(PackedVector2Array([pos + side, end + side, end - side, pos - side]), Color(col, 0.16))
+			_beam(pos, end, col, 1.2)
+		"storm":
+			var fan := PackedVector2Array([pos])
+			for i in 13:
+				fan.append(pos + dir.rotated(lerpf(-float(sk.half), float(sk.half), i / 12.0)) * float(sk.range))
+			draw_colored_polygon(fan, Color(col, 0.16))
+			fan.append(pos)
+			draw_polyline(fan, col, 1.2)
 
 
 func _enemy_under(point: Vector2):

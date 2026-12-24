@@ -382,7 +382,7 @@ func action(pid: int, op: String, arg: String) -> void:
 							host._to(pid, "c_announce", ["Скопирован дар: %s" % Gifts.get_gift(id).name, Color.MEDIUM_PURPLE])
 							break
 		"cross":
-			if host.gifts.has(p, "cross_skill") and Sites.is_safe(World, p.pos) and Rules.SKILLS.has(arg) and arg not in Rules.class_of(p).skills:
+			if host.gifts.has(p, "cross_skill") and Sites.is_safe(World, p.pos) and Rules.common_skill(arg) and arg not in Rules.class_of(p).skills:
 				p.cross_skill = arg
 		"tame":
 			if host.gifts.has(p, "tame"):

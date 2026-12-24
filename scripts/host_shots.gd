@@ -20,10 +20,11 @@ func player_shot(pid: int, dir: Vector2, reach: float, mult: float, aoe: float, 
 	var p: Dictionary = host.players[pid]
 	opts = opts.duplicate()
 	opts.projectile = true
-	_spawn({"pid": pid, "pos": p.pos, "dir": dir.normalized(), "speed": float(SPEED.get(look, 420.0)), "left": reach,
+	var from: Vector2 = opts.get("from", p.pos)                 # двойник стреляет со своего места
+	_spawn({"pid": pid, "pos": from, "dir": dir.normalized(), "speed": float(SPEED.get(look, 420.0)), "left": reach,
 		"look": look, "mult": mult, "aoe": aoe, "crit": crit_bonus, "opts": opts, "hit": {},
 		"pierce": 2 if p.equip.get("weapon", {}).get("forge") == "pierce" else 1,
-		"in_mine": host.Sites.MINE.has_point(p.pos)})
+		"in_mine": host.Sites.MINE.has_point(from)})
 
 
 ## Выстрел врага в точку, где герой стоял в момент выстрела; летит чуть дальше неё.

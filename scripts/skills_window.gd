@@ -1,9 +1,10 @@
 extends Node
-## Четыре варианта одной клавиши. Выбор подтверждает хост через c_self.
+## Четыре варианта одной клавиши, на пятой любое умение класса, на шестой приём босса. Выбор подтверждает хост через c_self.
 const Kit := preload("res://scripts/ui_kit.gd")
 const Icons := preload("res://scripts/ui_icons.gd")
 const SkillIcons := preload("res://scripts/skill_icons.gd")
 const Book := preload("res://scripts/skill_book.gd")
+const Sixth := preload("res://scripts/sixth.gd")
 
 var game
 var panel: PanelContainer
@@ -28,10 +29,10 @@ func build(parent: Control) -> void:
 	parent.add_child(panel)
 	var keys := VBoxContainer.new()                       # слева клавиши с выбранными умениями, справа четыре варианта
 	keys.custom_minimum_size.x = 132
-	keys.add_theme_constant_override("separation", 3)
+	keys.add_theme_constant_override("separation", 2)
 	w[1].add_child(keys)
 	keys.add_child(Kit.label("Умения на клавишах", 9, Kit.GOLD))
-	for i in 5:
+	for i in 6:
 		tabs.append(_side_button(keys, null, str(i + 1), select_slot.bind(i)))
 	swap_btn = _side_button(keys, Items.icon_at(Vector2i(13, 3)), "Другой набор  X", func(): game.adventure("land", "riddle:skillset:0"))
 	keys.add_child(Kit.divider())
@@ -61,7 +62,12 @@ func build(parent: Control) -> void:
 
 func _side_button(parent: Control, icon: Texture2D, text: String, cb: Callable) -> Button:
 	var b := Kit.card(Icons.button(icon, text, "", cb, true, 20))
-	b.custom_minimum_size.y = 27
+	b.custom_minimum_size.y = 24
+	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:      # шесть клавиш и набор встают в высоту страницы
+		var sb: StyleBox = b.get_theme_stylebox(state).duplicate()
+		sb.content_margin_top = 1
+		sb.content_margin_bottom = 1
+		b.add_theme_stylebox_override(state, sb)
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.clip_text = true
 	b.add_theme_color_override("icon_disabled_color", Color.WHITE)
@@ -93,10 +99,11 @@ func refresh(me: Dictionary) -> void:
 	note.text = NOTE
 	var level := int(me.get("level", 1))
 	var mine: Array = Rules.class_skills(me)
-	var options: Array = Rules.Feats.class_book(Rules.class_id(me)).filter(func(id): return id not in mine.slice(0, 4)) if slot == 4 else Book.OPTIONS[Rules.class_id(me)][slot]
-	var current: String = "" if slot == 4 and level < Rules.Feats.FIFTH else mine[slot]
+	var own: String = Sixth.skill(Sixth.of(me)) if Sixth.of(me) != "" and level >= Rules.Feats.SIXTH else ""
+	var options: Array = ([own] if own != "" else []) if slot == 5 else Rules.Feats.class_book(Rules.class_id(me)).filter(func(id): return id not in mine.slice(0, 4)) if slot == 4 else Book.OPTIONS[Rules.class_id(me)][slot]
+	var current: String = own if slot == 5 else "" if slot == 4 and level < Rules.Feats.FIFTH else mine[slot]
 	_spare(me, level)
-	var view := [slot, me.get("loadout", []), Rules.class_skills(me).duplicate(), level, Rules.cost_name(me), Rules.cd_mult(me)]
+	var view := [slot, me.get("loadout", []), Rules.class_skills(me).duplicate(), level, Rules.cost_name(me), Rules.cd_mult(me), Sixth.missing(me).size(), Rules.Feats.due(Sixth.TEACHER, me.get("firsts", []))]
 	for id in options:
 		view.append([id, Rules.skill_cost(me, id), me.get("skill_uses", {}).get(id, 0), Rules.skill_focus(me, id), Rules.skill_form(me, id)])
 	if view == last_view:
@@ -116,13 +123,56 @@ func refresh(me: Dictionary) -> void:
 		b.add_theme_constant_override("icon_max_width", SkillIcons.SIZE)
 		b.text = "%d  %s" % [i + 1, chosen.name if open else "с %d уровня" % Rules.SKILL_LEVELS[i]]
 		b.tooltip_text = "Клавиша %d: %s" % [i + 1, chosen.name]
-	var lvl: int = Rules.SKILL_LEVELS[slot]
-	hint.text = "Откроется на %d уровне: любое умение класса, которого нет на первых четырёх" % lvl if slot == 4 and level < lvl else "Выбери умение заранее · откроется на %d уровне" % lvl if level < lvl else "Ранг 2: сила или откат. Ранг 3: новое действие. Смена после перезарядки."
+	_sixth_tab(tabs[5], me, own)
+	var lvl: int = Rules.Feats.SIXTH if slot == 5 else Rules.SKILL_LEVELS[slot]
+	hint.text = _why(me, own) if slot == 5 else "Откроется на %d уровне: любое умение класса, которого нет на первых четырёх" % lvl if slot == 4 and level < lvl else "Выбери умение заранее · откроется на %d уровне" % lvl if level < lvl else "Ранг 2: сила или откат. Ранг 3: новое действие. Смена после перезарядки."
 	for ch in rows.get_children():
 		rows.remove_child(ch)
 		ch.queue_free()
 	for id in options:
 		_option(me, id, id == current)
+	if slot == 5 and own == "":
+		for id in Sixth.FOR[Rules.class_id(me)]:
+			_rival(me, id)
+
+
+## Шестая клавиша: приём босса или короткая причина, почему его ещё нет.
+func _sixth_tab(b: Button, me: Dictionary, own: String) -> void:
+	b.disabled = slot == 5
+	b.icon = SkillIcons.of(own) if own != "" else null
+	b.add_theme_constant_override("icon_max_width", SkillIcons.SIZE)
+	if own != "":
+		b.text = "6  " + str(Rules.SKILLS[own].name)
+		b.tooltip_text = "Клавиша 6: %s\nПриём босса. Он с тобой в обоих наборах." % Rules.SKILLS[own].name
+		return
+	b.text = "6  с %d уровня" % Rules.Feats.SIXTH if int(me.get("level", 1)) < Rules.Feats.SIXTH else "6  ждёт босс" if not Sixth.missing(me).is_empty() else "6  ждёт Стражник"
+	b.tooltip_text = "Клавиша 6: чужой приём\n" + _why(me, "")
+
+
+func _why(me: Dictionary, own: String) -> String:
+	if own != "":
+		return "Ранг 2: сила или откат. Приём выбран навсегда."
+	if not Sixth.missing(me).is_empty():
+		return ("С %d уровня. " % Rules.Feats.SIXTH if int(me.get("level", 1)) < Rules.Feats.SIXTH else "") + "Сначала победи: %s." % Rules.Feats.rivals(me)
+	return "Приём босса откроется на %d уровне." % Rules.Feats.SIXTH if int(me.get("level", 1)) < Rules.Feats.SIXTH else "Стражник ждёт: поговори с ним у ворот Брода."
+
+
+## Босс, у которого можно перенять приём: значок, имя и побеждён ли он. Подробности по наведению.
+func _rival(me: Dictionary, id: String) -> void:
+	var done: bool = id not in Sixth.missing(me)
+	var sk: Dictionary = Sixth.SKILLS[Sixth.skill(id)]
+	var card := PanelContainer.new()
+	card.add_theme_stylebox_override("panel", Kit.box("card", 5))
+	card.tooltip_text = "%s\n%s" % [sk.name, sk.desc]
+	rows.add_child(card)
+	var line := HBoxContainer.new()
+	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.add_child(line)
+	line.add_child(Icons.picture(SkillIcons.of(Sixth.skill(id)), SkillIcons.SIZE))
+	var title := Kit.label("%s: %s" % [Sixth.LIST[id].from, str(sk.name).to_lower()], 12, Color.WHITE if done else Kit.DIM)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	line.add_child(title)
+	line.add_child(Kit.label("✓ Победа" if done else "Ещё не побеждён", 9, Kit.OK if done else Kit.DIM))
 
 
 ## Кнопка запасного набора: до 15 уровня видно, когда он откроется.
@@ -130,7 +180,7 @@ func _spare(me: Dictionary, level: int) -> void:
 	var open: bool = level >= Rules.Feats.SETS
 	swap_btn.disabled = not open
 	swap_btn.text = "Другой набор  X" if open else "2-й набор с %d ур." % Rules.Feats.SETS
-	swap_btn.tooltip_text = "Другой набор\n" + (", ".join(Rules.Feats.spare(me).map(func(id): return str(Rules.SKILLS[id].name))) + ".\nМеняется вне боя, новые умения начинают с перезарядки." if open else "Второй набор умений. Меняется вне боя.")
+	swap_btn.tooltip_text = "Другой набор\n" + (", ".join(Rules.Feats.spare(me).filter(func(id): return Rules.common_skill(id)).map(func(id): return str(Rules.SKILLS[id].name))) + ".\nМеняется вне боя, новые умения начинают с перезарядки." if open else "Второй набор умений. Меняется вне боя.")
 	swap_btn.add_theme_color_override("font_disabled_color", Kit.DIM)
 	swap_btn.add_theme_stylebox_override("disabled", Kit.box("card", 3))
 
@@ -239,11 +289,11 @@ func _option(me: Dictionary, id: String, active: bool) -> void:
 	var desc := Kit.label(sk.desc, 11, Kit.TEXT)
 	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	stack.add_child(desc)
-	if active and Rules.skill_unlocked(me, id):
+	if active and Rules.skill_unlocked(me, id) and Rules.common_skill(id):
 		stack.add_child(_forms(me, id, rank))
 	var bonus: Control = null
 	if rank > 1 and sk.kind != "blink":
-		var effect := "Лечение" if sk.kind == "heal" else ("Длительность" if sk.kind == "buff" else "Урон")
+		var effect := "Сила" if not Rules.common_skill(id) else "Лечение" if sk.kind == "heal" else ("Длительность" if sk.kind == "buff" else "Урон")
 		bonus = Icons.chip(Items.icon_at(Icons.UP), "%s +%d%%" % [effect, roundi((Rules.rank_power(me, id) - 1.0) * 100)], effect + "\nПрибавка за ранг и выбранный бонус.", Kit.OK, 12, 10)
 	var stats := HBoxContainer.new()
 	stack.add_child(stats)

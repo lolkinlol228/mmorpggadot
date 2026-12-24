@@ -214,6 +214,8 @@ func rock_tick(e: Dictionary, k: Dictionary) -> void:
 
 
 func _step(e: Dictionary, d: Vector2, k: Dictionary) -> void:
+	if int(e.get("held_until", 0)) > Time.get_ticks_msec():
+		return                                              # заперт в каменном кольце
 	var r: float = k.radius * 0.5
 	if k.get("fly", false):                                 # летун: только край локации, деревья не мешают
 		var fly_to: Vector2 = e.pos + d

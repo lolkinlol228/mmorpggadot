@@ -189,7 +189,7 @@ func leashed(e: Dictionary) -> bool:
 
 ## Прогноз использует те же столкновения, что и фактический выпад.
 func landing(e: Dictionary, stats: Dictionary, aim: Vector2) -> Vector2:
-	var probe := {"pos": e.pos, "home": e.get("home",e.pos)}
+	var probe := {"pos": e.pos, "home": e.get("home",e.pos), "held_until": e.get("held_until", 0)}
 	var jump := minf(float(LUNGE.get(e.kind,24.0)),maxf(0.0,e.pos.distance_to(aim)-float(stats.radius)*0.6))
 	var steps := ceili(jump / 6.0)
 	var dir: Vector2 = e.pos.direction_to(aim)
@@ -203,7 +203,7 @@ func hop_target(e:Dictionary, stats:Dictionary, aim:Vector2)->Vector2:
 	var start:Vector2=e.pos
 	var travel:Vector2=(aim-start).limit_length(Patterns.HOP_RANGE)
 	var steps:=ceili(travel.length()/3.0)
-	var probe:={"pos":start,"home":e.get("home",start)}
+	var probe:={"pos":start,"home":e.get("home",start),"held_until":e.get("held_until",0)}
 	for i in steps:
 		var last:Vector2=probe.pos
 		host._step(probe,travel/steps,stats)

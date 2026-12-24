@@ -97,7 +97,7 @@ func refresh() -> void:
 			add_action("Переместиться: " + str(Sites.CAMP_NAMES[camp]), "recall", camp, true, Items.icon_at(Vector2i(14, 3)))
 	if Gifts.has_flag(p, "cross_skill"):
 		for id in Rules.SKILLS:
-			if id not in Rules.class_of(p).skills:
+			if Rules.common_skill(id) and id not in Rules.class_of(p).skills:
 				var active := " ✓" if p.get("cross_skill", "") == id else ""
 				add_action("Вспомнить: " + str(Rules.SKILLS[id].name) + active, "cross", id, true, preload("res://scripts/skill_icons.gd").of(id))
 

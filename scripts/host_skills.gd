@@ -11,7 +11,12 @@ const RAGE_DECAY := 3.0          # в секунду, если 5 сек нет �
 const RES_SYNC := 0.25           # как часто слать ресурс владельцу
 
 var host        # host_logic.gd
+var sixth = preload("res://scripts/sixth_host.gd").new()     # чужие приёмы: шестое умение
 var _res_acc := 0.0
+
+
+func _init() -> void:
+	sixth.skills = self
 
 
 func now_ms() -> int:
@@ -64,6 +69,7 @@ func add_res(p: Dictionary, amount: float) -> void:
 
 
 func res_tick(delta: float) -> void:
+	sixth.tick(now_ms())
 	_res_acc += delta
 	var sync := _res_acc >= RES_SYNC
 	if sync:
@@ -397,7 +403,7 @@ func use(id: String, dir: Vector2) -> void:
 	var p = host.players.get(pid)
 	if not host.can_act(p) or not dir.is_finite() or not Rules.SKILLS.has(id) or id not in Rules.class_skills(p):
 		return
-	if not Rules.skill_unlocked(p, id) or not Rules.has_class_weapon(p) or int(p.cds.get(id, 0)) > now_ms() or now_ms() < int(p.get("silenced_until", 0)):
+	if not Rules.skill_unlocked(p, id) or not Rules.has_class_weapon(p) or int(p.cds.get(id, 0)) > now_ms() or now_ms() < int(p.get("silenced_until", 0)) or sixth.refuse(pid, p, id):
 		return
 	var cost := Rules.skill_cost(p, id)
 	if Rules.pays_hp(p):
@@ -414,12 +420,12 @@ func use(id: String, dir: Vector2) -> void:
 	var before := Rules.skill_rank(p, id)
 	uses[id] = int(uses.get(id, 0)) + 1
 	if Rules.skill_rank(p, id) > before:
-		var tip := "Выбери новое действие [K]" if before == Forms.RANK - 1 and Rules.skill_slot(p, id) >= 0 else "Выбери усиление [K]" if before == 1 and Rules.skill_slot(p, id) >= 0 else "Перезарядка сократилась."
+		var tip := "Выбери новое действие [K]" if before == Forms.RANK - 1 and Rules.skill_slot(p, id) >= 0 and Rules.common_skill(id) else "Выбери усиление [K]" if before == 1 and Rules.skill_slot(p, id) >= 0 else "Перезарядка сократилась."
 		host._to(pid, "c_announce", [("%s — ранг %d! " + tip) % [Rules.SKILLS[id].name, Rules.skill_rank(p, id)], Color(1.0, 0.85, 0.4)])
 	# В момент повышения ранга и сила, и время восстановления относятся к новому рангу.
 	p.cds[id] = now_ms() + int(Rules.skill_cooldown(p, id, host.gifts.mod(pid, "cd")) * 1000.0)
 	host.events.rift.blow(pid, "skill", id)
-	p.last_skill = id                                           # Зеркальный возвращает последнее умение
+	sixth.used(p, id)                                           # последнее умение вернёт Зеркальный и повторит двойник
 	perform(pid, id, dir.normalized() if dir.length() > 0.01 else Vector2.RIGHT, false, dir)
 
 
@@ -443,34 +449,12 @@ func perform(pid: int, id: String, dir: Vector2, repeat: bool = false, aim: Vect
 			else:
 				strike(pid, at, float(sk.r), float(sk.mult) * power, float(sk.crit), opts)
 		"bolt", "multi":
-			var n := int(sk.get("count", 1))
-			for i in n:
-				var a := (i - (n - 1) / 2.0) * float(sk.get("spread", 0.0))
-				bolt(pid, dir.rotated(a), float(sk.range), float(sk.mult) * power, float(sk.get("aoe", 0.0)), float(sk.get("crit", 0.0)), str(sk.fx), _skill_opts(sk, p))
+			volley(pid, sk, dir, power, _skill_opts(sk, p))
 		"heal":
 			host.talents.phoenix(pid, float(sk.get("radius", 120.0)))
-			var amount := int((float(sk.base) + Rules.stat(p, "spi") * float(sk.spi)) * (1.0 + Rules.stat(p, "spi") * 0.04) * host.gifts.factor(pid, "heal") * Rules.rank_power(p, id))
-			var target := "allies" if Gifts.has_flag(p, "heal_splash") else str(sk.target)
-			match target:
-				"self":
-					Forms.heal(self, pid, pid, amount, form)
-				"allies":
-					for other in _allies_near(p.pos, float(sk.get("radius", 120.0)) * host.gifts.factor(pid, "aoe")):
-						Forms.heal(self, pid, other, amount, form)
-				"lowest":
-					var best := pid
-					var worst := 2.0
-					var aimed := _ally_at(p.pos + aim, p.pos, float(sk.get("radius", 120.0)) * host.gifts.factor(pid, "aoe"))
-					if aim.length() > 1.0 and aimed != -1:       # союзник под курсором важнее самого раненого
-						best = aimed
-						worst = -1.0
-					for other in _allies_near(p.pos, float(sk.get("radius", 120.0)) * host.gifts.factor(pid, "aoe")):
-						var o: Dictionary = host.players[other]
-						var ratio := float(o.hp) / maxf(1.0, float(o.max_hp))
-						if ratio < worst:
-							worst = ratio
-							best = other
-					Forms.heal(self, pid, best, amount, form)
+			cast_heal(pid, id, sk, p.pos, aim, form)
+		"sixth":
+			sixth.cast(pid, id, dir, aim, repeat)
 		"buff":
 			if form == "burst":                              # до усиления: волна не тратит гарантированный крит
 				var opts := _skill_opts(sk, p)
@@ -502,6 +486,41 @@ func perform(pid: int, id: String, dir: Vector2, repeat: bool = false, aim: Vect
 		host.talents.skill(pid, dir)
 		host.gifts.fire(pid, "skill", {"id": id, "dir": dir})
 	host._send_self(pid)
+
+
+## Снаряд или веер снарядов умения. opts.from — откуда летят, если не от героя.
+func volley(pid: int, sk: Dictionary, dir: Vector2, power: float, opts: Dictionary) -> void:
+	var n := int(sk.get("count", 1))
+	for i in n:
+		var a := (i - (n - 1) / 2.0) * float(sk.get("spread", 0.0))
+		bolt(pid, dir.rotated(a), float(sk.range), float(sk.mult) * power, float(sk.get("aoe", 0.0)), float(sk.get("crit", 0.0)), str(sk.fx), opts)
+
+
+## Лечение умением из точки at; part — доля силы (двойник лечит слабее).
+func cast_heal(pid: int, id: String, sk: Dictionary, at: Vector2, aim: Vector2, form: String, part := 1.0) -> void:
+	var p: Dictionary = host.players[pid]
+	var amount := int((float(sk.base) + Rules.stat(p, "spi") * float(sk.spi)) * (1.0 + Rules.stat(p, "spi") * 0.04) * host.gifts.factor(pid, "heal") * Rules.rank_power(p, id) * part)
+	var radius: float = float(sk.get("radius", 120.0)) * host.gifts.factor(pid, "aoe")
+	match "allies" if Gifts.has_flag(p, "heal_splash") else str(sk.target):
+		"self":
+			Forms.heal(self, pid, pid, amount, form)
+		"allies":
+			for other in _allies_near(at, radius):
+				Forms.heal(self, pid, other, amount, form)
+		"lowest":
+			var best := pid
+			var worst := 2.0
+			var aimed := _ally_at(at + aim, at, radius)
+			if aim.length() > 1.0 and aimed != -1:               # союзник под курсором важнее самого раненого
+				best = aimed
+				worst = -1.0
+			for other in _allies_near(at, radius):
+				var o: Dictionary = host.players[other]
+				var ratio := float(o.hp) / maxf(1.0, float(o.max_hp))
+				if ratio < worst:
+					worst = ratio
+					best = other
+			Forms.heal(self, pid, best, amount, form)
 
 
 # ---------- базовая атака ----------

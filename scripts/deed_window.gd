@@ -4,6 +4,7 @@ extends CenterContainer
 const Kit := preload("res://scripts/ui_kit.gd")
 const Card := preload("res://scripts/choice_card.gd")
 const Deeds := preload("res://scripts/deeds.gd")
+const SkillIcons := preload("res://scripts/skill_icons.gd")
 
 var shop                         # ui_shop.gd
 var deed := -1
@@ -72,10 +73,10 @@ func show_row(d: Dictionary, act: String, base: int) -> void:
 	Sfx.play("open")
 
 
-## Рисунок вещи под названием: её увидишь в сумке такой же.
+## Рисунок под названием: вещь увидишь в сумке такой же, умение — на панели.
 func _icon(v: VBoxContainer, thing: String) -> void:
 	var t := TextureRect.new()
-	t.texture = Items.icon({"base": thing, "rarity": 3})
+	t.texture = SkillIcons.of(thing) if Rules.SKILLS.has(thing) else Items.icon({"base": thing, "rarity": 3})
 	t.custom_minimum_size = Vector2(0, 32)
 	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED

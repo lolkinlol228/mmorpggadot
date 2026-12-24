@@ -127,6 +127,8 @@ func sanitize_char(d) -> Dictionary:
 			out.gift_state.path = str(state.path)
 		if Rules.Feats.Charms.valid(str(state.get("charm", ""))):
 			out.gift_state.charm = str(state.charm)
+		if Rules.Feats.Sixth.valid(str(state.get("sixth", ""))):
+			out.gift_state.sixth = str(state.sixth)
 	var professions = preload("res://scripts/host_professions.gd")
 	for field in ["materials", "professions"]:
 		var values = d.get(field, {})
@@ -159,7 +161,7 @@ func sanitize_char(d) -> Dictionary:
 	var lo = d.get("loadout", [])                                 # выбранные варианты умений (окно «Умения»)
 	if lo is Array:
 		for v in lo.slice(0, 10):
-			out.loadout.append(str(v) if Rules.SKILLS.has(str(v)) else "")
+			out.loadout.append(str(v) if Rules.common_skill(str(v)) else "")
 	var su = d.get("skill_uses", {})                              # сколько раз применено — ранги умений
 	if su is Dictionary:
 		for k in su:
@@ -177,7 +179,7 @@ func sanitize_char(d) -> Dictionary:
 					and Rules.SkillForms.valid(str(Rules.SKILLS[id].kind), forms[id]):
 				out.skill_form[id] = forms[id]
 	var extra := str(d.get("cross_skill", ""))
-	if Rules.SKILLS.has(extra):
+	if Rules.common_skill(extra):
 		out.cross_skill = extra
 	out.gifts = preload("res://scripts/gifts.gd").sanitize(d.get("gifts", []))
 	out.level = clampi(int(d.get("level", 1)), 1, Rules.MAX_LEVEL)

@@ -10,7 +10,7 @@ static func speed(p: Dictionary, hud) -> float:
 	var coward := 0.25 if Gifts.has_flag(p, "coward") and float(p.hp) < float(p.max_hp) * 0.4 else 0.0
 	var mods := float(p.get("gift_motion", {}).get("speed", Gifts.mod(p, "speed")))
 	var pounce := 0.4 * float(p.get("gift_buff_power", {}).get("pounce", 1.0)) if hud.skills.has_buff("pounce") else 0.0
-	return clampf(float(Rules.race_of(p).get("speed_mult", 1.0)) * (1.0 + mods + temporary + coward + pounce) * (1.0 + Rules.extra(p, "spd") * Rules.STAT_PER.spd_speed), 0.1, 1.0 + Gifts.CAPS.speed)
+	return clampf(float(Rules.race_of(p).get("speed_mult", 1.0)) * (1.0 + mods + temporary + coward + pounce) * (1.0 + Rules.extra(p, "spd") * Rules.STAT_PER.spd_speed), 0.1, 1.0 + Gifts.CAPS.speed) * (1.0 - float(Rules.SKILLS.own_choir.self_slow) if hud.skills.has_buff("own_choir") else 1.0)   # пока круг поёт, шаг тяжёлый
 
 
 ## Расход выносливости за секунду спринта.

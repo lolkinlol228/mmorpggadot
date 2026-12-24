@@ -1,5 +1,5 @@
 extends HBoxContainer
-## Панель умений класса: 1–4 (открываются на 1, 2, 4 и 6 уровнях), с 20 уровня пятое.
+## Панель умений класса: 1–4 (открываются на 1, 2, 4 и 6 уровнях), с 20 уровня пятое, с 40 — чужой приём.
 ## Затемнение сверху вниз — перезарядка, замок — ещё не открыто, синеватая иконка — не хватает ресурса.
 ## Время считается по своим часам, а хост присылает остаток в c_self, так что расхождение не накапливается.
 
@@ -101,7 +101,8 @@ func _tip(id: String, me: Dictionary) -> String:
 		lines.append("%s: %d" % [Rules.cost_name(me), cost])
 	var uses := int(me.get("skill_uses", {}).get(id, 0))
 	var need: int = preload("res://scripts/skill_book.gd").next_need(uses)
-	lines.append("Ранг %d%s · заменить — окно «Умения» (K)" % [Rules.skill_rank(me, id), (" (%d/%d)" % [uses, need]) if need > 0 else ""])
+	var own: bool = Rules.common_skill(id)
+	lines.append("Ранг %d%s · %s" % [Rules.skill_rank(me, id), (" (%d/%d)" % [uses, need]) if need > 0 else "", "заменить — окно «Умения» (K)" if own else "приём босса, остаётся в обоих наборах"])
 	if not Rules.skill_unlocked(me, id):
 		lines.append("Откроется на %d уровне" % Rules.skill_level(me, id))
 	if not Rules.has_class_weapon(me):
@@ -118,10 +119,10 @@ func _tip(id: String, me: Dictionary) -> String:
 	var form := Rules.skill_form(me, id)
 	if form != "":
 		lines.append("Действие · " + Rules.SkillForms.INFO[form].label)
-	elif Rules.skill_rank(me, id) >= Rules.SkillForms.RANK and Rules.skill_slot(me, id) >= 0:
+	elif Rules.skill_rank(me, id) >= Rules.SkillForms.RANK and Rules.skill_slot(me, id) >= 0 and own:
 		lines.append("Выбери новое действие [K]")
 	if Rules.skill_rank(me, id) > 1 and sk.kind != "blink":
-		var effect := "Лечение" if sk.kind == "heal" else ("Длительность" if sk.kind == "buff" else "Урон")
+		var effect := "Сила" if not own else "Лечение" if sk.kind == "heal" else ("Длительность" if sk.kind == "buff" else "Урон")
 		lines.append("Итого · %s +%d%%" % [effect, roundi((Rules.rank_power(me, id) - 1.0) * 100)])
 	return "\n".join(lines)
 
@@ -152,6 +153,10 @@ func _rim(id: String) -> void:
 		var grow := roundf(k * 4.0)
 		c.draw_rect(Rect2(1.5 - grow, 1.5 - grow, 23 + grow * 2, 23 + grow * 2), Color(1, 0.9, 0.5, 1.0 - k), false, 1.0)
 	var sk: Dictionary = Rules.SKILLS[id]
+	if sk.kind == "sixth" and has_buff(id):                      # сколько ещё платить за приём
+		var part := clampf((int(buff_until[id]) - Time.get_ticks_msec()) / 1000.0 / float(sk.get("self_hold", sk.get("hurt_for", sk.get("dur", 1.0)))), 0.0, 1.0)
+		c.draw_rect(Rect2(1.5, 1.5, 23, 23), Color("#e0603a"), false, 1.0)
+		c.draw_rect(Rect2(2, 22, roundf(22 * part), 2), Color("#e0603a"))
 	if sk.kind == "buff" and has_buff(str(sk.buff)) and cd_left(id) > 0.0:
 		var left := clampf((int(buff_until[str(sk.buff)]) - Time.get_ticks_msec()) / 1000.0 / float(sk.dur), 0.0, 1.0)
 		c.draw_rect(Rect2(1.5, 1.5, 23, 23), Color(1, 0.85, 0.4), false, 1.0)
