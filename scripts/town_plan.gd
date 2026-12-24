@@ -15,9 +15,9 @@ const NORTH := Vector2(-140, -580)                       # северные во
 const PINES := ["pine", "pine_big", "pine_small"]
 # вид, x, y
 const PLACE := [
-	["forge", 640, 730], ["anvil", 690, 753], ["barrel", 594, 745], ["barrel", 606, 751],                         # двор кузницы
+	["forge", 640, 730], ["anvil", 690, 753], ["barrel", 572, 738], ["barrel", 582, 746],                         # двор кузницы
 	["haybale", 566, 902], ["haybale", 580, 892],                                                                # лён у станка
-	["tavern", 640, 1120], ["barrel", 690, 1118], ["planter", 595, 1120], ["campfire0", 740, 1086], ["bench", 712, 1068], ["bench", 768, 1068],
+	["tavern", 640, 1120], ["barrel", 702, 1118], ["planter", 580, 1120], ["campfire0", 740, 1086], ["bench", 712, 1068], ["bench", 768, 1068],
 	["well", 880, 970], ["bench", 826, 974], ["bench", 934, 974], ["board", 960, 866], ["chest", 990, 906],         # площадь
 	["stall", 1120, 926], ["sacks", 1086, 936], ["cart", 1146, 900], ["crate", 1152, 926], ["crate", 1162, 936],     # торговый двор
 	["home_moss", 628, 494], ["home_red", 712, 476], ["bakery", 804, 494], ["barrel", 760, 492], ["fence_long", 640, 392], ["fence_long", 680, 392],     # Верхняя, запад
@@ -60,14 +60,14 @@ const POSAD := [
 const MILL := Vector2(1448, 712)                          # колесо в реке, зерно везут через мост
 const LAMPS_OUT := [[Vector2(950, 1260), Vector2(964, 1252)], [Vector2(1130, 1260), Vector2(1102, 1252)], [Vector2(910, 1290), Vector2(1000, 1252)], [Vector2(1170, 1290), Vector2(1066, 1252)]]   # у пруда
 # сколько места занимает предмет у основания
-const BODY := {"forge": Rect2(-38, -36, 76, 36), "tavern": Rect2(-40, -36, 80, 36), "house_b": Rect2(-36, -36, 72, 36), "house_c": Rect2(-36, -36, 72, 36),
+const BODY := {"forge": Rect2(-44, -30, 78, 30), "tavern": Rect2(-50, -30, 90, 30), "house_b": Rect2(-40, -30, 70, 30), "house_c": Rect2(-38, -30, 66, 30),
 	"anvil": Rect2(-8, -6, 16, 6), "barrel": Rect2(-6, -6, 12, 6), "crate": Rect2(-6, -6, 12, 6), "haybale": Rect2(-9, -5, 18, 5), "sacks": Rect2(-9, -5, 18, 5),
 	"planter": Rect2(-9, -5, 18, 5), "planter2": Rect2(-9, -5, 18, 5), "bench": Rect2(-12, -6, 24, 6), "well": Rect2(-12, -10, 24, 10), "board": Rect2(-12, -5, 24, 5),
 	"chest": Rect2(-9, -6, 18, 6), "stall": Rect2(-28, -20, 56, 20), "cart": Rect2(-18, -8, 36, 8), "laundry": Rect2(-20, -3, 40, 3), "lamp": Rect2(-3, -3, 6, 3),
-	"home_red": Rect2(-38, -30, 74, 30), "home_straw": Rect2(-35, -30, 68, 30), "home_moss": Rect2(-36, -30, 70, 30), "home_slate": Rect2(-42, -30, 82, 30), "home_wash": Rect2(-38, -30, 74, 30),
-	"bakery": Rect2(-45, -30, 88, 30), "barracks": Rect2(-61, -30, 120, 30), "carpenter": Rect2(-55, -30, 108, 30), "town_stable": Rect2(-59, -30, 116, 30), "wagon": Rect2(-36, -14, 64, 14),
-	"gable_red": Rect2(-28, -30, 54, 30), "gable_slate": Rect2(-30, -30, 58, 30), "gable_moss": Rect2(-26, -30, 50, 30), "gable_straw": Rect2(-25, -30, 48, 30),
-	"tall_red": Rect2(-35, -30, 68, 30), "tall_slate": Rect2(-35, -30, 68, 30), "shed": Rect2(-19, -16, 36, 16), "scarecrow": Rect2(-3, -3, 6, 3),
+	"home_red": Rect2(-43, -30, 76, 30), "home_straw": Rect2(-40, -30, 70, 30), "home_moss": Rect2(-41, -30, 72, 30), "home_slate": Rect2(-47, -30, 84, 30), "home_wash": Rect2(-43, -30, 76, 30),
+	"bakery": Rect2(-50, -30, 90, 30), "barracks": Rect2(-66, -30, 122, 30), "carpenter": Rect2(-60, -30, 110, 30), "town_stable": Rect2(-64, -30, 118, 30), "wagon": Rect2(-36, -14, 64, 14),
+	"gable_red": Rect2(-33, -30, 56, 30), "gable_slate": Rect2(-35, -30, 60, 30), "gable_moss": Rect2(-31, -30, 52, 30), "gable_straw": Rect2(-30, -30, 50, 30),
+	"tall_red": Rect2(-40, -30, 70, 30), "tall_slate": Rect2(-40, -30, 70, 30), "shed": Rect2(-24, -16, 38, 16), "scarecrow": Rect2(-3, -3, 6, 3),
 	"dummy": Rect2(-4, -4, 8, 4), "log": Rect2(-16, -6, 32, 6), "stump": Rect2(-8, -6, 16, 6), "fence_long": Rect2(-19, -4, 38, 4),
 	"bush_berry": Rect2(-8, -5, 16, 5), "bush": Rect2(-8, -5, 16, 5)}
 const PEOPLE := {"Хранилище": Vector2(990, 906), "Лавка Миры": Vector2(1120, 923), "Мира": Vector2(1079, 919), "Доска заказов": Vector2(960, 866),

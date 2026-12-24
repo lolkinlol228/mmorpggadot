@@ -19,7 +19,7 @@ const BODY := [Rect2(330, 458, 236, 12), Rect2(554, 258, 12, 212), Rect2(560, 25
 	Rect2(318, 458, 12, 476), Rect2(318, 1006, 12, 244), Rect2(826, 262, 20, 12), Rect2(914, 262, 20, 12), Rect2(314, 462, 20, 12), Rect2(550, 262, 20, 12), Rect2(1476, 262, 20, 12), Rect2(314, 920, 20, 12), Rect2(314, 1012, 20, 12),
 	Rect2(314, 1240, 20, 12), Rect2(750, 1240, 20, 12), Rect2(1482, 1176, 20, 12)]
 const FADES := ["town_wall_n0", "town_wall_nw", "town_wall_ne", "tower", "town_tower_flag", "town_gate", "town_bastion"]
-const HOUSES := ["home_red", "home_straw", "home_slate", "home_moss", "home_wash", "gable_red", "gable_slate", "gable_moss", "gable_straw", "tall_red", "tall_slate", "shed", "bakery", "carpenter", "barracks", "town_stable", "forge", "tavern", "house_b", "house_c"]
+const HOUSES := ["home_red", "home_straw", "home_slate", "home_moss", "home_wash", "gable_red", "gable_slate", "gable_moss", "gable_straw", "tall_red", "tall_slate", "shed", "bakery", "carpenter", "barracks", "town_stable", "forge", "tavern", "house_b", "house_c", "house", "loom", "watermill_anim"]
 
 var game
 var _tall := []
@@ -78,6 +78,6 @@ func _process(delta: float) -> void:
 		return
 	var body := Rect2(game.my_pos - Vector2(7, 34), Vector2(14, 34))
 	for s: Sprite2D in _tall:
-		var cover := Rect2(s.position + s.offset, s.texture.get_size()).grow_side(SIDE_BOTTOM, -PAD)
+		var cover := Rect2(s.position + s.get_rect().position, s.get_rect().size).grow_side(SIDE_BOTTOM, -PAD)
 		var hidden: bool = game.my_pos.y < s.position.y and cover.intersects(body)
 		s.modulate.a = move_toward(s.modulate.a, GHOST if hidden else 1.0, delta * 4.0)

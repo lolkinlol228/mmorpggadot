@@ -25,7 +25,7 @@ func _init() -> void:
 		_clear(world, g.get_point_position(near), Day.PLACES[id][0], id)
 	# от площади можно дойти до каждой двери
 	var doors: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/custom/town_homes.json"))
-	doors.merge({"house": {"door": -13}, "house_b": {"door": -26}, "house_c": {"door": -14}, "tavern": {"door": 0}, "forge": {"door": 0}, "watermill": {"door": -18}})
+	doors.merge({"watermill": {"door": -18}})
 	var seen := {Vector2i(146, 150): true}
 	var edge: Array = seen.keys()
 	while not edge.is_empty():

@@ -35,8 +35,6 @@ func populate(sorted_parent: Node2D, shadow_parent: Node2D) -> void:
 			sh.offset = Vector2(-tex.get_width() / 2.0, -st.get_height() + pad)
 			sh.position = s.position
 			shadow_parent.add_child(sh)
-		if kind in ["house", "forge", "tavern"]:
-			s.add_child(_smoke(s.offset + Vector2(tex.get_width() - 19, 3)))   # труба: 19 px от правого края текстуры
 		if kind == "campfire0":
 			_animate_fire(s)
 		if LIGHTS.has(kind):

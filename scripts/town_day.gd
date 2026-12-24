@@ -19,7 +19,7 @@ const WAYS := [
 	[Vector2(1474, 500), Vector2(1402, 590), Vector2(1384, 690), Vector2(1400, 734), Vector2(1408, 800), Vector2(1428, 850), Vector2(1440, 900), Vector2(1446, 1006)], [Vector2(1428, 850), Vector2(1476, 848)],
 	[Vector2(1690, 524), Vector2(1746, 640), Vector2(1716, 770), Vector2(1730, 880), Vector2(1768, 1016)], [Vector2(1746, 640), Vector2(1890, 668), Vector2(2030, 692), Vector2(2100, 820), Vector2(2070, 1008)], [Vector2(2100, 820), Vector2(2136, 730), Vector2(2150, 650)],
 	[Vector2(1890, 998), Vector2(1902, 1120), Vector2(1936, 1170)], [Vector2(1902, 1120), Vector2(1880, 1190), Vector2(1820, 1214)],
-	[Vector2(1716, 770), Vector2(1630, 758)], [Vector2(1730, 880), Vector2(1626, 869)], [Vector2(518, 730), Vector2(430, 726), Vector2(382, 722), Vector2(372, 690)],
+	[Vector2(1716, 770), Vector2(1630, 758)], [Vector2(1730, 880), Vector2(1626, 869)], [Vector2(540, 850), Vector2(546, 876)], [Vector2(518, 730), Vector2(430, 726), Vector2(382, 722), Vector2(372, 690)],
 	[Vector2(1226, 516), Vector2(1192, 488)], [Vector2(2070, 1008), Vector2(2058, 892)], [Vector2(1240, 440), Vector2(1292, 450)]]
 # место: где встать и куда смотреть
 const PLACES := {

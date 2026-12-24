@@ -9,27 +9,6 @@ from PIL import Image
 from blocks import Scene, gable, render, roof, rx, ry, rz, shadow, wall, wheel
 
 OUT = Path(__file__).resolve().parents[2] / "assets" / "custom" / "props"
-def mill(ph=0):
-    s=Scene(5);w=66;dp=34
-    s.box((w/2,dp/2,22),(w-3,dp-3,44),'dark')
-    wall(s,0,w,0,0,20,'stone');wall(s,0,dp,w,0,20,'stone',face='x')
-    s.box((w/2,0,32),(w,2,24),'plaster');s.box((w,dp/2,32),(2,dp,24),'plaster')
-    for x in(1.5,22,44,w-1.5): s.box((x,-1.5,32),(3.4,3,24),'wood')
-    for z in(21,44): s.box((w/2,-2,z),(w+3,3.4,3.4),'wood');s.box((w+2,dp/2,z),(3.4,dp+2,3.4),'wood')
-    s.box((12,-1.2,32),(26,2,2.6),'wood',ry(.72));s.box((54,-1.2,32),(26,2,2.6),'wood',ry(-.72))
-    for y in(dp-2,):s.box((w+1.5,y,32),(3,3.4,24),'wood')
-    gable(s,w,-2,dp+2,44,24,'plank')
-    roof(s,-5,w+6,-6,dp+6,43,27)
-    s.box((14,dp*.62,72),(9,9,24),'stone2');s.box((14,dp*.62,84),(12,12,3),'stone')
-    s.box((33,-1.4,33),(13,2.4,14),'wood');s.box((33,-2.2,33),(9,2.4,10),'glow');s.box((33,-3.1,33),(1.4,2,10),'wood');s.box((33,-3.1,33),(9,2,1.4),'wood')
-    s.box((15,-1.6,10),(15,3,21),'wood')
-    for i in range(4):s.box((10.2+i*3.2,-3,9.5),(2.8,2,18),'plank',lift=i%2)
-    s.box((19,-4.4,9),(1.6,1.6,1.6),'glow');s.box((15,-6,1),(18,8,2.4),'stone')
-    wheel(s,(86,-4,17),19,7,ph);s.box((76,0,17),(26,3,3),'wood');s.box((105,6,9),(4,5,20),'wood');s.box((105,6,19),(6,7,3),'plank')
-    s.box((54,-1.6,10),(9,2.4,9),'wood');s.box((54,-2.4,10),(6,2.4,6),'dark');s.box((31,-4,4),(7,6,8),'plank');s.box((40,-4,3),(8,6,6),'plank',rz(.2))
-    return s
-
-
 def window(s,x,y,z,w=9,h=10,lit=True):
     s.box((x,y,z),(w+4,2.4,h+4),'wood');s.box((x,y-.8,z),(w,2.4,h),'glow' if lit else 'dark')
     s.box((x,y-1.7,z),(1.4,2,h),'wood');s.box((x,y-1.7,z),(w,2,1.4),'wood');s.box((x,y-2,z-h/2-2.4),(w+7,4,1.8),'plank')
@@ -68,32 +47,6 @@ def windmill(ph=0.0):
         s.box(at(9,25.5),(1.2,1.4,32),'plank',M)
     s.frustum((0,hub[1],0),.1,.1,.1,'dark');s.box(hub,(6,4,6),'wood',ry(ph));s.box((0,hub[1]-2,70),(3,2,3),'stone',ry(ph))
     return s
-def cottage():
-    """Дом под глиняной черепицей: белёные стены, крест-накрест брус."""
-    s=Scene(12);w=60;dp=32
-    s.box((w/2,dp/2,17),(w-3,dp-3,34),'dark');wall(s,0,w,0,0,9,'stone');wall(s,0,dp,w,0,9,'stone',face='x')
-    s.box((w/2,0,22),(w,2,26),'plaster');s.box((w,dp/2,22),(2,dp,26),'plaster')
-    for x in(1.5,24,w-1.5):s.box((x,-1.4,21),(3.2,3,27),'wood')
-    s.box((w/2,-2,34),(w+3,3.4,3.2),'wood');s.box((w+2,dp/2,34),(3.4,dp+2,3.2),'wood');s.box((w+1.4,dp-2,21),(3,3.2,27),'wood')
-    gable(s,w,-2,dp+2,34,23,'plank');roof(s,-5,w+6,-6,dp+6,33,26,mats=('tile','tile','tile','tile','roof2'))
-    s.box((46,dp*.66,60),(8,8,20),'stone');s.box((46,dp*.66,71),(11,11,3),'stone2')
-    door(s,12,-1.4);window(s,41,-1.2,20,12,10)
-    s.box((41,-4.6,9),(17,4.4,4),'plank')
-    for i in range(6):s.box((34.5+i*2.6,-4.8,12+i%2),(2.4,3,2.6),'moss')
-    return s
-def tall():
-    """Высокий дом мастера: каменный низ, верхний этаж нависает над улицей."""
-    s=Scene(21);w=54;dp=30
-    s.box((w/2,dp/2,27),(w-3,dp-3,54),'dark');wall(s,0,w,0,0,24,'stone');wall(s,0,dp,w,0,24,'stone',face='x')
-    s.box((w/2,-2.5,38),(w+3,2,25),'plaster');s.box((w+2,dp/2-1,38),(2,dp+3,25),'plaster')
-    for x in(0,18,36,w):s.box((x,-4,38),(3.2,3,26),'wood')
-    for z in(25,51):s.box((w/2,-4,z),(w+6,4,3.4),'wood');s.box((w+3.5,dp/2-1,z),(3.4,dp+5,3.4),'wood')
-    for x in(3,w-3):s.box((x,-2.4,19),(2.6,2.6,12),'wood',rx(.5))
-    s.box((9,-4,38),(19,2,2.4),'wood',ry(.85));s.box((45,-4,38),(19,2,2.4),'wood',ry(-.85))
-    gable(s,w+2,-5,dp+3,52,24,'plank');roof(s,-6,w+8,-9,dp+6,51,27)
-    s.box((10,dp*.66,80),(8,8,22),'stone2');s.box((10,dp*.66,91),(11,11,3),'stone')
-    window(s,27,-4,38,8,10);door(s,14,-1.4);window(s,39,-1.2,13,9,8,False)
-    return s
 def ruin():
     """Обвалившаяся башня: стена выше слева, внутри осыпь."""
     s=Scene(9);r=s.rng;n=14;R0=21;cy=22
@@ -110,8 +63,7 @@ def ruin():
     for x,y,q in((-27,4,5),(-20,-4,4),(26,0,6),(33,8,4),(19,-6,3.5),(-32,14,4)):s.box((x,y,q/2),(q*1.4,q,q),r.choice(['stone','stone2']),rz(r.random()*2)@rx(r.random()*.4))
     return s
 # имя: модель, ширина, высота, ноль модели (x, y), мох, кадров, поворот за круг кадров
-SPEC={"windmill":(windmill,112,132,52,124,.28,12,math.pi/2),"watermill":(mill,124,118,12,108,.30,8,-math.pi/3),
-      "house_b":(cottage,88,92,10,84,.22,1,0),"house_c":(tall,86,118,12,110,.26,1,0),"ruin_tower":(ruin,86,90,40,82,.42,1,0)}
+SPEC={"windmill":(windmill,112,132,52,124,.28,12,math.pi/2),"ruin_tower":(ruin,86,90,40,82,.42,1,0)}
 
 
 def frame(job):

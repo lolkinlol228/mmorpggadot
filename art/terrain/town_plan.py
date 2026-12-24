@@ -49,7 +49,7 @@ STREETS = {"cross": [(486, 360, 308, 214),                                      
 ASH_FROM = 1230                     # ниже южная дорога сереет: впереди Сгоревший квартал
 POND = (1043, 1304, 124, 50)        # старица: здесь река шла раньше
 # ширина дома и дверь от его середины; новые дома считает art/buildings/homes.py
-HOMES = {"house_b": (72, -26), "house_c": (72, -14), "tavern": (80, 0), **{k: (v["w"], v["door"]) for k, v in json.loads((ROOT / "assets/custom/town_homes.json").read_text()).items()}}
+HOMES = {k: (v["w"], v["door"]) for k, v in json.loads((ROOT / "assets/custom/town_homes.json").read_text()).items() if k not in ("forge", "house")}
 
 
 def rounded(rects, shape, sigma):
