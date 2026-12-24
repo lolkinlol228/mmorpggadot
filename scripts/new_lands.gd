@@ -4,6 +4,7 @@ extends RefCounted
 
 const AT := {"hills": Vector2(1600, 4000), "deepwood": Vector2(3500, 1600), "peaks": Vector2(4560, 200), "orchard": Vector2(3100, 3000)}
 const BOG := Rect2(225, 4080, 600, 405)
+const CAVE_YARD := Rect2(3140, 2700, 320, 136)              # площадка перед Пещерой эха: здесь стояла старая скала
 const NAMES := {"meadow": ["1–4", "1–6"], "forest": ["5–8", "5–9"], "burnt": ["3–5", "3–6"], "highlands": ["8–12", "8–13"]}
 # вид, x, y, уровень, сколько, радиус
 const CAMPS := {
@@ -33,12 +34,12 @@ const DECOR := {
 		["haybale", 1040, 250], ["haybale", 1120, 250], ["haybale", 1200, 262], ["haybale", 1330, 250], ["haybale", 1410, 250], ["haybale", 1490, 250],
 		["haybale", 1040, 330], ["haybale", 1120, 330], ["haybale", 1330, 330], ["haybale", 1410, 330], ["haybale", 1490, 330], ["cart", 1296, 344],     # дальний покос: волки согнали косарей, сено так и стоит
 		["haybale", 1040, 410], ["haybale", 1240, 410], ["haybale", 1330, 410], ["haybale", 1410, 410]],
-	"deepwood": [["signpost", 545, 660], ["deadtree", 800, 960], ["deadtree", 905, 1005], ["pillar_broken", 700, 130], ["pillar", 740, 130], ["log", 600, 610], ["log", 340, 690]],
+	"deepwood": [["cave_mouth", -175, 1136], ["signpost", 545, 660], ["deadtree", 800, 960], ["deadtree", 905, 1005], ["pillar_broken", 700, 130], ["pillar", 740, 130], ["log", 600, 610], ["log", 340, 690]],
 	"peaks": [["signpost", 420, 720], ["pillar_broken", 350, 120], ["pillar", 410, 120], ["pillar_broken", 490, 570]],
 	"orchard": [["cart", 250, 380], ["crate", 270, 120], ["sacks", 300, 125], ["barrel", 650, 200], ["fence_long", 150, 415], ["fence_long", 200, 415], ["fence_long", 260, 415], ["campfire0", 660, 235]]}
 const LABELS := [["hills", "Старая мельница", 470, 130], ["hills", "Каменный круг", 1350, 838], ["hills", "Межевое озеро", 800, 425], ["hills", "Дальний покос", 1260, 112], ["deepwood", "Дальний бор", 520, 600],
 	["deepwood", "Чёрная лощина", 850, 1060], ["peaks", "Седые пики", 400, 90], ["orchard", "Сгоревший сад", 320, 425]]
-const BODY := {"house": Rect2(-36, -36, 72, 36), "haybale": Rect2(-9, -5, 18, 5), "fence_long": Rect2(-19, -4, 38, 4), "cart": Rect2(-18, -8, 36, 8), "scarecrow": Rect2(-3, -3, 6, 3),
+const BODY := {"cave_mouth": Rect2(-56, -26, 112, 26), "house": Rect2(-36, -36, 72, 36), "haybale": Rect2(-9, -5, 18, 5), "fence_long": Rect2(-19, -4, 38, 4), "cart": Rect2(-18, -8, 36, 8), "scarecrow": Rect2(-3, -3, 6, 3),
 	"sacks": Rect2(-9, -5, 18, 5), "pillar": Rect2(-7, -5, 14, 5), "pillar_broken": Rect2(-7, -5, 14, 5), "signpost": Rect2(-3, -3, 6, 3), "tower": Rect2(-10, -12, 20, 12),
 	"campfire0": Rect2(-7, -6, 14, 6), "crate": Rect2(-6, -6, 12, 6), "barrel": Rect2(-6, -6, 12, 6), "bush": Rect2(-8, -5, 16, 5), "bush_berry": Rect2(-8, -5, 16, 5), "rock": Rect2(-9, -5, 18, 5), "glass_spikes": Rect2(-14, -7, 28, 7)}
 const FOREST_GATE := [Vector2(1870, 1590), Vector2(1876, 1850), Vector2(1872, 2240)]   # тропа от нового входа к лесной дороге
@@ -72,13 +73,13 @@ static func _farm(data: Dictionary) -> void:
 	var out := [Vector2(551, 966), Vector2(584, 971), Vector2(523, 979), Vector2(190, 820), Vector2(230, 826), Vector2(760, 975), Vector2(880, 990), Vector2(690, 1000)]
 	preload("res://scripts/atlas.gd").drop(data, func(p):
 		var at := Vector2(p.x, p.y) - o
-		return (str(p.k).begins_with("pine") and Rect2(165, 540, 290, 285).has_point(at)) or (p.k == "bush" and Rect2(560, 230, 220, 120).has_point(at)) or (p.k == "fence_long" and Rect2(170, 590, 260, 20).has_point(at)) or (p.k in ["rock", "haybale", "scarecrow"] and out.any(func(q): return q.distance_to(at) < 3.0)))
+		return (str(p.k).begins_with("pine") and Rect2(165, 540, 290, 285).has_point(at)) or (str(p.k).begins_with("pine") and Rect2(3140, -1310, 320, 145).has_point(at)) or (p.k == "bush" and Rect2(560, 230, 220, 120).has_point(at)) or (p.k == "fence_long" and Rect2(170, 590, 260, 20).has_point(at)) or (p.k in ["rock", "haybale", "scarecrow"] and out.any(func(q): return q.distance_to(at) < 3.0)))
 	var trunks := {}                                         # пруды топи нарисованы заново: старые преграды уходят, стволы остаются
 	for p in data.props + data.zones.nodes:
 		trunks[Vector2i(int(p.x) / 8, int(p.y) / 8)] = true
 	data.circles = data.circles.filter(func(c):
 		var at := Vector2(c[0], c[1])
-		return not BOG.has_point(at) or range(-1, 2).any(func(i): return range(-1, 2).any(func(j): return trunks.has(Vector2i(at) / 8 + Vector2i(i, j)))))
+		return not (BOG.has_point(at) or CAVE_YARD.has_point(at)) or range(-1, 2).any(func(i): return range(-1, 2).any(func(j): return trunks.has(Vector2i(at) / 8 + Vector2i(i, j)))))
 	for x in range(190, 430, 38):
 		place(data, "fence_long", o + Vector2(x, 806))
 	for d in [["haybale", 324, 574], ["haybale", 346, 580], ["bench", 626, 978], ["cart", 1392, 526], ["crate", 1420, 520], ["log", 1310, 700]]:   # двор; лавка у родника; рудокопы бросили телегу

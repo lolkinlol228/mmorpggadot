@@ -43,6 +43,23 @@ def moss(p, *spots):
     for x, y, w in spots: p.box(x, y, w, 2, LEAF[2]); p.box(x, y - 1, w - 1, 1, LEAF[1]); p.box(x + 1, y - 1, 2, 1, LEAF[0])
 
 
+DARK = hx("1d1c24", "121118")
+
+
+def cave_mouth():
+    """Вход в Пещеру эха: тёмный свод в скале, над ним корни, сбоку медная труба, по которой мастера слушали тон."""
+    p = Pic(120, 88)
+    for x, y, w, h, s in ((20, 50, 44, 46, 3), (54, 48, 46, 44, 8), (4, 76, 38, 48, 5), (78, 76, 38, 46, 9), (0, 78, 24, 28, 2), (96, 78, 23, 26, 6)): crag(p, x, y, w, h, s, 0)
+    for i in range(54):                                                      # свод: книзу шире, внутрь темнее
+        w = round(20 * min(1, ((i + 3) / 22) ** .5)); y = 24 + i
+        p.box(59 - w - 2, y, w * 2 + 5, 1, STONE[4]); p.box(59 - w, y, w * 2 + 1, 1, DARK[0]); p.box(59 - max(0, w - 5), y + 1, max(1, w * 2 - 9), 1, DARK[1])
+    for x, h in ((48, 9), (55, 6), (66, 11), (71, 7)): p.box(x, 25 + abs(59 - x) // 3, 1, h, LEAF[2]); p.box(x, 25 + abs(59 - x) // 3 + h, 2, 1, LEAF[1])
+    for x, w in ((40, 11), (64, 9)): p.box(x, 78, w, 3, STONE[2]); p.box(x, 78, w, 1, STONE[1]); p.box(x, 81, w, 1, STONE[4])   # стёртый порог
+    p.box(90, 40, 5, 38, RUST[2]); p.box(90, 40, 2, 38, RUST[0]); p.box(94, 40, 1, 38, RUST[3]); p.box(88, 37, 9, 4, RUST[1]); p.box(88, 37, 9, 1, RUST[0]); p.box(89, 58, 7, 2, RUST[3])
+    moss(p, (38, 10, 9), (36, 12, 6), (76, 9, 8), (79, 11, 9), (22, 31, 6), (101, 37, 5), (10, 54, 5))
+    return p, ((0, 120),)
+
+
 def outcrop(c=STONE):
     """Выход породы: большая глыба, меньшая прислонилась справа, у подошвы сколы."""
     p = Pic(44, 34); crag(p, 6, 26, 24, 23, 4, 1, c); crag(p, 22, 28, 18, 17, 9, 1, c); crag(p, 2, 30, 14, 11, 2, 0, c); return p
@@ -109,7 +126,7 @@ def boulder():
     moss(p, (11, 4, 4)); return p, ((0, 28),)
 
 
-ALL = {f.__name__: f for f in (vein_iron, vein_coal, vein_rich, vein_cobalt, vein_star, vein_bog, vein_done, rock, boulder)}
+ALL = {f.__name__: f for f in (vein_iron, vein_coal, vein_rich, vein_cobalt, vein_star, vein_bog, vein_done, rock, boulder, cave_mouth)}
 if __name__ == "__main__":
     for name in sys.argv[1:] or ALL:
         p, bare = ALL[name](); im = p.finish(bare).im; im.save(OUT / f"{name}.png", optimize=True)

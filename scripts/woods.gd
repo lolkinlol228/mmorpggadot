@@ -19,7 +19,7 @@ const STUMP := Vector2(4566, 1846)
 const HIVE := Vector2(4310, 1896)
 const LAMP := Vector2(4240, 2650)
 const ROOT := Vector2(4484, 2540)
-const TURNS := [Vector2(4300, 2580), Vector2(4330, 2650), Vector2(4350, 2540), Vector2(4400, 2640), Vector2(4430, 2590)]
+const TURNS := [Vector2(4326, 2580), Vector2(4330, 2650), Vector2(4350, 2540), Vector2(4400, 2640), Vector2(4430, 2590)]
 const LIGHT := 46.0
 const PAGES := ["secret:logs", "secret:bear", "secret:glow"]
 
