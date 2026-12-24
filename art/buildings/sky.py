@@ -8,7 +8,7 @@ from concurrent.futures import ProcessPoolExecutor
 from PIL import Image
 
 from blocks import R, Scene, render, rx, ry, rz, shadow
-from build import OUT, door, window
+from build import OUT
 from road import rim
 import sunken  # noqa: F401  (латунь, медь, гнильё)
 
@@ -40,58 +40,6 @@ def fan(ph=0.0):
     return s
 
 
-def mast():
-    """Мачта с громоотводом: железный штырь, от него цепь в землю. За неё держатся, когда дует."""
-    s = Scene(213)
-    s.frustum((0, 0, 0), 10, 8, 7, "granite", 12); s.frustum((0, 0, 7), 4, 2.6, 70, "wood", 10)
-    for z in (14, 34, 54): s.frustum((0, 0, z), 4.6 - z * .02, 4.6 - z * .02, 3.4, "iron", 10)
-    s.box((0, 0, 60), (22, 2.4, 2.4), "wood"); s.frustum((0, 0, 77), 1.6, .8, 17, "iron", 8); s.frustum((0, 0, 82), 3, 3, 3, "brass", 10)
-    for i in range(14): s.box((5.6 - i * .02, -3, 10 + i * 4.6), (1.8, 1.4, 3), "iron", lift=i % 2)
-    for i in range(3): s.box((6 + i * 3, -4 - i * 1.6, 3 - i), (3.4, 2, 1.8), "iron", rz(-.4))
-    return s
-
-
-def vane(kind):
-    """Флюгер на каменном столбе: кот, рыба или петух. На столбе зарубки: какой по счёту ветер он ловит, считает sky.gd."""
-    s = Scene(217 + kind)
-    for i in range(5): q = 14 - i * 1.4; s.box((0, 5, 4 + i * 8), (q, q, 8), "granite" if i % 2 else "granite2", rz(.05 * (i % 3 - 1)))
-    s.box((0, 5, 42), (13, 13, 4), "granite"); s.box((0, 5, 51), (2, 2, 16), "iron"); s.box((0, 5, 50), (20, 1.6, 1.6), "iron"); s.box((0, 5, 50), (1.6, 20, 1.6), "iron")
-    y, m = 5, "brass"
-    if kind == 0:                                                                         # кот выгнул спину
-        for x, z, a, b in ((-5, 64, 7, 6), (0, 66, 8, 7), (5, 65, 7, 7), (-10, 68, 7, 7)): s.box((x, y, z), (a, 2.4, b), m)
-        for x in (-7, -3, 4, 7): s.box((x, y, 60), (1.8, 2.4, 5), m)
-        for x in (-12.4, -8): s.box((x, y, 72.6), (2, 2.2, 3), m, ry(.2))
-        for x, z, a in ((9, 70, -.5), (11, 74, .1), (9.6, 78, .7)): s.box((x, y, z), (2, 2.2, 5.6), m, ry(a))
-    elif kind == 1:                                                                       # рыба с раздвоенным хвостом
-        for x, a, b in ((-9, 5, 5), (-5, 5, 9), (0, 6, 11), (5, 5, 8), (9, 4, 4)): s.box((x, y, 66), (a, 2.4, b), m)
-        s.box((13, y, 69), (8, 2.2, 2.6), m, ry(-.7)); s.box((13, y, 63), (8, 2.2, 2.6), m, ry(.7)); s.box((0, y, 72.6), (7, 2.2, 3), m, ry(.2)); s.box((-7, y - 1.6, 67), (1.6, 1, 1.6), "dark")
-    else:                                                                                 # петух: грудь, гребень, хвост серпами
-        for x, z, a, b in ((-4, 65, 8, 8), (2, 65, 8, 6), (-7, 70, 5, 8), (-8, 75, 5, 5)): s.box((x, y, z), (a, 2.4, b), m)
-        s.box((-12, y, 74.4), (4, 2, 1.8), m); s.box((-8, y, 78.6), (5, 2, 2.4), "red"); s.box((-10, y, 71), (1.8, 2, 2.6), "red")
-        for z, a in ((69, -.2), (72, -.7), (75, -1.1)): s.box((8, y, z), (10, 2.2, 2.4), m, ry(a))
-        s.box((-1, y, 60), (1.8, 2.2, 4), m)
-    return s
-
-
-def valves():
-    """Воздушный узел: три медные трубы из земли, на каждой вентиль и медный зверь с флюгера. Гонят ветер к верхнему острову."""
-    s = Scene(223)
-    s.box((0, 14, 4), (96, 26, 8), "granite"); s.box((0, 15, 9), (90, 20, 3), "granite2")
-    for i, x in enumerate((-32, 0, 32)):
-        s.frustum((x, 16, 10), 9, 9, 4, "brass", 14); s.frustum((x, 16, 14), 7.4, 7.4, 26, "copper", 14); s.frustum((x, 16, 26), 8.6, 8.6, 3, "brass", 14); s.frustum((x, 16, 40), 7.4, 12, 12, "copper", 14); s.frustum((x, 16, 52), 12.6, 12.6, 2.4, "brass", 14); s.frustum((x, 16, 53.4), 10, 10, 1.4, "dark", 14)
-        s.box((x, 5, 22), (3, 10, 3), "iron"); ring(s, (x, 1, 22), 7, 2.2, "red", 12, 2.4)
-        for a in (0, 1.05, 2.1): s.box((x, 1, 22), (13, 1.6, 1.6), "iron", ry(a))
-        s.box((x, 1.4, 38), (11, 2, 9), "wood")
-        if i == 0:
-            s.box((x + .6, 0, 37), (6, 1.4, 3), "brass"); s.box((x - 3, 0, 39), (3, 1.4, 3), "brass"); s.box((x - 3.6, 0, 41), (1, 1.4, 1.6), "brass"); s.box((x + 4, 0, 40), (1.2, 1.4, 4), "brass")
-        elif i == 1:
-            s.box((x - 1, 0, 38), (6, 1.4, 4), "brass"); s.box((x + 3.4, 0, 39.4), (3, 1.4, 1.4), "brass", ry(-.6)); s.box((x + 3.4, 0, 36.6), (3, 1.4, 1.4), "brass", ry(.6))
-        else:
-            s.box((x, 0, 37), (5, 1.4, 4), "brass"); s.box((x - 2.4, 0, 40), (2.4, 1.4, 3), "brass"); s.box((x - 2.4, 0, 42), (2.4, 1.4, 1.2), "red"); s.box((x + 3, 0, 40), (1.4, 1.4, 4), "brass", ry(.4))
-    s.box((0, 25, 18), (80, 5, 5), "copper")
-    return s
-
-
 def slide():
     """Канатный спуск: столб с роликом, канат уходит за край, на крюке ремень."""
     s = Scene(227)
@@ -114,8 +62,7 @@ def nest():
 
 # имя: модель, ширина, высота, ноль модели (x, y), мох
 SPEC = {"wind_fan": (fan, 84, 88, 36, 76, 0),
-        "storm_mast": (mast, 40, 112, 18, 100, .05), "vane_cat": (lambda: vane(0), 44, 104, 20, 92, .14), "vane_fish": (lambda: vane(1), 44, 104, 20, 92, .14), "vane_cock": (lambda: vane(2), 44, 104, 20, 92, .14),
-        "wind_valves": (valves, 118, 88, 52, 74, .05), "rope_slide": (slide, 50, 78, 22, 64, 0),
+        "rope_slide": (slide, 50, 78, 22, 64, 0),
         "griffin_nest": (nest, 78, 58, 34, 38, 0)}
 
 

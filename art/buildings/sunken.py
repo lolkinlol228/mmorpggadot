@@ -6,7 +6,7 @@ import sys
 from concurrent.futures import ProcessPoolExecutor
 
 
-from blocks import R, Scene, gable, render, roof, rx, ry, rz, shadow, wall
+from blocks import R, Scene, render, ry, rz, shadow
 from build import OUT
 from road import rim
 import sands  # noqa: F401  (цвета полотна и янтаря)
@@ -23,29 +23,6 @@ def weed(s, x, y, z, n=5, tall=9):
         s.box((x + k * 2.6 + s.rng.random(), y, z - q / 2), (1.7, 1.2, q), "weed", lift=k % 2)
 
 
-def slime(s, x0, x1, y, h):
-    """Низ стены в тине: неровная кромка бывшей воды."""
-    x = x0
-    while x < x1:
-        q = h * (.55 + s.rng.random() * .6); w = min(s.rng.choice([3, 4, 6]), x1 - x)
-        s.box((x + w / 2, y, q / 2), (w, 1.2, q), "weed", lift=1); x += w
-
-
-def hole(s, x, y, z, w=9, h=11, bars=True):
-    """Окно без стекла: внутри темно, ставня держится на одной петле."""
-    s.box((x, y, z), (w + 4, 2.6, h + 4), "lime", lift=1); s.box((x, y - .7, z), (w, 2.4, h), "dark")
-    if bars: s.box((x, y - 1.4, z), (1.3, 2, h), "rot"); s.box((x, y - 1.4, z + 1), (w, 2, 1.3), "rot")
-    s.box((x, y - 2, z - h/2 - 2.6), (w + 6, 4, 1.8), "stone")
-
-
-def leaf(s, x, y, w=14, h=22, open_=False):
-    s.box((x, y, h/2), (w + 5, 3, h + 3), "stone2"); s.box((x, y - 1, h/2), (w, 3, h), "dark")
-    if not open_:
-        for i in range(4): s.box((x - w/2 + (i + .5) * w/4, y - 1.8, h/2), (w/4 - .3, 2, h - 1), "rot", lift=i % 2)
-        for z in (6, h - 5): s.box((x, y - 2.8, z), (w, 1.4, 2), "rust")
-    s.box((x, y - 4, 1), (w + 8, 7, 2.4), "stone")
-
-
 def basin(front):
     """Фонтан на площади: восьмигранная чаша, вода в ней стоит всегда. Передний борт отдельно, он закрывает ноги камня."""
     s = Scene(67); n = 16
@@ -58,78 +35,10 @@ def basin(front):
     return s
 
 
-def pump():
-    """Воздушный насос водолазов: два меха на качалке, от них шланг уходит к воде. На стойке сохнет шлем."""
-    s = Scene(73)
-    s.box((0, 8, 2), (56, 22, 4), "plank"); s.box((0, 8, 20), (4, 4, 34), "wood"); s.box((0, 8, 36), (54, 3.4, 3.4), "wood", ry(.12))
-    for x, h in ((-19, 16), (19, 10)):
-        for i in range(4): s.frustum((x, 8, 4 + i * h/4), 9.4 - (i % 2) * 1.8, 7.6 + (i % 2) * 1.8, h/4, "cloth", 12)
-        s.frustum((x, 8, 4 + h), 9.6, 9.6, 2.4, "wood", 12); s.box((x, 8, 4 + (h + 32)/2), (1.8, 1.8, 28 - h), "iron")
-    for i in range(7): a = i * .35; s.box((28 + i * 5, 2 - 6 * math.sin(a), 2.4), (6.6, 3, 3), "rust", rz(-math.cos(a) * .4))
-    s.box((-40, 8, 12), (3, 3, 24), "wood"); s.frustum((-40, 8, 22), 8.4, 8.4, 3, "brass", 14); s.frustum((-40, 8, 25), 7.2, 7.4, 8, "brass", 14); s.frustum((-40, 8, 33), 7.2, 3, 4, "brass", 14)
-    s.box((-40, .6, 29), (7, 2.4, 7), "dark"); s.box((-40, -.2, 29), (7, 1.4, 1), "copper"); s.box((-40, -.2, 29), (1, 1.4, 7), "copper"); s.box((-47.6, 7, 29), (2, 5, 5), "copper"); s.box((-32.4, 7, 29), (2, 5, 5), "copper")
-    return s
-
-
 def bell(s, x, y, z, r, mat="copper"):
     """Литой колокол: губа, стан, плечи, уши."""
     for r0, r1, z0, h in ((1, .96, 0, .16), (.94, .70, .16, .42), (.70, .58, .58, .52), (.58, .44, 1.10, .28), (.44, .14, 1.38, .16)): s.frustum((x, y, z + z0*r), r*r0, r*r1, h*r, mat, 16)
     s.box((x, y, z + r*1.62), (r*.5, r*.22, r*.3), "rust")
-
-
-def bells():
-    """Колокола, которые так и не отгрузили: стоят на катках, на боках тина."""
-    s = Scene(87)
-    for x, y, r in ((-24, 10, 15), (6, 4, 18), (31, 12, 11)):
-        s.box((x, y, 1.6), (r*2.4, 5, 3), "rot"); s.box((x, y + 8, 1.6), (r*2.4, 4, 3), "rot"); bell(s, x, y, 3, r)
-        s.box((x - r*.5, y - r*.86, 3 + r*.3), (r*.7, 2, r*.5), "weed")
-    s.box((6, -12, 13), (8, 1.4, 6), "brass"); return s
-
-
-def barge():
-    """Затонувшая баржа: корпус лёг на бок, доски борта разошлись, внутри ящики и один колокол."""
-    s = Scene(89); M = rx(.20) @ ry(-.05); n = 17
-    for i in range(n):
-        x = -72 + i * 9; k = abs(i - 8) / 8; w = 21 * (1 - k ** 3 * .8); h = 13 + 8 * k ** 2
-        s.box((x, 10 - w, h/2), (9.2, 3, h), "rot", M, lift=i % 2); s.box((x, 10 + w, h/2 + 4), (9.2, 3, h), "plank", M, lift=i % 2); s.box((x, 10, 2), (9.2, w*2, 3), "rot", M, lift=1)
-        if i % 3 == 1: s.box((x, 10 - w - 1.6, h/2 + 1), (2.6, 2, h + 4), "rot", M)
-    for x in (-44, -8, 30): s.box((x, 10, 14), (3, 40, 3), "rot", M)
-    for x, y, q in ((-27, 14, 12), (-15, 6, 10), (48, 10, 11)): s.box((x, y, 3 + q/2), (q, q, q), "plank", M @ rz(.2)); s.box((x, y, 3 + q/2), (q + .8, 2, q + .8), "rust", M @ rz(.2))
-    bell(s, 14, 8, 4, 13); s.box((-58, 10, 26), (3.4, 3.4, 44), "rot", ry(-.35)); weed(s, -50, -12, 13, 7, 9); weed(s, 20, -12, 13, 9, 10); return s
-
-
-def dive(open_):
-    """Водолазный колокол: медный купол с иллюминатором и люком. Плавает, когда в нём есть воздух."""
-    s = Scene(91)
-    s.frustum((0, 10, 0), 24, 23, 6, "iron", 18); s.frustum((0, 10, 6), 22, 21, 18, "copper", 18); s.frustum((0, 10, 24), 22.6, 22.6, 2.4, "brass", 18); s.frustum((0, 10, 26), 21, 13, 11, "copper", 18); s.frustum((0, 10, 37), 13, 4, 4, "copper", 16)
-    s.box((0, 10, 44), (4, 9, 7), "iron"); s.box((0, 10, 48), (10, 3, 3), "iron")
-    s.box((-11, -10.4, 15), (11, 4, 11), "brass", rz(-.42)); s.box((-11.4, -11.6, 15), (7, 4, 7), "glow", rz(-.42))
-    s.box((8, -11, 13), (17, 3, 20), "brass", rz(.3)); s.box((8.4, -12, 13), (13, 3, 16), "dark" if open_ else "copper", rz(.3))
-    if open_: s.box((23, -15, 13), (3, 14, 17), "copper", rz(-.35)); s.box((8.6, -12.8, 9), (5, 2.6, 8), "glow", rz(.3))
-    else: rim(s, (8.8, -14, 13), 4, 1.4, 8)
-    for k in range(9): a = math.pi * (1.1 + k * .1); s.box((22.4 * math.cos(a), 10 + 22.4 * math.sin(a), 21), (2, 2, 2), "brass")
-    return s
-
-
-def locks():
-    """Нижний шлюз: две створки в стене мола, на цепях от ворота плотины."""
-    s = Scene(93)
-    for x in (-42, 42): wall(s, x - 8, x + 8, 0, 0, 44, "stone", row=6, ln=9); s.box((x, 8, 22), (16, 16, 44), "stone2"); s.box((x, 6, 45), (20, 20, 4), "lime")
-    for k in (-1, 1):
-        for i in range(5): s.box((k * (4 + i * 7), 3 - i * .7, 18), (6.6, 3, 36), "rot", rz(k * .1), lift=i % 2)
-        for z in (7, 20, 33): s.box((k * 17, -.4, z), (34, 1.8, 3), "rust", rz(k * .1))
-        for i in range(6): s.box((k * (30 - i * 2), -2, 38 + i * 2.6), (3, 1.6, 2), "iron", lift=i % 2)
-    slime(s, -34, 34, -3, 14); return s
-
-
-def stall():
-    """Рыночный ряд: столбы и прилавок стоят, полотно сгнило до лоскутов."""
-    s = Scene(97)
-    for x in (-26, 26): s.box((x, 0, 17), (3, 3, 34), "rot"); s.box((x, 16, 19), (3, 3, 38), "rot")
-    s.box((0, 0, 11), (58, 12, 3), "rot"); s.box((0, -5, 5), (56, 2, 10), "rot", lift=1); s.box((0, 0, 34), (56, 2.4, 2.4), "rot", ry(.03)); s.box((0, 16, 38), (56, 2.4, 2.4), "rot")
-    for x, l, c in ((-21, 17, "blue"), (-14, 11, "sail"), (6, 18, "blue"), (13, 14, "sail"), (22, 6, "blue")): s.box((x, 16 - l/2, 38 - l * .11), (6.6, l, 1.2), c, rx(.22))
-    for x, c in ((-17, "copper"), (-8, "brass"), (3, "lime"), (12, "copper")): s.frustum((x, 0, 12.5), 3.4, 2.4, 5, c, 10)
-    weed(s, -24, -1.4, 33, 4, 10); weed(s, 12, -1.4, 33, 3, 7); return s
 
 
 def kelp():
@@ -143,8 +52,6 @@ def kelp():
 
 # имя: модель, ширина, высота, ноль модели (x, y), тина на камне
 SPEC = {"basin": (lambda: basin(0), 88, 60, 44, 36, .25), "basin_rim": (lambda: basin(1), 88, 60, 44, 36, .25),
-        "air_pump": (pump, 116, 56, 52, 46, 0), "cast_bells": (bells, 92, 54, 44, 42, 0), "sunk_barge": (barge, 164, 78, 80, 56, 0),
-        "dive_bell": (lambda: dive(0), 66, 74, 30, 58, 0), "dive_bell_open": (lambda: dive(1), 66, 74, 30, 58, 0), "lock_gate": (locks, 116, 66, 56, 56, .3), "drowned_stall": (stall, 74, 60, 34, 46, 0),
         "kelp": (kelp, 48, 66, 24, 60, 0)}
 
 

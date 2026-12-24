@@ -146,8 +146,8 @@ static func spots() -> Array:
 	var out := [_spot("yana", "Поговорить с Яной", YANA + Vector2(0, 14), 48), _spot("mitya", "Поговорить с Митей", MITYA + Vector2(0, 14), 48), _spot("master3", "Поговорить с мастером", MASTER + Vector2(0, 14), 48),
 		_spot("cloth", "Снять парусину с чердака", CLOTH + Vector2(8, 10), 60), _spot("sail", "Натянуть парусину на лопасти", FANS[0] + Vector2(0, 10), 70), _spot("griffnest", "Обыскать гнездо", NEST + Vector2(0, 10), 40)]
 	for i in 3:
-		out.append(_spot("valve:%d" % i, "Повернуть вентиль: " + ["кот", "рыба", "петух"][i], VALVES + Vector2(-32 + 32 * i, 10), 56))
-		out.append(_spot("vane:%d" % i, "Осмотреть флюгер", VANES[i][1] + Vector2(0, 10), 70))
+		out.append(_spot("valve:%d" % i, "Повернуть вентиль: " + ["кот", "рыба", "петух"][i], VALVES + Vector2(-32 + 32 * i, 10), 94))
+		out.append(_spot("vane:%d" % i, "Осмотреть флюгер", VANES[i][1] + Vector2(0, 10), 100))
 		out.append(_spot("chunk:%d" % i, "Взять осколок камня", CHUNKS[i] + Vector2(0, 6), 26))
 	for i in FLIGHTS.size():
 		out.append(_spot("fly:%d" % i, FLIGHTS[i][2], FLIGHTS[i][0], 54))
