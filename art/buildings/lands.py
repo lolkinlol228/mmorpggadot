@@ -6,8 +6,8 @@ import sys
 from PIL import Image
 
 import homes as H
-from far import BLUE, CLOTH, EARTH, RED, awning, limb, lump, pole, wheel
-from homes import DARK, INK, MX, OUT, RIGHT, ROOFS, STONE, UP, WALLS, WOOD, Pic, chimney, dim, house, hx, rnd, shade, side, slope
+from far import BLUE, CLOTH, RED, awning, limb, lump, pole, wheel
+from homes import DARK, INK, MX, OUT, ROOFS, STONE, WALLS, WOOD, Pic, house, hx, rnd, shade, slope
 
 ROOFS["copper"] = hx("86a89c", "658b83", "4d6d6a", "364d4e", "222b2b")      # позеленевшая медь Утонувшего города
 WEED, GOLD, LIT, WET = hx("4f7a5c", "3a6150", "2b4a42", "20363a"), hx("d9ac54", "b0803a", "7d5a30"), H.GLASS, hx("4a6b70", "35505a", "263a45")
@@ -201,8 +201,14 @@ def guild_store(open_):
 
 ALL = {"inn": inn, "toll_booth": toll_booth, "lookout": lookout, "exchange": exchange, "arcade": arcade, "stable": stable, "sky_house": lambda: sky_house(0), "sky_house_cut": lambda: sky_house(1), "sky_lift": lift,
        "guild_house": lambda: guild_house(0), "guild_ruin": lambda: guild_house(1), "guild_store": lambda: guild_store(0), "guild_store_open": lambda: guild_store(1)}
-if __name__ == "__main__":
-    for name in sys.argv[1:] or ALL:
-        p, bare = ALL[name](); im = p.finish(bare).im; was = Image.open(OUT / f"{name}.png").size
+
+
+def save(all_, names):
+    """Кадры и тени в assets/custom/props; размер кадра обязан остаться прежним."""
+    for name in names or all_:
+        p, bare = all_[name](); im = p.finish(bare).im; was = Image.open(OUT / f"{name}.png").size
         assert im.size == was, (name, im.size, was)
         im.save(OUT / f"{name}.png", optimize=True); shade(im).save(OUT / f"{name}_shadow.png", optimize=True); print(name, im.size, im.getbbox())
+
+
+if __name__ == "__main__": save(ALL, sys.argv[1:])

@@ -59,42 +59,6 @@ def cloth(s, x0, x1, y0, y1, z, mats=("cloth", "sail"), sag=3.0, tilt=0.0, n=9):
     for i in range(n): s.box((x0 + (x1-x0) * (i + .5) / n, y0, z - sag * math.sin(math.pi * (i+.5)/n) - 2.6), ((x1-x0)/n - .5, 1.2, 4.6 - i % 2), mats[i % 2])
 
 
-def dune_house():
-    """Дом стекловара: толстые глиняные стены, плоская крыша, где спят ночью, лестница и цветные окошки."""
-    s = Scene(71); w = 64; dp = 34
-    block(s, 0, w, 0, dp, 0, 36); parapet(s, -1, w + 1, -1, dp + 1, 36)
-    for i in range(6): s.box((6 + i * 10.4, -3, 32), (2.6, 7, 2.6), "bark")                    # концы потолочных жердей
-    block(s, 6, 34, 10, dp - 2, 38, 58); parapet(s, 5, 35, 9, dp - 1, 58); pane(s, 20, 9.4, 48, 7, 8)
-    door(s, 16, -.6); pane(s, 48, -.4, 19)
-    cloth(s, 4, 30, -13, 0, 27, sag=1.4, tilt=3, n=5)
-    for x in (5, 29): s.box((x, -12.5, 13), (1.8, 1.8, 26), "bark")
-    for z in range(3, 44, 6): s.box((58, -5 + z * .1, z), (9, 1.4, 1.6), "bark")
-    for x in (53.6, 62.4): s.box((x, -3, 22), (1.8, 1.8, 46), "bark", rx(-.1))
-    s.box((44, 16, 42), (12, 14, 3), "blue"); s.box((44, 11, 44), (10, 4, 3), "sail")          # постель на крыше
-    return s
-
-
-def glassworks():
-    """Стекольня: купольная печь с горящим устьем, труба, под навесом готовые листы и выдувальные трубки."""
-    s = Scene(73); cy = 24
-    n = 18
-    for i, (r0, z) in enumerate(((27, 0), (27, 8), (25.5, 16), (22.5, 24), (18, 31), (11.5, 36.5))):
-        s.frustum((0, cy, z), r0, (27, 25.5, 22.5, 18, 11.5, 5)[i], (8, 8, 8, 7, 5.5, 3)[i], "clay" if i % 2 else "clay2", n)
-    s.frustum((8, cy + 10, 26), 6.5, 5, 44, "clay", 10); s.frustum((8, cy + 10, 69), 6.6, 6.6, 3, "clay2", 10)
-    s.box((0, -4, 9), (22, 5, 19), "stone"); s.box((0, -5.6, 9), (14, 4, 13), "dark"); s.box((0, -7, 6), (12, 3, 6), "glow"); s.box((0, -6.6, 11), (8, 3, 4), "glow", lift=1)
-    s.box((0, -9, 1.4), (28, 8, 3), "stone")
-    x0, x1 = 30, 78
-    for x in (x0 + 2, x1): s.box((x, -6, 14), (2.6, 2.6, 28), "bark"); s.box((x, 28, 17), (2.6, 2.6, 34), "bark")
-    cloth(s, x0, x1 + 2, -9, 30, 28, ("blue", "sail"), 2.4, 6, 9)
-    s.box((54, 10, 8), (40, 13, 2.4), "plank")
-    for x in (37, 71): s.box((x, 10, 4), (2.4, 10, 8), "wood")
-    for x, z, m in ((42, 13, "glass"), (49, 12, "amber"), (56, 14, "glass"), (64, 12, "blue")): s.frustum((x, 9, 9.4), 3, 1.6, z - 7, m, 8)
-    for i in range(5): s.box((40 + i * 2.2, -3, 9), (1.4, 14, 17), "glass", ry(.12))          # листы стекла на ребре
-    s.box((46, -5, 1), (18, 4, 2.4), "wood")
-    for i in range(3): s.box((66 + i * 3, -4, 14), (1.1, 1.1, 30), "iron", ry(.10 * i - .1))
-    return s
-
-
 def dew_trap():
     """Рососборник: наклонные листы стекла на раме, ночью по ним стекает роса, внизу каменное корыто."""
     s = Scene(77)
@@ -214,7 +178,7 @@ def arch(state):
 
 
 # имя: модель, ширина, высота, ноль модели (x, y)
-SPEC = {"dune_house": (dune_house, 96, 104, 10, 94), "glassworks": (glassworks, 132, 104, 34, 92), "dew_trap": (dew_trap, 98, 60, 10, 48),
+SPEC = {"dew_trap": (dew_trap, 98, 60, 10, 48),
         "way_pole": (way_pole, 34, 52, 10, 46), "sun_mirror_l": (lambda: mirror(1), 60, 64, 30, 56), "sun_mirror_r": (lambda: mirror(-1), 60, 64, 30, 56), "crucible": (crucible, 56, 50, 28, 44),
         "glass_panes": (panes, 60, 38, 8, 32), "saxaul": (saxaul, 100, 62, 56, 57), "glass_spikes": (spikes, 54, 44, 27, 38)}
 

@@ -46,32 +46,6 @@ def leaf(s, x, y, w=14, h=22, open_=False):
     s.box((x, y - 4, 1), (w + 8, 7, 2.4), "stone")
 
 
-def tower():
-    """Часовая звонница: по ней город вставал и ложился. Балкон с перилами на высоте прежней воды, колокол ещё висит."""
-    s = Scene(63); w = 44; dp = 34
-    s.box((w/2, dp/2, 60), (w-3, dp-3, 120), "dark"); wall(s, 0, w, 0, 0, 100, "stone", row=6, ln=10); wall(s, 0, dp, w, 0, 100, "stone", face="x", row=6, ln=10)
-    slime(s, 0, w, -1.8, 26); leaf(s, 22, -1.6, 15, 24)
-    s.box((w/2, -6, 46), (w+14, 16, 3.4), "plank"); s.box((w+5, dp/2, 46), (10, dp+4, 3.4), "plank")
-    for x in (-5, 6, 17, 28, 39, 50): s.box((x, -13, 53), (2.2, 2.2, 12), "rot")
-    s.box((w/2, -13, 58), (w+16, 2.6, 2.4), "rot"); s.box((w/2, -13, 53), (w+14, 1.6, 1.6), "rot")
-    for x in (3, w-3): s.box((x, -5, 39), (3, 13, 3), "rot", rx(-.7))
-    s.box((22, -1.8, 58), (14, 3, 20), "stone2"); s.box((22, -2.6, 57), (10, 3, 17), "dark")
-    s.box((37, -3, 57), (9, 2, 9), "rust"); rim(s, (37, -4.6, 57), 5, 1.6, 8)                               # на стене висит ворот-рукоять
-    s.frustum((22, -2, 80), .1, .1, .1, "dark")
-    for k in range(12): a = 2 * math.pi * k / 12; s.box((22 + 11 * math.cos(a), -2, 80 + 11 * math.sin(a)), (6, 2.6, 3.4), "brass", ry(-a + math.pi/2))
-    s.box((22, -1.4, 80), (19, 2.4, 19), "lime"); s.box((22, -2.8, 84), (1.8, 1.6, 9), "dark"); s.box((25.4, -2.8, 80), (8, 1.6, 1.8), "dark")
-    s.box((w/2, dp/2, 101), (w+7, dp+7, 4), "stone2")
-    for x in (3, w-3):
-        for y in (3, dp-3): s.box((x, y, 114), (5, 5, 24), "stone")
-    s.frustum((w/2, dp/2 - 6, 105), 8.4, 4, 13, "copper", 12); s.frustum((w/2, dp/2 - 6, 118), 4, 2.4, 3, "copper", 10); s.box((w/2, dp/2 - 6, 124), (w, 3, 3), "rot")
-    s.box((w/2, dp/2, 127), (w+7, dp+7, 3.4), "stone2")
-    for i in range(6):
-        q = 1 - i / 6
-        s.box((w/2, dp/2, 131 + i * 6), ((w+8) * q, (dp+8) * q, 6.4), "copper" if i % 2 else "slate2")
-    s.box((w/2, dp/2, 172), (2, 2, 14), "brass"); weed(s, -3, -14, 45, 5, 12); weed(s, 38, -14, 45, 4, 8)
-    return s
-
-
 def basin(front):
     """Фонтан на площади: восьмигранная чаша, вода в ней стоит всегда. Передний борт отдельно, он закрывает ноги камня."""
     s = Scene(67); n = 16
@@ -81,23 +55,6 @@ def basin(front):
         if near != front: continue
         s.box((36 * math.cos(a), 36 * math.sin(a), 5), (6, 14.6, 10), "stone" if k % 2 else "stone2", rz(a)); s.box((36.4 * math.cos(a), 36.4 * math.sin(a), 11), (9, 15.4, 2.6), "lime", rz(a))
         if k % 3 == 1: s.box((39.4 * math.cos(a), 39.4 * math.sin(a), 6), (1.4, 5, 5), "copper", rz(a))
-    return s
-
-
-def sluice():
-    """Ворот плотины: сруб над цепями нижнего шлюза, внутри барабан с цепью и большое колесо."""
-    s = Scene(71); w = 78; dp = 34
-    s.box((w/2, dp/2, 3), (w+8, dp+8, 6), "stone")
-    for x in (4, w-4):
-        for y in (3, dp-3): s.box((x, y, 30), (5, 5, 50), "wood")
-    s.box((w/2, dp-2, 24), (w-4, 3, 34), "plank"); s.box((w/2, 3, 53), (w+2, 5, 5), "wood")
-    s.box((40, 14, 24), (60, 9, 9), "wood"); s.box((40, 14, 24), (60, 9, 9), "wood", rx(.785))
-    for i in range(7): s.box((44 + i * 4, 14, 24), (2.2, 13.5, 13.5), "iron", rx(.2 * i), lift=i % 2)
-    s.box((58, 9, 13), (3, 3, 20), "iron"); rim(s, (24, 2, 25), 18, 3.4, 14, .2)
-    for k in range(7): a = k * math.pi * 2 / 7 + .3; s.box((24 + 20 * math.cos(a), -1, 25 + 20 * math.sin(a)), (3, 6, 3), "brass", ry(-a))
-    s.box((24, -1.6, 25), (7, 4, 7), "iron"); s.box((24, -3.8, 25), (3.4, 2, 3.4), "dark")
-    roof(s, -3, w+4, -5, dp+5, 55, 22, mats=("tile", "tile", "roof2", "tile", "roof2")); gable(s, w, -2, dp+2, 55, 20, "plank")
-    s.box((70, -1, 36), (9, 1.4, 12), "sail"); s.box((70, -2, 36), (5, 1.2, 1.4), "red"); s.box((70, -2, 33), (6, 1.2, 1.4), "blue")
     return s
 
 
@@ -112,15 +69,6 @@ def pump():
     s.box((-40, 8, 12), (3, 3, 24), "wood"); s.frustum((-40, 8, 22), 8.4, 8.4, 3, "brass", 14); s.frustum((-40, 8, 25), 7.2, 7.4, 8, "brass", 14); s.frustum((-40, 8, 33), 7.2, 3, 4, "brass", 14)
     s.box((-40, .6, 29), (7, 2.4, 7), "dark"); s.box((-40, -.2, 29), (7, 1.4, 1), "copper"); s.box((-40, -.2, 29), (1, 1.4, 7), "copper"); s.box((-47.6, 7, 29), (2, 5, 5), "copper"); s.box((-32.4, 7, 29), (2, 5, 5), "copper")
     return s
-
-
-def crane():
-    """Портовый кран: поворотный столб, стрела над водой, на крюке ещё висит литой колокол."""
-    s = Scene(83)
-    s.box((0, 6, 4), (34, 26, 8), "stone"); s.box((0, 6, 11), (24, 18, 6), "stone2"); s.box((0, 6, 50), (7, 7, 78), "wood")
-    s.box((25, 6, 80), (74, 5, 5), "wood", ry(-.42)); s.box((13, 6, 58), (38, 3.6, 3.6), "plank", ry(-.95)); s.box((-14, 6, 34), (3, 3, 48), "wood", ry(.55))
-    rim(s, (0, -1, 28), 13, 3.4, 12); s.box((57, 6, 78), (1.6, 1.6, 34), "rope"); s.box((26, 6, 96), (64, 1.2, 1.2), "rope", ry(-.10))
-    s.box((57, 6, 60), (4, 4, 4), "rust"); bell(s, 57, 6, 34, 13); return s
 
 
 def bell(s, x, y, z, r, mat="copper"):
@@ -194,8 +142,8 @@ def kelp():
 
 
 # имя: модель, ширина, высота, ноль модели (x, y), тина на камне
-SPEC = {"guild_tower": (tower, 82, 206, 18, 186, .20), "basin": (lambda: basin(0), 88, 60, 44, 36, .25), "basin_rim": (lambda: basin(1), 88, 60, 44, 36, .25), "sluice_wheel": (sluice, 104, 104, 12, 92, .05),
-        "air_pump": (pump, 116, 56, 52, 46, 0), "port_crane": (crane, 104, 124, 34, 110, .15), "cast_bells": (bells, 92, 54, 44, 42, 0), "sunk_barge": (barge, 164, 78, 80, 56, 0),
+SPEC = {"basin": (lambda: basin(0), 88, 60, 44, 36, .25), "basin_rim": (lambda: basin(1), 88, 60, 44, 36, .25),
+        "air_pump": (pump, 116, 56, 52, 46, 0), "cast_bells": (bells, 92, 54, 44, 42, 0), "sunk_barge": (barge, 164, 78, 80, 56, 0),
         "dive_bell": (lambda: dive(0), 66, 74, 30, 58, 0), "dive_bell_open": (lambda: dive(1), 66, 74, 30, 58, 0), "lock_gate": (locks, 116, 66, 56, 56, .3), "drowned_stall": (stall, 74, 60, 34, 46, 0),
         "kelp": (kelp, 48, 66, 24, 60, 0)}
 

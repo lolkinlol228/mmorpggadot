@@ -112,28 +112,11 @@ def nest():
     return s
 
 
-def tower():
-    """Дом третьего мастера: круглая башня с медным куполом и трубой к звёздам. По карнизу висят пробные колокольчики."""
-    s = Scene(239); cy = 20; n = 16
-    s.frustum((0, cy, 0), 20, 18, 58, "dark", n)
-    for i in range(10):
-        rad = 21.5 - i * .24
-        for k in range(n): a = 2 * math.pi * (k + (.5 if i % 2 else 0)) / n; s.box((rad * math.cos(a), cy + rad * math.sin(a), i * 5.8 + 2.9), (4 + s.rng.choice([0, 0, .8, 1.2]), 2 * rad * math.sin(math.pi / n) + .5, 5.8), s.rng.choice(["granite", "granite2", "white"]), rz(a))
-    s.frustum((0, cy, 58), 23, 23, 3.4, "wood", n)
-    s.frustum((0, cy, 61), 21, 20, 6, "copper", n); s.frustum((0, cy, 67), 20, 15, 8, "copper", n); s.frustum((0, cy, 75), 15, 7, 6, "copper", n); s.frustum((0, cy, 81), 7, 1, 4, "brass", 12)
-    M = ry(-.62); s.box((17, cy - 13, 79), (34, 8, 8), "brass", M); s.box((32, cy - 13, 90), (6, 10, 10), "copper", M); s.box((4, cy - 13, 69.6), (6, 6, 6), "iron", M)
-    door(s, -2, cy - 22); window(s, -2, cy - 20.6, 42, 8, 10); window(s, 12, cy - 16.6, 28, 6, 8)
-    for x, z in ((-19, 51), (-12, 49), (9, 49), (17, 51)):
-        y = cy - math.sqrt(max(0, 23 ** 2 - x * x)); s.box((x, y, z + 4), (1, 1, 5), "rope"); s.frustum((x, y, z - 3), 3, 1.6, 5, "brass", 10)
-    s.box((-31, 8, 9), (16, 12, 3), "plank"); s.box((-31, 8, 4), (12, 8, 8), "wood"); s.frustum((-34, 8, 10.6), 3.4, 2, 5, "brass", 10); s.frustum((-27, 7, 10.6), 2.6, 1.4, 4, "copper", 10)
-    return s
-
-
 # имя: модель, ширина, высота, ноль модели (x, y), мох
 SPEC = {"wind_fan": (fan, 84, 88, 36, 76, 0),
         "storm_mast": (mast, 40, 112, 18, 100, .05), "vane_cat": (lambda: vane(0), 44, 104, 20, 92, .14), "vane_fish": (lambda: vane(1), 44, 104, 20, 92, .14), "vane_cock": (lambda: vane(2), 44, 104, 20, 92, .14),
         "wind_valves": (valves, 118, 88, 52, 74, .05), "rope_slide": (slide, 50, 78, 22, 64, 0),
-        "griffin_nest": (nest, 78, 58, 34, 38, 0), "sky_tower": (tower, 104, 130, 44, 112, .08)}
+        "griffin_nest": (nest, 78, 58, 34, 38, 0)}
 
 
 def one(name):
