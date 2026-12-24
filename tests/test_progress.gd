@@ -93,6 +93,14 @@ func run() -> void:
 	# Сохранение
 	var back: Dictionary = save.sanitize_char(JSON.parse_string(JSON.stringify(save.sanitize_char(p))))
 	check("kill:wolf" in back.firsts, "первые разы сохраняются")
+	# После 10 уровня обычные враги учат меньше, боссы и вожаки как прежде
+	check(P.pace(1) == 1.0 and P.pace(10) == 1.0 and is_equal_approx(P.pace(12), 0.75) and P.pace(14) == 0.5 and P.pace(100) == 0.5, "темп: плавно с 11 по 14 уровень")
+	p.level = 15
+	for row in [["bogman", {}, 0.5], ["bogman", {"leader": "Пень"}, 1.0], ["boss_bog_mother", {}, 1.0]]:
+		var foe := {"kind": row[0], "level": 15, "camp": -1, "hp": 1, "max_hp": 1, "id": 901, "pos": p.pos}
+		foe.merge(row[1])
+		check(P.on_kill(h, 1, foe, 100) == row[2], "темп на 15 уровне: %s %s" % [row[0], row[1]])
+	p.level = 6
 	# Новая локация
 	p.pos = root.get_node("World").regions.cave.rect.get_center()
 	P.tick(h, 1, 2.0)

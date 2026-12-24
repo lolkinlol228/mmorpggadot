@@ -38,7 +38,7 @@ static func first_of(host, pid: int, group: String, id: String, title: String) -
 	first(host, pid, group + ":" + id, title, roundi(Rules.typical_xp(int(host.players[pid].level)) * float(FIRST[group])))
 
 
-## Убийство: вид врага и вожак впервые, усталость места. Возвращает множитель опыта.
+## Убийство: вид врага и вожак впервые, усталость места, темп после 10 уровня. Возвращает множитель опыта.
 static func on_kill(host, pid: int, e: Dictionary, xp: int) -> float:
 	if e.is_empty():
 		return 1.0
@@ -48,7 +48,14 @@ static func on_kill(host, pid: int, e: Dictionary, xp: int) -> float:
 	if e.get("leader", "") != "":
 		first(host, pid, "leader:" + str(e.leader), str(e.leader), xp)
 	first(host, pid, "kill:" + str(e.kind), str(Items.ENEMIES[e.kind].name), xp if e.kind in preload("res://scripts/boss_kinds.gd").FULL or e.has("leader") else xp * FIRST_KILL)
-	return tired(host, pid, int(e.get("camp", -1)))
+	var plain: bool = not (e.kind in preload("res://scripts/boss_kinds.gd").FULL or e.has("leader"))
+	return tired(host, pid, int(e.get("camp", -1))) * (pace(int(host.players[pid].level)) if plain else 1.0)
+
+
+## После 10 уровня обычные враги учат меньше, с 14-го вдвое: стаю можно косить разом, а расти только на этом нельзя.
+## Боссы, вожаки, задания, заказы и тайники дают прежний опыт.
+static func pace(level: int) -> float:
+	return clampf(remap(level, 10, 14, 1.0, 0.5), 0.5, 1.0)
 
 
 static func tired(host, pid: int, camp: int) -> float:
