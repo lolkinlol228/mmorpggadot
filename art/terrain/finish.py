@@ -138,6 +138,21 @@ def cobbles(h, w, rng, size=(17, 12)):
     return out, tone == 0
 
 
+def setts(h, w, rng):
+    """Уличная плита: тёсаные бруски рядами вразбежку, светлее дворового булыжника."""
+    tone, own = np.full((h, w), 2), np.ones((h, w), np.float32)
+    for r, y in enumerate(range(0, h, 10)):
+        x = -int(rng.integers(0, 18))
+        while x < w:
+            n = int(rng.integers(13, 22)); a, b = max(0, x), max(0, min(w, x + n)); d = int(rng.integers(0, 2))
+            own[y:y + 10, a:b] = 1.02 + rng.integers(0, 5) * 0.035
+            tone[y:y + 1 + d, a:min(b, x + n - 1)] = 3; tone[y + 9:y + 10, a:b] = 0; tone[y + 8:y + 9, a:b] = 1; tone[y:y + 10, max(0, b - 1):b] = 0
+            if x >= 0: tone[y, x:x + 1] = 0                             # скол угла
+            x += n
+    out = np.array(STONE, np.float32)[np.minimum(tone, len(STONE) - 1)]
+    return out * np.where(tone == 0, 1.06, own)[..., None], tone == 0
+
+
 def paving(img, mask, ground, rng, tint=1.0):
     """Площади и улицы: булыжник, в швах трава, к краю камни тонут в земле."""
     h, w = mask.shape
@@ -146,13 +161,13 @@ def paving(img, mask, ground, rng, tint=1.0):
     return slabs(img, mask, ground, rng, tint)
 
 
-def slabs(img, mask, ground, rng, tint=1.0):
+def slabs(img, mask, ground, rng, tint=1.0, lay_of=None):
     """Мостовая по готовой форме: булыжник, по краю ровный бордюр."""
     h, w = mask.shape
     if not mask.any():
         return mask
     turf, near = blur(img, ground, 8)
-    stone, seam = cobbles(h, w, rng)
+    stone, seam = (lay_of or cobbles)(h, w, rng)
     inner = nd.distance_transform_edt(mask)
     worn = np.rint((noise(rng, h, w, 48) - 0.5) * 8) / 8
     stone *= (tint * (1 + worn * 0.18))[..., None]
@@ -325,7 +340,10 @@ def finish(rid, img, water, protect, solid=None):
     for i, box in enumerate(FIELDS.get(rid, [])):
         farm.field(out, (rid, i), box, rng, melt, lay)
     if rid == "town":
-        slabs(out, paved, ground & ~paved, rng)
+        slabs(out, paved, ground & ~paved, rng, 0.9)
+        x, y, w, h = town_plan.STONE_BRIDGE; road = town_plan.streets(water.shape)[0] & paved
+        road[y - town_plan.O:y - town_plan.O + h, x - town_plan.O:x - town_plan.O + w] = True
+        slabs(out, road, paved & ~road, rng, 1.06, setts)
         x, y, w, h = town_plan.STONE_BRIDGE
         deck = out[y - town_plan.O:y - town_plan.O + h, x - town_plan.O:x - town_plan.O + w].clip(0, 255).astype(np.uint8)
     if plaza.any():

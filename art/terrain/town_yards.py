@@ -33,11 +33,10 @@ def busy():
     paved, dirt = T.streets(shape)
     road = paved | dirt
     out = nd.binary_dilation(road, iterations=3) | nd.binary_dilation(T.water(), iterations=8)
-    yards, paths, doors = T.trails(paved, dirt); paths += doors
-    out |= nd.binary_dilation(T._draw(shape, paths), iterations=2) | T._draw(shape, [(l, 16) for l in ways()])
+    out |= T._draw(shape, [(l, 16) for l in ways()])
 
     def box(x0, y0, x1, y1): out[max(0, int(y0) - O):max(0, int(y1) - O), max(0, int(x0) - O):max(0, int(x1) - O)] = True
-    for x, y, w, h in T.WORK: box(x, y, x + w, y + h)
+    x, y, w, h = T.YARD; box(x, y, x + w, y + h)
     for k, x, y in things():
         if k in T.HOMES or k in ("forge", "stall"):
             w = T.HOMES.get(k, (76, 0))[0]; box(x - w / 2 - 16, y - TALL.get(k, 90), x + w / 2 + 14, y + 10)
@@ -47,15 +46,14 @@ def busy():
     box(1402, 590, 1530, 730)                                               # мельница и колесо
     box(596, 280, 784, 398); box(962, 280, 1150, 398); box(2180, 540, 2370, 780)                       # огороды и поле, что уже есть
     for a in ((300, 0, 2400, 330), (300, 0, 580, 500), (300, 0, 350, 1300), (0, 0, 330, 1420), (330, 1210, 780, 1420), (740, 1140, 1520, 1420), (2110, 0, 2420, 540), (1600, 0, 2420, 400), (1660, 1210, 2420, 1420), (2110, 780, 2420, 1420)): box(*a)     # стены, лес, опушка
-    return out, road
+    return out
 
 
 # чей дом (вид, x, y), что во дворе, левый верхний угол; у огорода ещё ширина и глубина в звеньях забора и калитка: сторона и звено
 YARDS = [
-    [("home_wash", 962, 638), "wash", 1048, 572]]                                     # вторая верёвка прачки
+    [("home_wash", 962, 628), "wash", 1034, 556]]                                     # вторая верёвка прачки
 # общее: дуб с лавкой у кузницы, где ждут заказ
-SHARED = [["oak", 800, 852], ["bench", 800, 868]]
-TRAILS = []
+SHARED = [["oak", 572, 850], ["bench", 572, 866]]
 
 
 def plot(kind, x, y, cols=0, rows=0, gate="s0", crop=""):
@@ -73,19 +71,18 @@ def plot(kind, x, y, cols=0, rows=0, gate="s0", crop=""):
 
 
 def main():
-    T.YARDS.write_text('{"trails":[]}')
-    taken, road = busy()
-    out, bad = {"props": list(SHARED), "beds": [], "trails": list(TRAILS)}, 0
+    T.YARDS.write_text('{}')
+    taken = busy()
+    out, bad = {"props": list(SHARED), "beds": []}, 0
     for (k, hx, hy), kind, x, y, *more in YARDS:
         assert (k, hx, hy) in T.homes(), (k, hx, hy)
         door = (hx + T.HOMES[k][1], hy + 10); props, beds, end, (w, h) = plot(kind, x, y, *more)
-        s = np.s_[y - 12 - O:y + h - O, x - 4 - O:x + w + 4 - O]; line = np.linspace(door, end, 40).astype(int) - O
+        s = np.s_[y - 12 - O:y + h - O, x - 4 - O:x + w + 4 - O]
         soil = any(taken[b - O:b - O + d, a - O:a - O + c].mean() > .01 for a, b, c, d, _ in beds)         # на самой грядке не должно быть ничего
         why = ["занято %d%%" % (taken[s].mean() * 100)] if taken[s].mean() > .15 or soil else []
-        if road[line[:, 1], line[:, 0]].any(): why.append("тропа через улицу")
         if np.hypot(end[0] - door[0], end[1] - door[1]) > 150: why.append("далеко от двери")
         if why: bad += 1; ys, xs = np.nonzero(taken[s]); print("BAD", k, hx, hy, kind, x, y, why, "мешает x", xs.min() + x - 4, xs.max() + x - 4, "y", ys.min() + y - 12, ys.max() + y - 12) if len(ys) else print("BAD", k, hx, hy, kind, why)
-        out["props"] += props; out["beds"] += beds; out["trails"].append([door, ((door[0] + end[0]) // 2 + 4, (door[1] + end[1]) // 2 + 3), end]); taken[s] = True
+        out["props"] += props; out["beds"] += beds; taken[s] = True
     T.YARDS.write_text(json.dumps(out, separators=(",", ":"), default=int))
     print(len(YARDS), "дворов, плохих:", bad)
     return bad

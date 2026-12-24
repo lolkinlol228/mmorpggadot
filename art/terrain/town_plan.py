@@ -1,7 +1,6 @@
-"""План Пепельного Брода: река, два моста, прямые мощёные улицы. Мировые координаты.
-Город вырос у брода, по обе стороны реки, и обнесён общей стеной. Все улицы внутри стен — камень одной кладки: главные шире,
-переулки уже, каждая ведёт от ворот, моста или площади к другой улице. На улицах (PAVED, BLOBS) ничего не стоит. Земля начинается только за воротами.
-Дома и предметы стоят в scripts/town_plan.gd, отсюда их читает и этот файл: от каждой двери к улице идёт мощёная дорожка."""
+"""План Пепельного Брода: река, два моста, сетка улиц. Мировые координаты.
+Город вырос у брода, по обе стороны реки, и обнесён общей стеной. Внутри стен всё замощено: дворы булыжником, улицы тёсаной плитой
+с бордюром. Дома и предметы стоят в scripts/town_plan.gd, отсюда их читает и этот файл."""
 import json
 import re
 from pathlib import Path
@@ -20,25 +19,25 @@ RIVER = [(1590, -20, 50), (1628, 150, 54), (1596, 300, 50), (1536, 430, 48), (15
 STONE_BRIDGE = (1484, 974, 192, 60) # каменный мост на месте старого брода: x, y, ширина, высота настила с перилами
 BRIDGE = (1466, 498, 126, 44)       # деревянный мост: x, y, ширина, высота
 PIERS = [(1590, 748, 46, 18), (1602, 860, 40, 18), (1470, 838, 50, 18)]
-# мощёные улицы: точки и ширина
-PAVED = [([(880, 262), (880, 870)], 42), ([(880, 1050), (880, 1146)], 36),                                    # Северная: ворота — площадь — Заднетынная
-         ([(322, 970), (800, 970)], 42), ([(1040, 1004), (1490, 1004)], 44),                                  # Западная; Мостовая: от торга к каменному мосту
-         ([(522, 520), (1480, 520)], 34), ([(522, 520), (522, 970)], 28),                                     # Верхняя; Плотницкая
-         ([(522, 785), (880, 785)], 34), ([(718, 785), (718, 970)], 28), ([(1228, 520), (1228, 1004)], 28),   # Кузнечная; Ткацкий; Косая
-         ([(1424, 520), (1400, 600), (1400, 790), (1430, 880), (1430, 1004)], 28), ([(1420, 847), (1480, 847)], 20),     # Набережная и сход к причалу
-         ([(1344, 1004), (1344, 1192)], 34), ([(1344, 1146), (570, 1146), (510, 1228), (370, 1228)], 26),     # к южным воротам; Заднетынная до конюшни
-         ([(1670, 1004), (2150, 1004)], 44), ([(1586, 520), (2110, 520)], 34),                                # за рекой: Мостовая, Верхняя
-         ([(1746, 520), (1746, 1004)], 28), ([(1746, 690), (2110, 690)], 28), ([(2110, 520), (2110, 1004)], 28),     # Рыбацкая, Средняя, Застенный
-         ([(1890, 1004), (1890, 1220), (1700, 1220)], 26), ([(1746, 758), (1626, 758)], 20), ([(1746, 869), (1632, 869)], 20)]
-BLOBS = [[(776, 900), (826, 850), (1010, 850), (1060, 900), (1060, 1030), (1010, 1080), (826, 1080), (776, 1030)],     # площадь
-         [(1030, 894), (1196, 894), (1196, 1020), (1030, 1020)], [(1040, 1010), (1140, 1010), (1140, 1112), (1040, 1112)],     # торг
-         [(596, 740), (736, 740), (736, 800), (596, 800)], [(600, 922), (706, 922), (706, 980), (600, 980)]]     # кузница, станок
+# Правила улиц, их проверяет check(): ширин две; только прямые под прямым углом; каждая начинается и кончается у другой улицы,
+# площади, ворот, моста или причала; на улице ничего не стоит, и крыша её не закрывает; каждая дверь выходит на улицу.
+MAIN, LANE = 40, 26
+PAVED = [([(880, 262), (880, 900)], MAIN), ([(322, 970), (790, 970)], MAIN), ([(1228, 1004), (2150, 1004)], MAIN),     # Северная; Западная; Мостовая: торг — каменный мост — восточные ворота
+         ([(529, 520), (2103, 520)], MAIN), ([(1344, 1004), (1344, 1192)], MAIN),                            # Верхняя через деревянный мост; к южным воротам
+         ([(590, 388), (1160, 388)], LANE), ([(590, 388), (590, 520)], LANE), ([(1160, 388), (1160, 520)], LANE),     # Подстенная
+         ([(352, 642), (1384, 642)], LANE), ([(352, 758), (1384, 758)], LANE), ([(1228, 872), (1384, 872)], LANE),    # Прачечная; Кузнечная; Торговая — продолжение площади
+         ([(352, 1096), (522, 1096)], LANE), ([(522, 1130), (1344, 1130)], LANE),                            # у Западных ворот; Заднетынная
+         ([(352, 642), (352, 1096)], LANE), ([(522, 520), (522, 1130)], LANE), ([(1228, 520), (1228, 1004)], LANE), ([(1384, 520), (1384, 1004)], LANE),     # Застенок, Плотницкая, Косая, Набережная
+         ([(1384, 847), (1480, 847)], LANE), ([(2110, 758), (1626, 758)], LANE), ([(2110, 872), (1626, 872)], LANE),     # к причалам; за рекой Средняя и Сетевая
+         ([(1660, 388), (2110, 388)], LANE), ([(1660, 388), (1660, 520)], LANE), ([(1746, 520), (1746, 1130)], LANE), ([(2110, 388), (2110, 1130)], LANE),     # за рекой: Подстенная, Рыбацкая, Застенный
+         ([(1746, 642), (2110, 642)], LANE), ([(1746, 1130), (2110, 1130)], LANE)]
+SQUARE = (780, 859, 461, 284)       # рыночная площадь: прямоугольник между Западной, Косой и Заднетынной
+GATES = [(880, 262), (322, 970), (2150, 1004), (1344, 1192), (1480, 847), (1626, 758), (1626, 872)]          # где улице можно кончиться: ворота и причалы
 # за воротами дорога земляная
 DIRT = [([(0, 976), (180, 970), (324, 970)], 28), ([(880, -10), (880, 275)], 28), ([(2140, 1004), (2300, 1012), (2430, 1010)], 28),
         ([(147, 768), (150, 778), (178, 796), (175, 880), (174, 966)], 13),                                   # к дому Пахома, между грядками
         ([(1344, 1180), (1352, 1290), (1353, 1440)], 28), ([(1346, 1238), (1200, 1236), (1060, 1240), (960, 1246)], 14),     # к Сгоревшему кварталу, к пруду
         ([(2196, 1004), (2174, 900), (2174, 610)], 16)]                                                       # к заречному полю
-WORK = [(352, 654, 156, 60), (1184, 404, 158, 80)]                                                            # двор плотника, двор стражи
 STREETS = {"cross": [(486, 360, 308, 214),                                              # площадь с весами
                      (300, 446, 200, 44), (780, 446, 200, 44), (618, 214, 44, 160), (618, 560, 44, 170)]}   # улицы к четырём дорогам
 ASH_FROM = 1230                     # ниже южная дорога сереет: впереди Сгоревший квартал
@@ -59,7 +58,12 @@ def rounded(rects, shape, sigma):
     return nd.gaussian_filter(m, sigma)[pad:-pad, pad:-pad] > 0.5
 
 
-def _draw(shape, lines, blobs=(), discs=()):
+def boxes(lines=None):
+    """Улицы и площадь прямоугольниками: углы прямые, без скруглений."""
+    return [(min(a[0], b[0]) - w // 2, min(a[1], b[1]) - w // 2, abs(a[0] - b[0]) + w, abs(a[1] - b[1]) + w) for (a, b), w in lines or PAVED] + [SQUARE]
+
+
+def _draw(shape, lines):
     im = Image.new("L", (shape[1], shape[0]))
     d = ImageDraw.Draw(im)
     for pts, wide in lines:
@@ -67,10 +71,6 @@ def _draw(shape, lines, blobs=(), discs=()):
         d.line(pts, fill=255, width=wide)
         for x, y in pts:
             d.ellipse((x - wide / 2, y - wide / 2, x + wide / 2, y + wide / 2), fill=255)
-    for b in blobs:
-        d.polygon([(float(x) - O, float(y) - O) for x, y in bend(b + [b[0]], 2)], fill=255)
-    for x, y, rx, ry in discs:
-        d.ellipse((x - O - rx, y - O - ry, x - O + rx, y - O + ry), fill=255)
     return np.array(im) > 0
 
 
@@ -88,26 +88,9 @@ def homes():
 
 def streets(shape):
     """Улицы без дворов: на них ничего не должно стоять."""
-    sharp = lambda lines, blobs: nd.gaussian_filter(_draw(shape, lines, blobs).astype(np.float32), 3) > 0.5
-    return sharp(PAVED, BLOBS), soften(_draw(shape, DIRT), 4, 0.45, 72)
-
-
-def trails(paved, dirt):
-    """От каждой двери: вытоптанный двор и тропа к ближней улице."""
-    shape = paved.shape
-    road = paved | dirt
-    near = nd.distance_transform_edt(~road, return_distances=False, return_indices=True)
-    extra = json.loads(YARDS.read_text()) if YARDS.exists() else {"trails": []}
-    yards, paths, doors = [(x + w / 2, y + h / 2, w * 0.56, h * 0.6) for x, y, w, h in WORK], [], []
-    for k, x, y in homes():                                       # от двери прямая дорожка к ближней улице
-        w, door = HOMES[k]
-        a = (x + door, y + 8)
-        j, i = (int(v) for v in near[:, min(a[1] - O + 14, shape[0] - 1), a[0] - O])
-        if 12 < np.hypot(i + O - a[0], j + O - a[1]) < 110:
-            end = (i + O, j + O)
-            doors.append(([a, end] if min(abs(end[0] - a[0]), abs(end[1] - a[1])) < 12 else [a, (a[0], end[1]), end] if end[1] > a[1] + 12 else [a, (a[0], a[1] + 10), (end[0], a[1] + 10), end], 16))
-        else: doors.append(([a, (a[0], a[1] + 6)], 20))
-    return yards, [([tuple(p) for p in t], 9) for t in extra["trails"]], doors
+    paved = np.zeros(shape, bool)
+    for x, y, w, h in boxes(): paved[y - O:y - O + h, x - O:x - O + w] = True
+    return paved, soften(_draw(shape, DIRT), 4, 0.45, 72)
 
 
 # всё внутри стен до самой воды замощено; земля остаётся только под зеленью и на дворе стражи
@@ -119,14 +102,14 @@ GREEN = {"oak": (17, 11), "apple": (17, 11), "birch": (17, 11), "pine": (15, 10)
 def greens(shape):
     """Огороды, ягодники, клумбы под деревьями: ровные участки с бордюром посреди мостовой."""
     im = Image.new("L", (shape[1], shape[0])); d = ImageDraw.Draw(im)
-    box = lambda x, y, w, h: d.rounded_rectangle((x - O, y - O, x - O + w, y - O + h), 5, fill=255)
+    box = lambda x, y, w, h: d.rectangle((x - O, y - O, x - O + w, y - O + h), fill=255)
     if YARDS.exists():
         for x, y, w, h, crop in json.loads(YARDS.read_text()).get("beds", []): box(x - 5, y - 3, w + 10, h + 8) if crop == "bare" else box(x - 9, y - 8, w + 18, h + 18)
     text = (ROOT / "scripts/town_plan.gd").read_text(encoding="utf8")
     trees = re.findall(r'\["(\w+)", (-?\d+), (-?\d+)\]', text) + (json.loads(YARDS.read_text()).get("props", []) if YARDS.exists() else [])
     for k, x, y in trees:
         if k in GREEN: a, b = GREEN[k]; box(int(x) - a, int(y) - b, a * 2, b * 2 + 3)
-    return nd.binary_closing(np.pad(np.array(im) > 0, 12), iterations=8)[12:-12, 12:-12]
+    return nd.binary_closing(np.pad(np.array(im) > 0, 12), np.ones((3, 3)), iterations=8)[12:-12, 12:-12]
 
 
 def masks(shape):
@@ -134,9 +117,8 @@ def masks(shape):
     im = Image.new("L", (shape[1], shape[0])); d = ImageDraw.Draw(im)
     for p in INSIDE: d.polygon([(x - O, y - O) for x, y in p], fill=255)
     x, y, w, h = YARD
-    d.rounded_rectangle((x - O, y - O, x - O + w, y - O + h), 8, fill=0)
+    d.rectangle((x - O, y - O, x - O + w, y - O + h), fill=0)
     inside = np.array(im) > 0
-    dirt |= soften(_draw(shape, trails(paved, dirt)[1]), 3, 0.5, 73)
     dirt[y - O:y - O + h, x - O:x - O + w] = True
     x, y, w, h = STONE_BRIDGE
     paved |= inside & ~greens(shape)
@@ -261,6 +243,24 @@ def crossings(img, mask, deck):
     return img
 
 
+def rules(paved):
+    """Правила улиц, см. PAVED."""
+    bad = []
+    all_ = boxes()
+    for n, ((a, b), w) in enumerate(PAVED):
+        if w not in (MAIN, LANE) or a[0] != b[0] and a[1] != b[1]: bad.append(("ширина или наклон", a, b))
+        for x, y in (a, b):
+            if (x, y) not in GATES and not any(k != n and q[0] <= x <= q[0] + q[2] and q[1] <= y <= q[1] + q[3] for k, q in enumerate(all_)): bad.append(("тупик", x, y))
+    for k, x, y in homes():
+        if not (330 < x < 2150 and 260 < y < 1150): continue                    # хижина в поле и двор обоза — не на улице
+        im = Image.open(ROOT / f"assets/custom/props/{k}.png").getchannel("A"); a = np.array(im) > 0
+        top, left = y + 3 - im.height - O, x - im.width // 2 - O
+        hid = a[:-34] & paved[top:top + im.height - 34, left:left + im.width]
+        if hid.sum() > 160: bad.append(("крыша на улице", k, x, y, int(hid.sum())))
+        if k not in ("shed", "barracks") and not paved[y - O:y + 26 - O, x + HOMES[k][1] - O].any(): bad.append(("дверь не на улицу", k, x, y))
+    return bad
+
+
 def check():
     """Ни один дом не стоит на улице, в воде или на соседе."""
     shape = (SIZE[1], SIZE[0])
@@ -282,15 +282,9 @@ def check():
         x, y = int(x), int(y)
         if k in HOMES or not (10 < x < 2400 and 20 < y < 1400): continue
         if k != "boat" and wet[y - O, x - O]: bad += 1; print("BAD в воде", k, x, y)
-        if paved[y - 6 - O:y - O, x - 6 - O:x + 6 - O].any() and k not in ("board", "chest", "well", "bench", "stall", "sacks", "cart", "crate", "anvil", "forge", "boat"):
+        if paved[y - 6 - O:y - O, x - 6 - O:x + 6 - O].any() and k not in ("board", "chest", "well", "bench", "stall", "sacks", "cart", "crate", "anvil", "forge", "boat", "loom"):
             bad += 1; print("BAD на улице", k, x, y)
-    for pts, _ in trails(paved, dirt)[1] + trails(paved, dirt)[2] + DIRT + PAVED:           # забор не перегораживает ни улицу, ни тропу к двери
-        for x, y in bend(pts):
-            for fx, fy in re.findall(r'"fence_long", (\d+), (\d+)', text):
-                if abs(x - int(fx)) < 23 and -7 < y - int(fy) < 5:
-                    bad += 1
-                    print("BAD забор", fx, fy, "на тропе", pts[0])
-                    break
+    for why in rules(paved): bad += 1; print("BAD", *why)
     print(len(all_), "домов, плохо стоят:", bad)
     return bad
 
