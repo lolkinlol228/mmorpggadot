@@ -1,6 +1,7 @@
 extends RefCounted
 ## Пробуждение реликвии. Сначала испытание: её силой бьют сильных врагов и с ней побеждают босса.
 ## Потом Печать Северина у Горна. Счёт хранится в самой вещи, поэтому не теряется ни при смерти, ни при передаче.
+const Memory := preload("res://scripts/relic_memory.gd")
 const POWER := 1.1                # пробуждённая реликвия сильнее на десятую часть
 const SEAL := "severin_seal"
 const HITS := 40                  # попаданий умениями по элите, вожакам и боссам
@@ -126,6 +127,7 @@ static func lines(it: Dictionary) -> PackedStringArray:
 	var out := PackedStringArray()
 	if it.get("awake", false):
 		out.append("★ Пробуждена · " + str(TEXT[it.base]).replace("\n", " "))
+		out.append_array(Memory.lines(it))
 		return out
 	out.append("Пробуждение · " + str(TEXT[it.base]).replace("\n", " "))
 	out.append("Испытание · " + progress(it))
@@ -151,16 +153,16 @@ static func skill_hit(host, pid: int, eid: int, it: Dictionary, dealt: int, crit
 			for id in (hit.slice(0, 3) if wolf else hit):
 				if wolf:
 					host._all("c_shot", [p.pos, host.enemies[id].pos, "arcane", 0.0])
-				host.gifts.deal(pid, id, maxi(1, roundi(Rules.damage(p) * (0.5 if wolf else 0.6))))
+				host.gifts.deal(pid, id, maxi(1, roundi(Rules.damage(p) * Memory.part(it, 1 if wolf else 0))))
 		"bell_hammer":
 			if worn.ready(p, "_dull_at", now, 8000):
 				host._all("c_world_pulse", [e.pos, 80.0, Items.color(it)])
 				for id in worn.near(host, e.pos, 80.0):
-					host.enemies[id].weaken = [0.2, now + 5000]
+					host.enemies[id].weaken = [Memory.part(it), now + 5000]
 		"soul_lantern":
 			if crit and worn.ready(p, "_soul_at", now, 2000):
 				var best := pid
 				for other in host.skills._allies_near(p.pos, 160.0):
 					if host.gifts.ratio(host.players[other]) < host.gifts.ratio(host.players[best]):
 						best = other
-				host.skills._heal(best, maxi(1, floori(host.players[best].max_hp * 0.04)))
+				host.skills._heal(best, maxi(1, floori(host.players[best].max_hp * Memory.part(it, 1))))

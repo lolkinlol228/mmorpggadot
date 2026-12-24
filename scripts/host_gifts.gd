@@ -340,6 +340,7 @@ func add_dot(pid: int, e: Dictionary, key: String, value: float, ctx: Dictionary
 		if dot.pid == pid and dot.key == key and key != "bleed_stack":
 			dot.expiry = maxi(dot.expiry, expiry)
 			dot.dps = dps
+			dot.erase("raw")                                 # свежий яд: сила памяти его ещё не меняла
 			return
 	if dots.size() >= Gifts.DOT_MAX_STACKS:
 		dots.pop_front()

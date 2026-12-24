@@ -546,6 +546,8 @@ func normalize(d) -> Dictionary:
 	if BASES[base].get("relic", false):
 		if d.get("awake") is bool and d.awake:
 			out.awake = true
+			if str(d.get("memory", "")) in ["seen", "keep", "clean"]:
+				out.memory = str(d.memory)
 		elif d.get("trial") is Array and d.trial.size() == 2:
 			out.trial = [clampi(int(d.trial[0]), 0, 99), clampi(int(d.trial[1]), 0, 1)]
 	if BASES[base].get("keepsake", false):

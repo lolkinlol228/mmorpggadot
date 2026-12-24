@@ -2,6 +2,7 @@ extends RefCounted
 ## Защита вещей от случайной потери: замок, выкуп у торговки, рост реликвий вместе с героем.
 ## Правило: ценное закрыто само, и ни один одиночный клик не уничтожает его навсегда.
 
+const Memory := preload("res://scripts/relic_memory.gd")
 const BUYBACK := 8               # сколько последних проданных вещей торговка придерживает
 const RELIC_MULT := 5.2          # реликвия бьёт как мифическая вещь своего типа; сила — в дарах, а не в числе
 const KEEP_MULT := 2.6           # подарок соседа: брони вдвое меньше, чем у реликвии
@@ -114,12 +115,13 @@ static func fit(it, level: int) -> void:
 	var work := 1.0 + 0.06 * int(it.get("temper", 0)) + (0.05 if it.get("socketed", false) else 0.0)
 	if it.get("awake", false):
 		work *= load("res://scripts/relic_awake.gd").POWER
+	var tame: float = Memory.tame(it) if Memory.way(it) == "clean" else 1.0
 	it.lvl = clampi(level, 1, 100)
-	it.armor = roundi(float(b.armor) * rise * work)
+	it.armor = roundi(float(b.armor) * rise * work * (tame if int(b.dmg) == 0 else 1.0))
 	if int(b.dmg) == 0:
 		it.dmg = 0
 		return
-	it.dmg = roundi(maxf(own, float(b.dmg) * minf(3.8, 1.0 + 0.25 * level)) * work)
+	it.dmg = roundi(maxf(own, float(b.dmg) * minf(3.8, 1.0 + 0.25 * level)) * work * tame)
 
 
 static func fit_all(p: Dictionary) -> void:

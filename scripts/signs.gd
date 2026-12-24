@@ -10,7 +10,7 @@ const ACTION := {"house": "home", "frame": "frame", "stone": "travel", "well": "
 	"enter": "enter", "leave": "leave", "fish": "fish", "chest": "chest", "workshop": "work", "cave": "enter", "exit": "leave", "camp": "camp", "spring": "water", "shrine": "luck",
 	"boulder": "push", "cache": "chest", "road": "paw", "grove": "mushroom"}
 # загадки, тайны и озеро различаются началом имени точки
-const POINT := {"dig": "dig", "stash": "dig", "boat": "boat", "mirror": "hand", "light": "enter", "chest": "chest", "cocoon": "hand", "hollow": "look", "brazier": "fire", "post": "chest", "pipe": "bell",
+const POINT := {"recall": "paw", "dig": "dig", "stash": "dig", "boat": "boat", "mirror": "hand", "light": "enter", "chest": "chest", "cocoon": "hand", "hollow": "look", "brazier": "fire", "post": "chest", "pipe": "bell",
 	"listen": "look", "pillar": "hand", "lever": "hand", "cash": "chest", "bell": "bell", "crow": "hand", "note": "look", "hatch": "enter", "tower": "look", "severin": "look",
 	"peaks": "look", "cairn": "hand", "weight": "hand", "basket": "chest", "niche": "dig",
 	"woods": "look", "log": "hand", "wedge": "hand", "crate": "chest", "honey": "hand", "stump": "hand", "den": "look", "lamp": "fire",

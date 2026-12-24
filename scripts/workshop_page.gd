@@ -21,6 +21,7 @@ const HELP := {"Создать": "Создать\nМатериалы спишу�
 	"Выковать": "Выковать\nИнструмент заменится на следующий."}
 const Icons := preload("res://scripts/ui_icons.gd")
 const Awake := preload("res://scripts/relic_awake.gd")
+const Memory := preload("res://scripts/relic_memory.gd")
 const Finds := preload("res://scripts/finds.gd")
 const Guide := preload("res://scripts/item_guide.gd")
 const GearWork := preload("res://scripts/gear_work.gd")
@@ -114,7 +115,7 @@ func card(icon: Texture2D, title: String, sub: String, pairs: Array, buttons: Ar
 		flow.add_theme_constant_override("h_separation", 10)
 		flow.mouse_filter = Control.MOUSE_FILTER_PASS
 		for f in facts:
-			flow.add_child(Icons.chip(f[1], str(f[2]), str(f[0]), Kit.GOLD, 14, 9))
+			flow.add_child(Icons.chip(f[1], str(f[2]), str(f[0]), Kit.GOLD, f[3] if f.size() > 3 else 14, 9))
 		for pr in pairs:
 			flow.add_child(need(pr))
 		v.add_child(flow)
@@ -260,6 +261,7 @@ func _relics(p: Dictionary) -> void:
 		Path.build(self, p, path)
 		return
 	var known: Array = p.get("recipes", [])
+	_memory(p)
 	_awakening(p)
 	var mine: Array = Relics.RELICS.keys().filter(func(k): return Rules.fits(p, {"base": k}))
 	var other: Array = Relics.RELICS.keys().filter(func(k): return k not in mine)
@@ -289,6 +291,34 @@ func open_path(key: String) -> void:
 	path = key
 	owner.scroll.scroll_vertical = 0
 	owner.refresh()
+
+
+## Пробуждённые реликвии с 45 уровня: куда просится, что пора решить и чем кончилось.
+func _memory(p: Dictionary) -> void:
+	var own: Array = (p.equip.values() + p.inv).filter(func(it): return Memory.open(it, int(p.get("level", 1))))
+	if own.is_empty():
+		return
+	owner.rows.add_child(Kit.label("Чья это вещь · память пробуждённых", 9, Kit.GOLD))
+	for want in ["seen", "", "keep", "clean"]:                # сначала то, что ждёт решения
+		for it in own.filter(func(i): return Memory.state(i) == want):
+			var way: Dictionary = Memory.WAYS.get(want, {})
+			var words: String = way.title if not way.is_empty() else "Вспомнила место" if want == "seen" else str(Memory.LIST[it.base].where)
+			var help: String = Memory.brief(it) if not way.is_empty() else "Побывала там, куда просилась. Теперь реши, помнить ей или забыть." if want == "seen" else "Надень её и приди туда. Место отмечено на карте."
+			var sign := Memory.mark(want if want != "" else "seen")
+			card(Items.icon(it), Items.display_name(it), "", [],
+				[["Решить", _decide.bind(str(it.uid)), "", true, "Решить\nДва пути, у каждого есть выгода и цена. Решают один раз."]] if want == "seen" else [],
+				Items.color(it), [[help, sign if sign != null else Items.icon_at(Vector2i(7, 10)), words, 11 if sign != null else 14]], it)
+
+
+func _decide(uid: String) -> void:
+	var game = owner.game
+	var it := Awake.find(game.me, uid)
+	if Memory.state(it) != "seen":
+		return
+	owner.close()
+	game.ui.shop.mode = "deed"                              # Esc и шаг в сторону закрывают окно, как разговор
+	game.open_spot = game.interact.focused
+	game.ui.shop.deed.show_row(Memory.row(it, game.me), "", 0)
 
 
 ## Свои реликвии: сколько осталось до пробуждения и что оно даст.

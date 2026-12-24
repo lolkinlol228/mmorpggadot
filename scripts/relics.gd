@@ -150,6 +150,8 @@ static func craft(host, pid: int, key: String) -> String:
 		return load("res://scripts/finds.gd").craft(host, pid, key)
 	if key.begins_with("awake:"):
 		return load("res://scripts/relic_awake.gd").craft(host, pid, key.trim_prefix("awake:"))
+	if key.begins_with("memory:"):
+		return load("res://scripts/memory_host.gd").decide(host, pid, key.trim_prefix("memory:"))
 	var r := recipe(key)
 	if r.is_empty():
 		return ""

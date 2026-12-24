@@ -2,6 +2,7 @@ extends RefCounted
 ## «Запасная минута»: раз за бой смертельный удар возвращает героя туда, где он был 3 секунды назад,
 ## с тем здоровьем. Заводится снова после боя. Счёт живёт на герое, вторая такая вещь второго раза не даст.
 const Worn := preload("res://scripts/relic_worn.gd")
+const Memory := preload("res://scripts/relic_memory.gd")
 const BASE := "spare_minute"
 const BACK := 3000
 const REST := 60000               # после срабатывания: не раньше чем через минуту
@@ -44,7 +45,7 @@ static func save(host, pid: int, eid := -1) -> bool:
 	var left: Vector2 = p.pos
 	p._minute_used = now
 	p._past = []
-	p.hp = clampi(int(then[2]), ceili(p.max_hp * LEAST), int(p.max_hp))
+	p.hp = clampi(roundi(int(then[2]) * Memory.part(it)), ceili(p.max_hp * LEAST), int(p.max_hp))
 	p.hurt_at = now
 	p.invuln_until = maxi(int(p.get("invuln_until", 0)), now + 1200)
 	host._all("c_world_pulse", [left, 70.0, Items.BASES[BASE].glow])
@@ -54,5 +55,5 @@ static func save(host, pid: int, eid := -1) -> bool:
 	Worn.Awake.practice(host, pid, it, host.enemies.get(eid, {}), now)
 	if it.get("awake", false):
 		for id in Worn.near(host, left, 80.0):
-			host.gifts.deal(pid, id, maxi(1, roundi(Rules.damage(p) * 1.2)))
+			host.gifts.deal(pid, id, maxi(1, roundi(Rules.damage(p) * Memory.part(it, 1))))
 	return true

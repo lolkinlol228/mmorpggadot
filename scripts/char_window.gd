@@ -367,7 +367,7 @@ func refresh(me: Dictionary) -> void:
 		"loot": "×%.2f" % Gifts.factor(me, "loot"),
 		"find": _signed(minf(Gifts.CAPS.rare_find, Gifts.mod(me, "rare_find") + Rules.luck_find(me))),
 		"coin": "×%.2f" % (Gifts.factor(me, "coin") * float(r.get("coin_mult", 1.0))),
-		"xp": "×%.2f" % Gifts.factor(me, "xp"),
+		"xp": "×%.2f" % (Gifts.factor(me, "xp") * (1.0 - preload("res://scripts/relic_memory.gd").toll(me))),
 	}
 	for d in _derived_defs():
 		var cell: Array = cells[d[0]]

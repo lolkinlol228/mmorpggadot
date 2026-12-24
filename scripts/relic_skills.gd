@@ -3,6 +3,7 @@ extends RefCounted
 const Gifts := preload("res://scripts/gifts.gd")
 const Awake := preload("res://scripts/relic_awake.gd")
 const Worn := preload("res://scripts/relic_worn.gd")
+const Memory := preload("res://scripts/relic_memory.gd")
 const TEXT := {
 	"master_apron": "Рана накаляет фартук, до трёх раз. Попадание умением выплёскивает\nжар: 45% урона за каждый накал всем в радиусе 60. Раз в 4 с.",
 	"storm_feather": "Первое попадание умением за 3 с после рывка зовёт молнию:\n80% урона врагу и ещё двоим рядом. Раз в 4 с.",
@@ -53,10 +54,10 @@ static func on_heal(host, caster: int, pid: int, restored: int) -> void:
 			break
 	if staff.get("awake", false):
 		for id in Worn.near(host, host.players[pid].pos, 70.0):
-			host.gifts.deal(caster, id, maxi(1, floori(restored * 0.5)))
+			host.gifts.deal(caster, id, maxi(1, floori(restored * Memory.part(staff, 1))))
 	var p: Dictionary = host.players[pid]
-	var room := floori(p.max_hp * 0.15) - int(p.get("shield", 0))
-	var gain := mini(room, floori(restored * 0.25))
+	var room := floori(p.max_hp * 0.15 * Memory.force(staff)) - int(p.get("shield", 0))
+	var gain := mini(room, floori(restored * Memory.part(staff)))
 	if gain > 0:
 		host.gifts.shield(pid, gain)
 
@@ -92,8 +93,8 @@ static func contact(host, pid: int, eid: int, dealt: int, crit: bool, now: int) 
 				if p.equip.weapon.get("awake", false):
 					for other in Worn.near(host, e.pos, 55.0):
 						if other != eid:
-							host.gifts.deal(pid, other, maxi(1, roundi(dealt * 0.5)))
-				host.gifts.deal(pid, eid, maxi(1, roundi(dealt * 0.6)))
+							host.gifts.deal(pid, other, maxi(1, roundi(dealt * Memory.part(p.equip.weapon, 1))))
+				host.gifts.deal(pid, eid, maxi(1, roundi(dealt * Memory.part(p.equip.weapon))))
 		"silent_dagger":
 			if (e.has("windup") or e.has("move")) and Worn.ready(p, "_hush_at", now, 5000):
 				if e.kind not in preload("res://scripts/boss_kinds.gd").FULL:
@@ -101,9 +102,9 @@ static func contact(host, pid: int, eid: int, dealt: int, crit: bool, now: int) 
 					if p.equip.weapon.get("awake", false):
 						for id in Rules.class_skills(p):
 							if int(p.cds.get(id, 0)) > now:
-								p.cds[id] = maxi(now, int(p.cds[id]) - 1500)
+								p.cds[id] = maxi(now, int(p.cds[id]) - roundi(1000.0 * Memory.part(p.equip.weapon, 1)))
 						host._send_self(pid)
-				host.gifts.deal(pid, eid, maxi(1, roundi(dealt * 0.5)))
+				host.gifts.deal(pid, eid, maxi(1, roundi(dealt * Memory.part(p.equip.weapon))))
 		"choir_fork":
 			var heard: Dictionary = e.get_or_add("_fork", {})
 			heard[pid] = int(heard.get(pid, 0)) + 1
@@ -112,32 +113,32 @@ static func contact(host, pid: int, eid: int, dealt: int, crit: bool, now: int) 
 				var center: Vector2 = e.pos
 				host._all("c_world_pulse", [center, 70.0, Items.BASES.choir_fork.glow])
 				for id in Worn.near(host, center, 70.0):
-					host.gifts.deal(pid, id, maxi(1, roundi(Rules.damage(p) * 0.8)))
+					host.gifts.deal(pid, id, maxi(1, roundi(Rules.damage(p) * Memory.part(p.equip.weapon))))
 				if p.equip.weapon.get("awake", false):
 					for ally in host.skills._allies_near(p.pos, 100.0):
-						host.skills._heal(ally, maxi(1, floori(host.players[ally].max_hp * 0.03)))
+						host.skills._heal(ally, maxi(1, floori(host.players[ally].max_hp * Memory.part(p.equip.weapon, 1))))
 		"bell_hammer":
 			host.mine.interrupt(e, pid, now)
 		"mountain_hammer":
 			if now < int(e.get("slow_until", 0)) and not e.get("elite", false) and e.kind not in preload("res://scripts/boss_kinds.gd").FULL:
-				e.stun_until = maxi(int(e.get("stun_until", 0)), now + 600)
+				e.stun_until = maxi(int(e.get("stun_until", 0)), now + roundi(1000.0 * Memory.part(p.equip.weapon, 1)))
 				host.mine.interrupt(e, pid, now)
 		"soul_lantern":
 			if crit and now >= int(p.get("_lantern_at", 0)):
 				p._lantern_at = now + 2000
-				host.skills.add_res(p, 5.0)
+				host.skills.add_res(p, Memory.part(p.equip.weapon))
 		"moon_bow":
 			if now < int(e.get("slow_until", 0)) and now >= int(p.get("_moon_at", 0)):
 				var next := _nearest(host, eid, e.pos, 80)
 				if next >= 0:
 					p._moon_at = now + 1000
-					host.gifts.deal(pid, next, maxi(1, roundi(dealt * 0.35)))
+					host.gifts.deal(pid, next, maxi(1, roundi(dealt * Memory.part(p.equip.weapon))))
 		"shadow_fang":
 			if not e.get("wounds", []).is_empty():
-				return 0.12
+				return Memory.part(p.equip.weapon)
 			for dot in e.get("gift_dots", []):
 				if dot.key in ["bleed", "bleed_stack"] and dot.expiry > now:
-					return 0.12
+					return Memory.part(p.equip.weapon)
 		"acid_blade":
 			for dot in e.get("gift_dots", []):
 				if dot.key != "poison" or dot.expiry <= now:
@@ -150,6 +151,7 @@ static func contact(host, pid: int, eid: int, dealt: int, crit: bool, now: int) 
 							active.expiry = maxi(active.expiry, dot.expiry)
 							return 0.0
 					if dots.size() < Gifts.DOT_MAX_STACKS:
-						dots.append({"pid": pid, "key": "poison", "dps": dot.dps, "expiry": dot.expiry})
+						var raw := float(dot.get("raw", dot.dps))
+						dots.append({"pid": pid, "key": "poison", "dps": raw * Memory.part(p.equip.weapon), "raw": raw, "expiry": dot.expiry})
 				break
 	return 0.0

@@ -16,6 +16,7 @@ func handle(pid: int, what: String, i: int) -> void:
 		"charm": _charm(pid, i)
 		"favour": _favour(pid, i)
 		"skillset": _swap(pid)
+		"recall": preload("res://scripts/memory_host.gd").recall(host, pid, i)
 
 
 ## Герой жив, стоит рядом с этим жителем, и тот ждёт именно этого решения.

@@ -4,6 +4,7 @@ extends CenterContainer
 const Kit := preload("res://scripts/ui_kit.gd")
 const Card := preload("res://scripts/choice_card.gd")
 const Deeds := preload("res://scripts/deeds.gd")
+const Memory := preload("res://scripts/relic_memory.gd")
 const SkillIcons := preload("res://scripts/skill_icons.gd")
 
 var shop                         # ui_shop.gd
@@ -11,6 +12,8 @@ var deed := -1
 var order := ""
 var pick := -1
 var codes: Array = []              # что отправить вместо номера карточки, если ряд бывает разным
+var send: Array = []               # готовые команды хосту, если решают про одну вещь: [операция, аргумент]
+var lack: Array = []               # на какие пути не хватает материалов
 var cards: Array = []
 var row: HBoxContainer
 var title: Label
@@ -54,6 +57,8 @@ func show_row(d: Dictionary, act: String, base: int) -> void:
 	deed = base
 	pick = -1
 	codes = d.get("codes", [])
+	send = d.get("send", [])
+	lack = d.get("lack", [])
 	title.text = d.title
 	text.text = "%s: «%s»" % [d.who, d.text]
 	for c in cards:
@@ -76,8 +81,11 @@ func show_row(d: Dictionary, act: String, base: int) -> void:
 ## Рисунок под названием: вещь увидишь в сумке такой же, умение — на панели.
 func _icon(v: VBoxContainer, thing: String) -> void:
 	var t := TextureRect.new()
-	t.texture = SkillIcons.of(thing) if Rules.SKILLS.has(thing) else Items.icon({"base": thing, "rarity": 3})
-	t.custom_minimum_size = Vector2(0, 32)
+	var sign := Memory.mark(thing)
+	if Memory.WAYS.has(thing) and sign == null:
+		return
+	t.texture = sign if sign != null else SkillIcons.of(thing) if Rules.SKILLS.has(thing) else Items.icon({"base": thing, "rarity": 3})
+	t.custom_minimum_size = Vector2(0, 32 if sign == null else 22)        # знак 11 точек: ровно вдвое
 	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	t.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -104,11 +112,15 @@ func _choose(k: int) -> void:
 func _refresh() -> void:
 	for k in cards.size():
 		cards[k].modulate = Color.WHITE if pick < 0 or pick == k else Color(0.62, 0.6, 0.62)
-	ok.disabled = pick < 0
-	ok.text = "Сначала выбери" if pick < 0 else "Подтвердить решение"
+	var poor: bool = pick >= 0 and pick < lack.size() and lack[pick]
+	ok.disabled = pick < 0 or poor
+	ok.text = "Сначала выбери" if pick < 0 else "Не хватает материалов" if poor else "Подтвердить решение"
 
 
 func _send() -> void:
-	if pick >= 0:
+	if pick >= 0 and not send.is_empty():
+		shop.game.adventure(send[pick][0], send[pick][1])
+		shop.close_all()
+	elif pick >= 0:
 		shop.game.adventure("land", order + str(deed + (pick if codes.is_empty() else int(codes[pick]))))
 		shop.close_all()

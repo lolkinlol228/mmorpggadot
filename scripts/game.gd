@@ -427,6 +427,10 @@ func c_sixth(pid: int, id: String, at: Vector2, to: Vector2, ids: Array) -> void
 	preload("res://scripts/sixth_fx.gd").play(self, player_views.get(pid), id, at, to, ids)
 
 @rpc("authority", "call_remote", "reliable")
+func c_recall(id: String, at: Vector2) -> void:
+	preload("res://scripts/relic_memory.gd").recall(self, id, at)
+
+@rpc("authority", "call_remote", "reliable")
 func c_title(pid: int, title: String) -> void:
 	client_session.c_title(pid, title)
 

@@ -11,6 +11,7 @@ signal pointed(on: bool)       # мышь пришла и ушла
 const Kit := preload("res://scripts/ui_kit.gd")
 const Icons := preload("res://scripts/ui_icons.gd")
 const Guard := preload("res://scripts/item_guard.gd")
+const Memory := preload("res://scripts/relic_memory.gd")
 const SIZE := 26.0
 const PRICE := Color("#f0a060")       # чем платишь: тот же цвет, что в карточке выбора
 ## Начало строки подсказки → значок и то, что остаётся от текста.
@@ -18,7 +19,7 @@ const LINE_ICONS := [["К базовому урону ", Vector2i(1, 5), "Уро
 	["Один удар ", Vector2i(9, 5), "Удар "], ["По группе · ", Vector2i(12, 3), "По группе: "], ["3 попадания ЛКМ", Vector2i(11, 3), "3 попадания ЛКМ"],
 	["Для класса: ", Vector2i(7, 3), "Класс: "], ["Ковка Горна · ", Vector2i(4, 4), "Ковка: "], ["Цена у торговки: ", Vector2i(10, 12), "Цена: "],
 	["Найден: ", Vector2i(7, 10), "Найден: "],
-	["Где взять: ", Vector2i(7, 10), "Где взять: "], ["Нужно для: ", Vector2i(4, 10), "Нужно для: "]]
+	["Просится: ", Vector2i(7, 10), "Просится: "], ["Где взять: ", Vector2i(7, 10), "Где взять: "], ["Нужно для: ", Vector2i(4, 10), "Нужно для: "]]
 
 static var _sb_normal: StyleBox
 static var _sb_hover: StyleBox
@@ -131,6 +132,9 @@ func _draw() -> void:
 			draw_rect(Rect2(at + part.position, part.size), Color(0.85, 0.85, 0.9))
 		draw_rect(Rect2(at + Vector2(0, 3), Vector2(5, 4)), Color(1.0, 0.82, 0.35))
 		draw_rect(Rect2(at + Vector2(2, 4), Vector2(1, 2)), Color(0.3, 0.2, 0.08))
+	var sign := Memory.mark(Memory.state(item))
+	if sign != null:                             # память вещи: свободный левый нижний угол
+		draw_texture(sign, Vector2(1, size.y - 12))
 	var count := int(item.get("count", 1))
 	if count > 1 or (Items.BASES.has(item.base) and Items.is_stack(item)):   # число в стопке видно сразу, без наведения
 		var font := get_theme_default_font()

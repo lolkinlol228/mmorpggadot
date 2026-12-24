@@ -8,6 +8,7 @@ const Kit := preload("res://scripts/ui_kit.gd")
 const Journey := preload("res://scripts/journey.gd")
 const FollowCamera := preload("res://scripts/follow_camera.gd")
 const Stones := preload("res://scripts/way_stones.gd")
+const Memory := preload("res://scripts/relic_memory.gd")
 const MINE_FLOOR := preload("res://assets/custom/world/mine_floor.png")
 const DIR := "res://assets/custom/world/regions/"
 const WHOLE := 0
@@ -17,6 +18,7 @@ const HIDDEN := 3
 const NEAR_K := 0.13             # точек карты на точку мира вблизи
 const GOLD := Color(1.0, 0.85, 0.35)
 const STONE_COLOR := Color(0.45, 0.95, 0.88)
+const MEMORY := Color(0.78, 0.7, 1.0)
 const FRIEND := Color(0.4, 0.75, 1.0)
 const FOE := Color(1.0, 0.35, 0.3)
 const LEGEND := 136.0            # место под условные знаки справа от большой карты
@@ -30,6 +32,7 @@ var _frame: StyleBox
 var src := Rect2()               # видимый кусок мира
 var dst := Rect2()               # куда он ложится на карте
 var _used: Array = []            # занятые знаками и подписями места большой карты
+var _asks: Array = []            # куда просятся надетые вещи: [точка карты, слова подсказки]
 var _words: Array = []           # подписи рисуются последними, поверх знаков
 
 
@@ -124,6 +127,7 @@ func _draw() -> void:
 	_draw_exits(id)
 	_draw_units()
 	_draw_goal()
+	_draw_memory()
 	_draw_event()
 	_draw_hero()
 	if big:
@@ -135,6 +139,9 @@ func _draw() -> void:
 
 ## Подсказка карты: вид, клавиши и то, что под курсором.
 func _hint(what: String) -> void:
+	for a in _asks:
+		if a[0].distance_to(get_local_mouse_position()) < 8.0:
+			what = a[1]
 	var text := (what + "\n" if what != "" else "") + "Карта: %s\nN или щелчок — другой вид · M — большая" % Settings.MAPS[mode()]
 	if region() not in game.me.get("maps", []) and region() not in preload("res://scripts/exploration.gd").TOWNS:
 		text += "\nКарту местности с лагерями рисует Лина."
@@ -283,6 +290,26 @@ func _draw_goal() -> void:
 	var wp: Vector2 = Journey.waypoint(World, game.my_pos, Journey.target(World, game.me.get("quests", {})))
 	if wp != Vector2.INF:
 		_label(_mark(wp, "ring", GOLD), "Цель", GOLD)
+
+
+## Надетая вещь просится на своё место: знак там или у выхода, через который туда идти.
+func _draw_memory() -> void:
+	_asks = []
+	for id in Memory.wants(game.me):
+		var goal: Vector2 = Memory.LIST[id].at
+		var wp: Vector2 = Journey.waypoint(World, game.my_pos, goal)
+		if wp == Vector2.INF:
+			continue
+		var sign := Memory.mark("seen")
+		var at := _mark(wp, "dot" if sign == null else "", MEMORY)
+		if wp != goal:
+			at += at.direction_to(dst.get_center()) * 10.0       # не закрывает стрелку выхода
+		if _asks.any(func(a): return a[0].distance_to(at) < 4.0):
+			continue                                             # двум вещам в одну сторону: хватит одного знака
+		if sign != null and src.has_point(wp):
+			draw_texture(sign, (at - sign.get_size() * 0.5).round())
+		_asks.append([at, "%s просится: %s" % [Items.BASES[id].name, Memory.LIST[id].where]])
+		_label(at, "Память вещи", MEMORY)
 
 
 ## Событие видно и сквозь туман.

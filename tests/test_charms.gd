@@ -73,6 +73,7 @@ func parts() -> void:
 
 func fresh(firsts: Array) -> void:
 	p.level = 35
+	p.xp = 0                                                 # иначе опыт за сцены копится и герой посреди проверки дорастает до 36
 	p.cls = "warrior"
 	p.gifts = []
 	p.temp_gifts = {}

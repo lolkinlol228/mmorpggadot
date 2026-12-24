@@ -2,6 +2,7 @@ extends Node2D
 ## Игрок: спрайт собирается из слоёв тела и надетых вещей (char_baker.gd),
 ## оружие — в руке по точке из скелета. Легендарки дают ауру и искры.
 
+const Memory := preload("res://scripts/relic_memory.gd")
 const CharBaker := preload("res://scripts/char_baker.gd")
 const ViewDirection := preload("res://scripts/view_direction.gd")
 const NativePose := preload("res://scripts/native_pose.gd")
@@ -404,7 +405,7 @@ func _combat_col(base:int)->int:
 func _awake_motes() -> void:
 	var n := 0
 	for it in equip.values():
-		if it is Dictionary and it.get("awake", false):
+		if it is Dictionary and it.get("awake", false) and not Memory.motes(self, it):
 			var a := t * 1.8 + n * TAU / 4.0
 			var at := (Vector2(cos(a) * 15.0, -14.0 + sin(a) * 6.0)).round()
 			var c := Items.color(it)

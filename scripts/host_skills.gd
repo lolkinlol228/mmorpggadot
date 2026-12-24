@@ -344,7 +344,7 @@ func on_kill(killer: int, kind: String, pos: Vector2, ctx: Dictionary = {}) -> v
 func give_xp(pid: int, amount: int, race_mult: float = 1.0, ctx: Dictionary = {}) -> void:
 	var p: Dictionary = host.players[pid]
 	var rested := 2.0 if float(p.get("rest", 0.0)) > 0.0 else 1.0
-	var earned := int(amount * rested * minf(1.0 + Gifts.CAPS.xp, race_mult * host.gifts.factor(pid, "xp", ctx)))
+	var earned := int(amount * rested * minf(1.0 + Gifts.CAPS.xp, race_mult * host.gifts.factor(pid, "xp", ctx)) * (1.0 - preload("res://scripts/relic_memory.gd").toll(p)))
 	p.xp = int(p.xp) + earned
 	p._xp_total = int(p.get("_xp_total", 0)) + earned
 	var leveled := false

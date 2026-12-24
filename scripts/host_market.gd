@@ -375,4 +375,6 @@ func restore_item(raw: Dictionary) -> Dictionary:
 	for key in normalized:
 		if restored.has(key) or (key == "affixes" and not normalized[key].is_empty()):
 			restored[key] = normalized[key]
+	if not normalized.has("memory"):
+		restored.erase("memory")                               # выдуманную память вещь не проносит
 	return restored

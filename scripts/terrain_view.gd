@@ -1,6 +1,7 @@
 extends Node2D
 ## Экран: высокая трава, валуны, тайники на полянах и метка, куда приведёт прыжок с уступа.
 
+const Memory := preload("res://scripts/relic_memory.gd")
 const Land := preload("res://scripts/terrain.gd")
 const GRASS := preload("res://assets/custom/props/tall_grass.png")      # 4 кадра 16×24
 const BOULDER := preload("res://assets/custom/props/boulder.png")
@@ -87,6 +88,7 @@ static func spots() -> Array:
 		out.append({"kind":"land", "action":"road", "id":"road:" + cmd, "label":road.ACTIONS[cmd], "x":0, "y":0, "h":14})
 	out.append_array(preload("res://scripts/riddles.gd").spots())
 	out.append_array(preload("res://scripts/quiet_lake.gd").spots())
+	out.append_array(Memory.spots())
 	for s in [["dig", "Копать в конце тени"], ["stash", "Откопать тайник"]]:      # место меняется, его ставит secrets_view.gd
 		out.append({"kind": "land", "action": "secret", "id": "secret:" + s[0], "label": s[1], "x": 0.0, "y": 0.0, "h": 14})
 	return out
@@ -108,6 +110,8 @@ func spot_visible(s: Dictionary) -> bool:
 		s.x = ev.pos.x + (-16 if cmd == "short" else 16 if cmd == "long" else 0)
 		s.y = ev.pos.y
 		return true
+	if s.action == "memory":                                     # место памяти видит только тот, чья вещь туда просится
+		return not Memory.restless(game.me, s.relic).is_empty()
 	if s.action == "secret":
 		return secrets.spot_visible(s)
 	if s.action == "riddle":

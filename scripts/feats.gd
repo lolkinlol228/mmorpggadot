@@ -1,5 +1,5 @@
 extends RefCounted
-## Вехи героя после шестого уровня: привычка (10), второй набор умений (15), пятое умение (20), пробуждение (25), прозвище (30, paths.gd), подарок соседа (35, charms.gd), чужой приём (40, sixth.gd).
+## Вехи героя после шестого уровня: привычка (10), второй набор умений (15), пятое умение (20), пробуждение (25), прозвище (30, paths.gd), подарок соседа (35, charms.gd), чужой приём (40, sixth.gd), чья это вещь (45, relic_memory.gd).
 ## Опыт в долине и есть память, и смерть её отнимает. Веха — то, что вошло в руки и уже не забудется.
 ## Привычка и пробуждение — решения: у каждого пути выгода, цена и сцена позже. Привычка описана так же, как дар
 ## (gifts.gd), поэтому её числа считает общий код даров. Сцены — story.gd, хозяин правил — feats_host.gd.
@@ -11,15 +11,18 @@ const WAKE := 25
 const PATH := 30
 const CHARM := 35
 const SIXTH := 40
+const RELIC := 45
+const Memory := preload("res://scripts/relic_memory.gd")
 const Sixth := preload("res://scripts/sixth.gd")
 const Charms := preload("res://scripts/charms.gd")
 const Paths := preload("res://scripts/paths.gd")
-const MARKS := {HABIT: "feat:10", SETS: "feat:15", FIFTH: "feat:20", WAKE: "feat:25", PATH: "feat:30", CHARM: "feat:35", SIXTH: "feat:40"}
+const MARKS := {HABIT: "feat:10", SETS: "feat:15", FIFTH: "feat:20", WAKE: "feat:25", PATH: "feat:30", CHARM: "feat:35", SIXTH: "feat:40", RELIC: "feat:45"}
 const WHO := {"habit": "Стражница", "wake": "Старый Ив", "path": "Лина", "charm": "Горн, кузнец", "sixth": Sixth.TEACHER}
 const AT := {"habit": HABIT, "wake": WAKE, "path": PATH, "charm": CHARM, "sixth": SIXTH}
 const NEWS := {HABIT: "Рука запомнила удар. Стражница в Броде хочет с тобой поговорить.", SETS: "Второй набор умений: окно «Умения» [K], смена на X вне боя.",
 	FIFTH: "Пятое умение: выбери его в окне «Умения» [K].", WAKE: "Осколок отозвался. Старый Ив в Броде ждёт тебя.", PATH: "В Броде о тебе спорят. Лина у колодца хочет записать твоё прозвище.",
-	CHARM: "Соседи оставили у Горна свёртки с твоим именем.", SIXTH: "Руки помнят чужие удары. Стражник у ворот в Броде это заметил."}
+	CHARM: "Соседи оставили у Горна свёртки с твоим именем.", SIXTH: "Руки помнят чужие удары. Стражник у ворот в Броде это заметил.",
+	RELIC: "Пробуждённая вещь ночью ползёт к двери. Горн говорит, куда-то просится."}
 
 ## класс -> два пути: [id, название, что получишь, чем заплатишь, добавка, цена]
 const HABITS := {
@@ -58,7 +61,7 @@ static func chosen(what: String, firsts: Array) -> String:
 
 ## Пора ли сказать о вехе. Свёртки появляются, только когда их есть кому оставить, а чужой приём — когда побеждены оба босса.
 static func ready(level: int, p: Dictionary) -> bool:
-	return level_of(p) >= level and (level != CHARM or Charms.offers(p).size() >= Charms.NEEDED) and (level != SIXTH or Sixth.missing(p).is_empty())
+	return level_of(p) >= level and (level != CHARM or Charms.offers(p).size() >= Charms.NEEDED) and (level != SIXTH or Sixth.missing(p).is_empty()) and (level != RELIC or Memory.any(p))
 
 
 ## Строка при новом уровне. Если приём ещё не с кого перенимать, она говорит, кого победить.
@@ -67,6 +70,8 @@ static func news(level: int, p: Dictionary) -> String:
 		return ""
 	if ready(level, p):
 		return NEWS[level]
+	if level == RELIC:
+		return "Пробуди реликвию: с этого уровня она вспомнит прежнего хозяина."
 	return "Руки пока не выучили чужой приём. Сначала победи: %s." % rivals(p) if level == SIXTH else ""
 
 
@@ -141,7 +146,7 @@ static func factor(firsts: Array, what: String) -> float:
 
 ## Сцена «чем обернулось», когда с решения прошло достаточно событий.
 static func echo(firsts: Array) -> String:
-	for key in WHO.keys().map(func(what): return chosen(what, firsts)) + [Charms.answer(firsts)]:
+	for key in WHO.keys().map(func(what): return chosen(what, firsts)) + [Charms.answer(firsts)] + Memory.echoes(firsts):
 		if key != "" and firsts.size() - firsts.find(key) > LATER and key + ":later" not in firsts:
 			return key + ":later"
 	return ""
