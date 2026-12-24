@@ -9,6 +9,7 @@ var shop                         # ui_shop.gd
 var deed := -1
 var order := ""
 var pick := -1
+var codes: Array = []              # что отправить вместо номера карточки, если ряд бывает разным
 var cards: Array = []
 var row: HBoxContainer
 var title: Label
@@ -51,19 +52,46 @@ func show_row(d: Dictionary, act: String, base: int) -> void:
 	order = act
 	deed = base
 	pick = -1
+	codes = d.get("codes", [])
 	title.text = d.title
 	text.text = "%s: «%s»" % [d.who, d.text]
 	for c in cards:
 		c.queue_free()
 	cards.clear()
+	var wide := 194.0 if d.ways.size() < 3 else 150.0
 	for k in d.ways.size():
 		var way: Array = d.ways[k]
-		var card: Array = Card.make(way[1], "", "", way[2], way[3], _choose.bind(k), 194.0 if d.ways.size() < 3 else 150.0, 56.0 if d.title == "Привычка" else 76.0 if d.title == "Прозвище" else 84.0)
+		var card: Array = Card.make(way[1], "", "", way[2], way[3], _choose.bind(k), wide, 0.0)
 		row.add_child(card[0])
+		if d.has("icons"):
+			_icon(card[1], d.icons[k])
+		card[0].custom_minimum_size.y = _tall(card[1], wide - 18.0)
 		cards.append(card[0])
 	_refresh()
 	show()
 	Sfx.play("open")
+
+
+## Рисунок вещи под названием: её увидишь в сумке такой же.
+func _icon(v: VBoxContainer, thing: String) -> void:
+	var t := TextureRect.new()
+	t.texture = Items.icon({"base": thing, "rarity": 3})
+	t.custom_minimum_size = Vector2(0, 32)
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	t.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_child(t)
+	v.move_child(t, 1)
+
+
+## Высота карточки по её словам: колонка внутри кнопки сама кнопку не растягивает.
+func _tall(v: VBoxContainer, wide: float) -> float:
+	var out := 14.0 + v.get_theme_constant("separation") * (v.get_child_count() - 1)
+	for l in v.get_children():
+		l.size.x = wide                                          # перенос считается по ширине, а раскладка ещё не прошла
+		out += l.get_combined_minimum_size().y
+	return ceilf(out)
 
 
 func _choose(k: int) -> void:
@@ -81,5 +109,5 @@ func _refresh() -> void:
 
 func _send() -> void:
 	if pick >= 0:
-		shop.game.adventure("land", order + str(deed + pick))
+		shop.game.adventure("land", order + str(deed + (pick if codes.is_empty() else int(codes[pick]))))
 		shop.close_all()

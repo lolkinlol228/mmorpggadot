@@ -1,5 +1,5 @@
 extends RefCounted
-## Вехи героя после шестого уровня: привычка (10), второй набор умений (15), пятое умение (20), пробуждение (25), прозвище (30, paths.gd).
+## Вехи героя после шестого уровня: привычка (10), второй набор умений (15), пятое умение (20), пробуждение (25), прозвище (30, paths.gd), подарок соседа (35, charms.gd).
 ## Опыт в долине и есть память, и смерть её отнимает. Веха — то, что вошло в руки и уже не забудется.
 ## Привычка и пробуждение — решения: у каждого пути выгода, цена и сцена позже. Привычка описана так же, как дар
 ## (gifts.gd), поэтому её числа считает общий код даров. Сцены — story.gd, хозяин правил — feats_host.gd.
@@ -9,12 +9,15 @@ const SETS := 15
 const FIFTH := 20
 const WAKE := 25
 const PATH := 30
+const CHARM := 35
+const Charms := preload("res://scripts/charms.gd")
 const Paths := preload("res://scripts/paths.gd")
-const MARKS := {HABIT: "feat:10", SETS: "feat:15", FIFTH: "feat:20", WAKE: "feat:25", PATH: "feat:30"}
-const WHO := {"habit": "Стражница", "wake": "Старый Ив", "path": "Лина"}
-const AT := {"habit": HABIT, "wake": WAKE, "path": PATH}
+const MARKS := {HABIT: "feat:10", SETS: "feat:15", FIFTH: "feat:20", WAKE: "feat:25", PATH: "feat:30", CHARM: "feat:35"}
+const WHO := {"habit": "Стражница", "wake": "Старый Ив", "path": "Лина", "charm": "Горн, кузнец"}
+const AT := {"habit": HABIT, "wake": WAKE, "path": PATH, "charm": CHARM}
 const NEWS := {HABIT: "Рука запомнила удар. Стражница в Броде хочет с тобой поговорить.", SETS: "Второй набор умений: окно «Умения» [K], смена на X вне боя.",
-	FIFTH: "Пятое умение: выбери его в окне «Умения» [K].", WAKE: "Осколок отозвался. Старый Ив в Броде ждёт тебя.", PATH: "В Броде о тебе спорят. Лина у колодца хочет записать твоё прозвище."}
+	FIFTH: "Пятое умение: выбери его в окне «Умения» [K].", WAKE: "Осколок отозвался. Старый Ив в Броде ждёт тебя.", PATH: "В Броде о тебе спорят. Лина у колодца хочет записать твоё прозвище.",
+	CHARM: "Соседи оставили у Горна свёртки с твоим именем."}
 
 ## класс -> два пути: [id, название, что получишь, чем заплатишь, добавка, цена]
 const HABITS := {
@@ -43,24 +46,37 @@ static func level_of(p: Dictionary) -> int:
 # ---------- решения ----------
 
 static func chosen(what: String, firsts: Array) -> String:
+	if what == "charm":
+		return Charms.picked(firsts)                             # у подарка ключей несколько: сам выбор и ответ на просьбу
 	for key in firsts:
 		if str(key).begins_with("feat:%s:" % what) and not str(key).ends_with(":later"):
 			return key
 	return ""
 
 
-## Какого решения ждёт этот житель: "habit", "wake" или пусто.
+## Пора ли сказать о вехе. Свёртки появляются, только когда их есть кому оставить.
+static func ready(level: int, p: Dictionary) -> bool:
+	return level_of(p) >= level and (level != CHARM or Charms.offers(p).size() >= Charms.NEEDED)
+
+
+## Какого решения ждёт этот житель: ключ из WHO, "favour" (просьба того, кто подарил оберег) или пусто.
 static func due(who: String, firsts: Array) -> String:
 	for what in WHO:
 		if WHO[what] == who and MARKS[AT[what]] in firsts and chosen(what, firsts) == "":
 			return what
-	return ""
+	var id := Charms.asks(firsts)
+	return "favour" if id != "" and Charms.LIST[id].who == who else ""
 
 
 ## Всё для окна решения: кто, слова и пути [ключ, название, выгода, цена].
 static func row(what: String, me: Dictionary) -> Dictionary:
 	if what == "path":
 		return Paths.row(Rules.class_id(me))
+	if what == "charm":
+		return Charms.row(me)
+	if what == "favour":
+		var id := Charms.asks(me.get("firsts", []))
+		return Charms.favour(id, stuff(Charms.LIST[id].ask))
 	if what == "habit":
 		var cls := Rules.class_id(me)
 		return {"who": WHO.habit, "title": "Привычка", "text": "Видела, как ты бьёшь. Каждый раз одно и то же, даже когда не надо. Такое уже не вытрясти, хоть сто раз помри. Одну привычку оставим, вторую я из тебя выбью.",
@@ -74,6 +90,12 @@ static func row(what: String, me: Dictionary) -> Dictionary:
 		ways.append(["feat:wake:" + way, "Дар: " + str(g.name), str(g.desc) + ".", prices[way]])
 	ways.append(["feat:wake:keep", "Ничего не забывать", "Память держится крепче: смерть отнимает вдвое меньше опыта.", "Дар уйдёт к другому, второй раз не предложат."])
 	return {"who": WHO.wake, "title": "Ещё один дар", "text": "Он к тебе просится, давно уже. Ещё один дар. Только голова не сундук: одно войдёт, другое выпадет. А хочешь, придержу его, и всё останется при тебе.", "ways": ways}
+
+
+## «Железный слиток ×10, Толстая медвежья шкура ×4».
+static func stuff(mats: Dictionary) -> String:
+	var names: Dictionary = load("res://scripts/host_professions.gd").NAMES
+	return ", ".join(mats.keys().map(func(k): return "%s ×%d" % [names[k], int(mats[k])]))
 
 
 ## Два дара на выбор. Для одного героя они всегда одни и те же: перезаходом другие не выпросить.
@@ -101,8 +123,7 @@ static func factor(firsts: Array, what: String) -> float:
 
 ## Сцена «чем обернулось», когда с решения прошло достаточно событий.
 static func echo(firsts: Array) -> String:
-	for what in WHO:
-		var key := chosen(what, firsts)
+	for key in WHO.keys().map(func(what): return chosen(what, firsts)) + [Charms.answer(firsts)]:
 		if key != "" and firsts.size() - firsts.find(key) > LATER and key + ":later" not in firsts:
 			return key + ":later"
 	return ""
@@ -110,13 +131,15 @@ static func echo(firsts: Array) -> String:
 
 # ---------- привычка как дар ----------
 
-## Привычка и прозвище героя, у каждого рядом его цена. Выбор лежит в gift_state.
+## Привычка, прозвище и надетый оберег героя, у каждого рядом его цена. Выбор лежит в gift_state.
 static func ids(p: Dictionary) -> Array:
 	var out := []
 	for what in ["habit", "path"]:
 		var key := str(p.get("gift_state", {}).get(what, ""))
 		if key.begins_with("feat:%s:%s:" % [what, p.get("cls", "")]):
 			out.append_array([key, key + ":price"])
+	if p.get("gift_state", {}).get("charm", "") != "":
+		out.append_array(Charms.ids(p))
 	return out
 
 
@@ -125,6 +148,8 @@ static func valid(key: String) -> bool:
 
 
 static func gift(key: String) -> Dictionary:
+	if key.begins_with("feat:charm:"):
+		return Charms.gift(key)
 	var parts := key.split(":")
 	if parts.size() < 4:
 		return {}

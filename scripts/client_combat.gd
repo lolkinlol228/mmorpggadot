@@ -95,7 +95,7 @@ func c_levelup(pid: int, level: int) -> void:
 		game.ui.add_feed("%s достиг %d уровня!" % [v.pname, level], Color(1, 0.85, 0.4))
 	if pid == game.my_id:
 		Sfx.fanfare(2)
-		if Rules.Feats.NEWS.has(level):
+		if Rules.Feats.NEWS.has(level) and Rules.Feats.ready(level, game.me.merged({"level": level}, true)):
 			game.ui.add_feed(Rules.Feats.NEWS[level], Color.GOLD)
 		if level == 4:
 			game.ui.add_feed("Пора охотиться на кабанов. За восточными воротами Брода — Волчий лес.", Color.GOLD)

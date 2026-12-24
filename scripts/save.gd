@@ -125,6 +125,8 @@ func sanitize_char(d) -> Dictionary:
 			out.gift_state.habit = str(state.habit)
 		if Rules.Feats.valid(str(state.get("path", ""))):
 			out.gift_state.path = str(state.path)
+		if Rules.Feats.Charms.valid(str(state.get("charm", ""))):
+			out.gift_state.charm = str(state.charm)
 	var professions = preload("res://scripts/host_professions.gd")
 	for field in ["materials", "professions"]:
 		var values = d.get(field, {})
@@ -214,6 +216,7 @@ func sanitize_char(d) -> Dictionary:
 			var item := Items.normalize(eq.get(slot))
 			if not item.is_empty() and Items.slot_of(item) == slot:
 				out.equip[slot] = item
+	preload("res://scripts/item_guard.gd").single(out)
 	preload("res://scripts/item_guard.gd").fit_all(out)
 	return out
 

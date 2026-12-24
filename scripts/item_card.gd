@@ -37,7 +37,7 @@ func build() -> void:
 
 ## place: "inv" — в сумке, "equip" — надето, "res" — в мешке ресурсов.
 func show_item(it, place: String, me: Dictionary) -> void:
-	var now := str([hash(it), place, me.get("level", 1), me.get("stats", {}), hash(me.get("equip", {}))])
+	var now := str([hash(it), place, me.get("level", 1), me.get("stats", {}), hash(me.get("equip", {})), me.get("gift_state", {}).get("charm", "")])
 	if now == stamp:
 		return
 	stamp = now
@@ -58,6 +58,8 @@ func show_item(it, place: String, me: Dictionary) -> void:
 			color = Items.SHINY_COLOR
 		elif lines[i].begins_with("Найден") or lines[i].begins_with("Серийный"):
 			color = Kit.DIM
+		elif lines[i].begins_with("Цена: "):
+			color = ItemSlot.PRICE
 		elif lines[i].begins_with("Для класса"):
 			color = Kit.OK if ItemSlot._fits_me(it) else Kit.RED
 		_put(ItemSlot._line(lines[i], color, Items.slot_of(it)))
@@ -161,7 +163,7 @@ func _actions(it: Dictionary, place: String) -> void:
 		var b := Kit.primary(Kit.button(word, func(): act.emit("main")))
 		b.custom_minimum_size.y = 20
 		buttons.add_child(b)
-	if place != "inv":
+	if place != "inv" or ItemSlot.Guard.kept(it):           # у подарка замок не открыть и бросить его нельзя
 		return
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 2)

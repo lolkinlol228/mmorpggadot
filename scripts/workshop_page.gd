@@ -367,7 +367,7 @@ func _misc(p: Dictionary) -> void:
 		var hint := Kit.label(next, 11, Kit.GOLD)
 		hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		owner.rows.add_child(hint)
-	var gear: Array = p.inv.filter(func(it): return Items.slot_of(it) in Items.SLOTS)
+	var gear: Array = p.inv.filter(func(it): return Items.slot_of(it) in Items.SLOTS and not Guard.kept(it))
 	if gear.is_empty():
 		owner.rows.add_child(Kit.label("в сумке нет вещей для разбора", 9, Kit.DIM))
 	else:

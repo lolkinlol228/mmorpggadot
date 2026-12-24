@@ -17,7 +17,7 @@ func _run() -> void:
 		var slot = items.BASES[base].slot
 		for rarity in 6:
 			var it = items.make(base, rarity, "", false)
-			var count := mini(3, rarity) if slot in items.SLOTS else 0
+			var count := mini(3, rarity) if slot in items.SLOTS and not items.BASES[base].get("keepsake", false) else 0   # подарок без случайных свойств
 			assert(it.affixes.size() == count)
 			for key in it.affixes:
 				assert(it.affixes.count(key) == 1 and A.DETAILS[key] in items.tooltip(it))

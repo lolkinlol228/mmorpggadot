@@ -270,9 +270,9 @@ func gear_power(p: Dictionary, it: Dictionary) -> float:
 	return (float(it.get("armor", 0)) + float(it.get("dmg", 0)) * 1.5) * part
 
 
-## Стоит ли надеть вместо нынешней. Реликвию с её дарами по одним числам не сравнить.
+## Стоит ли надеть вместо нынешней. Реликвию с её дарами и подарок соседа по одним числам не сравнить.
 func is_upgrade(p: Dictionary, it) -> bool:
-	if p.is_empty() or not it is Dictionary or it.is_empty() or Items.slot_of(it) not in Items.SLOTS or not fits(p, it):
+	if p.is_empty() or not it is Dictionary or it.is_empty() or Items.slot_of(it) not in Items.SLOTS or not fits(p, it) or Items.BASES[it.base].get("keepsake", false):
 		return false
 	var equip: Dictionary = p.get("equip", {})
 	var slot := Items.slot_of(it)
@@ -281,7 +281,7 @@ func is_upgrade(p: Dictionary, it) -> bool:
 	var worn = equip.get(slot)
 	if not worn is Dictionary or worn.is_empty():
 		return true
-	return worn.get("uid") != it.get("uid") and not Items.is_relic(worn) and gear_power(p, it) > gear_power(p, worn) * 1.01
+	return worn.get("uid") != it.get("uid") and not Items.is_relic(worn) and not Items.BASES[worn.base].get("keepsake", false) and gear_power(p, it) > gear_power(p, worn) * 1.01
 
 
 ## Парировать можно только оружием ближнего боя (меч, топор, кинжал, молот).

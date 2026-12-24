@@ -64,6 +64,8 @@ func fresh() -> void:
 	p.max_hp = 1000
 	p.hp = 1000
 	p.coins = 500
+	p.level = 23
+	p.xp = 0                             # опыт приходит из общего сохранения: новый уровень посреди проверки лечит героя
 	p.materials = {}
 	ready()
 	K.turned = []

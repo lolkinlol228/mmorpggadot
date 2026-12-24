@@ -116,7 +116,7 @@ static func tooltip(id: String) -> String:
 	var g := get_gift(id)
 	if g.is_empty():
 		return ""
-	return "%s — %s\n%s" % [g.name, "прозвище" if id.begins_with("feat:path") else "привычка" if id.begins_with("feat:") else RARITY_NAMES.get(str(g.rarity), ""), g.desc]
+	return "%s — %s\n%s" % [g.name, "прозвище" if id.begins_with("feat:path") else "подарок" if id.begins_with("feat:charm") else "привычка" if id.begins_with("feat:") else RARITY_NAMES.get(str(g.rarity), ""), g.desc]
 
 
 const COMBAT_KEYS := ["hp", "armor", "dmg", "crit", "aspd", "speed", "cd", "heal", "mana", "mana_regen", "stam_regen", "hp_regen"]
@@ -155,7 +155,7 @@ static func factor(p: Dictionary, key: String) -> float:
 static func ids(p: Dictionary) -> Array:
 	var result: Array = p.get("gifts", []).duplicate()
 	var state: Dictionary = p.get("gift_state", {})
-	if state.get("habit", "") != "" or state.get("path", "") != "":
+	if state.get("habit", "") != "" or state.get("path", "") != "" or state.get("charm", "") != "":
 		result.append_array(load("res://scripts/feats.gd").ids(p))
 	for id in p.get("temp_gifts", {}):
 		if id not in result and exists(id):

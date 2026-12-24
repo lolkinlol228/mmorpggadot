@@ -4,7 +4,29 @@ extends RefCounted
 
 const BUYBACK := 8               # сколько последних проданных вещей торговка придерживает
 const RELIC_MULT := 5.2          # реликвия бьёт как мифическая вещь своего типа; сила — в дарах, а не в числе
+const KEEP_MULT := 2.6           # подарок соседа: брони вдвое меньше, чем у реликвии
+const KEEP := "Это подарок. Такое не продают и не выбрасывают."
 const WORN_OVER := 5             # вещь сильнее героя больше чем на столько уровней раскрывается не полностью
+
+
+## Подарок соседа (charms.gd): всегда под замком, и открыть его нельзя.
+static func kept(it) -> bool:
+	return it is Dictionary and bool(Items.BASES.get(it.get("base", ""), {}).get("keepsake", false))
+
+
+## Подарок бывает один: лишние копии из старого или чужого сохранения пропадают.
+static func single(p: Dictionary) -> void:
+	var seen: Array = p.equip.values().filter(kept).map(func(it): return it.base)
+	for field in ["inv", "bank"]:
+		var left := []
+		for it in p[field]:
+			if kept(it):
+				if it.base in seen:
+					continue
+				seen.append(it.base)
+			left.append(it)
+		p[field] = left
+	p.buyback = p.buyback.filter(func(lot): return not kept(lot.item))
 
 
 ## Ценное запирается само: реликвии, уникальные, легендарные, сияющие, части реликвий.
@@ -16,10 +38,14 @@ static func precious(it: Dictionary) -> bool:
 
 
 static func locked(it: Dictionary) -> bool:
+	if kept(it):
+		return true
 	return bool(it.lock) if it.has("lock") else precious(it)
 
 
 static func refuse(it: Dictionary) -> String:
+	if kept(it):
+		return KEEP
 	return "%s под замком. Правый клик по вещи в сумке — открыть замок." % Items.display_name(it)
 
 
@@ -29,6 +55,8 @@ static func toggle(host, p: Dictionary, uid: String) -> String:
 	if i < 0:
 		return ""
 	var it: Dictionary = p.inv[i]
+	if kept(it):
+		return KEEP
 	it.lock = not locked(it)
 	return "%s: %s" % [Items.display_name(it), "замок закрыт, вещь не потеряется" if it.lock else "замок открыт, вещь можно продать, разобрать или отдать"]
 
@@ -73,6 +101,11 @@ static func buyback(host, p: Dictionary, uid: String) -> String:
 
 ## Реликвия всегда уровня своего владельца: не превращается в мусор и не делает новичка непобедимым.
 static func fit(it, level: int) -> void:
+	if kept(it):
+		it.lvl = clampi(level, 1, 100)
+		it.dmg = 0
+		it.armor = roundi(float(Items.BASES[it.base].armor) * KEEP_MULT * (1.0 + Items.LEVEL_STEP * (it.lvl - 1)))
+		return
 	if not Items.is_relic(it):
 		return
 	var b: Dictionary = Items.BASES[it.base]

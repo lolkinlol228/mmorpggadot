@@ -243,6 +243,13 @@ const BASES := {
 	# добыча из Разлома: не куётся, выпадает с Тени (finds.gd, spare_minute.gd)
 	"spare_minute": {"name": "Запасная минута", "slot": "neck", "dmg": 0, "armor": 1, "stuff": "ingot", "relic": true, "find": true,
 		"grants": ["time_flow", "quick_cast"], "glow": Color(0.72, 0.55, 1.0), "icon": Vector2i(15, 10)},
+	# подарки соседей на 35 уровне: не падают, не куются и не продаются (charms.gd, правила — item_guard.gd)
+	"charm_watch": {"name": "Свисток дозора", "slot": "neck", "dmg": 0, "armor": 1, "stuff": "ingot", "keepsake": true, "icon": Vector2i(9, 8)},
+	"charm_savva": {"name": "Дорожная бляха", "slot": "neck", "dmg": 0, "armor": 1, "stuff": "ingot", "keepsake": true, "icon": Vector2i(9, 8)},
+	"charm_zahra": {"name": "Последний глоток", "slot": "neck", "dmg": 0, "armor": 1, "stuff": "ingot", "keepsake": true, "icon": Vector2i(9, 8)},
+	"charm_fekla": {"name": "Стеклянный пузырь", "slot": "neck", "dmg": 0, "armor": 1, "stuff": "ingot", "keepsake": true, "icon": Vector2i(9, 8)},
+	"charm_yana": {"name": "Кольцо от каната", "slot": "neck", "dmg": 0, "armor": 1, "stuff": "ingot", "keepsake": true, "icon": Vector2i(9, 8)},
+	"charm_til": {"name": "Восковая пробка", "slot": "neck", "dmg": 0, "armor": 1, "stuff": "ingot", "keepsake": true, "icon": Vector2i(9, 8)},
 }
 
 # ---- деньги: всё хранится в медяках, показывается номиналами ----
@@ -501,10 +508,14 @@ func roll_drop(boss: bool, mods: Dictionary = {}, rarity_shift: int = 0, cls := 
 
 func make(base: String, rarity: int, finder: String, shiny: bool) -> Dictionary:
 	var b: Dictionary = BASES[base]
+	var gift: bool = b.get("keepsake", false)
+	if gift:                                               # подарок у всех одинаковый: без случайных свойств и сияния
+		rarity = 3
+		shiny = false
 	var mult: float = RARITY_MULT[rarity] * (1.5 if shiny else 1.0) * randf_range(0.95, 1.05)   # узкий разброс: редкая не сильнее эпической
 	var uid := new_uid()
 	return {
-		"affixes": Affixes.roll(b.slot, rarity, uid, null, true),
+		"affixes": [] if gift else Affixes.roll(b.slot, rarity, uid, null, true),
 		"uid": uid, "base": base, "rarity": rarity, "shiny": shiny,
 		"dmg": int(round(b.dmg * mult)), "armor": int(round(b.armor * mult)),
 		"finder": finder, "found": Time.get_date_string_from_system(), "serial": 0, "count": 1,
@@ -537,6 +548,9 @@ func normalize(d) -> Dictionary:
 			out.awake = true
 		elif d.get("trial") is Array and d.trial.size() == 2:
 			out.trial = [clampi(int(d.trial[0]), 0, 99), clampi(int(d.trial[1]), 0, 1)]
+	if BASES[base].get("keepsake", false):
+		out.merge({"affixes": [], "rarity": 3, "shiny": false, "golden": false, "socketed": false, "serial": 0, "count": 1, "temper": 0, "reforged": false}, true)
+		return out
 	if d.get("lock") is bool:
 		out.lock = d.lock
 	var was = d.get("was")
@@ -650,6 +664,14 @@ func tooltip(it: Dictionary) -> String:
 		lines.append("Где взять: " + load("res://scripts/item_guide.gd").source(it.base))
 		lines.append("Нужно для: " + load("res://scripts/item_guide.gd").find_use(it.base))
 		lines.append("Цена у торговки: %s" % format_coins(value(it)))
+		return "\n".join(lines)
+	if b.get("keepsake", false):                            # подарок: кто дал, что даёт сейчас и чего стоит этому герою
+		var scene = get_tree().current_scene
+		lines.append("Подарок · " + str(SLOT_NAMES[b.slot]))
+		lines.append_array(load("res://scripts/charms.gd").lines(it.base, scene.me if scene != null and "me" in scene else {}))
+		lines.append("Уровень предмета %d" % int(it.get("lvl", 1)))
+		lines.append("Броня +%d" % int(it.armor))
+		lines.append("Подарок: не продаётся")
 		return "\n".join(lines)
 	if b.get("relic", false):
 		lines.append(("Пробуждённая реликвия · %s" if it.get("awake", false) else "Реликвия · %s") % (BASES[b.art].name if b.has("art") else SLOT_NAMES[b.slot]))

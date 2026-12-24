@@ -7,7 +7,8 @@ const DAYS := 1440                   # секунд до последствий 
 const PAUSE := 45000                 # мс между листками, чтобы новости не сыпались разом
 
 var bell_at := -1.0
-var next_at := {}                    # герой -> когда можно показать следующий листок
+var next_at := {}                    # герой -> когда можно показать следующий листок; очередь общая с вехами (feats_host.gd)
+var look_at := {}                    # герой -> когда снова проверить его память: каждый кадр незачем
 
 
 ## i — номер дела * 10 + номер варианта.
@@ -30,9 +31,9 @@ func handle(pid: int, what: String, i: int) -> void:
 func tick(t: int) -> void:
 	for pid in host.players:
 		var p: Dictionary = host.players[pid]
-		if not p.has("hp") or int(p.hp) <= 0 or World.region_at(p.pos) not in ["town", "cross"] or t < int(next_at.get(pid, 0)):
+		if not p.has("hp") or int(p.hp) <= 0 or World.region_at(p.pos) not in ["town", "cross"] or t < maxi(int(next_at.get(pid, 0)), int(look_at.get(pid, 0))):
 			continue
-		next_at[pid] = t + 2000
+		look_at[pid] = t + 2000
 		var key := Deeds.echo(p.get("firsts", []))
 		if key == "":
 			key = _bell(p.get("firsts", []))

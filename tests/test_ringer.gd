@@ -194,6 +194,7 @@ func deeds() -> void:
 	p.pos = R.UP
 	p.firsts = ["deed:thief:free"]
 	W.next_at.clear()
+	W.look_at.clear()
 	W.tick(1000)
 	check(p.firsts.size() == 1, "сразу не напоминает")
 	for i in 6:
@@ -234,10 +235,12 @@ func vote() -> void:
 	var W = h.land.riddles.deeds
 	p.pos = R.UP
 	W.next_at.clear()
+	W.look_at.clear()
 	W.tick(20000)
 	check("story:ring_later" not in p.firsts, "последствия не сразу")
 	W.bell_at = 0.0
 	W.next_at.clear()
+	W.look_at.clear()
 	W.tick(30000)
 	check("story:ring_later" in p.firsts, "последствия судьбы колокола пришли")
 	world.bell = "recast"

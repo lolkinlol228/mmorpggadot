@@ -93,7 +93,7 @@ static func sanitize(out: Dictionary, d: Dictionary) -> void:
 	out.firsts = []
 	var known = d.get("firsts", [])
 	if known is Array:
-		for key in known.slice(0, 500):
+		for key in known.slice(0, 2000):
 			if key is String and key.length() <= 60 and key not in out.firsts:
 				out.firsts.append(key)
 	out.book = load("res://scripts/finds.gd").sanitize(d.get("book"))

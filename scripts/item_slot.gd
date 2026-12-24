@@ -12,6 +12,7 @@ const Kit := preload("res://scripts/ui_kit.gd")
 const Icons := preload("res://scripts/ui_icons.gd")
 const Guard := preload("res://scripts/item_guard.gd")
 const SIZE := 26.0
+const PRICE := Color("#f0a060")       # чем платишь: тот же цвет, что в карточке выбора
 ## Начало строки подсказки → значок и то, что остаётся от текста.
 const LINE_ICONS := [["К базовому урону ", Vector2i(1, 5), "Урон "], ["Броня +", Vector2i(1, 6), "Броня +"], ["Уровень предмета ", Vector2i(5, 0), "Уровень "],
 	["Один удар ", Vector2i(9, 5), "Удар "], ["По группе · ", Vector2i(12, 3), "По группе: "], ["3 попадания ЛКМ", Vector2i(11, 3), "3 попадания ЛКМ"],
@@ -163,6 +164,8 @@ static func make_item_tooltip(it: Dictionary, note := "") -> Control:
 			c = Items.SHINY_COLOR
 		elif lines[i].begins_with("Найден") or lines[i].begins_with("Серийный"):
 			c = Kit.DIM
+		elif lines[i].begins_with("Цена: "):
+			c = PRICE
 		elif lines[i].begins_with("Для класса"):
 			c = Color(0.6, 0.9, 0.55) if _fits_me(it) else Kit.RED
 		v.add_child(_line(lines[i], c, Items.slot_of(it)))

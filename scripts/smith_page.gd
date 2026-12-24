@@ -52,6 +52,10 @@ func build(p: Dictionary) -> void:
 		col.add_child(under)
 		row.add_child(col)
 	shop.owner.rows.add_child(row)
+	if ItemSlot.Guard.kept(it):
+		shop.owner.rows.add_child(Icons.chip(Items.icon(it), Items.display_name(it), ItemSlot.Guard.KEEP, Items.color(it), 20, 11))
+		shop.owner.rows.add_child(Kit.label("Это подарок. Горн его не переделывает.", 9, Kit.DIM))
+		return
 	_power(p, it, material)
 	_fixed(it)
 	if not it.get("affixes", []).is_empty():

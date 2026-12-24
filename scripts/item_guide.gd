@@ -87,6 +87,8 @@ static func source(base: String) -> String:
 		return "%s, %s. Счёт — в книге врагов [B]" % [", ".join(who), "событие «Разлом»: точно на пятнадцатой победе" if base == "spare_minute" else "раз на сотни побед"]
 	if Relics.COMPONENTS.has(base):
 		return "мастерская Горна, вкладка «Реликвии»"
+	if Items.BASES.get(base, {}).get("keepsake", false):
+		return "свёртки от соседей у Горна, с 35 уровня"
 	return FROM.get(base, "враги и рынок")
 
 

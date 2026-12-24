@@ -43,7 +43,7 @@ static func enough(p: Dictionary, cost: Dictionary) -> bool:
 
 
 static func bulk_allowed(it: Dictionary, items) -> bool:
-	return items.slot_of(it) in items.SLOTS and not it.get("lock", false) and int(it.rarity) <= 1 and not items.is_relic(it) \
+	return items.slot_of(it) in items.SLOTS and not it.get("lock", false) and int(it.rarity) <= 1 and not items.is_relic(it) and not items.BASES[it.base].get("keepsake", false) \
 		and not items.is_jackpot(it) and it.get("forge", "") == "" and not it.get("socketed", false) \
 		and not it.get("reforged", false) and int(it.get("temper", 0)) == 0
 
@@ -67,6 +67,8 @@ static func apply(host, pid: int, arg: String) -> String:
 	var it: Dictionary = p.equip.get(slot, {})
 	if it.is_empty() or slot not in items.SLOTS or items.slot_of(it) != slot or it.uid != data[1]:
 		return "Экипировка изменилась. Выбери вещь заново."
+	if items.BASES[it.base].get("keepsake", false):
+		return load("res://scripts/item_guard.gd").KEEP
 	var rank := int(it.get("temper", 0))
 	var old: String = data[3]
 	var replacement: String = data[4]
