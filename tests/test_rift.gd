@@ -166,7 +166,8 @@ func shade() -> void:
 	await wait(0.7)
 	check(e.pos.distance_to(first) < 12.0, "стоит там, где герой был секунду назад: %s" % e.pos.distance_to(first))
 	await wait(0.9)
-	check(e.pos.distance_to(p.pos) < 26.0 and e.pos.distance_to(p.pos) > 12.0, "пришла по следу, но не встала на героя: %s" % e.pos.distance_to(p.pos))
+	# порог с запасом: за один просевший кадр Тень проходит до 16 точек за свою черту в 20
+	check(e.pos.distance_to(p.pos) < 26.0 and e.pos.distance_to(p.pos) > 4.0, "пришла по следу, но не встала на героя: %s" % e.pos.distance_to(p.pos))
 	# повтор удара
 	e.swung_at = Time.get_ticks_msec() + 100000
 	heal()

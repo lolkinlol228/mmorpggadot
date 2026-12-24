@@ -7,7 +7,7 @@ from concurrent.futures import ProcessPoolExecutor
 
 from PIL import Image
 
-from blocks import R, Scene, gable, render, roof, rx, ry, rz, shadow, wall
+from blocks import R, Scene, render, rx, ry, rz, shadow
 from build import OUT, door, window
 from road import rim
 import sunken  # noqa: F401  (латунь, медь, гнильё)
@@ -37,48 +37,6 @@ def fan(ph=0.0):
     ring(s, c, 26.5, 13, "iron", 22, 2.4); ring(s, (0, 1.6, 38), 26.5, 2, "brass", 22, 3.4)
     s.box((0, 5, 38), (8, 5, 8), "brass", ry(.78)); s.box((0, 2.4, 38), (4, 2, 4), "iron")
     s.box((30, 4, 13), (3, 3, 24), "iron", ry(.3)); s.box((34, 3, 25), (4, 4, 4), "red")
-    return s
-
-
-def lift():
-    """Подъёмник: ворот с двумя канатами над краем скалы и корзина. Им люди попадают наверх с дороги."""
-    s = Scene(203)
-    for x in (-30, 30):
-        s.box((x, 4, 34), (5, 5, 68), "wood"); s.box((x, 22, 30), (5, 5, 60), "wood"); s.box((x, 13, 26), (4, 24, 4), "plank", rx(.6)); s.box((x, 13, 60), (5, 26, 5), "wood")
-        s.box((x, 4, 3), (10, 10, 6), "granite"); s.box((x, 22, 3), (10, 10, 6), "granite")
-    s.box((0, 4, 68), (74, 6, 6), "wood"); s.box((0, 22, 62), (70, 5, 5), "wood")
-    s.frustum((0, 22, 40), .1, .1, .1, "dark"); s.box((0, 18, 34), (46, 10, 10), "plank"); s.box((0, 18, 34), (46, 10, 10), "plank", rx(.785))
-    for i in range(8): s.box((-18 + i * 5, 17, 34), (3, 15, 15), "rope", rx(.785 * (i % 2)), lift=i % 2)
-    rim(s, (-39, 14, 32), 16, 3.4, 12)
-    for x in (-12, 12):
-        rim(s, (x, 1, 62), 6, 2, 8); s.box((x, -1, 40), (1.6, 1.6, 40), "rope")
-    s.frustum((0, -1, 4), 13, 16, 15, "straw", 14); s.frustum((0, -1, 18), 17, 17, 3, "rope", 14); s.frustum((0, -1, 9), 15, 15, 2, "rope", 14); s.frustum((0, -1, 20), 14, 14, .6, "dark", 14)
-    roof(s, -40, 41, 2, 34, 68, 15, mats=("shingle", "shingle", "shingle2", "shingle", "shingle2"))
-    return s
-
-
-def house(cut):
-    """Дом мельников: каменный подклет, белёная горница, на коньке вертушка. Второй раскололо вместе с горой: угла и половины крыши нет."""
-    s = Scene(207 + cut); w = 74; dp = 34; top = 40; x1 = w if not cut else 46
-    s.box((x1 / 2, dp / 2, top / 2), (x1 - 3, dp - 3, top), "dark")
-    wall(s, 0, x1, 0, 0, 12, "granite"); wall(s, 0, dp, x1, 0, 12, "granite", face="x")
-    s.box((x1 / 2, 0, 12 + (top - 12) / 2), (x1, 2, top - 12), "white")
-    if not cut: s.box((x1, dp / 2, 12 + (top - 12) / 2), (2, dp, top - 12), "white")
-    for x in ((1.5, w * .34, w * .66, w - 1.5) if not cut else (1.5, w * .34)): s.box((x, -1.4, 12 + (top - 12) / 2), (3, 2.6, top - 11), "wood")
-    s.box((x1 / 2, -1.6, top), (x1 + 2, 3, 3), "wood"); s.box((x1 / 2, -1.6, 13), (x1 + 1, 3, 2.4), "wood")
-    door(s, 13 if not cut else 14, -1.4); window(s, w * .5, -1.4, 26, 9, 10)
-    m = ("shingle", "shingle", "shingle2", "shingle", "shingle2")
-    if not cut:
-        window(s, w * .83, -1.4, 26, 9, 10); gable(s, w, -2, dp + 2, top, 24, "plank"); roof(s, -5, w + 6, -6, dp + 6, top - 1, 27, mats=m)
-        s.box((15, dp * .64, top + 26), (9, 9, 22), "granite2"); s.box((15, dp * .64, top + 37), (12, 12, 3), "granite")
-        s.box((58, 17, top + 34), (2, 2, 16), "wood")
-        for k in range(4): a = k * math.pi / 2 + .5; s.box((58 + 6 * math.cos(a), 14, top + 40 + 6 * math.sin(a)), (11, 1.4, 5), "red" if k % 2 else "sail", ry(-a))
-    else:
-        roof(s, -5, 40, -6, dp + 6, top - 1, 27, miss=.16, mats=m)
-        for y, h in ((2, 34), (13, 27), (24, 36), (32, 30)): s.box((x1 + 1.6, y, h / 2), (5, 9, h), "granite", rz(.2 * (y % 3 - 1)))       # рваный край стены
-        for z, l in ((top - 1, 15), (top + 12, 11), (20, 8)): s.box((x1 + l / 2 - 2, 9 + z % 7, z), (l, 3.4, 3), "wood", ry(.12))
-        s.box((x1 + 3, 18, 13), (13, 24, 2.4), "plank"); s.box((x1 - 1, 20, 19), (9, 13, 5), "red"); s.box((x1 - 1, 20, 15.4), (10, 15, 4), "wood")      # кровать у самого края
-        for x, y, q in ((56, -5, 7), (64, 3, 6), (60, 10, 5), (70, -2, 4)): s.box((x, y, q / 2), (q * 1.4, q, q), "granite", rz(.4 + x))
     return s
 
 
@@ -143,27 +101,6 @@ def slide():
     return s
 
 
-def blocks():
-    """Тёсаные плиты в штабеле."""
-    s = Scene(231)
-    for x, y, z, a, b, h in ((-14, 10, 0, 26, 20, 9), (13, 10, 0, 24, 20, 9), (-10, 10, 9, 26, 18, 9), (15, 11, 9, 19, 18, 8), (0, 11, 18, 26, 16, 8)): s.box((x, y, z + h / 2), (a, b, h - .6), "granite" if (x + z) % 2 else "granite2", rz(.03 * (x % 3 - 1)))
-    s.box((-26, -4, 3), (9, 9, 6), "granite", rz(.5)); s.box((4, -1, 14), (2, 2, 28), "iron", ry(.35))
-    return s
-
-
-def shed():
-    """Козий сарай: низкий, крыша придавлена камнями, чтобы не унесло. Рядом кормушка."""
-    s = Scene(233); w = 58; dp = 28
-    s.box((w / 2, dp / 2, 11), (w - 3, dp - 3, 22), "dark"); wall(s, 0, w, 0, 0, 20, "granite", row=6, ln=10); wall(s, 0, dp, w, 0, 20, "granite", face="x", row=6, ln=10)
-    s.box((20, -1.4, 9), (18, 3, 18), "dark"); s.box((20, -2.4, 5), (19, 2, 3), "plank"); s.box((20, -2.4, 11), (19, 2, 3), "plank"); s.box((11, -2.4, 9), (3, 3, 18), "wood"); s.box((29, -2.4, 9), (3, 3, 18), "wood")
-    M = rx(.34)
-    for i in range(8): s.box((-1 + i * 8.6, 12, 25), (8.4, 40, 2.4), "straw", M, lift=i % 2)
-    for x, y, z in ((6, -2, 22), (30, 0, 23), (52, -2, 22), (18, 22, 31), (44, 22, 31)): s.box((x, y, z), (7, 6, 5), "granite2", rz(x))
-    s.box((72, 2, 7), (22, 9, 4), "wood"); s.box((72, 2, 10), (19, 6, 4), "straw")
-    for x in (63, 81): s.box((x, 2, 4), (3, 9, 8), "wood")
-    return s
-
-
 def nest():
     """Гнездо грифона: брёвна с моста, тряпьё, кости и чей-то сундучок."""
     s = Scene(237); r = s.rng
@@ -193,9 +130,9 @@ def tower():
 
 
 # имя: модель, ширина, высота, ноль модели (x, y), мох
-SPEC = {"wind_fan": (fan, 84, 88, 36, 76, 0), "sky_lift": (lift, 108, 118, 52, 104, 0), "sky_house": (lambda: house(0), 106, 124, 12, 112, .10), "sky_house_cut": (lambda: house(1), 100, 104, 12, 92, .14),
+SPEC = {"wind_fan": (fan, 84, 88, 36, 76, 0),
         "storm_mast": (mast, 40, 112, 18, 100, .05), "vane_cat": (lambda: vane(0), 44, 104, 20, 92, .14), "vane_fish": (lambda: vane(1), 44, 104, 20, 92, .14), "vane_cock": (lambda: vane(2), 44, 104, 20, 92, .14),
-        "wind_valves": (valves, 118, 88, 52, 74, .05), "rope_slide": (slide, 50, 78, 22, 64, 0), "stone_stack": (blocks, 76, 54, 34, 42, .08), "goat_shed": (shed, 104, 66, 10, 54, .10),
+        "wind_valves": (valves, 118, 88, 52, 74, .05), "rope_slide": (slide, 50, 78, 22, 64, 0),
         "griffin_nest": (nest, 78, 58, 34, 38, 0), "sky_tower": (tower, 104, 130, 44, 112, .08)}
 
 

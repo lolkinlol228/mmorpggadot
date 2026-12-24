@@ -8,7 +8,6 @@ from PIL import Image
 
 from blocks import R, Scene, render, rx, ry, rz, shadow, wall
 from build import OUT, door
-from road import rim
 
 R.update(clay=["ecd3a0", "cda873", "a98255", "7c5b40", "4d382d"], clay2=["dcbd88", "bd9663", "96714b", "6e5039", "46332a"], glass=["f2f8dc", "b9dcbc", "82b39c", "4f857a", "2d5552"],
          amber=["ffe2a0", "e8b060", "b97c42", "7e5030", "482f24"], sun=["fffbe0", "f6e6a6", "cfe0c4", "8fb8ac", "4d7a78"], cloth=["d98a5c", "b4633f", "8a4634", "5f302b", "3a2020"],

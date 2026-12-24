@@ -5,7 +5,6 @@ import math
 import sys
 from concurrent.futures import ProcessPoolExecutor
 
-from PIL import Image
 
 from blocks import R, Scene, gable, render, roof, rx, ry, rz, shadow, wall
 from build import OUT
@@ -45,49 +44,6 @@ def leaf(s, x, y, w=14, h=22, open_=False):
         for i in range(4): s.box((x - w/2 + (i + .5) * w/4, y - 1.8, h/2), (w/4 - .3, 2, h - 1), "rot", lift=i % 2)
         for z in (6, h - 5): s.box((x, y - 2.8, z), (w, 1.4, 2), "rust")
     s.box((x, y - 4, 1), (w + 8, 7, 2.4), "stone")
-
-
-def house(kind):
-    """Дом мастера: каменный низ, белёный верх, шиферная крыша. Второй пониже, крыша провалилась."""
-    s = Scene(51 + kind); w = (72, 64)[kind]; dp = 34; top = (48, 36)[kind]
-    s.box((w/2, dp/2, top/2), (w-3, dp-3, top), "dark")
-    wall(s, 0, w, 0, 0, 20, "stone"); wall(s, 0, dp, w, 0, 20, "stone", face="x")
-    s.box((w/2, 0, 20 + (top-20)/2), (w, 2, top-20), "lime"); s.box((w, dp/2, 20 + (top-20)/2), (2, dp, top-20), "lime")
-    for x in (1.5, w*.36, w*.66, w-1.5): s.box((x, -1.4, 20 + (top-20)/2), (3, 2.6, top-19), "rot")
-    for z in (21, top): s.box((w/2, -1.8, z), (w+3, 3.2, 3), "rot"); s.box((w+2, dp/2, z), (3.2, dp+2, 3), "rot")
-    slime(s, 0, w, -1.8, 13)
-    gable(s, w, -2, dp+2, top, 24, "rot"); roof(s, -5, w+6, -6, dp+6, top-1, 27, miss=(.05, .30)[kind], mats=("slate", "slate", "slate2", "slate", "slate2"))
-    for f in (.2, .5, .8): s.box((w*f, dp/2, top + 11), (3, dp+4, 2.6), "rot", rx(0)); 
-    if kind == 0:
-        s.box((12, dp*.66, top+27), (8, 8, 22), "stone2"); s.box((12, dp*.66, top+38), (11, 11, 3), "stone")
-        hole(s, w*.18, -1.4, 35); hole(s, w*.51, -1.4, 35); hole(s, w*.83, -1.4, 35); leaf(s, 16, -1.4); hole(s, 50, -1.2, 12, 12, 9)
-        s.box((66, -6, 30), (1.6, 12, 1.6), "rust"); s.box((66, -11, 25), (9, 1.6, 8), "copper")
-    else:
-        leaf(s, 44, -1.4, open_=True); hole(s, 14, -1.2, 27, 11, 9)
-        for x, y, q in ((60, -8, 7), (54, -11, 5), (30, -7, 4)): s.box((x, y, q/2), (q*1.4, q, q), "stone", rz(.4))
-    weed(s, 4, -7.5, top - 1, 6); weed(s, w - 22, -7.5, top - 1, 5, 12)
-    return s
-
-
-def store(open_):
-    """Счётный склад гильдии: широкие ворота, над ними блок для подъёма. Вода держала створки, и внутри остался воздух."""
-    s = Scene(57); w = 100; dp = 38; top = 40
-    s.box((w/2, dp/2, top/2), (w-3, dp-3, top), "dark"); wall(s, 0, w, 0, 0, top, "stone", row=6, ln=11); wall(s, 0, dp, w, 0, top, "stone", face="x", row=6, ln=11)
-    slime(s, 0, 32, -1.8, 12); slime(s, 70, w, -1.8, 12)
-    s.box((w/2, -2, top), (w+4, 4, 4), "stone2"); s.box((w+2, dp/2, top), (4, dp+4, 4), "stone2")
-    gable(s, w, -2, dp+2, top+2, 26, "stone2"); roof(s, -5, w+6, -6, dp+6, top+1, 29, miss=.03, mats=("slate", "slate2", "slate", "slate2", "slate2"))
-    s.box((51, -.6, 16), (40, 3, 34), "stone2"); s.box((51, -1.4, 15), (34, 3, 30), "dark")
-    if open_:
-        for x, a in ((30, .9), (72, -.9)): s.box((x, -8, 15), (17, 2, 29), "rot", rz(-a)); s.box((x, -9, 22), (17, 2.4, 2), "rust", rz(-a))
-        s.box((58, -1.6, 7), (9, 3, 9), "plank"); s.box((46, -1.6, 5), (8, 3, 7), "plank"); s.box((52, -2, 27), (4, 2, 5), "glow")
-    else:
-        for i in range(8): s.box((36.2 + i * 4.25, -2.6, 15), (4, 2, 29), "rot", lift=i % 2)
-        for z in (7, 23): s.box((51, -3.8, z), (34, 1.4, 2.4), "rust")
-        s.box((51, -4.4, 15), (26, 2, 3.4), "plank")
-    s.box((51, -10, 50), (4, 22, 4), "rot"); s.box((51, -18, 44), (1.4, 1.4, 12), "rope"); s.box((51, -18, 37), (4, 2, 4), "rust")
-    s.box((20, -2.4, 27), (19, 1.6, 12), "copper"); s.box((20, -3.4, 27), (13, 1.6, 1.6), "brass"); s.box((16, -3.4, 30), (1.6, 1.6, 6), "brass"); s.box((24, -3.4, 30), (1.6, 1.6, 6), "brass")   # вывеска: весы
-    hole(s, 85, -1.6, 26, 9, 9); weed(s, 4, -7.5, top, 5); weed(s, 80, -7.5, top, 6, 11)
-    return s
 
 
 def tower():
@@ -238,8 +194,7 @@ def kelp():
 
 
 # имя: модель, ширина, высота, ноль модели (x, y), тина на камне
-SPEC = {"guild_house": (lambda: house(0), 100, 124, 12, 112, .30), "guild_ruin": (lambda: house(1), 92, 104, 12, 90, .38), "guild_store": (lambda: store(0), 128, 124, 12, 106, .26), "guild_store_open": (lambda: store(1), 128, 124, 12, 106, .26),
-        "guild_tower": (tower, 82, 206, 18, 186, .20), "basin": (lambda: basin(0), 88, 60, 44, 36, .25), "basin_rim": (lambda: basin(1), 88, 60, 44, 36, .25), "sluice_wheel": (sluice, 104, 104, 12, 92, .05),
+SPEC = {"guild_tower": (tower, 82, 206, 18, 186, .20), "basin": (lambda: basin(0), 88, 60, 44, 36, .25), "basin_rim": (lambda: basin(1), 88, 60, 44, 36, .25), "sluice_wheel": (sluice, 104, 104, 12, 92, .05),
         "air_pump": (pump, 116, 56, 52, 46, 0), "port_crane": (crane, 104, 124, 34, 110, .15), "cast_bells": (bells, 92, 54, 44, 42, 0), "sunk_barge": (barge, 164, 78, 80, 56, 0),
         "dive_bell": (lambda: dive(0), 66, 74, 30, 58, 0), "dive_bell_open": (lambda: dive(1), 66, 74, 30, 58, 0), "lock_gate": (locks, 116, 66, 56, 56, .3), "drowned_stall": (stall, 74, 60, 34, 46, 0),
         "kelp": (kelp, 48, 66, 24, 60, 0)}
