@@ -339,7 +339,10 @@ func brain(e: Dictionary, delta: float) -> void:
 	if t < int(e.get("busy_until", 0)):
 		return
 	if e.pos.distance_to(p.pos) > 20.0 or trail[0][1].distance_to(p.pos) > e.pos.distance_to(p.pos):   # не встаёт прямо на героя
-		e.pos = e.pos.move_toward(trail[0][1], 270.0 * delta)
+		var step: Vector2 = e.pos.move_toward(trail[0][1], 270.0 * delta)
+		if e.pos.distance_to(p.pos) > 20.0 and step.distance_to(p.pos) < 20.0:   # долгий кадр не проносит её за черту
+			step = p.pos + p.pos.direction_to(e.pos) * 20.0
+		e.pos = step
 	var echo: Array = e.get_or_add("echo", [])
 	if not echo.is_empty() and t >= int(echo[0].at):
 		_swing(e, p, echo.pop_front(), t)

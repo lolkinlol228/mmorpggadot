@@ -3,6 +3,7 @@ extends RefCounted
 ## Седые пики (перевал) и Сгоревший сад (квартал). Координаты местные: угол части = 0, 0.
 
 const AT := {"hills": Vector2(1600, 4000), "deepwood": Vector2(3500, 1600), "peaks": Vector2(4560, 200), "orchard": Vector2(3100, 3000)}
+const BOG := Rect2(225, 4080, 600, 405)
 const NAMES := {"meadow": ["1–4", "1–6"], "forest": ["5–8", "5–9"], "burnt": ["3–5", "3–6"], "highlands": ["8–12", "8–13"]}
 # вид, x, y, уровень, сколько, радиус
 const CAMPS := {
@@ -18,7 +19,7 @@ const CAMPS := {
 # спрайт, ресурс, редкость, точки
 const NODES := {
 	"hills": [["vein_iron", "ore", 1, [[640, 425], [1010, 430], [1560, 470], [1180, 985]]], ["vein_coal", "coal", 1, [[300, 420], [1660, 420], [40, 1010]]],
-		["birch", "wood", 1, [[700, 180], [120, 560], [900, 330], [620, 1010], [1690, 650], [1230, 1040]]],
+		["birch", "wood", 1, [[700, 180], [120, 560], [900, 330], [620, 1010], [1690, 650], [1160, 900]]],
 		["herb", "herb", 1, [[610, 560], [990, 600], [330, 180], [1480, 1000]]], ["flax", "cloth", 1, [[560, 280], [600, 220], [1080, 660], [390, 700], [1500, 700]]]],
 	"deepwood": [["vein_iron", "ore", 1, [[380, 400], [920, 420]]], ["vein_rich", "ore", 2, [[700, 290], [1040, 1100], [80, 1180]]], ["vein_coal", "coal", 1, [[250, 440], [900, 1130]]],
 		["old_pine", "wood", 2, [[320, 720], [760, 420], [1100, 700], [480, 1200]]], ["herb", "herb", 1, [[470, 960], [80, 880], [700, 620], [1100, 320]]],
@@ -26,13 +27,16 @@ const NODES := {
 	"peaks": [["vein_rich", "ore", 2, [[120, 400], [640, 420], [60, 780], [620, 700]]], ["vein_coal", "coal", 1, [[640, 860], [470, 380]]], ["herb", "herb", 1, [[330, 850], [600, 980], [200, 460]]]],
 	"orchard": [["vein_coal", "coal", 1, [[90, 260], [740, 560], [480, 80]]]]}
 const DECOR := {
-	"hills": [["house", 470, 215], ["haybale", 535, 225], ["haybale", 555, 238], ["fence_long", 400, 200], ["fence_long", 400, 232], ["cart", 570, 270], ["scarecrow", 420, 290], ["sacks", 430, 236],
-		["pillar", 1290, 930], ["pillar_broken", 1318, 908], ["pillar", 1382, 908], ["pillar_broken", 1410, 930], ["pillar", 1300, 985], ["pillar_broken", 1400, 985], ["pillar_broken", 1350, 1002],
-		["signpost", 462, 800], ["tower", 1260, 190], ["campfire0", 470, 290]],
+	"hills": [["house", 470, 215], ["haybale", 535, 225], ["haybale", 555, 238], ["cart", 570, 270], ["sacks", 430, 236],
+		["pillar", 1290, 885], ["pillar_broken", 1318, 863], ["pillar", 1382, 863], ["pillar_broken", 1410, 885], ["pillar", 1300, 940], ["pillar_broken", 1400, 940], ["pillar_broken", 1350, 957],
+		["signpost", 462, 800], ["tower", 1260, 190], ["campfire0", 470, 290],
+		["haybale", 1040, 250], ["haybale", 1120, 250], ["haybale", 1200, 262], ["haybale", 1330, 250], ["haybale", 1410, 250], ["haybale", 1490, 250],
+		["haybale", 1040, 330], ["haybale", 1120, 330], ["haybale", 1330, 330], ["haybale", 1410, 330], ["haybale", 1490, 330], ["cart", 1296, 344],     # дальний покос: волки согнали косарей, сено так и стоит
+		["haybale", 1040, 410], ["haybale", 1240, 410], ["haybale", 1330, 410], ["haybale", 1410, 410]],
 	"deepwood": [["signpost", 545, 660], ["deadtree", 800, 960], ["deadtree", 905, 1005], ["pillar_broken", 700, 130], ["pillar", 740, 130], ["log", 600, 610], ["log", 340, 690]],
 	"peaks": [["signpost", 420, 720], ["pillar_broken", 350, 120], ["pillar", 410, 120], ["pillar_broken", 490, 570]],
 	"orchard": [["cart", 250, 380], ["crate", 270, 120], ["sacks", 300, 125], ["barrel", 650, 200], ["fence_long", 150, 415], ["fence_long", 200, 415], ["fence_long", 260, 415], ["campfire0", 660, 235]]}
-const LABELS := [["hills", "Старая мельница", 470, 130], ["hills", "Каменный круг", 1350, 1025], ["hills", "Межевое озеро", 800, 425], ["deepwood", "Дальний бор", 520, 600],
+const LABELS := [["hills", "Старая мельница", 470, 130], ["hills", "Каменный круг", 1350, 838], ["hills", "Межевое озеро", 800, 425], ["hills", "Дальний покос", 1260, 112], ["deepwood", "Дальний бор", 520, 600],
 	["deepwood", "Чёрная лощина", 850, 1060], ["peaks", "Седые пики", 400, 90], ["orchard", "Сгоревший сад", 320, 425]]
 const BODY := {"house": Rect2(-36, -36, 72, 36), "haybale": Rect2(-9, -5, 18, 5), "fence_long": Rect2(-19, -4, 38, 4), "cart": Rect2(-18, -8, 36, 8), "scarecrow": Rect2(-3, -3, 6, 3),
 	"sacks": Rect2(-9, -5, 18, 5), "pillar": Rect2(-7, -5, 14, 5), "pillar_broken": Rect2(-7, -5, 14, 5), "signpost": Rect2(-3, -3, 6, 3), "tower": Rect2(-10, -12, 20, 12),
@@ -56,9 +60,29 @@ static func install(data: Dictionary) -> void:
 					data.circles.append([o.x + at[0], o.y + at[1], 7])
 		for d in DECOR[part]:
 			place(data, d[0], o + Vector2(d[1], d[2]))
+	_farm(data)
 	for l in LABELS:
 		z.labels.append([l[1], AT[l[0]].x + l[2], AT[l[0]].y + l[3]])
 	_gates(data)
+
+
+## Старая ферма и родник: к двери ведёт тропа от дороги, забор держит кабанов с юга, у воды открытый подход.
+static func _farm(data: Dictionary) -> void:
+	var o := Vector2(0, 4000)
+	var out := [Vector2(551, 966), Vector2(584, 971), Vector2(523, 979), Vector2(190, 820), Vector2(230, 826), Vector2(760, 975), Vector2(880, 990), Vector2(690, 1000)]
+	preload("res://scripts/atlas.gd").drop(data, func(p):
+		var at := Vector2(p.x, p.y) - o
+		return (str(p.k).begins_with("pine") and Rect2(165, 540, 290, 285).has_point(at)) or (p.k == "bush" and Rect2(560, 230, 220, 120).has_point(at)) or (p.k == "fence_long" and Rect2(170, 590, 260, 20).has_point(at)) or (p.k in ["rock", "haybale", "scarecrow"] and out.any(func(q): return q.distance_to(at) < 3.0)))
+	var trunks := {}                                         # пруды топи нарисованы заново: старые преграды уходят, стволы остаются
+	for p in data.props + data.zones.nodes:
+		trunks[Vector2i(int(p.x) / 8, int(p.y) / 8)] = true
+	data.circles = data.circles.filter(func(c):
+		var at := Vector2(c[0], c[1])
+		return not BOG.has_point(at) or range(-1, 2).any(func(i): return range(-1, 2).any(func(j): return trunks.has(Vector2i(at) / 8 + Vector2i(i, j)))))
+	for x in range(190, 430, 38):
+		place(data, "fence_long", o + Vector2(x, 806))
+	for d in [["haybale", 324, 574], ["haybale", 346, 580], ["bench", 626, 978], ["cart", 1392, 526], ["crate", 1420, 520], ["log", 1310, 700]]:   # двор; лавка у родника; рудокопы бросили телегу
+		place(data, d[0], o + Vector2(d[1], d[2]))
 
 
 static func place(data: Dictionary, kind: String, at: Vector2) -> void:

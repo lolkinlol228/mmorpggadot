@@ -139,6 +139,8 @@ func places() -> void:
 			if world.region_at(th.pos) == id:
 				check(near(g, seen, th.pos, 2), "заросли доступны: %s %s" % [th.id, th.pos])
 		lost(id, g, seen)
+	for at in [Vector2(250, 4592), Vector2(520, 4330), Vector2(2860, 4300), Vector2(2950, 4910)]:      # двор фермы, топь, покос и круг лежат вровень с дорогой
+		check(Land.level(at) == Land.level(Vector2(800, 4640)) and not world.blocked(at, 6.0), "на лугах ямы и ступени без нужды: %s" % at)
 	var meadow := 0
 	for b in Land.boulders:
 		meadow += int(str(b.id).begins_with("meadow"))

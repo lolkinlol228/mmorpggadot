@@ -186,6 +186,25 @@ class Flight:
             self.mark(self.wall, x, top - 8, x + C, bottom + 8)
         self.mark(self.walk, a, top - 10, b, bottom + 10)
 
+    def slope(self):
+        """Въезд для телег: утоптанная земля, две колеи и каменные бока."""
+        a, b, l = self.a, self.a + W, self.l
+        top, bottom = self.e - 14, self.e + self.H + 14
+        for y in range(max(0, top), min(l.h, bottom)):
+            t = (y - top) / (bottom - top)
+            row = np.repeat((l.dirt[1] * (1.12 - 0.24 * t))[None], W, 0)
+            for rut in (12, 34):
+                row[rut:rut + 4] = l.dirt[0] * (1.08 - 0.18 * t)
+                row[rut + 4] = l.dirt[2] * (1.04 - 0.2 * t)
+            row[self.rng.integers(0, W, 3)] = l.dirt[2]
+            l.img[y, a:b] = row
+        l.img[top:bottom, a:a + 4] *= 0.76
+        for x in (a - C, b):
+            self.coping(x, top - 2, bottom - 4)
+            self.post(x, bottom - 10)
+            self.mark(self.wall, x, top - 2, x + C, bottom + 4)
+        self.mark(self.walk, a, top - 10, b, bottom + 10)
+
     def back(self):
         """Спуск за гребень: видны только верхние плиты, чем дальше, тем темнее."""
         a, b, e = self.a, self.a + W, self.e
@@ -257,7 +276,8 @@ class Flight:
             self.mark(self.walk, x - 2, y, x + 16, y + W)
 
     def build(self):
-        {"up": self.front, "down": self.back}.get(self.way, self.side)()
+        soft = any(abs(self.a + W / 2 - x) < 90 and abs(self.e - y) < 90 for x, y in self.l.spec.get("slopes", []))
+        {"up": self.slope if soft else self.front, "down": self.back}.get(self.way, self.side)()
         l = self.l
         l.solid |= self.wall
         l.solid &= ~(self.walk & ~self.wall)

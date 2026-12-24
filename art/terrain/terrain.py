@@ -387,6 +387,9 @@ class Land:
             out[key] = self.spec.get(key, [])
         fresh = self.water.copy()
         fresh[:, :self.spec.get("old_width", self.w)] = False
+        if "redrawn" in self.spec:                               # старая вода здесь нарисована заново: преграды тоже новые
+            x0, y0, x1, y1 = self.spec["redrawn"]
+            fresh[y0:y1, x0:x1] = self.water[y0:y1, x0:x1]
         out["water"] = self.runs(self.cells(fresh, 0.5))
         if "mires" in self.spec:                                 # трясина: вязко; топь: тонут (scripts/swamp.gd)
             mud = bog.mask(self.spec, finish.whole(self.water), self.solid | self.ramps | self.paved | self.pebbles)

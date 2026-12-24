@@ -253,6 +253,24 @@ def bare(rid, img):
     part[core] = grass[core]
     out = img.copy()
     out[y0:y1, x0:x1] = part.astype(np.uint8)
+    return ponds(out) if rid == "meadow" else out
+
+
+BOG = (225, 80, 825, 485)                                       # тот же прямоугольник: "redrawn" в layouts.py и BOG в new_lands.gd
+
+
+def ponds(img):
+    """Слизневая топь: вместо квадратных и подковообразных луж озерца, как их оставляет стоячая вода."""
+    x0, y0, x1, y1 = BOG
+    rng = np.random.default_rng(88)
+    wet = tiled(img[780:880, 1090:1240], y1 - y0, x1 - x0)
+    part = quilt(img[560:700, 860:1100], y1 - y0, x1 - x0, rng).astype(np.uint8)
+    Y, X = np.mgrid[y0:y1, x0:x1].astype(np.float32)
+    for cx, cy, rx, ry in [(330, 215, 92, 42), (470, 300, 58, 36), (350, 385, 78, 36), (670, 290, 108, 60), (560, 165, 50, 24), (750, 180, 38, 20), (590, 430, 84, 30)]:
+        f = np.hypot((X - cx) / rx, (Y - cy) / ry) + (noise(rng, y1 - y0, x1 - x0, 44) - 0.5) * 0.45
+        part[f < 1] = wet[f < 1]
+    out = img.copy()
+    out[y0:y1, x0:x1] = part
     return out
 
 
@@ -349,6 +367,9 @@ def water_mask(lands, only=()):
             a, b = spec["old"]
             got = old[b:b + h, a:a + w]
             out[y:y + got.shape[0], x:x + got.shape[1]] = got
+            if part == "meadow" and part in lands:               # озерца топи нарисованы заново (ponds)
+                a, b, c, d = BOG
+                out[y + b:y + d, x + a:x + c] = lands[part][b:d, a:c] * 255
         elif spec["in"] in lands:
             ox, oy = x - RECTS[spec["in"]][0], y - RECTS[spec["in"]][1]
             out[y:y + h, x:x + w] = lands[spec["in"]][oy:oy + h, ox:ox + w] * 255

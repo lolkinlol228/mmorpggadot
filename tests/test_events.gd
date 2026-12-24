@@ -89,6 +89,7 @@ func gold(game, items) -> void:
 	check(V.event.is_empty() and int(p.coins) > coins and (int(p.xp) > xp or int(p.level) > 8), "поймал — награда")
 	check(game.event_view.state.is_empty(), "строка события ушла")
 	check(int(p.book.slime.luck) == 12 or int(p.book.slime.found) == 1, "золотой слизень стоит двенадцати")
+	p.pos = game.my_pos                                      # слизень мог увести к краю, где новому событию нет места
 	V.begin("gold")
 	var eid: int = V.event.eid
 	V.tick(V.GOLD_TIME + 1.0)
