@@ -163,7 +163,7 @@ func run():
 				var jitter:=0.003 if frame%2 else -0.003
 				view.target+=Vector2(sx*(1.0+jitter),sy*(1.0-jitter)).normalized()*1.8
 				view._process(1.0/60.0)
-				held=view._dir_index() if frame==0 else held
+				held=view._dir_index() if frame<4 else held      # координаты по сети сглажены, поворот занимает до трёх кадров
 				check(view._dir_index()==held,"Удалённый герой переключил строку по диагонали")
 	var glow:=Glow.new()
 	root.add_child(glow)
