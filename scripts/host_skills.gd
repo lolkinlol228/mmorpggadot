@@ -559,7 +559,7 @@ func basic_attack(pid: int, dir: Vector2, key := "") -> void:
 	dir = dir.normalized() if dir.length() > 0.01 else Vector2.RIGHT
 	var phase:=code.length()
 	if key!="" and phase==0:phase=Combo.next(p,key,now).length()
-	host._all("c_swing", [pid,dir,phase] if phase>0 else [pid,dir])
+	host._all("c_swing", [pid,dir,phase,code] if phase>0 else [pid,dir])
 	Affixes.swing(p, dir, st, style in ["bolt", "shot"], "arrow" if style == "shot" else "arcane", now)
 	if style in ["bolt", "shot"]:
 		var w: Dictionary = p.equip.get("weapon", {})

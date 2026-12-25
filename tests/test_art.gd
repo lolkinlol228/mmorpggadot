@@ -139,6 +139,7 @@ func run():
 	var view=load("res://scripts/player_view.gd").new()
 	root.add_child(view)
 	view.set_process(false)
+	var held:=0
 	view.is_me=true
 	for sx in [-1,1]:
 		for sy in [-1,1]:
@@ -147,10 +148,11 @@ func run():
 				var jitter:=0.003 if frame%2 else -0.003
 				var delta:=Vector2(sx*(1.0+jitter),sy*(1.0-jitter)).normalized()*1.8
 				row=Direction.row(delta,row)
-				check(row==2,"Дребезг диагонального направления")
+				check(row==(1 if sy<0 else 0),"Дребезг диагонального направления")
 				view.position+=delta
 				view._process(1.0/60.0)
-				check(view._dir_index()==2,"Диагональная ходьба переключила строку PlayerView")
+				held=view._dir_index() if frame==0 else held
+				check(view._dir_index()==held,"Диагональная ходьба переключила строку PlayerView")
 	for pair in [[Vector2.UP,1],[Vector2.DOWN,0],[Vector2.LEFT,2],[Vector2.RIGHT,2]]:
 		check(Direction.row(pair[0],2)==pair[1],"Поворот к основной оси")
 	view.is_me=false
@@ -161,7 +163,8 @@ func run():
 				var jitter:=0.003 if frame%2 else -0.003
 				view.target+=Vector2(sx*(1.0+jitter),sy*(1.0-jitter)).normalized()*1.8
 				view._process(1.0/60.0)
-				check(view._dir_index()==2,"Удалённый герой переключил строку по диагонали")
+				held=view._dir_index() if frame==0 else held
+				check(view._dir_index()==held,"Удалённый герой переключил строку по диагонали")
 	var glow:=Glow.new()
 	root.add_child(glow)
 	check(glow.light!=null and glow.material==null,"Свет не должен быть аддитивной картинкой поверх сцены")

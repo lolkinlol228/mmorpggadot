@@ -220,11 +220,23 @@ func _combo_rows(me:Dictionary) -> void:
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(title)
 	header.add_child(Kit.button(">", _page.bind(1)))
+	var show: Control = null
+	var view = game.player_views.get(game.my_id) if game.get("player_views") else null
+	if viewed == "sword" and equipped == viewed and is_instance_valid(view) and view.sheet and view.sheet.has_meta("kin") and view.sheet.get_meta("kin").has_method("plan"):
+		show = preload("res://scripts/combo_preview.gd").new(view.sheet.get_meta("kin"))
+		show.play(Combos.SETS.sword.keys()[0])
 	var grid:=GridContainer.new()
 	grid.columns=3
 	grid.add_theme_constant_override("v_separation",2)
 	grid.add_theme_constant_override("h_separation",12)
-	rows.add_child(grid)
+	if show:
+		var pair := HBoxContainer.new()
+		grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		pair.add_child(grid)
+		pair.add_child(show)
+		rows.add_child(pair)
+	else:
+		rows.add_child(grid)
 	for code in Combos.SETS[viewed]:
 		var f:Dictionary=Combos.SETS[viewed][code]
 		var color:=Kit.GOLD if code.ends_with("З") else Color("#a4d5eb")
@@ -239,6 +251,10 @@ func _combo_rows(me:Dictionary) -> void:
 		info.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 		info.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 		grid.add_child(info)
+		if show:                                     # навёл на строку - герой показывает эту серию
+			for cell in [keys, grid.get_child(-2), info]:
+				cell.mouse_filter = Control.MOUSE_FILTER_PASS
+				cell.mouse_entered.connect(show.play.bind(code))
 	var extra := "Оглушение не действует на элиту и боссов."
 	if viewed=="wand":extra="Лечение получает самый раненый союзник в радиусе 140 или сам герой."
 	elif viewed=="bow":extra="Серия считается по попаданиям. Пробой и взрыв идут за один выстрел."

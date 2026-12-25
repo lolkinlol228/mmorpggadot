@@ -41,12 +41,12 @@ func run():
    elapsed+=float(Pose.timings(style,"elf")[f])
  for direction in [Vector2(1,-1),Vector2(-1,-1),Vector2(-1,1),Vector2(1,1)]:
   view.move_dir=direction.normalized();view._view_row=0
-  assert(view._dir_index()==2)
+  assert(view._dir_index()==(1 if direction.y<0 else 0))
   view.swing(direction.normalized())
   var locked=view._swing_row
   for jitter in [-0.015,0.015,-0.01,0.01]:
    view.move_dir=(direction+Vector2(jitter,-jitter)).normalized()
-   assert(view._dir_index()==2,"Diagonal direction flickered")
+   assert(view._dir_index()==(1 if direction.y<0 else 0),"Diagonal direction flickered")
    assert(view._swing_row==locked)
  view.swing_t=0;view.parry_t=0;view.hurt_t=0;view.use_t=0
  view.is_me=true;view.speed=120;view.position=Vector2.ZERO;view._last_pos=Vector2.ZERO

@@ -53,7 +53,8 @@ var gait := -1  # -1 — автономный спрайт, 0 — шаг, 1 — 
 var dash_t := 0.0
 var trail: Array = []        # силуэты рывка: [позиция, кадр, направление, флип, время, лист, размер]
 var use_t := 0.0
-var parry_t := 0.0          # стойка парирования: оружие поднято, перед героем серебряная дуга
+var parry_t := 0.0          # стойка парирования: щит или оружие навстречу удару
+var parried_t := 0.0        # удар отбит: искра и отдача в руку
 var hurt_t := 0.0
 var skill_id := ""        # эффект умения: вспышка в момент применения
 var skill_t := 0.0
@@ -72,6 +73,7 @@ var work_side := 1.0           # куда герой развёрнут во в�
 var work_from := Vector2.ZERO   # где герой стоял, когда начал: отошёл дальше 8 px — работа прервана
 const WorkAnim := preload("res://scripts/work_anim.gd")
 var sheet: Texture2D
+var down_t := 0.0               # сколько герой уже лежит
 var _sheet_bare: Texture2D      # тот же герой без оружия — во время добычи в руке только инструмент
 var _last_pos := Vector2.ZERO
 var label: Label
@@ -123,7 +125,7 @@ func work(kind: String, seconds: float, at: Vector2, tier: int = 1) -> void:
 		work_side = -1.0 if dx < -1.0 else (1.0 if dx > 1.0 else (1.0 if facing.x >= 0.0 else -1.0))
 
 
-func swing(dir: Vector2,phase:=0) -> void:
+func swing(dir: Vector2,phase:=0,code:="") -> void:
 	if pending_stop>0.0:contact_reached.emit()
 	pending_stop=0.0
 	hitstop_t=0.0
@@ -136,6 +138,12 @@ func swing(dir: Vector2,phase:=0) -> void:
 	guard_row=_swing_row
 	style = style_for(equip)
 	swing_len = STYLES[style][1]
+	if style=="slash" and sheet and sheet.has_meta("kin") and sheet.get_meta("kin").has_method("plan"):
+		act=sheet.get_meta("kin").plan(code if code!="" else ["К","К","КК","К"][phase],_swing_row,dir)
+		swing_len=act.len
+		if not moving:          # стоя герой остаётся лицом к врагу и между ударами
+			move_dir=dir
+			_view_row=_swing_row
 	swing_t = swing_len
 	guard_time=preload("res://scripts/sword_combo.gd").GAP*0.001 if phase in [1,2] else swing_len+0.16
 
@@ -210,6 +218,21 @@ func hurt() -> void:
 
 func parry() -> void:
 	parry_t = Rules.PARRY.window
+	parried_t = 0.0
+	if not moving and facing.length_squared() > 0.01:
+		move_dir = facing                 # после блока не отворачивается от врага
+
+
+func parried() -> void:
+	parried_t = 0.26
+
+
+func _whole() -> bool:
+	return sheet != null and sheet.has_meta("kin") and sheet.get_meta("kin").has_method("plan")
+
+
+func _guarding() -> bool:
+	return swing_t <= 0.0 and (parry_t > 0.0 or parried_t > 0.0) and sheet != null and sheet.has_meta("kin") and sheet.get_meta("kin").has_method("moment")
 
 
 func use() -> void:
@@ -227,6 +250,8 @@ func skill(id: String, dir: Vector2) -> void:
 	if sheet != null and sheet.has_meta("kin"):
 		swing(dir)
 		act = SkillLook.plan(id, style, _swing_row, dir)
+		if act.name == "spin" and sheet.get_meta("kin").has_method("plan"):
+			act = sheet.get_meta("kin").plan("ККЗ", _swing_row, dir)      # вихрь со следом клинка уже нарисован
 		swing_len = act.len
 		swing_t = swing_len
 		guard_time = swing_len + 0.16
@@ -286,6 +311,7 @@ func _process(delta: float) -> void:
 		work_from = position
 	if work_kind != "" and is_me and position.distance_to(work_from) > 8.0:
 		work_kind = ""                                    # ушёл — работа прервана (хост подтвердит)
+	down_t=down_t+delta if hp<=0 else 0.0
 	WorkAnim.tick(self, delta)
 	work_hit_t = maxf(0.0, work_hit_t - delta)
 	_advance_swing(delta)
@@ -293,6 +319,7 @@ func _process(delta: float) -> void:
 	if hp<=0 or dash_t>0 or work_kind!="" or parry_t>0 or use_t>0 or hurt_t>0:guard_time=0.0
 	use_t = maxf(0.0, use_t - delta)
 	parry_t = maxf(0.0, parry_t - delta)
+	parried_t = maxf(0.0, parried_t - delta)
 	hurt_t = maxf(0.0, hurt_t - delta)
 	skill_t = maxf(0.0, skill_t - delta)
 	for id in auras.keys():
@@ -339,6 +366,8 @@ func _frame_col() -> int:
 			var times:=CharBaker.CompactSlash.BACK_TIMING if _swing_row==1 else CharBaker.CompactSlash.TIMING
 			return 18+NativePose.key_at(times,progress)
 		return NativePose.attack_column(sheet, style, _swing_row, progress, str(look.get("race","human"))) if NativePose.authored(sheet) else STYLES[style][0] + mini(5, int(progress * 6.0))
+	if _guarding():
+		return sheet.get_meta("kin").moment("parried", 1.0 - parried_t / 0.26) if parried_t > 0.0 else sheet.get_meta("kin").moment("block", 1.0 - parry_t / Rules.PARRY.window)
 	if parry_t > 0.0:
 		return 40 + (NativePose.key_at([120,120], 1.0-parry_t/Rules.PARRY.window) if NativePose.authored(sheet) else 0)
 	if hurt_t > 0.0:
@@ -350,7 +379,7 @@ func _frame_col() -> int:
 
 # Разворот меняет направление следующего шага, а не текущую опору.
 func _stride_distance(d:Vector2):
-	var distance:=d.length()/(60.0 if _running() or dash_t>0.0 else 36.0)
+	var distance:=d.length()/(60.0 if _running() or dash_t>0.0 else 54.0 if _whole() else 36.0)            # у целого героя шаг длиннее
 	var reverse:=false
 	if (swing_t>0 or guard_time>0) and dash_t<=0.0:
 		var aim:=swing_dir if swing_t>0 or facing.length_squared()<0.01 else facing
@@ -416,6 +445,10 @@ func _awake_motes() -> void:
 
 
 func _draw() -> void:
+	if hp <= 0 and sheet and sheet.has_meta("kin") and sheet.get_meta("kin").has_method("fallen"):
+		sheet.get_meta("kin").shift=Vector2.ZERO
+		sheet.get_meta("kin").fallen(self,down_t,_view_row,move_dir.x<0)
+		return
 	if hp <= 0:
 		draw_rect(Rect2(-5, -12, 10, 13), Color(0.35, 0.35, 0.42))
 		draw_rect(Rect2(-1, -10, 2, 8), Color(0.2, 0.2, 0.25))
@@ -459,6 +492,10 @@ func _draw() -> void:
 			var side := SkillLook.side(act, 1.0 - swing_t / swing_len)
 			dir = side[0]
 			look = Vector2(-1 if side[1] else 1, 0)
+	elif _guarding() and facing.length_squared() > 0.01:      # закрывается от того, на кого смотрит
+		guard_row = ViewDirection.row(facing, guard_row)
+		look = facing
+		dir = guard_row
 	elif work_kind != "":                   # добыча и ремесло — всегда боком, лицом к источнику
 		look = Vector2(work_side, 0.0)
 		dir = 2
@@ -491,7 +528,7 @@ func _draw() -> void:
 	if kin:
 		kin.shift = SkillLook.shift(act, 1.0 - swing_t / swing_len) if swing_t > 0.0 and not act.is_empty() else Vector2.ZERO
 		kin.shadow(self,body,_support_col() if combat_step else col,dir,flip)
-		if combat_step and moving:kin.stride(self,col if swing_t>0.0 else _support_col(),dir,flip,_support_col(),_view_row,move_dir.x<0)
+		if (combat_step or _guarding()) and moving:kin.stride(self,col if swing_t>0.0 or _guarding() else _support_col(),dir,flip,_support_col(),_view_row,move_dir.x<0)
 		else:kin.draw(self,col,dir,flip)
 	elif stride and stride.slots.has(slot):
 		stride.draw(self,slot,dir,flip,_support_col() if stride.cell==80 else _gait_col(),_view_row,move_dir.x<0)
@@ -505,10 +542,6 @@ func _draw() -> void:
 			_draw_swing_fx()
 	elif work_kind != "":
 		WorkAnim.draw(self)
-	if parry_t > 0.0:
-		var a := facing.angle()
-		var k := parry_t / Rules.PARRY.window
-		draw_arc(Vector2(0, -12) + facing * 4.0, 13.0, a - 1.1, a + 1.1, 12, Color(0.85, 0.92, 1.0, 0.85 * k), 2.0)
 	_draw_skill_fx()
 
 

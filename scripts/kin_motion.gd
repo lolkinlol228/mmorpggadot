@@ -19,7 +19,9 @@ var shift := Vector2.ZERO        # прыжок и выпад умения: фи
 var lower := 7                   # на сколько голова ниже, чем у прежних героев: по ней ставится имя
 
 
-func _init(sheets: Array, points: Dictionary, shoulders: int) -> void:
+func _init(sheets := [], points := {}, shoulders := 29) -> void:
+	if sheets.is_empty():
+		return
 	back = ImageTexture.create_from_image(sheets[0])
 	legs = ImageTexture.create_from_image(sheets[1])
 	upper = ImageTexture.create_from_image(sheets[2])

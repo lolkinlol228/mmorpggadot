@@ -120,7 +120,7 @@ static func bake(equip: Dictionary, look: Dictionary = {}) -> Texture2D:
 	_load_meta()
 	look = sanitize_look(look)
 	if Kin.supported(equip, look):
-		return Kin.bake(equip, look)
+		return preload("res://scripts/whole_hero.gd").wrap(Kin.bake(equip, look), equip, look)
 	if NativeHuman.supported(equip, look):
 		return NativeHuman.bake(equip, look)
 	if NativeElf.supported(equip, look):

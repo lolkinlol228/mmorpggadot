@@ -20,9 +20,10 @@ func c_parried(pid: int, enemy_pos: Vector2) -> void:
 	var v = game.player_views.get(pid)
 	if v == null:
 		return
+	v.parried()
 	var mid: Vector2 = v.position.lerp(enemy_pos, 0.45) + Vector2(0, -14)
 	game.fx.burst(mid, Color(1.0, 0.9, 0.55), 18, false)
-	float_text(v.position + Vector2(0, -46), "Парировано!", Color(1.0, 0.9, 0.55))
+	float_text(v.position + Vector2(0, -62), "Парировано!", Color(1.0, 0.9, 0.55))
 	Sfx.play_at("bell", v.position, game.my_pos)
 	if pid == game.my_id:
 		game.client_input.parry_ready_at = Time.get_ticks_msec() + 600
@@ -173,10 +174,10 @@ func c_finisher(pid:int, kind:String, code:String, point:Vector2) -> void:
 	Finish.play(game.entities,kind,code,point,point-v.position,wait)
 
 
-func c_swing(pid: int, dir: Vector2, phase:=0) -> void:
+func c_swing(pid: int, dir: Vector2, phase:=0, code:="") -> void:
 	var v = game.player_views.get(pid)
 	if v:
-		v.swing(dir,phase)
+		v.swing(dir,phase,code)
 		skill_fx.game = game
 		skill_fx.swing(v, dir)
 		Sfx.play_at("swing", v.position, game.my_pos)

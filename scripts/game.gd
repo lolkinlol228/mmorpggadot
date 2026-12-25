@@ -294,8 +294,8 @@ func c_finisher(pid:int, kind:String, code:String, point:Vector2) -> void:
 	client_combat.c_finisher(pid,kind,code,point)
 
 @rpc("authority", "call_remote", "reliable")
-func c_swing(pid: int, dir: Vector2, phase:=0) -> void:
-	client_combat.c_swing(pid, dir, phase)
+func c_swing(pid: int, dir: Vector2, phase:=0, code:="") -> void:
+	client_combat.c_swing(pid, dir, phase, code)
 
 @rpc("authority", "call_remote", "reliable")
 func c_hp(pid: int, hp: int, max_hp: int, dealt: int) -> void:

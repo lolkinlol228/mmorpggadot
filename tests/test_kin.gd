@@ -55,7 +55,7 @@ func run() -> void:
 			var sheet := Baker.bake(worn, look)
 			check(sheet.has_meta("kin"), "Раса собрана старым способом: " + race)
 			sheets[race + sex] = sheet.get_image().get_data()
-			var kin = sheet.get_meta("kin")
+			var kin = Kin.bake(worn, look).get_meta("kin")      # у целого воина слоёв нет, его смотрит test_whole_hero
 			var face := sheet.get_image().get_region(Rect2i(Pose.portrait_region(sheet)))
 			check(face.get_pixel(8, 8).a == 1.0 and face.get_pixel(5, 9).a == 1.0, "Портрет мимо лица: " + race)
 			var legs: Image = kin.legs.get_image()
