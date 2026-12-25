@@ -138,7 +138,7 @@ func swing(dir: Vector2,phase:=0,code:="") -> void:
 	guard_row=_swing_row
 	style = style_for(equip)
 	swing_len = STYLES[style][1]
-	if style=="slash" and sheet and sheet.has_meta("kin") and sheet.get_meta("kin").has_method("plan"):
+	if _whole():
 		act=sheet.get_meta("kin").plan(code if code!="" else ["К","К","КК","К"][phase],_swing_row,dir)
 		swing_len=act.len
 		if not moving:          # стоя герой остаётся лицом к врагу и между ударами
@@ -250,7 +250,7 @@ func skill(id: String, dir: Vector2) -> void:
 	if sheet != null and sheet.has_meta("kin"):
 		swing(dir)
 		act = SkillLook.plan(id, style, _swing_row, dir)
-		if act.name == "spin" and sheet.get_meta("kin").has_method("plan"):
+		if act.name == "spin" and _whole():
 			act = sheet.get_meta("kin").plan("ККЗ", _swing_row, dir)      # вихрь со следом клинка уже нарисован
 		swing_len = act.len
 		swing_t = swing_len

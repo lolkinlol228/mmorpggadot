@@ -1,7 +1,7 @@
 """Лист целого героя для игры: строки перед/спина/бок целиком, ниже те же строки без ног, последние три строки - бегущие ноги."""
 import run as run_
 from run import HEADS
-import json, combo, combo2, strike, hold, act, bone
+import json, combo, combo2, strike, hold, act, bone, maul, arms
 from combo2 import *
 from hold import F_,B_,S_
 OUT=os.path.normpath(A+'../../assets/custom/whole')+'/'; os.makedirs(OUT,exist_ok=True); R0=RH[0]
@@ -15,12 +15,12 @@ def legs(on):
     for (m,n),f in KEEP.items():setattr(m,n,f if on else NO)
     o=_one if on else lambda k,i=None:_one((0,R0)+tuple(k[2:9]))
     h=_hit if on else lambda k,b=False,i=None:_hit((R0,)+tuple(k[1:8]),b)
-    for m in(combo,combo2):m.one,m.hit=o,h
+    for m in(combo,combo2,maul):m.one,m.hit=o,h
     globals().update(one=o,hit=h)
 S0=(34,0,0),(21,0,0)
 from gear import ON,everywhere,HF_,HB_,HS_
 import gear
-HAND=[None]; GRIPS={}; BARE=False; NOW=[True]
+HAND=[None]; GRIPS={}; BARE=MAUL=False; NOW=[True]
 # умения и боль: (бок: таз, высота, наклон, плечи, кисть, угол), (от тела: высота, наклон, плечи, кисть, углы)
 POSE=[('hurt',[((-1.5,13,-2,0,(3,7),27),(13,0,0,(5,8,0),(27,153))),((-.5,13.4,0,0,(4,7),27),(13.4,0,0,(5,8,0),(27,153)))],[90,110]),
  ('cast',[((-1,13,2,-2,(-4,6),153),(13,0,2,(7,6,-1),(153,27))),((0,13.4,1,-1,(-3,-3),117),(13.4,0,1,(8,0,0),(117,63))),((1,14.2,0,0,(-1,-7),117),(14.2,0,1,(8,-3,0),(117,63))),
@@ -48,6 +48,7 @@ def guard(s,q):
              ((2,11.8,3,1,(-5,4),153),(11.9,0,1,(8,5,0),(153,27)),(1,-2)),
              ((-2,11.4,0,-1,(-5,5),180),(11.4,0,2,(8,5,-1),(180,0)),(-3,-1)),
              ((-1,11.8,2,0,(-5,4),153),(11.8,0,1,(8,5,0),(153,27)),(-1,-1))]
+    elif MAUL:P=maul.BLOCK
     else:P=[((-1,13.6,0,0,(5,4),45),(13.6,0,0,((5,8),6,2),(27,45)),(0,0)),
             ((2,11.8,2,1,(9,2),63),(11.8,0,-1,((3,9),0,3),(0,63)),(0,0)),
             ((1.5,12.2,2,1,(9,3),63),(12.1,0,-1,((3,9),1,3),(0,63)),(0,0)),
@@ -67,7 +68,7 @@ def guard(s,q):
             if shine is not None and not BARE:
                 for d in(5+shine*4,6+shine*4):
                     x,y=at(d); im.putpixel((x,y),(248,248,242,255))
-            p=at(10)
+            p=at(5 if MAUL else 10)
         if star is not None:
             for k,pts in STAR.items():
                 if k<=star:
@@ -79,6 +80,9 @@ def clips(s):
     """[(имя, кадры, мс)] для стороны s: 0 перед, 1 спина, 2 бок."""
     b=s==1; q=lambda side,v:one(side[:6]+S0+(side[6] if side[6:] else None,)) if s==2 else hit(view(v[:5]+(1,-1,v[5] if v[5:] else None),b),b)
     idle=[one((0,h,1,0,(1,9) if BARE else (4,7),27,N_,F_0,None)) for h in(14.4,13.6)] if s==2 else [hit(k[:3]+((25 if not b else 39,10),) +k[4:],b) for k in(IB if b else IF)] if BARE else [hit(k[:4]+((153 if b else 27),)+k[5:],b) for k in(IB if b else IF)]
+    if MAUL:
+        L=[('idle',[maul.shot(k,s) for k in maul.IDLE_],[500,500]),('run',[(F_,B_,S_)[s](i,5) for i in range(8)],[60]*8)]+[(c,)+maul.play(c,s)[:2] for c in maul.BOOK_]
+        return L+[(n,[maul.shot(k,s) for k in ks],m) for n,ks,m in maul.POSE_]+guard(s,q)+[('fall',fall(s),[110,110,170,80,70,300])]
     L=[('idle',idle,[500,500]),('run',[(F_,B_,S_)[s](i,1) for i in range(8)],[60]*8)]
     L+=[(n,combo2.base(c,(s+1)%3),m) for n,c,m in(('К','1',[30,70,20,40,50,30]),('КК','2',[20,70,22,40,50,30]),('Д','Д',[30,90,22,50,70,40]))]
     L+=[(c,)+tuple(frames(c) if s==2 else combo2.frames2(c,b)) for c in BOOK]
@@ -103,15 +107,16 @@ def runleg(s,i):
     return im
 HIT={'К':3,'КК':3,'Д':3,'ККК':1,'ККД':3,'ККЗ':1,'КДК':3,'КДД':3,'КДЗ':3,'ДКК':1,'ДКД':3,'ДКЗ':3,'ДДК':3,'ДДД':4,'ДДЗ':4}
 import sys, subprocess
-SETS=['human_m_armor_'+w+s for w in('sword','bare') for s in('','_shield')]
+SETS=['human_m_armor_'+w+s for w in('sword','bare') for s in('','_shield')]+['human_m_armor_'+w for w in arms.SHAPES]
 if len(sys.argv)<2:      # без имени - головы и все наборы, каждый своим процессом
     import heads
     N=heads.sheet(OUT+'human_m_heads.png'); json.dump({'layers':N,'size':[heads.CW,heads.CH],'at':[heads.OX,heads.OY],'letters':{k:PAL[k][:3] for k in 'HBDECQLZrFJGbd'}},open(OUT+'human_m_heads.json','w'))
     sys.exit(max(p.wait() for p in[subprocess.Popen([sys.executable,'-W','ignore',__file__,n]) for n in SETS]))
-NAME=sys.argv[1]; BARE='bare' in NAME; ON[0]='shield' in NAME
+NAME=sys.argv[1]; BARE='bare' in NAME; ON[0]='shield' in NAME; KIND=NAME[14:]; MAUL=KIND in arms.SHAPES
 _f=combo.fist
 def fist_(im,x,y):HAND[0]=(x,y); _f(im,x,y)
 combo.fist=strike.fist=fist_
+if MAUL:maul.start(KIND); HIT={c:v[2] for c,v in maul.BOOK_.items()}; HIT['ДДД']=6
 if BARE:
     everywhere(steel=NO,sword=NO,smear=NO,arc=NO,ring=NO); _one0,_hit0=_one,_hit
     _one=lambda k,i=None:_one0(tuple(k)[:8]+(None,)+tuple(k[9:]),i); _hit=lambda k,b=False,i=None:_hit0(tuple(k)[:7]+(None,)+tuple(k[8:]),b,i); legs(True)
@@ -135,6 +140,7 @@ def render(mode):
 off,mark=render('off'),render('mark'); full=off[:3]
 size=[max(len(full[s][j][1]) for s in range(3)) for j in range(len(full[0]))]; W=sum(size)
 o=Image.new('RGBA',((W+8)*80,6*64)); top=o.copy(); D={'columns':W,'clips':{},'grips':GRIPS,'bob':[round(52-RH[i%4])-round(52-R0) for i in range(4)],'heads':[]}
+if MAUL:D['thrust']='ДДК'      # колющий удар умений - таран
 def place(f,m,name,a,h,n):
     """Где голова: [вид, x, y, отражение, волна] или для падения список пиксель - место на голове."""
     P=[(x,y)+MARK[m.getpixel((x,y))[:3]] for y in range(64) for x in range(80) if m.getpixel((x,y))[:3] in MARK]
@@ -165,7 +171,7 @@ for r in range(6):
 def pack(im):
     import base64,zlib,array
     A_=lambda k,b=0:PAL[k][:2]+(PAL[k][2]|b,255)
-    G_={'C':[A_('C')],'Q':[A_('Q')],'Z':[A_('Z')],'L':[A_('L')],'body':[A_(k) for k in 'FJG'],'weapon':[A_(k,1) for k in 'FJq'],'shield':[A_(k,2) for k in 'FJG'],'wtrim':[A_(k,1) for k in 'jc'],'strim':[A_('j',2)]}
+    G_={'C':[A_('C')],'Q':[A_('Q')],'Z':[A_('Z')],'L':[A_('L')],'body':[A_(k) for k in 'FJG'],'weapon':[A_(k,1) for k in(arms.STEEL[KIND] if MAUL else 'FJq')],'shield':[A_(k,2) for k in 'FJG'],'wtrim':[A_(k,1) for k in('j' if MAUL else 'jc')],'strim':[A_('j',2)]}
     R={c:g for g,l in G_.items() for c in l}; L={g:array.array('i') for g in G_}
     for i,p in enumerate(im.getdata()):
         if p[3] and p in R:L[R[p]].append(i)

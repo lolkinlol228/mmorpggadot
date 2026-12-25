@@ -59,7 +59,9 @@ func run():
 		win._show_combos()
 		await process_frame
 		await process_frame
-		assert(win.viewed==kind and win.rows.get_child(1).get_child_count()==36)
+		var grid=win.rows.get_child(1)
+		if grid is HBoxContainer:grid=grid.get_child(0)      # рядом герой показывает серию
+		assert(win.viewed==kind and grid.get_child_count()==36)
 		assert(win.panel.get_rect().end.y<=360 and win.panel.size.x<=540)
 		if capture and kind in ["bow","staff","wand"]:
 			await RenderingServer.frame_post_draw

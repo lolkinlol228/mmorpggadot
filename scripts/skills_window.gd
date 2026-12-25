@@ -222,9 +222,9 @@ func _combo_rows(me:Dictionary) -> void:
 	header.add_child(Kit.button(">", _page.bind(1)))
 	var show: Control = null
 	var view = game.player_views.get(game.my_id) if game.get("player_views") else null
-	if viewed == "sword" and equipped == viewed and is_instance_valid(view) and view.sheet and view.sheet.has_meta("kin") and view.sheet.get_meta("kin").has_method("plan"):
+	if equipped == viewed and is_instance_valid(view) and view.sheet and view.sheet.has_meta("kin") and view.sheet.get_meta("kin").has_method("plan"):
 		show = preload("res://scripts/combo_preview.gd").new(view.sheet.get_meta("kin"))
-		show.play(Combos.SETS.sword.keys()[0])
+		show.play(Combos.SETS[viewed].keys()[0])
 	var grid:=GridContainer.new()
 	grid.columns=3
 	grid.add_theme_constant_override("v_separation",2)

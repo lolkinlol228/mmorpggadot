@@ -15,14 +15,15 @@ def pads(im,*s):
 def F_(i,m):
     im,hy,t,c=start(i); legsF(im,hy,i); r,l=(27,t+4-round(.7*c)),(37,t+4+round(.7*c)); f,b=max(0,c),max(0,-c)
     L=(l,(l[0]+1.6+.4*b,l[1]+3.6),(l[0]+1.4-2.6*f+.4*b,l[1]+6.6-2.2*f-.8*b))
-    if m!=2 and c<-.1:seg(im,*L)
+    if m not in(2,5) and c<-.1:seg(im,*L)
     if m==3:steel(im,28,t+7,117)
     put(im,TF,25,t); head(im,HF,25,t-13,0)
-    if m!=2 and c>=-.1:seg(im,*L)
+    if m not in(2,5) and c>=-.1:seg(im,*L)
     pads(im,(*l,0),(*r,1)); y=t+8-.6*c; shield(im,'f',L[2][0],L[2][1]-1)
     if m==1:seg(im,r,(24.6,r[1]+3.8),(27,y)); pads(im,(*r,1)); sword(im,27,round(y)); fist(im,27,round(y))
     if m==2:steel(im,31,round(y),45); seg(im,l,(39,l[1]+3.8),(33,y+1)); seg(im,r,(24.8,r[1]+3.8),(30,y))
     if m==3:seg(im,r,(24.4,r[1]+3.6),(28,t+7))
+    if m==5:steel(im,28,round(y)+2,27); seg(im,l,(39.4,l[1]+3.2),(35,y-1)); seg(im,r,(24.8,r[1]+4),(28,y+2))      # двуручное поперёк
     return im
 def B_(i,m):
     im,hy,t,c=start(i); r,l=(37,t+4+round(.7*c)),(27,t+4-round(.7*c)); f,b=max(0,c),max(0,-c); y=t+8-.6*c; fl=i%4 in(1,2)
@@ -34,10 +35,11 @@ def B_(i,m):
     if m==1:seg(im,r,(39.6,r[1]+3.8),(37.4,y))
     if m==2:steel(im,34,round(y),135); seg(im,r,(39.6,r[1]+3.8),(35,y)); seg(im,l,(24.4,l[1]+3.8),(30,y+1))
     if m==3:seg(im,r,(39.6,r[1]+3.4),(37,t+6))
-    if m!=2 and c>.1 and not ON[0]:seg(im,*L)
+    if m==5:steel(im,36,round(y)+2,153); seg(im,r,(39.4,r[1]+4),(36.4,y+2)); seg(im,l,(24.6,l[1]+3.2),(29,y-1))
+    if m not in(2,5) and c>.1 and not ON[0]:seg(im,*L)
     rows=[q.ljust(15,'.') for q in TB]; rows[3:]=['..AFJJJJJJJGA..','..AFJJJJJJJGA..','..AFJJJJJJGGA..','..AGJJJJJGGGA..','...AGGGGGGGA...','...OiiiiiiiO...','...AFJJAJJGA...']
     put(im,rows,25,t); put(im,['KUUXK','KUUXK','.KUXK','.KUK.','..K..'] if fl else ['KUUXK','.KUXK','..KUXK','...KK.'],30+(0 if fl else -round(1.3*c)),t+2); head(im,HB,25,t-13,1)
-    if m!=2 and c<=.1 and not ON[0]:seg(im,*L)
+    if m not in(2,5) and c<=.1 and not ON[0]:seg(im,*L)
     pads(im,(*l,1),(*r,0))
     if m==3:q=Image.new('RGBA',im.size); steel(q,36,t+7,63); im.alpha_composite(q.crop((0,0,80,t+3)),(0,0))
     return im
@@ -50,5 +52,7 @@ def S_(i,m):
     if m==1:
         e=at(ns,-10-24*c,UPPER); w=at(e,82-24*c,FORE+1); x,y=round(w[0]),round(w[1])
         seg(im,ns,e,w); pauldron(im,round(ns[0])-4,t+2); sword(im,x,y); fist(im,x,y); return im
+    if m==5:
+        h=(33.5,t+9-.6*c); g=(h[0]+5,h[1]-2.5); seg(im,fs,(fs[0]+1.5,fs[1]+3),g,True); steel(im,round(h[0]),round(h[1]),27); fist(im,round(g[0]),round(g[1])); seg(im,ns,(ns[0]+.4,ns[1]+4.2),h); pauldron(im,round(ns[0])-4,t+2); return im
     seg(im,fs,(fs[0]+1.5,fs[1]+3),(h[0]+2,h[1]),True); steel(im,round(h[0])+2,round(h[1]),45); seg(im,ns,(ns[0]+.6,ns[1]+4.2),h); pauldron(im,round(ns[0])-4,t+2)
     return im

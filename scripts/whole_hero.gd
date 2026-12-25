@@ -1,8 +1,9 @@
 extends "res://scripts/kin_motion.gd"
 ## Целый герой: каждый кадр нарисован сразу с бронёй и мечом, голова ставится по выбору в редакторе. Для удара на бегу есть те же кадры без ног и отдельно ноги.
-## shortcut: только мужчина-человек в латах, с мечом или без оружия; остальным героям листы рисуются после одобрения.
+## shortcut: только мужчина-человек в латах, с мечом, молотом или без оружия; молот со щитом (дар «Хватка титана») рисует прежний герой; остальным героям листы рисуются после одобрения.
 
 const DIR := "res://assets/custom/whole/human_m_armor_"
+const HAMMERS := ["hammer", "bell_hammer", "mountain_hammer"]
 const HEADS := "res://assets/custom/whole/human_m_heads"
 const W := 80
 const H := 64
@@ -27,9 +28,9 @@ static func wrap(tex: Texture2D, equip: Dictionary, look: Dictionary) -> Texture
 	var Bake = load("res://scripts/kin_baker.gd")
 	var weapon: String = Bake.art_of(equip.get("weapon"), "weapon")
 	var head: String = Bake.art_of(equip.get("head"), "head")
-	if look.get("race") != "human" or look.get("sex") != "m" or not weapon in ["", "sword"] or Bake.art_of(equip.get("body"), "body") != "armor" or not head in ["", "helm"]:
+	if look.get("race") != "human" or look.get("sex") != "m" or not (weapon in ["", "sword"] or weapon in HAMMERS and not equip.get("offhand") is Dictionary) or Bake.art_of(equip.get("body"), "body") != "armor" or not head in ["", "helm"]:
 		return tex
-	var name := ("sword" if weapon != "" else "bare") + ("_shield" if equip.get("offhand") is Dictionary else "")
+	var name := (weapon if weapon != "" else "bare") + ("_shield" if equip.get("offhand") is Dictionary else "")
 	var grades := {}
 	for slot in ["body", "weapon", "offhand", "head"]:
 		grades[slot] = Bake.Old.rarity(equip.get(slot))
@@ -180,7 +181,7 @@ func own(col: int) -> int:
 		return col - OWN
 	for p in POSES:
 		if col >= p[0] and col < p[0] + p[1]:
-			var name: String = WORK[p[0]] if data.clips.has("rod") and WORK.has(p[0]) else p[2]
+			var name: String = WORK[p[0]] if data.clips.has("rod") and WORK.has(p[0]) else (data.get("thrust", p[2]) if p[2] == "ККД" else p[2])
 			return int(data.clips[name].at) + int(p[3]) + col - int(p[0])
 	return 0
 

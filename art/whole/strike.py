@@ -1,6 +1,7 @@
 """Удар спереди и сзади: замах вбок, дуга в сторону врага, проводка, возврат в стойку через грудь."""
 from hold import *
 from gear import shield,ahead,ON
+import gear
 def ring(im,cy,rx,ry,a0,a1,front):
     """Плоская дуга вокруг тела: a в градусах, 270 к нам. front - рисовать ближнюю половину."""
     for y in range(64):
@@ -49,6 +50,10 @@ def hit(k,back=False,i=None):
     legs2(im,k[:5]+(k[5]-up,k[6]-up),hy,i,back)
     h=(k[3][0],t+k[3][1]); r=((37 if back else 27)+tw,t+4+n); l=((27 if back else 37)+round(tw*.4),t+4)
     d=1 if not back else -1; free=(l,(l[0]+1.8*d,l[1]+3.4),(l[0]+.6*d,l[1]+6.4))
+    if gear.TWO[0]:
+        w=ik(r,h,UPPER+.6,FORE+1.6,d if (h[0]-r[0])*d>0 else -d)[1]; g=gear.along(l,w,k[4],UPPER+FORE+2.2)
+        if g:free=(l,ik(l,g,UPPER+.6,FORE+1.6,-d if (g[0]-l[0])*d<0 else d)[0],g)
+        if back:seg(im,*free)
     def blade():
         if type(sm) in(int,float):
             a1,R=tip(k,t,(32,t+4)); a1=a1%360 if not back else a1; arc(im,(32,t+4),R+.4,sm,a1)
@@ -60,7 +65,7 @@ def hit(k,back=False,i=None):
                 for n_ in range(a,b):
                     if 0<=q[1]+n_*d_<64:im.putpixel((q[0]+dx,q[1]+n_*d_),PAL['q' if n_>a+4 else 'g'])
         if back:seg(im,r,e,w); steel(im,*q,k[4]); fist(im,*q)
-        else:seg(im,r,e,w); pads(im,(*r,1)); steel(im,*q,k[4]); fist(im,*q)
+        else:seg(im,r,e,w); pads(im,(*r,1)); steel(im,*q,k[4]); gear.TWO[0] and seg(im,*free); fist(im,*q)
     duck=0; far=back and k[3][0]<41      # со спины рука и меч уходят за тело
     rest=front and k[4]==153 and k[3][0]>=34 and not sm      # стойка: клинок за щитом
     if front:
@@ -74,7 +79,7 @@ def hit(k,back=False,i=None):
     if back:
         put(im,TBK,25+round(tw*.3),t); put(im,['KUUXK','KUUXK','.KUXK','.KUK.','..K..'],30+round(tw*.4),t+2+n); head(im,HB,25+round(tw*.4),t-13+n+duck,1)
     else:put(im,TF,25+round(tw*.3),t); head(im,HF,25+round(tw*.4),t-13+n,0)
-    if not duck and not front:seg(im,*free)
+    if not duck and not front and not gear.TWO[0]:seg(im,*free)
     pads(im,(*l,back))
     if not back:shield(im,'f',l[0]+1.5,t+9)
     if back and not far:blade()

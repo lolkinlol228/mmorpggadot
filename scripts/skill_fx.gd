@@ -294,7 +294,7 @@ func impact(kind: String, at: Vector2, boom: float) -> void:
 ## Взмах оружием ближнего боя, у которого нет следа на клинке.
 func swing(v, dir: Vector2) -> void:
 	var style := Items.style_of(v.equip.get("weapon"))
-	if style in ["bolt", "shot", "slash"]:
+	if style in ["bolt", "shot", "slash"] or not v.act.is_empty():      # у целого героя след уже нарисован
 		return
 	if style == "stab":
 		_p("lunge", v.position + HAND, 30.0, 0.16, "steel", {"wait": 0.05, "dir": dir, "fat": 3.0})

@@ -53,6 +53,12 @@ SS=['..IIII..','.IjjccI.','IjjcccYI','IjccccYI','IjcccAYI','IjccAJAI','IjccAJAI'
 POS=[None]
 AHEAD=[-2,4]      # щит со спины: где его середина от плеча и верха корпуса
 LEGS=[True]
+TWO=[False]      # вторая рука тоже на рукояти
+def along(sh,q,ang,far):
+    """Место второй руки на рукояти: рука скользит по ней туда, куда достаёт."""
+    import math
+    a=math.radians(ang); P=[(q[0]+d*math.cos(a),q[1]-d*math.sin(a)) for d in(6,5,4,3,-3,-4)]
+    return next((p for p in P if math.dist(p,sh)<=far),None)
 ON=[False,None]          # щит надет, поправка места в блоке (dx, dy, поверх всего)
 def shield(im,kind,x,y,last=False):
     if not ON[0] or (ON[1] is not None)!=last:return
